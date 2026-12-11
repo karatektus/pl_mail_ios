@@ -101,6 +101,9 @@ public struct Session: Hashable, Sendable, Decodable {
     public var orderedAccounts: [(id: AccountID, account: SessionAccount)] {
         accounts
             .filter { $0.value.accountCapabilities.mail != nil }
+            // A mailbox the user put away is left out of what is shown, as on
+            // the web (pl_mail#598).
+            .filter { $0.value.accountCapabilities.presentation?.hidden != true }
             .map { (id: $0.key, account: $0.value) }
             .sorted {
                 $0.account.name.localizedStandardCompare($1.account.name) == .orderedAscending
@@ -411,8 +414,13 @@ public struct SessionAccount: Hashable, Sendable, Decodable {
         public var calendars: CalendarAccountCapabilities?
         /// Tasks (draft-ietf-jmap-tasks); only its presence is read.
         public var tasks: JSONValue?
+        /// Present on a mailbox shared with the user, with what they may do.
+        public var sharedMailbox: SharedMailboxRights?
+        public var presentation: AccountPresentation?
 
         private enum CodingKeys: String, CodingKey {
+            case sharedMailbox = "urn:plmail:params:jmap:shared-mailbox"
+            case presentation = "urn:plmail:params:jmap:account"
             case tasks = "urn:ietf:params:jmap:tasks"
             case mail = "urn:ietf:params:jmap:mail"
             case submission = "urn:ietf:params:jmap:submission"

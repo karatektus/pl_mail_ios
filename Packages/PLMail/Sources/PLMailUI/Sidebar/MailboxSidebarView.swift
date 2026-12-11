@@ -359,13 +359,27 @@ public struct MailboxSidebarView: View {
                 }
             }
 
-            if sync.accounts.count > 1 || labelsByAccount {
+            let ownAccounts = sync.accounts.filter(\.isPersonal)
+            if ownAccounts.count > 1 || labelsByAccount {
                 Section {
-                    ForEach(sync.accounts) { account in
+                    ForEach(ownAccounts) { account in
                         accountGroup(for: account, hierarchy: hierarchy)
                     }
                 } header: {
                     eyebrow(.ui("Accounts"))
+                }
+            }
+
+            // Mailboxes shared with the user (pl_mail#598), each its own
+            // list, after their own accounts as on the web.
+            let shared = sync.accounts.filter { $0.isPersonal == false }
+            if shared.isEmpty == false {
+                Section {
+                    ForEach(shared) { account in
+                        accountGroup(for: account, hierarchy: hierarchy)
+                    }
+                } header: {
+                    eyebrow(.ui("Shared mailboxes"))
                 }
             }
         }
@@ -603,10 +617,29 @@ public struct MailboxSidebarView: View {
                     .fill(AvatarPalette.color(for: account.displayName))
                     .frame(width: 8, height: 8)
 
-                Text(account.displayName)
-                    .font(.system(size: 13))
-                    .foregroundStyle(palette.inkSoft.color)
-                    .lineLimit(1)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(account.displayName)
+                        .font(.system(size: 13))
+                        .foregroundStyle(palette.inkSoft.color)
+                        .lineLimit(1)
+                    // Whose it is, for a mailbox shared with the user.
+                    if let owner = sync.rights(forAccountKey: account.accountKey)?.owner?.name {
+                        Text(.ui("Shared by \(owner)"))
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    }
+                }
+
+                // Read only: said once here rather than by every greyed action.
+                if let rights = sync.rights(forAccountKey: account.accountKey),
+                    rights.mayOrganize == false, rights.mayFlag == false
+                {
+                    Image(systemName: "lock.fill")
+                        .font(.system(size: 10))
+                        .foregroundStyle(.secondary)
+                        .accessibilityLabel(Text(.ui("Read only")))
+                }
 
                 // Only when the server actually said something went wrong. A
                 // permanent glyph would be a permanent warning, and the
@@ -859,7 +892,9 @@ public struct MailboxSidebarView: View {
         // be noise that says nothing.
         let nested = hierarchy.hasNesting
 
-        for mailbox in sync.mailboxes {
+        // The user's own labels: a shared mailbox's are listed under it.
+        let own = sync.personalAccountKeys
+        for mailbox in sync.mailboxes where own.contains(mailbox.accountKey) {
             guard mailbox.role == nil, let labelID = mailbox.labelID else { continue }
 
             byLabel[
@@ -887,8 +922,9 @@ public struct MailboxSidebarView: View {
     }
 
     private func unreadCount(for role: MailboxRole) -> Int {
-        sync.mailboxes
-            .filter { $0.role == role }
+        let own = sync.personalAccountKeys
+        return sync.mailboxes
+            .filter { $0.role == role && own.contains($0.accountKey) }
             .reduce(0) { $0 + $1.unreadThreads }
     }
 
@@ -915,8 +951,9 @@ public struct MailboxSidebarView: View {
     /// read the row said six, and on one that does it said nothing at all while
     /// six drafts sat there.
     private func totalCount(for role: MailboxRole) -> Int {
-        sync.mailboxes
-            .filter { $0.role == role }
+        let own = sync.personalAccountKeys
+        return sync.mailboxes
+            .filter { $0.role == role && own.contains($0.accountKey) }
             .reduce(0) { $0 + $1.totalThreads }
     }
 
@@ -924,8 +961,9 @@ public struct MailboxSidebarView: View {
     /// the same collapsing by `labelID` the rows themselves do, so the badge
     /// counts exactly the mail the row opens.
     private func unreadCount(forLabel labelID: LabelID) -> Int {
-        sync.mailboxes
-            .filter { $0.labelID == labelID && $0.role == nil }
+        let own = sync.personalAccountKeys
+        return sync.mailboxes
+            .filter { $0.labelID == labelID && $0.role == nil && own.contains($0.accountKey) }
             .reduce(0) { $0 + $1.unreadThreads }
     }
 

@@ -57,6 +57,18 @@ public final class MailSyncService {
     /// Conversations or single emails (#615), as of the last Session.
     public private(set) var listView = Session.ListViewCapabilities()
 
+    /// What the user may do in each mailbox shared with them, by account key
+    /// (pl_mail#598). Absent for the user's own accounts, where everything is
+    /// allowed.
+    public private(set) var sharedRights: [String: SharedMailboxRights] = [:]
+
+    public func rights(forAccountKey key: String) -> SharedMailboxRights? { sharedRights[key] }
+
+    /// The user's own accounts' keys: what the cross-account lists cover.
+    public var personalAccountKeys: Set<String> {
+        Set(accounts.filter(\.isPersonal).map(\.accountKey))
+    }
+
     /// The user's unified inboxes (pl_mail#265) that list at least one of this
     /// server's accounts, in the web sidebar's order. Empty where the server
     /// keeps none, and then the single cross-account Inbox stands alone.
@@ -829,6 +841,11 @@ public final class MailSyncService {
             accounts = try await store.syncAccounts(session: session, serverID: serverID)
             pins = session.capabilities.pins
             listView = session.capabilities.listView ?? Session.ListViewCapabilities()
+            sharedRights = Dictionary(
+                uniqueKeysWithValues: accounts.compactMap { account in
+                    session.accounts[account.accountID]?.accountCapabilities.sharedMailbox
+                        .map { (account.accountKey, $0) }
+                })
             await refreshUnifiedInboxes(session: session)
         } catch JMAPError.notAuthenticated {
             // Never retried and never backed off: a revoked app password stays
@@ -1249,6 +1266,15 @@ public final class MailSyncService {
     /// right where erroring would take down the whole list.
     private func pager(for feed: FeedID, account: AccountSnapshot) async -> AccountPager? {
         let filter: EmailFilter?
+
+        // A shared mailbox is its own list (pl_mail#598): its mail joins the
+        // cross-account lists only through a unified inbox that names it.
+        switch feed {
+        case .unified, .unifiedLabel, .category:
+            guard account.isPersonal else { return nil }
+        default:
+            break
+        }
 
         switch feed {
         case .unified(let role):

@@ -89,6 +89,35 @@ public final class MailActions {
         queuedCount = await queue?.count() ?? 0
     }
 
+    // MARK: - Rights
+
+    /// What the user may do in a mailbox shared with them (pl_mail#598), by
+    /// account key; nil for their own accounts. Set by the composition root.
+    public var rights: (@MainActor (String) -> SharedMailboxRights?)?
+
+    enum Need { case organize, flag }
+
+    /// Refuses, with the reason, an action the user's rights in a shared
+    /// mailbox do not allow — before the row is moved, rather than letting the
+    /// server's `forbidden` put it back.
+    func permits(_ need: Need, _ target: ActionTarget) -> Bool {
+        guard let granted = rights?(target.accountKey) else { return true }
+        let allowed =
+            switch need {
+            case .organize: granted.mayOrganize
+            case .flag: granted.mayFlag || granted.mayOrganize
+            }
+        if allowed == false {
+            failure =
+                granted.mayFlag || granted.mayOrganize
+                ? String(
+                    localized: "You can't move or label mail in this shared mailbox.",
+                    bundle: .module)
+                : String(localized: "You can only read this shared mailbox.", bundle: .module)
+        }
+        return allowed
+    }
+
     // MARK: - Actions
 
     /// Archives a thread: removes it from the Inbox, and nothing else.
@@ -97,6 +126,7 @@ public final class MailActions {
     /// instead would leave it in the inbox as well, which is not what anyone
     /// means by archiving.
     public func archive(_ target: ActionTarget) async {
+        guard permits(.organize, target) else { return }
         guard let inbox = try? await store.mailbox(role: .inbox, accountKey: target.accountKey)
         else { return }
 
@@ -127,6 +157,7 @@ public final class MailActions {
     /// Presented as Trash rather than Delete because that is what it is: the
     /// server has no hard-delete path, and the mail is still on the provider.
     public func trash(_ target: ActionTarget) async {
+        guard permits(.organize, target) else { return }
         guard let inbox = try? await store.mailbox(role: .inbox, accountKey: target.accountKey)
         else { return }
 
@@ -149,6 +180,7 @@ public final class MailActions {
     }
 
     public func setFlagged(_ isFlagged: Bool, _ target: ActionTarget) async {
+        guard permits(.flag, target) else { return }
         await apply(
             target,
             kind: .setFlagged(isFlagged),
@@ -177,6 +209,7 @@ public final class MailActions {
     /// offline: a pin is cheap to make again and the server's duration rules
     /// start when it arrives.
     public func setPinned(_ isPinned: Bool, _ target: ActionTarget) async {
+        guard permits(.flag, target) else { return }
         let ids = isPinned ? Array(target.emailIDs.suffix(1)) : target.emailIDs
         await apply(
             target,
@@ -196,6 +229,7 @@ public final class MailActions {
     }
 
     public func setSeen(_ isSeen: Bool, _ target: ActionTarget) async {
+        guard permits(.flag, target) else { return }
         await apply(
             target,
             kind: .setSeen(isSeen),
@@ -226,6 +260,7 @@ public final class MailActions {
     public func setLabel(
         _ isApplied: Bool, mailbox: MailboxID, named name: String, _ target: ActionTarget
     ) async {
+        guard permits(.organize, target) else { return }
         // Resolved here rather than carried by the caller: the queue may only
         // hold the user-scoped id, and a binding id survives neither a relaunch
         // against a rebuilt label nor a drain against another account.
@@ -264,6 +299,7 @@ public final class MailActions {
     /// The local change is the same one archiving makes — the row leaves the
     /// list — because that is what happens on the server too.
     public func snooze(_ target: ActionTarget, until: Date?) async {
+        guard permits(.organize, target) else { return }
         failure = nil
 
         // Read **before** the write. A conversation that was already sleeping
@@ -469,6 +505,7 @@ public final class MailActions {
     /// a mis-tap on Spam trains the provider's filter against someone the user
     /// actually wanted to hear from.
     public func setSpam(_ isSpam: Bool, _ target: ActionTarget) async {
+        guard permits(.organize, target) else { return }
         guard let inbox = try? await store.mailbox(role: .inbox, accountKey: target.accountKey),
             let junk = try? await store.mailbox(role: .junk, accountKey: target.accountKey)
         else {
@@ -527,6 +564,12 @@ public final class MailActions {
     /// One undo covers the whole selection, because that is what was done: an
     /// undo bar per conversation would be forty toasts for one gesture.
     public func perform(_ action: BulkAction, on targets: [ActionTarget]) async {
+        let need: Need =
+            switch action {
+            case .setSeen, .setFlagged: .flag
+            default: .organize
+            }
+        guard targets.allSatisfy({ permits(need, $0) }) else { return }
         guard targets.isEmpty == false else { return }
 
         failure = nil

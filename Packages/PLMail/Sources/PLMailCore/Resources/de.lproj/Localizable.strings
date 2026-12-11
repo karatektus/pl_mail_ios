@@ -204,3 +204,7 @@
 /* Undo bar after pinning (#654). */
 "Pinned" = "Angeheftet";
 "Unpinned" = "Gelöst";
+
+/* Shared mailboxes: an action the user's rights do not allow (pl_mail#598). */
+"You can't move or label mail in this shared mailbox." = "In diesem geteilten Postfach kannst du keine Mails verschieben oder mit Labels versehen.";
+"You can only read this shared mailbox." = "Dieses geteilte Postfach kannst du nur lesen.";

@@ -1572,6 +1572,7 @@ public actor SyncStore {
             threadState: account.threadState.map(StateToken.init(rawValue:)),
             mailboxState: account.mailboxState.map(StateToken.init(rawValue:)),
             isReadOnly: account.isReadOnly,
+            isPersonal: account.isPersonal,
             lastSyncedAt: account.lastSyncedAt,
             lastSyncError: account.lastSyncError
         )

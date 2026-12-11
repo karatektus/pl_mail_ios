@@ -19,6 +19,9 @@ public struct AccountSnapshot: Hashable, Sendable, Identifiable {
     /// The server says this account may not be written to — a shared mailbox,
     /// or one plMail connected read-only.
     public var isReadOnly: Bool = false
+    /// False for a mailbox somebody shared with the user (pl_mail#598): its
+    /// mail stays out of the user's own cross-account lists.
+    public var isPersonal: Bool = true
 
     /// When this account last completed a sync, and what stopped it if one
     /// did. Both are already written on every pass; they are carried here so

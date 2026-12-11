@@ -645,3 +645,8 @@
 "Join meeting" = "Teilnehmen";
 "Dial in, %@" = "Einwählen, %@";
 "Copy %@" = "%@ kopieren";
+
+/* Sidebar: mailboxes shared with the user (pl_mail#598). */
+"Shared mailboxes" = "Geteilte Postfächer";
+"Shared by %@" = "Geteilt von %@";
+"Read only" = "Nur lesen";

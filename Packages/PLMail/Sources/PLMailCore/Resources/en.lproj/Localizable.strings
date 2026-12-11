@@ -201,3 +201,7 @@
 /* Undo bar after pinning (#654). */
 "Pinned" = "Pinned";
 "Unpinned" = "Unpinned";
+
+/* Shared mailboxes: an action the user's rights do not allow (pl_mail#598). */
+"You can't move or label mail in this shared mailbox." = "You can't move or label mail in this shared mailbox.";
+"You can only read this shared mailbox." = "You can only read this shared mailbox.";

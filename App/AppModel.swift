@@ -286,11 +286,14 @@ final class AppModel {
         // VoiceOver has to announce the bar, then be swiped to, then
         // activated, and the action is already applied.
         actions.undoWindow = UndoWindow.current()
+        // A shared mailbox's rights, as of the last session (pl_mail#598).
+        actions.rights = { [weak service] key in service?.rights(forAccountKey: key) }
         notificationActions = actions
 
         let shellActions = MailActions(client: service.jmapClient, store: store)
         // The line whose absence made the UI's undo window a flat six seconds.
         shellActions.undoWindow = UndoWindow.current()
+        shellActions.rights = { [weak service] key in service?.rights(forAccountKey: key) }
         viewActions = shellActions
 
         calendar = CalendarService.make(
