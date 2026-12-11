@@ -50,6 +50,13 @@ public final class MailSyncService {
     /// delta pull — and never by anything else.
     public private(set) var hasCategories = false
 
+    /// The user's pin choices, or nil where the server has no pins (then no
+    /// pin is offered). As of the last Session fetched.
+    public private(set) var pins: Session.PinsCapabilities?
+
+    /// Conversations or single emails (#615), as of the last Session.
+    public private(set) var listView = Session.ListViewCapabilities()
+
     /// Highlighted match text, keyed by `accountKey#emailId`.
     ///
     /// In memory rather than in the store: it belongs to one query rather than
@@ -768,6 +775,8 @@ public final class MailSyncService {
         do {
             let session = try await client.verify()
             accounts = try await store.syncAccounts(session: session, serverID: serverID)
+            pins = session.capabilities.pins
+            listView = session.capabilities.listView ?? Session.ListViewCapabilities()
         } catch JMAPError.notAuthenticated {
             // Never retried and never backed off: a revoked app password stays
             // revoked, and hammering a home server over it helps nobody.
@@ -971,6 +980,14 @@ public final class MailSyncService {
     /// recomputes them, so without this the sidebar goes on claiming five
     /// unread in a list the user has just emptied — the app disagreeing with
     /// itself on the same screen.
+    /// Counts a pin made on this device until the next Session says so, so
+    /// the "pin anyway?" question is asked at the right moment.
+    public func notePinned(_ isPinned: Bool) {
+        guard var current = pins else { return }
+        current.pinnedCount = max(0, current.pinnedCount + (isPinned ? 1 : -1))
+        pins = current
+    }
+
     public func refreshStructure() async {
         for account in accounts {
             await syncMailboxes(for: account)

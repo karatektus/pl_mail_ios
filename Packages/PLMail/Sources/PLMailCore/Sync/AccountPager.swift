@@ -96,6 +96,59 @@ public struct AccountPager: Sendable {
             from: ordered, threads: threadList, state: queryResult.queryState, after: cursor)
     }
 
+    /// The pinned conversations of this list, newest first.
+    ///
+    /// Fetched beside the first page rather than by sorting the whole list on
+    /// the server's `pinned` property: the list pages by date (see
+    /// ``filter(for:)``), and a pinned-first sort would break that cursor. A
+    /// pin is a handful of rows, so one capped query per refresh is enough.
+    public func pinnedPage(using client: JMAPClient) async throws -> Page {
+        let session = try await client.session()
+        guard session.capabilities.pins != nil else {
+            return Page(
+                rows: [], emails: [], threads: [], emailState: nil, cursor: FeedCursorSnapshot())
+        }
+
+        var builder = RequestBuilder(session: session)
+        let pinned = EmailFilter.hasKeyword(.pinned)
+        let query = builder.add(
+            EmailQuery(
+                accountID: accountID,
+                filter: baseFilter.map { .and([$0, pinned]) } ?? pinned,
+                sort: [.newestFirst],
+                collapseThreads: true,
+                limit: Self.pageSize
+            )
+        )
+        let get = builder.add(
+            EmailGet(
+                accountID: accountID,
+                ids: .reference(query.reference(path: "/ids")),
+                properties: EmailGet.listRowProperties
+            )
+        )
+        let threads = builder.add(
+            ThreadGet(
+                accountID: accountID,
+                ids: .reference(get.reference(path: "/list/*/threadId"))
+            )
+        )
+
+        let results = try await client.send(builder)
+        let queryResult = try results.result(of: query)
+        let emails = reorder(try results.result(of: get).list, toMatch: queryResult.ids)
+        let rows = emails.compactMap { email -> FeedRow? in
+            guard let threadID = email.threadID else { return nil }
+            return FeedRow(
+                threadID: threadID.rawValue, emailID: email.id.rawValue,
+                sortDate: email.receivedAt?.date ?? .distantPast)
+        }
+
+        return Page(
+            rows: rows, emails: emails, threads: try results.result(of: threads).list,
+            emailState: nil, cursor: FeedCursorSnapshot())
+    }
+
     // MARK: - Filtering
 
     private func filter(for cursor: FeedCursorSnapshot) -> EmailFilter? {

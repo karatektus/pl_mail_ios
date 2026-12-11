@@ -38,6 +38,17 @@ public struct ThreadListView: View {
 
     @Query private var entries: [StoredFeedEntry]
     @Query private var threads: [StoredThread]
+    /// Pinned conversations, however old: the bounded `threads` join would
+    /// miss a pin older than its window.
+    @Query(filter: #Predicate<StoredThread> { $0.isPinned == true })
+    private var pinnedThreads: [StoredThread]
+
+    /// The pinned rows of this feed, newest first. Rebuilt when the entries or
+    /// the pins change, never per frame.
+    @State private var pinnedEntryUIDs: [String] = []
+
+    /// Asked before a pin past the user's `reminderAt`.
+    @State private var confirmingPin: StoredThread?
 
     /// How many threads the join will hold at once. See the descriptor in
     /// `init` for why this is bounded rather than open.
@@ -295,6 +306,36 @@ public struct ThreadListView: View {
     }
 
     private var list: some View {
+        pinnedHandling(plainList)
+    }
+
+    /// Pins: the pinned set kept current, and the "pin anyway?" question.
+    /// Apart from `body` so the type checker meets one short chain at a time.
+    private func pinnedHandling(_ content: some View) -> some View {
+        content
+            .onChange(of: pinnedThreads, initial: true) { _, pinned in
+                for thread in pinned { cachedThreadsByKey[ThreadKey(thread)] = thread }
+                rebuildPinned()
+            }
+            .onChange(of: entries.count) { _, _ in rebuildPinned() }
+            .confirmationDialog(
+                Text(.ui("Pin anyway?")),
+                isPresented: Binding(
+                    get: { confirmingPin != nil }, set: { if $0 == false { confirmingPin = nil } }),
+                titleVisibility: .visible
+            ) {
+                Button(.ui("Pin")) {
+                    if let thread = confirmingPin { pin(thread, confirmed: true) }
+                }
+            } message: {
+                Text(
+                    .ui(
+                        "You already have \(sync.pins?.pinnedCount ?? 0) pinned. Pins keep a conversation at the top of every list it is in."
+                    ))
+            }
+    }
+
+    private var plainList: some View {
         List {
             ForEach(rows, id: \.entry.uid) { row in
                 // Widen the window as the end comes into view. Cheap: it fires
@@ -413,10 +454,7 @@ public struct ThreadListView: View {
         // unfiltered query over the whole table — building this inside it
         // walked every thread in the store many times a second.
         .onChange(of: threads, initial: true) { _, latest in
-            cachedThreadsByKey = Dictionary(
-                latest.map { (ThreadKey($0), $0) },
-                uniquingKeysWith: { first, _ in first }
-            )
+            rebuildThreadCache(latest)
         }
         .onChange(of: isSelecting) { _, active in isSelectionActive = active }
         // Tapping a row moves the cursor to it, so `j` afterwards continues
@@ -1199,6 +1237,14 @@ public struct ThreadListView: View {
             starLabel(for: thread)
         }
 
+        if sync.pins != nil {
+            Button {
+                pin(thread)
+            } label: {
+                pinLabel(for: thread)
+            }
+        }
+
         Button {
             act { await actions.setSeen(thread.isUnread, target(for: thread)) }
         } label: {
@@ -1483,11 +1529,61 @@ public struct ThreadListView: View {
         // body evaluation — every scroll frame, every selection change. The
         // window grows as the reader reaches the end, so nothing is
         // unreachable; it simply is not all built at once.
-        entries.prefix(visibleCount).compactMap { entry in
-            guard let thread = cachedThreadsByKey[ThreadKey(entry)] else { return nil }
-
-            return (entry, thread)
+        typealias Row = (entry: StoredFeedEntry, thread: StoredThread)
+        let pinned = Set(pinnedEntryUIDs)
+        var built: [Row] = []
+        for uid in pinnedEntryUIDs {
+            guard let entry = entries.first(where: { $0.uid == uid }),
+                let thread = cachedThreadsByKey[ThreadKey(entry)]
+            else { continue }
+            built.append((entry: entry, thread: thread))
         }
+        for entry in entries.prefix(visibleCount) where pinned.contains(entry.uid) == false {
+            guard let thread = cachedThreadsByKey[ThreadKey(entry)] else { continue }
+            built.append((entry: entry, thread: thread))
+        }
+        return built
+    }
+
+    /// The join's right-hand side: the recent threads, plus every pinned one.
+    private func rebuildThreadCache(_ latest: [StoredThread]) {
+        var byKey: [ThreadKey: StoredThread] = [:]
+        for thread in latest where byKey[ThreadKey(thread)] == nil {
+            byKey[ThreadKey(thread)] = thread
+        }
+        for thread in pinnedThreads { byKey[ThreadKey(thread)] = thread }
+        cachedThreadsByKey = byKey
+    }
+
+    /// Which of this feed's entries are pinned, in date order. Pinned rows sit
+    /// above the rest (#654), so the pinned set is found over all entries, not
+    /// only the built window.
+    private func rebuildPinned() {
+        guard sync.pins != nil, pinnedThreads.isEmpty == false else {
+            if pinnedEntryUIDs.isEmpty == false { pinnedEntryUIDs = [] }
+            return
+        }
+        let keys = Set(pinnedThreads.map(ThreadKey.init))
+        let uids = entries.filter { keys.contains(ThreadKey($0)) }.map(\.uid)
+        if uids != pinnedEntryUIDs { pinnedEntryUIDs = uids }
+    }
+
+    /// Pins or unpins, asking first when the user is past their reminder.
+    private func pin(_ thread: StoredThread, confirmed: Bool = false) {
+        let pinning = thread.isPinned == false
+        if pinning, confirmed == false, sync.pins?.asksBeforePinning == true {
+            confirmingPin = thread
+            return
+        }
+        confirmingPin = nil
+        sync.notePinned(pinning)
+        act { await actions.setPinned(pinning, target(for: thread)) }
+    }
+
+    private func pinLabel(for thread: StoredThread) -> some View {
+        Label(
+            thread.isPinned ? .ui("Unpin") : .ui("Pin"),
+            systemImage: thread.isPinned ? "pin.slash" : "pin")
     }
 
     /// The join's right-hand side, built when the threads change rather than on

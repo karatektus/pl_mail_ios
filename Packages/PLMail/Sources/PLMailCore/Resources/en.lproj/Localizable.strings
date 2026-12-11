@@ -197,3 +197,7 @@
    draft itself moved — not merely that mail arrived. */
 
 "This draft changed on another device. Nothing here has been lost." = "This draft changed on another device. Nothing here has been lost.";
+
+/* Undo bar after pinning (#654). */
+"Pinned" = "Pinned";
+"Unpinned" = "Unpinned";

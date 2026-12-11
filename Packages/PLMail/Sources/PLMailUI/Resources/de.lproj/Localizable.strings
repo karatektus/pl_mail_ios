@@ -583,3 +583,10 @@
 "Not live — mail arrives when the app checks" = "Nicht live — Mail kommt beim nächsten Abruf";
 "Collapse the sidebar to icons" = "Seitenleiste auf Symbole verkleinern";
 "Show mailbox names" = "Postfachnamen anzeigen";
+
+/* Pins: a conversation held at the top of its lists (#654). */
+"Pin" = "Anheften";
+"Unpin" = "Lösen";
+"Pinned" = "Angeheftet";
+"Pin anyway?" = "Trotzdem anheften?";
+"You already have %lld pinned. Pins keep a conversation at the top of every list it is in." = "Du hast schon %lld angeheftet. Angeheftete Unterhaltungen bleiben oben in jeder Liste, in der sie stehen.";

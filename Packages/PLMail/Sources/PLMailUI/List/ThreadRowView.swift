@@ -467,6 +467,13 @@ public struct ThreadRowView: View {
                     .foregroundStyle(palette.inkFaint.color)
             }
 
+            if thread.isPinned {
+                Image(systemName: "pin.fill")
+                    .font(.caption2)
+                    .foregroundStyle(palette.accent.color)
+                    .accessibilityLabel(Text(.ui("Pinned")))
+            }
+
             star
 
             // Green rather than the tint, so unread is legible as unread and
@@ -696,6 +703,7 @@ public struct ThreadRowView: View {
         } else if isReplied {
             parts.append("Replied")
         }
+        if thread.isPinned { parts.append("Pinned") }
         if thread.isUnread { parts.append("Unread") }
         if thread.isFlagged { parts.append("Starred") }
 

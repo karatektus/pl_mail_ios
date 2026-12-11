@@ -200,3 +200,7 @@
    hat, dass dieser Entwurf selbst bewegt wurde — und nicht bloß Post kam. */
 
 "This draft changed on another device. Nothing here has been lost." = "Dieser Entwurf wurde auf einem anderen Gerät geändert. Hier ging nichts verloren.";
+
+/* Undo bar after pinning (#654). */
+"Pinned" = "Angeheftet";
+"Unpinned" = "Gelöst";

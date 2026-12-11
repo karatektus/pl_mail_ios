@@ -116,13 +116,83 @@ extension Session {
         /// default palette and never offers the theme picker rather than
         /// reporting a failure nobody can act on.
         public var appearance: AppearanceCapabilities?
+        /// The user's pin choices (#654). Absent: the server has no pins, and
+        /// pinning is not offered.
+        public var pins: PinsCapabilities?
+        /// Conversations or single emails, and labels by account (#615, #690).
+        /// Absent reads as conversations and merged labels.
+        public var listView: ListViewCapabilities?
 
         private enum CodingKeys: String, CodingKey {
+            case pins = "urn:plmail:params:jmap:pins"
+            case listView = "urn:plmail:params:jmap:listview"
             case core = "urn:ietf:params:jmap:core"
             case push = "urn:plmail:params:jmap:push"
             case apns = "urn:plmail:params:jmap:apns"
             case calendars = "urn:ietf:params:jmap:calendars"
             case appearance = "urn:plmail:params:jmap:appearance"
+        }
+    }
+
+    /// `urn:plmail:params:jmap:pins`, at the top of the Session only.
+    public struct PinsCapabilities: Hashable, Sendable, Decodable {
+        /// How many pins before asking "pin anyway?"; 0 never asks.
+        public var reminderAt: Int
+        /// Days a pin lasts; nil is forever. Applied by the server.
+        public var durationDays: Int?
+        public var keepOnMove: Bool
+        /// Pins the user has, conversations and emails together, as of the
+        /// Session.
+        public var pinnedCount: Int
+
+        public init(
+            reminderAt: Int = 0, durationDays: Int? = nil, keepOnMove: Bool = true,
+            pinnedCount: Int = 0
+        ) {
+            self.reminderAt = reminderAt
+            self.durationDays = durationDays
+            self.keepOnMove = keepOnMove
+            self.pinnedCount = pinnedCount
+        }
+
+        public init(from decoder: any Decoder) throws {
+            let container = try decoder.container(keyedBy: CodingKeys.self)
+            reminderAt = try container.decodeIfPresent(Int.self, forKey: .reminderAt) ?? 0
+            durationDays = try container.decodeIfPresent(Int.self, forKey: .durationDays)
+            keepOnMove = try container.decodeIfPresent(Bool.self, forKey: .keepOnMove) ?? true
+            pinnedCount = try container.decodeIfPresent(Int.self, forKey: .pinnedCount) ?? 0
+        }
+
+        private enum CodingKeys: String, CodingKey {
+            case reminderAt, durationDays, keepOnMove, pinnedCount
+        }
+
+        /// Whether pinning one more should ask first.
+        public var asksBeforePinning: Bool { reminderAt > 0 && pinnedCount >= reminderAt }
+    }
+
+    /// `urn:plmail:params:jmap:listview`, at the top of the Session only.
+    public struct ListViewCapabilities: Hashable, Sendable, Decodable {
+        /// False: one row per email, `collapseThreads: false`.
+        public var conversationView: Bool
+        /// True: each account lists its own labels (#690).
+        public var labelsByAccount: Bool
+
+        public init(conversationView: Bool = true, labelsByAccount: Bool = false) {
+            self.conversationView = conversationView
+            self.labelsByAccount = labelsByAccount
+        }
+
+        public init(from decoder: any Decoder) throws {
+            let container = try decoder.container(keyedBy: CodingKeys.self)
+            conversationView =
+                try container.decodeIfPresent(Bool.self, forKey: .conversationView) ?? true
+            labelsByAccount =
+                try container.decodeIfPresent(Bool.self, forKey: .labelsByAccount) ?? false
+        }
+
+        private enum CodingKeys: String, CodingKey {
+            case conversationView, labelsByAccount
         }
     }
 

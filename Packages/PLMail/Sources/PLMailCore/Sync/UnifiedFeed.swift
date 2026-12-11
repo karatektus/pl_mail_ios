@@ -158,6 +158,21 @@ public actor UnifiedFeed {
                 updated.isDrained = page.cursor.isExhausted && updated.buffer.isEmpty
                 updated.failure = nil
                 sources[key] = updated
+
+                // Pinned conversations ride above the list, however old: see
+                // AccountPager.pinnedPage. A failure here costs the pins, not
+                // the list.
+                do {
+                    let pinned = try await source.pager.pinnedPage(using: client)
+                    try await store.upsert(
+                        emails: pinned.emails, threads: pinned.threads, accountKey: key,
+                        emailState: nil)
+                    try await store.mergeFeedRows(
+                        pinned.rows, feedID: feedID.rawValue, accountKey: key)
+                } catch {
+                    logger.error(
+                        "\(key, privacy: .public) pins failed: \(error, privacy: .public)")
+                }
             } catch {
                 var degraded = source
                 degraded.failure = String(describing: error)

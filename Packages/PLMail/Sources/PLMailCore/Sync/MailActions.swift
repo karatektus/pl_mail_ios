@@ -169,6 +169,32 @@ public final class MailActions {
         )
     }
 
+    /// Pins a conversation to the top of its lists, or takes the pin off.
+    ///
+    /// Pinning sets `$pinned` on the newest email, which the server reads as
+    /// the conversation's pin; unpinning clears it on every email, because
+    /// clearing it on one takes off only what pinned that email. Not queued
+    /// offline: a pin is cheap to make again and the server's duration rules
+    /// start when it arrives.
+    public func setPinned(_ isPinned: Bool, _ target: ActionTarget) async {
+        let ids = isPinned ? Array(target.emailIDs.suffix(1)) : target.emailIDs
+        await apply(
+            target,
+            kind: nil,
+            inverseKind: nil,
+            localChange: {
+                try await $0.setPinned(
+                    isPinned, emailIDs: ids.map(\.rawValue), accountKey: target.accountKey)
+                return []
+            },
+            request: EmailSet.setPinned(isPinned, ids: ids, accountID: target.accountID),
+            undoMessage: isPinned ? "Pinned" : "Unpinned",
+            undoneMessage: isPinned ? "Unpinned" : "Pinned",
+            undoRequest: EmailSet.setPinned(
+                isPinned == false, ids: target.emailIDs, accountID: target.accountID)
+        )
+    }
+
     public func setSeen(_ isSeen: Bool, _ target: ActionTarget) async {
         await apply(
             target,

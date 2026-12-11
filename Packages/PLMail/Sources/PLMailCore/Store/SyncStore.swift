@@ -203,10 +203,14 @@ public actor SyncStore {
             isNew[thread.id.rawValue] = thread.isNew
         }
 
+        var touchedThreads: Set<String> = []
+
         for email in emails {
             let stored = try upsertEmail(email, accountKey: accountKey)
 
             guard let threadID = stored.threadID else { continue }
+
+            touchedThreads.insert(threadID)
 
             try updateThread(
                 threadID,
@@ -227,8 +231,51 @@ public actor SyncStore {
             )
         }
 
+        // A pin is the conversation's when any email carries it, and it can
+        // move between emails, so it is recomputed over the whole thread.
+        for threadID in touchedThreads {
+            try recomputePinned(threadID: threadID, accountKey: accountKey)
+        }
+
         if let emailState, let account = try account(accountKey) {
             account.emailState = emailState.rawValue
+        }
+
+        try modelContext.save()
+    }
+
+    private func recomputePinned(threadID: String, accountKey: String) throws {
+        let uid = StoreKey.object(accountKey: accountKey, id: threadID)
+        guard let thread = try existing(StoredThread.self, uid: uid) else { return }
+
+        let pinned = try thread.emailIDs.contains { emailID in
+            try existing(
+                StoredEmail.self, uid: StoreKey.object(accountKey: accountKey, id: emailID))?
+                .isPinned == true
+        }
+        if thread.isPinned != pinned { thread.isPinned = pinned }
+    }
+
+    /// Whether a conversation is pinned, from the cache.
+    public func isPinned(threadID: String, accountKey: String) throws -> Bool {
+        try existing(
+            StoredThread.self, uid: StoreKey.object(accountKey: accountKey, id: threadID))?
+            .isPinned ?? false
+    }
+
+    /// Records a pin set or taken off on this device, ahead of the server.
+    public func setPinned(_ isPinned: Bool, emailIDs: [String], accountKey: String) throws {
+        var threads: Set<String> = []
+
+        for emailID in emailIDs {
+            let uid = StoreKey.object(accountKey: accountKey, id: emailID)
+            guard let email = try existing(StoredEmail.self, uid: uid) else { continue }
+            email.isPinned = isPinned
+            if let threadID = email.threadID { threads.insert(threadID) }
+        }
+
+        for threadID in threads {
+            try recomputePinned(threadID: threadID, accountKey: accountKey)
         }
 
         try modelContext.save()
@@ -275,6 +322,7 @@ public actor SyncStore {
             stored.isFlagged = keywords.contains(.flagged)
             stored.isDraft = keywords.contains(.draft)
             stored.isAnswered = keywords.contains(.answered)
+            stored.isPinned = keywords.contains(.pinned)
         }
 
         if let mailboxIDs = email.mailboxIDs {
@@ -528,7 +576,7 @@ public actor SyncStore {
     private func snapshot(of email: StoredEmail) -> MessageSnapshot {
         let decoder = JSONDecoder()
 
-        return MessageSnapshot(
+        var snapshot = MessageSnapshot(
             emailID: email.emailID,
             accountKey: email.accountKey,
             blobID: email.blobID,
@@ -554,6 +602,8 @@ public actor SyncStore {
                 .filter(\.isInline)
                 .map(snapshot(of:))
         )
+        snapshot.isPinned = email.isPinned
+        return snapshot
     }
 
     private func snapshot(of attachment: StoredAttachment) -> AttachmentSnapshot {
@@ -964,6 +1014,25 @@ public actor SyncStore {
         }
 
         try store(cursor, feedID: feedID, accountKey: accountKey)
+        try modelContext.save()
+    }
+
+    /// Adds rows to a feed without moving its cursor: the pinned rows, which
+    /// can sit far below anything paged and must not make the list think it
+    /// has been read that deep.
+    public func mergeFeedRows(_ rows: [FeedRow], feedID: String, accountKey: String) throws {
+        for row in rows {
+            let uid = "\(feedID)#\(accountKey)#\(row.threadID)"
+            if let existing = try existing(StoredFeedEntry.self, uid: uid) {
+                existing.sortDate = row.sortDate
+                existing.emailID = row.emailID
+                continue
+            }
+            modelContext.insert(
+                StoredFeedEntry(
+                    uid: uid, feedID: feedID, sortDate: row.sortDate, accountKey: accountKey,
+                    threadID: row.threadID, emailID: row.emailID))
+        }
         try modelContext.save()
     }
 

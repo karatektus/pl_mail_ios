@@ -589,3 +589,10 @@
 "Not live — mail arrives when the app checks" = "Not live — mail arrives when the app checks";
 "Collapse the sidebar to icons" = "Collapse the sidebar to icons";
 "Show mailbox names" = "Show mailbox names";
+
+/* Pins: a conversation held at the top of its lists (#654). */
+"Pin" = "Pin";
+"Unpin" = "Unpin";
+"Pinned" = "Pinned";
+"Pin anyway?" = "Pin anyway?";
+"You already have %lld pinned. Pins keep a conversation at the top of every list it is in." = "You already have %lld pinned. Pins keep a conversation at the top of every list it is in.";

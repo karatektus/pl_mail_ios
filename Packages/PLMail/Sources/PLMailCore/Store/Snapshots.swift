@@ -105,6 +105,8 @@ public struct MessageSnapshot: Hashable, Sendable, Identifiable {
     public var isSeen: Bool
     public var isFlagged: Bool
     public var isDraft: Bool
+    /// Carries `$pinned` (#654). Defaulted so existing call sites stand.
+    public var isPinned: Bool = false
 
     /// Always the server's sanitised HTML. Render on a permanently light
     /// background regardless of theme.

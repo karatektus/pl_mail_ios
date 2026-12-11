@@ -64,6 +64,11 @@ public final class ThreadLoader {
         }
     }
 
+    /// Re-reads the cache without asking the server, after a local change.
+    public func reload() async {
+        await readCache()
+    }
+
     private func readCache() async {
         // Now that the whole thread is here, the row's guess at who is in it
         // can be replaced with the answer.

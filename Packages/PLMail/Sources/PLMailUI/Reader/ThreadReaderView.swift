@@ -707,6 +707,14 @@ public struct ThreadReaderView: View {
             }
             .keyboardShortcut("s", modifiers: [])
 
+            if sync.pins != nil {
+                Button(action: togglePin) {
+                    Label(
+                        isPinned ? .ui("Unpin") : .ui("Pin"),
+                        systemImage: isPinned ? "pin.slash" : "pin")
+                }
+            }
+
             // The visible route to P6's second window. Absent rather than
             // disabled where the system cannot open one at all — an
             // iPhone, or an iPad with multitasking switched off.
@@ -747,6 +755,17 @@ public struct ThreadReaderView: View {
 
     private func toggleStar() {
         Task { await actions.setFlagged(isFlagged == false, target) }
+    }
+
+    /// Pins without the list's "pin anyway?" question: from the reader the
+    /// user is looking at the one conversation they mean.
+    private func togglePin() {
+        let pinning = isPinned == false
+        sync.notePinned(pinning)
+        Task {
+            await actions.setPinned(pinning, target)
+            await loader.reload()
+        }
     }
 
     private func pickLabels() {
@@ -857,6 +876,10 @@ public struct ThreadReaderView: View {
 
     private var isFlagged: Bool {
         loader.messages.contains(where: \.isFlagged)
+    }
+
+    private var isPinned: Bool {
+        loader.messages.contains(where: \.isPinned)
     }
 
     private var target: ActionTarget {

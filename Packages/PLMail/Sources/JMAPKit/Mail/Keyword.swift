@@ -15,6 +15,10 @@ public enum Keyword: Hashable, Sendable, RawRepresentable {
     case flagged
     case draft
     case answered
+    /// plMail's pin (#654, #615): on an email pinned on its own, or on the
+    /// newest received email of a pinned conversation. Advertised by
+    /// `urn:plmail:params:jmap:pins`.
+    case pinned
     case other(String)
 
     public init(rawValue: String) {
@@ -23,6 +27,7 @@ public enum Keyword: Hashable, Sendable, RawRepresentable {
         case "$flagged": self = .flagged
         case "$draft": self = .draft
         case "$answered": self = .answered
+        case "$pinned": self = .pinned
         default: self = .other(rawValue)
         }
     }
@@ -33,6 +38,7 @@ public enum Keyword: Hashable, Sendable, RawRepresentable {
         case .flagged: "$flagged"
         case .draft: "$draft"
         case .answered: "$answered"
+        case .pinned: "$pinned"
         case .other(let value): value
         }
     }
@@ -54,7 +60,7 @@ extension Keyword: Codable {
             isSupported,
             """
             Refusing to send the keyword "\(rawValue)". plMail supports only \
-            $seen, $flagged, $draft and $answered; anything else comes back as \
+            $seen, $flagged, $draft, $answered and $pinned; anything else comes back as \
             unsupportedFilter, and inventing one to carry client state cannot \
             round trip. Store the state locally instead — or ask for a server \
             change.

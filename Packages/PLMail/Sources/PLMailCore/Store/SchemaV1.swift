@@ -183,6 +183,8 @@ public final class StoredThread {
     public var messageCount: Int = 1
     public var isUnread: Bool = false
     public var isFlagged: Bool = false
+    /// Pinned when any email of the conversation carries `$pinned` (#654).
+    public var isPinned: Bool = false
     public var hasAttachment: Bool = false
     /// Whether the newest message is an unsent draft. Drives where a tap goes:
     /// a draft opens the composer, not the reader, which is also what the web
@@ -266,6 +268,7 @@ public final class StoredEmail {
     public var isFlagged: Bool = false
     public var isDraft: Bool = false
     public var isAnswered: Bool = false
+    public var isPinned: Bool = false
     public var hasAttachment: Bool = false
 
     /// Mailbox (binding) ids this message is in.

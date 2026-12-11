@@ -114,6 +114,16 @@ extension EmailSet {
             [Patch.keyword(.flagged): isFlagged ? .set : .remove], ids: ids, accountID: accountID)
     }
 
+    /// Pins or unpins (`$pinned`). Pinning one email of a conversation pins
+    /// the conversation; clearing it on an email takes off whatever pinned
+    /// it, so unpinning a conversation clears every email carrying it.
+    public static func setPinned(
+        _ isPinned: Bool, ids: [EmailID], accountID: AccountID
+    ) -> EmailSet {
+        patch(
+            [Patch.keyword(.pinned): isPinned ? .set : .remove], ids: ids, accountID: accountID)
+    }
+
     /// Archives: leaves the Inbox, and joins Archive in the same patch.
     ///
     /// Both halves are required. RFC 8621 says an Email must belong to at
