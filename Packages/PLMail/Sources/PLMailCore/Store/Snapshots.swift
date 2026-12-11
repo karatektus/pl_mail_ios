@@ -122,6 +122,13 @@ public struct MessageSnapshot: Hashable, Sendable, Identifiable {
     public var isDraft: Bool
     /// Carries `$pinned` (#654). Defaulted so existing call sites stand.
     public var isPinned: Bool = false
+    /// The server's `cryptoType` (pl_mail#28).
+    public var cryptoType: String?
+    /// Where opening an encrypted message stands; nil for ordinary mail.
+    public var encryption: MessageEncryption?
+
+    /// End-to-end encrypted with OpenPGP: the body is opened on the device.
+    public var isEncrypted: Bool { cryptoType == "pgp_encrypted" }
 
     /// Always the server's sanitised HTML. Render on a permanently light
     /// background regardless of theme.

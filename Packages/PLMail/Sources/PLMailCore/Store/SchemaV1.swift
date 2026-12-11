@@ -189,6 +189,9 @@ public final class StoredThread {
     /// Pinned when any email of the conversation carries `$pinned` (#654).
     public var isPinned: Bool = false
     public var hasAttachment: Bool = false
+    /// The newest message's `cryptoType` (pl_mail#28): its subject is then
+    /// the server's placeholder, and the row says so.
+    public var cryptoType: String?
     /// Whether the newest message is an unsent draft. Drives where a tap goes:
     /// a draft opens the composer, not the reader, which is also what the web
     /// UI does.
@@ -266,6 +269,9 @@ public final class StoredEmail {
 
     public var preview: String = ""
     public var size: Int = 0
+    /// The server's `cryptoType`: set for end-to-end encrypted mail, whose
+    /// body is never stored here.
+    public var cryptoType: String?
 
     public var isSeen: Bool = false
     public var isFlagged: Bool = false

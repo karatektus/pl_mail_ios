@@ -31,7 +31,10 @@ public struct ThreadRef: Hashable, Identifiable, Sendable {
     init(row: ListRow) {
         threadID = row.threadID
         accountKey = row.accountKey
-        subject = row.subject.flatMap { $0.isEmpty ? nil : $0 } ?? "(no subject)"
+        subject =
+            row.isEncrypted && (row.subject == "..." || row.subject?.isEmpty != false)
+            ? String(localized: .ui("Encrypted message"))
+            : row.subject.flatMap { $0.isEmpty ? nil : $0 } ?? "(no subject)"
         emailID = row.email?.emailID
     }
 }

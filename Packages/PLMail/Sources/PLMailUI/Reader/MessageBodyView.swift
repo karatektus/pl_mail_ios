@@ -53,6 +53,10 @@ struct MessageBodyView: View {
     /// view is sized to its content and scrolls not at all — so putting a match
     /// on screen is something only the reader above can do.
     var onCurrentMatchPositioned: (CGFloat) -> Void = { _ in }
+    /// False for HTML the server never saw, such as a message decrypted on
+    /// the device: no script runs and nothing loads but what the policy
+    /// allows, since no sanitiser stripped it first.
+    var isSanitised = true
 
     @State private var height: CGFloat = 1
 
@@ -68,7 +72,8 @@ struct MessageBodyView: View {
             onRemoteContentBlocked: onRemoteContentBlocked,
             findMatches: findMatches,
             currentFindOccurrence: currentFindOccurrence,
-            onCurrentMatchPositioned: onCurrentMatchPositioned
+            onCurrentMatchPositioned: onCurrentMatchPositioned,
+            isSanitised: isSanitised
         )
         .frame(height: height)
     }
@@ -86,6 +91,7 @@ private struct WebBody: UIViewRepresentable {
     let findMatches: [ThreadFindMatch]
     let currentFindOccurrence: Int?
     let onCurrentMatchPositioned: (CGFloat) -> Void
+    let isSanitised: Bool
 
     func makeCoordinator() -> Coordinator {
         Coordinator(
@@ -126,7 +132,9 @@ private struct WebBody: UIViewRepresentable {
     }
 
     func updateUIView(_ webView: WKWebView, context: Context) {
-        let document = Self.document(html: html, inlineParts: inlineParts, style: renderStyle)
+        let document = Self.document(
+            html: html, inlineParts: inlineParts, style: renderStyle,
+            policy: isSanitised ? nil : Self.policy(remote: loadRemoteContent))
 
         // Set before the early return: the handler must be able to serve
         // inline images even when the document itself has not changed.
@@ -161,6 +169,13 @@ private struct WebBody: UIViewRepresentable {
         // away with the document it was painted on.
         context.coordinator.pendingFind = (findMatches, currentFindOccurrence)
 
+        // Unsanitised HTML cannot report a blocked image through navigation,
+        // which images do not take, so the notice is raised from the markup.
+        if isSanitised == false, loadRemoteContent == false, Self.hasRemoteContent(html) {
+            let blocked = onRemoteContentBlocked
+            DispatchQueue.main.async { blocked() }
+        }
+
         // No base URL, so a relative reference in the message cannot
         // resolve to anything at all.
         webView.loadHTMLString(document, baseURL: nil)
@@ -169,8 +184,29 @@ private struct WebBody: UIViewRepresentable {
     // MARK: - Document
 
     /// Wraps the server's already-sanitised HTML.
+    /// The Content-Security-Policy for unsanitised HTML: no script at all,
+    /// styles inline, images from the message itself and, when the user
+    /// allowed it, from the web.
+    private static func policy(remote: Bool) -> String {
+        let web = remote ? " https: http:" : ""
+        return
+            "default-src 'none'; script-src 'none'; img-src \(InlineImageHandler.scheme): data:\(web); "
+            + "style-src 'unsafe-inline'\(web); font-src data:\(web); form-action 'none'"
+    }
+
+    private static func hasRemoteContent(_ html: String) -> Bool {
+        html.range(
+            of: #"(src|background)\s*=\s*["']?\s*https?:"#,
+            options: [.regularExpression, .caseInsensitive])
+            != nil
+            || html.range(
+                of: #"url\(\s*["']?https?:"#, options: [.regularExpression, .caseInsensitive])
+                != nil
+    }
+
     private static func document(
-        html: String, inlineParts: [AttachmentSnapshot], style: MessageRenderStyle
+        html: String, inlineParts: [AttachmentSnapshot], style: MessageRenderStyle,
+        policy: String? = nil
     ) -> String {
         // Viewport-sized declarations make the self-sizing view grow without
         // end; see ViewportUnits.
@@ -192,6 +228,7 @@ private struct WebBody: UIViewRepresentable {
             <html>
             <head>
             <meta charset="utf-8">
+            \(policy.map { "<meta http-equiv=\"Content-Security-Policy\" content=\"\($0)\">" } ?? "")
             <meta name="viewport" content="width=device-width, initial-scale=1">
             <meta name="color-scheme" content="\(style.declaredScheme)">
             <style>

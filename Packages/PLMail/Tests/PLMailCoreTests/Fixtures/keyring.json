@@ -1,0 +1,75 @@
+{
+ "id": "singleton",
+ "enabled": true,
+ "kdf": {
+  "salt": "IL3VnikLXtwdiczYxJItKg==",
+  "iterations": 1000
+ },
+ "root": "password",
+ "rootKdf": {
+  "salt": "IL3VnikLXtwdiczYxJItKg==",
+  "iterations": 1000
+ },
+ "addresses": [
+  "mailbox@e2e.test"
+ ],
+ "userKeys": [
+  {
+   "id": 1,
+   "wrapped": "v1.L+HZMswQx1T78SDI.PQIdYW33AXJsbScUMfv1Qev2eAtjxbjhVPOpToNy5A2GyzQ9R2e+4SWZp8vGfnth",
+   "status": "active",
+   "createdAt": "2026-12-11T21:58:16+00:00",
+   "lockedAt": null
+  }
+ ],
+ "addressKeys": [
+  {
+   "id": 1,
+   "userKeyId": 1,
+   "fingerprint": "3535c62bf16b301d79c190cfb3bfd540a5ab6579",
+   "publicKey": "-----BEGIN PGP PUBLIC KEY BLOCK-----\n\nxjMEaxxx+BYJKwYBBAHaRw8BAQdARmhcpHZRnfhKC2kxUvDLsbCfAHOfh68q\n+5lmLFehEYnNEjxtYWlsYm94QGUyZS50ZXN0PsLAEwQTFgoAhQWCaxxx+AML\nCQcJELO/1UClq2V5RRQAAAAAABwAIHNhbHRAbm90YXRpb25zLm9wZW5wZ3Bq\ncy5vcmePLfKyCMPKwQb1PMj09wrTucV+Cgr2c908mVCGm31I1QUVCggODAQW\nAAIBAhkBApsDAh4BFiEENTXGK/FrMB15wZDPs7/VQKWrZXkAACB5AP9Ql78C\n6bwun9rb3CBhIQbZvUxJCB0gXVPz0zWZXbSWGAD/YAHbk750SSxpDOKk13Cp\nslEKmpWTvQtO3YeltkrfzgDOOARrHHH4EgorBgEEAZdVAQUBAQdAcBl9XY/2\nSzB2BeiOO9+Kt4M+4RVTpZYilDEgVAeVqx0DAQgHwr4EGBYKAHAFgmsccfgJ\nELO/1UClq2V5RRQAAAAAABwAIHNhbHRAbm90YXRpb25zLm9wZW5wZ3Bqcy5v\ncmf/ewJOtgNu37ZgLT6MuEi+uTrSxCnzJZ9/0KkclGu2oQKbDBYhBDU1xivx\nazAdecGQz7O/1UClq2V5AACR3QEArAkxP4PX2UZ6Q47xUgWDnWaIfb292pXd\nmf842HzxLe8BAOlKqx8NXIkkuMQx8gAIL1kCn9/wuQoR7lAP07vC7MkJ\n=Te72\n-----END PGP PUBLIC KEY BLOCK-----\n",
+   "privateKey": "-----BEGIN PGP PRIVATE KEY BLOCK-----\n\nxYYEaxxx+BYJKwYBBAHaRw8BAQdARmhcpHZRnfhKC2kxUvDLsbCfAHOfh68q\n+5lmLFehEYn+CQMIA4hH5WF9+9rg9BJM6iBHHqbpe+PmF8aPCTvQIpL7i0HY\njx4FLn/A4C/DUKEKWKd26YglIQQli8h4yLdwCTX/TDo3RpTGQwETpcKL8At0\n180SPG1haWxib3hAZTJlLnRlc3Q+wsATBBMWCgCFBYJrHHH4AwsJBwkQs7/V\nQKWrZXlFFAAAAAAAHAAgc2FsdEBub3RhdGlvbnMub3BlbnBncGpzLm9yZ48t\n8rIIw8rBBvU8yPT3CtO5xX4KCvZz3TyZUIabfUjVBRUKCA4MBBYAAgECGQEC\nmwMCHgEWIQQ1NcYr8WswHXnBkM+zv9VApatleQAAIHkA/1CXvwLpvC6f2tvc\nIGEhBtm9TEkIHSBdU/PTNZldtJYYAP9gAduTvnRJLGkM4qTXcKmyUQqalZO9\nC07dh6W2St/OAMeLBGsccfgSCisGAQQBl1UBBQEBB0BwGX1dj/ZLMHYF6I47\n34q3gz7hFVOlliKUMSBUB5WrHQMBCAf+CQMI1hdSEnjJq5Tgooj1ZtwrdD91\nUABim5kLmvSuHSrljsOxEjDoxIzHnhlX/xMSU8VkaUT+oiisRg26FgV/lJZ4\nMH824t38tkuLRLBirIbcSsK+BBgWCgBwBYJrHHH4CRCzv9VApatleUUUAAAA\nAAAcACBzYWx0QG5vdGF0aW9ucy5vcGVucGdwanMub3Jn/3sCTrYDbt+2YC0+\njLhIvrk60sQp8yWff9CpHJRrtqECmwwWIQQ1NcYr8WswHXnBkM+zv9VApatl\neQAAkd0BAKwJMT+D19lGekOO8VIFg51miH29vdqV3Zn/ONh88S3vAQDpSqsf\nDVyJJLjEMfIACC9ZAp/f8LkKEe5QD9O7wuzJCQ==\n=i220\n-----END PGP PRIVATE KEY BLOCK-----\n",
+   "token": "v1.pFbdWNZ5QtWxhHJJ.dy4RJ1z/d4lqBCJ0T5YsGH1en6r/1amvI06g/oEOE39UNJakLwg+LfSf+X1eIkMtWbwnKh8P8q2vzjSo",
+   "origin": "generated",
+   "status": "active",
+   "expiresAt": null,
+   "revocationCertificate": "-----BEGIN PGP PUBLIC KEY BLOCK-----\nComment: This is a revocation certificate\n\nwr4EIBYKAHAFgmsccfgJELO/1UClq2V5RRQAAAAAABwAIHNhbHRAbm90YXRp\nb25zLm9wZW5wZ3Bqcy5vcmdwsVTG/EavBHCY3IaGZQ0LZOcblHaoMPRxpSpB\nAAq94AKdABYhBDU1xivxazAdecGQz7O/1UClq2V5AAApxAD/TT8+bscCGI98\nogzZS5avwo9mHXrrvY0M5ePYTSveO1wA/2Re06wED6iABOW8MKn+Kw/wIHs0\nQZGhv2gumf9JWyUB\n=nrUb\n-----END PGP PUBLIC KEY BLOCK-----\n",
+   "createdAt": "2026-12-11T21:58:16+00:00",
+   "addresses": [
+    {
+     "email": "mailbox@e2e.test",
+     "primary": true
+    }
+   ],
+   "publications": []
+  }
+ ],
+ "publishTo": [
+  "keys.openpgp.org"
+ ],
+ "smimeCertificates": [],
+ "receivingKeys": [
+  {
+   "id": 1,
+   "userKeyId": 1,
+   "fingerprint": "d67b961430c83c0f0f9b68a93cf4c68fb107bfd8",
+   "publicKey": "-----BEGIN PGP PUBLIC KEY BLOCK-----\n\nxjMEaxxx+BYJKwYBBAHaRw8BAQdACxXdIJCW/UOU6v0rCWhkwSYixExoxq3j\nYsJ0D7jWSufNBnBsTWFpbMLAEwQTFgoAhQWCaxxx+AMLCQcJEDz0xo+xB7/Y\nRRQAAAAAABwAIHNhbHRAbm90YXRpb25zLm9wZW5wZ3Bqcy5vcmdCDdTmwE88\n79AH6+CRhht0Q6ef2ofc/5BfEI+HFNiJ+wUVCggODAQWAAIBAhkBApsDAh4B\nFiEE1nuWFDDIPA8Pm2ipPPTGj7EHv9gAAOi0AQDKjRdPxu79urpiTowtpzV4\nnk4b99EKtUD0eKd5f8iK9wEAmrfMkRloqWSNQkCqsRAO7GAC9w/vmVzdgwH9\nObDwKgDOOARrHHH4EgorBgEEAZdVAQUBAQdAz1KkowODQtmLmVZTT2+nTQsg\noct1+9cok5mfFswQkngDAQgHwr4EGBYKAHAFgmsccfgJEDz0xo+xB7/YRRQA\nAAAAABwAIHNhbHRAbm90YXRpb25zLm9wZW5wZ3Bqcy5vcmetC125XYW59fdF\nukbJzgirtGrY/00o+dUS4tkxF5A42QKbDBYhBNZ7lhQwyDwPD5toqTz0xo+x\nB7/YAABRWwD/bxTG19SXoZy/wIVRrIL+0JfiBzn+CmJbIeFK1sO1lHwA/isl\ny+M4wUEPJWZRx6SzSDuq8zqa9ERRVdo/7aDS7AAI\n=npAa\n-----END PGP PUBLIC KEY BLOCK-----\n",
+   "privateKey": "-----BEGIN PGP PRIVATE KEY BLOCK-----\n\nxYYEaxxx+BYJKwYBBAHaRw8BAQdACxXdIJCW/UOU6v0rCWhkwSYixExoxq3j\nYsJ0D7jWSuf+CQMIAAf0P4hVJozgJmbXXI3vz2wxNJTDa7p+lBJJOJr6vbXU\nncVEMaeSKgMx0b0OmbbaWY5I2av+XPwE5M/sNdKWWEVm/nZnvqDy+lHT5pzg\nzM0GcGxNYWlswsATBBMWCgCFBYJrHHH4AwsJBwkQPPTGj7EHv9hFFAAAAAAA\nHAAgc2FsdEBub3RhdGlvbnMub3BlbnBncGpzLm9yZ0IN1ObATzzv0Afr4JGG\nG3RDp5/ah9z/kF8Qj4cU2In7BRUKCA4MBBYAAgECGQECmwMCHgEWIQTWe5YU\nMMg8Dw+baKk89MaPsQe/2AAA6LQBAMqNF0/G7v26umJOjC2nNXieThv30Qq1\nQPR4p3l/yIr3AQCat8yRGWipZI1CQKqxEA7sYAL3D++ZXN2DAf05sPAqAMeL\nBGsccfgSCisGAQQBl1UBBQEBB0DPUqSjA4NC2YuZVlNPb6dNCyChy3X71yiT\nmZ8WzBCSeAMBCAf+CQMIakfeqUygwbHgz4wt9E60jb+5dEcVNteBSDuGBvEZ\njzzCDYitUYRW2QxkL1yEKZsqhAhSdpa87hNmJb0U6Ov6I2nSjzBg4nFH1Zec\n7yEZkMK+BBgWCgBwBYJrHHH4CRA89MaPsQe/2EUUAAAAAAAcACBzYWx0QG5v\ndGF0aW9ucy5vcGVucGdwanMub3JnrQtduV2FufX3RbpGyc4Iq7Rq2P9NKPnV\nEuLZMReQONkCmwwWIQTWe5YUMMg8Dw+baKk89MaPsQe/2AAAUVsA/28UxtfU\nl6Gcv8CFUayC/tCX4gc5/gpiWyHhStbDtZR8AP4rJcvjOMFBDyVmUceks0g7\nqvM6mvREUVXaP+2g0uwACA==\n=2NiK\n-----END PGP PRIVATE KEY BLOCK-----\n",
+   "token": "v1.0yIEWezLwwv++pfH.s9D7AqUJIre82n94XLRA09SEu4sdJDSq16Min1Of1AEwwuO0jW1yc70pXwwXgwgbnPHmhuGp75C0P6Oy"
+  }
+ ],
+ "mailboxKeys": [],
+ "mailboxKeyRequests": [],
+ "wkd": [
+  {
+   "email": "e2e@plmail.test",
+   "state": "no_key",
+   "published": false,
+   "fingerprint": null,
+   "urls": {
+    "advanced": "https://openpgpkey.plmail.test/.well-known/openpgpkey/plmail.test/hu/etrt415wzwyzj5i5da4sk6ozindq56ac?l=e2e",
+    "direct": "https://plmail.test/.well-known/openpgpkey/hu/etrt415wzwyzj5i5da4sk6ozindq56ac?l=e2e"
+   }
+  }
+ ]
+}

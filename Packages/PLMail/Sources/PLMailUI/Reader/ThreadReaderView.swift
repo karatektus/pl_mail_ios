@@ -69,6 +69,7 @@ public struct ThreadReaderView: View {
     @State private var receipts = ReadReceipts()
     @State private var composing: ComposeModel.Kind?
     @State private var isPickingLabels = false
+    @State private var isUnlocking = false
     @State private var isPickingSnoozeDate = false
     @State private var find = ThreadFindModel()
     @State private var isFinding = false
@@ -135,7 +136,8 @@ public struct ThreadReaderView: View {
                 accountKey: accountKey,
                 accountID: accountID,
                 client: client,
-                store: store
+                store: store,
+                encryption: sync.encryption
             )
         )
     }
@@ -271,6 +273,11 @@ public struct ThreadReaderView: View {
                 dismiss()
             }
         }
+        .sheet(isPresented: $isUnlocking) {
+            UnlockKeysView(encryption: sync.encryption) {
+                Task { await loader.reopen() }
+            }
+        }
         .sheet(isPresented: $isPickingLabels) {
             LabelPickerView(target: target, sync: sync, actions: actions, store: store)
         }
@@ -348,6 +355,7 @@ public struct ThreadReaderView: View {
             onPreview: { previewedAttachment = $0 },
             onCompose: { composing = $0 },
             onShowSource: { sourceMessage = message },
+            onUnlock: { isUnlocking = true },
             find: isFinding ? find : nil,
             onCurrentMatchPositioned: { fraction in
                 settle(on: message, at: fraction, with: scroller)
@@ -374,6 +382,12 @@ public struct ThreadReaderView: View {
         }
     }
 
+    /// The subject an encrypted message protected, once opened; the row's
+    /// otherwise. The server only ever sees the placeholder.
+    private var shownSubject: String {
+        loader.openedSubject ?? subject
+    }
+
     /// The subject, at the size a subject deserves.
     ///
     /// The navigation bar has it too, but truncated to a column's width and at
@@ -386,7 +400,7 @@ public struct ThreadReaderView: View {
         if loader.messages.isEmpty == false {
             HStack(alignment: .top, spacing: 8) {
                 VStack(alignment: .leading, spacing: 10) {
-                    Text(subject)
+                    Text(shownSubject)
                         .font(.title2.weight(.semibold))
                         .foregroundStyle(palette.ink.color)
                         .fixedSize(horizontal: false, vertical: true)

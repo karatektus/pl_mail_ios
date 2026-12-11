@@ -143,8 +143,11 @@ extension Session {
         public var unifiedInboxes: JSONValue?
         /// What an administrator allows the user (pl_mail#598).
         public var policies: Policies?
+        /// End-to-end encryption's constants; absent on a server without it.
+        public var keys: KeysCapability?
 
         private enum CodingKeys: String, CodingKey {
+            case keys = "urn:plmail:params:jmap:keys"
             case policies = "urn:plmail:params:jmap:policies"
             case unifiedInboxes = "urn:plmail:params:jmap:unifiedinboxes"
             case pins = "urn:plmail:params:jmap:pins"

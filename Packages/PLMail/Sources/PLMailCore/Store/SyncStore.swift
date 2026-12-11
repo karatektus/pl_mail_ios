@@ -306,6 +306,9 @@ public actor SyncStore {
         if let messageID = email.messageID?.first { stored.messageID = messageID }
         if let references = email.references { stored.references = references }
         if let preview = email.preview { stored.preview = preview }
+        if email.cryptoType != nil || stored.cryptoType != nil {
+            stored.cryptoType = email.cryptoType
+        }
         if let size = email.size { stored.size = size }
         if let hasAttachment = email.hasAttachment { stored.hasAttachment = hasAttachment }
 
@@ -399,6 +402,7 @@ public actor SyncStore {
         thread.subject = email.subject
         thread.snippet = email.preview
         thread.hasAttachment = email.hasAttachment
+        thread.cryptoType = email.cryptoType
         thread.isFlagged = email.isFlagged
         thread.isUnread = email.isSeen == false
 
@@ -604,6 +608,7 @@ public actor SyncStore {
                 .map(snapshot(of:))
         )
         snapshot.isPinned = email.isPinned
+        snapshot.cryptoType = email.cryptoType
         return snapshot
     }
 

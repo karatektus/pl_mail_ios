@@ -673,3 +673,42 @@
 
 /* The header row inside the list card when the lists show single emails (pl_mail#615): how many emails the feed holds. */
 "%lld emails" = "%lld emails";
+
+/* End-to-end encryption, reader and settings (pl_mail#28) */
+"Unlock" = "Unlock";
+"Decrypting…" = "Decrypting…";
+"End-to-end encrypted · Signature verified" = "End-to-end encrypted · Signature verified";
+"End-to-end encrypted · Signed with an unknown key" = "End-to-end encrypted · Signed with an unknown key";
+"End-to-end encrypted · Signature doesn't match" = "End-to-end encrypted · Signature doesn't match";
+"End-to-end encrypted" = "End-to-end encrypted";
+"Encrypted to a key you don't have" = "Encrypted to a key you don't have";
+"This message couldn't be decrypted" = "This message couldn't be decrypted";
+"plMail has no key for this sender yet, so it can't tell who signed it." = "plMail has no key for this sender yet, so it can't tell who signed it.";
+"The message may have been changed after it was signed." = "The message may have been changed after it was signed.";
+"Unlock your keys on this device to read it." = "Unlock your keys on this device to read it.";
+"Set up end-to-end encryption in plMail on the web to read it." = "Set up end-to-end encryption in plMail on the web to read it.";
+"None of your keys opens this message." = "None of your keys opens this message.";
+"It may have been changed on the way." = "It may have been changed on the way.";
+"That doesn't open your keys. Try again." = "That doesn't open your keys. Try again.";
+"Unlock your keys" = "Unlock your keys";
+"Encryption passphrase" = "Encryption passphrase";
+"plMail password" = "plMail password";
+"The passphrase you chose when you set up encryption. Your keys stay on this device; the passphrase is not kept." = "The passphrase you chose when you set up encryption. Your keys stay on this device; the passphrase is not kept.";
+"The password you sign in to plMail with on the web. Your keys stay on this device; the password is not kept." = "The password you sign in to plMail with on the web. Your keys stay on this device; the password is not kept.";
+"Unlock keys…" = "Unlock keys…";
+"Remove keys from this device" = "Remove keys from this device";
+"Retired: opens older mail" = "Retired: opens older mail";
+"Keys" = "Keys";
+"End-to-end encryption" = "End-to-end encryption";
+"Remove keys from this device?" = "Remove keys from this device?";
+"Remove keys" = "Remove keys";
+"Encrypted mail can't be read here until you unlock again. Your keys stay safe on the server." = "Encrypted mail can't be read here until you unlock again. Your keys stay safe on the server.";
+"Not offered by this server" = "Not offered by this server";
+"Not set up" = "Not set up";
+"Locked" = "Locked";
+"Unlocked" = "Unlocked";
+"Sign in to plMail on the web once: it makes your keys. Then unlock them here." = "Sign in to plMail on the web once: it makes your keys. Then unlock them here.";
+"Your keys are on the server, sealed with your password. Unlock them once to read and send encrypted mail on this device." = "Your keys are on the server, sealed with your password. Unlock them once to read and send encrypted mail on this device.";
+"Encrypted mail opens on this device. The keys are kept in its Keychain and never leave it." = "Encrypted mail opens on this device. The keys are kept in its Keychain and never leave it.";
+"Mail only you and the people you write to can read." = "Mail only you and the people you write to can read.";
+"Encrypted message" = "Encrypted message";

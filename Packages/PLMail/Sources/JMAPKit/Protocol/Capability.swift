@@ -75,12 +75,14 @@ public enum Capability: String, Codable, CaseIterable, Sendable {
     case integrations = "urn:plmail:params:jmap:integrations"
     case ai = "urn:plmail:params:jmap:ai"
     case sharedMailbox = "urn:plmail:params:jmap:shared-mailbox"
+    /// End-to-end encryption: the keyring, contacts' keys (pl_mail#28).
+    case keys = "urn:plmail:params:jmap:keys"
 
     /// The capabilities a request may declare. Advertised ≠ usable.
     public static let supportedInUsing: Set<Capability> = [
         .core, .mail, .submission, .calendars, .appearance, .tasks, .ietfContacts, .contacts,
         .templates, .inboxTabs, .unifiedInboxes, .notifications, .integrations, .ai,
-        .sharedMailbox,
+        .sharedMailbox, .keys,
     ]
 
     public var isSupportedInUsing: Bool {

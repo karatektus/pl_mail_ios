@@ -56,7 +56,11 @@ let package = Package(
         ),
         .testTarget(
             name: "PLMailCoreTests",
-            dependencies: ["PLMailCore", "JMAPTestSupport"]
+            dependencies: ["PLMailCore", "JMAPTestSupport"],
+            // Read by path (see `Fixture`): a resource bundle of its own would
+            // shadow PLMailCore's `Bundle.module`, which the localization
+            // tests read the catalogues through.
+            exclude: ["Fixtures"]
         ),
         .testTarget(name: "PLMailUITests", dependencies: ["PLMailUI"]),
         .testTarget(

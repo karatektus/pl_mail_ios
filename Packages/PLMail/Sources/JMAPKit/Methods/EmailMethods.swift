@@ -141,14 +141,14 @@ extension EmailGet {
     /// into memory.
     public static let listRowProperties = [
         "id", "threadId", "mailboxIds", "keywords", "receivedAt", "sentAt",
-        "subject", "from", "to", "preview", "hasAttachment", "size",
+        "subject", "from", "to", "preview", "hasAttachment", "size", "cryptoType",
     ]
 
     /// Everything needed to render one message in a thread.
     public static let readerProperties = [
         "id", "blobId", "threadId", "mailboxIds", "keywords", "receivedAt", "sentAt",
         "subject", "from", "to", "cc", "bcc", "messageId", "inReplyTo", "references",
-        "hasAttachment", "size", "textBody", "htmlBody", "attachments", "bodyValues",
+        "hasAttachment", "size", "textBody", "htmlBody", "attachments", "bodyValues", "cryptoType",
     ]
 }
 

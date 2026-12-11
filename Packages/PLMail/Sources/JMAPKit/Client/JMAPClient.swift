@@ -146,6 +146,34 @@ public actor JMAPClient {
         }
     }
 
+    /// A blob, into memory: for what must not sit in a file, such as an
+    /// encrypted message on its way to being opened. Attachments go through
+    /// `BlobCache`, which keeps them on disk for Quick Look.
+    public func download(blobID: BlobID, accountID: AccountID, type: String) async throws -> Data {
+        let session = try await session()
+        guard
+            let url = session.downloadURL.expanded([
+                "accountId": accountID.rawValue, "blobId": blobID.rawValue, "type": type,
+                "name": "message",
+            ])
+        else {
+            throw JMAPError.malformedResponse("The session's downloadUrl is not a usable template.")
+        }
+
+        var request = URLRequest(url: url)
+        request.setValue(credential.authorizationHeader, forHTTPHeaderField: "Authorization")
+
+        let prepared = request
+        let (body, response) = try await withPermit {
+            try await self.transport.send(prepared)
+        }
+
+        guard (200..<300).contains(response.statusCode) else {
+            throw JMAPError.unexpectedStatus(code: response.statusCode)
+        }
+        return body
+    }
+
     /// Runs `body` holding one concurrency permit.
     ///
     /// Before the first Session arrives there is no advertised limit to

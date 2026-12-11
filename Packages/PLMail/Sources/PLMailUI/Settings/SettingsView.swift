@@ -99,6 +99,12 @@ public struct SettingsView: View {
                         } label: {
                             Label(.ui("Sending addresses"), systemImage: "at")
                         }
+
+                        NavigationLink {
+                            EncryptionSettingsView(encryption: sync.encryption)
+                        } label: {
+                            Label(.ui("End-to-end encryption"), systemImage: "lock")
+                        }
                     } header: {
                         Text(.ui("Mail"))
                     }

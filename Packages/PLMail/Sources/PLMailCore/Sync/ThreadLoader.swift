@@ -29,6 +29,7 @@ public final class ThreadLoader {
     private let accountID: AccountID
     private let client: JMAPClient
     private let store: SyncStore
+    private let encryption: EncryptionService?
     private let logger = Logger(subsystem: "de.plmail", category: "reader")
 
     public init(
@@ -36,13 +37,15 @@ public final class ThreadLoader {
         accountKey: String,
         accountID: AccountID,
         client: JMAPClient,
-        store: SyncStore
+        store: SyncStore,
+        encryption: EncryptionService? = nil
     ) {
         self.threadID = threadID
         self.accountKey = accountKey
         self.accountID = accountID
         self.client = client
         self.store = store
+        self.encryption = encryption
     }
 
     /// Shows what is cached, then fetches the rest.
@@ -56,6 +59,7 @@ public final class ThreadLoader {
             try await fetch()
             await readCache()
             errorMessage = nil
+            await openEncrypted()
         } catch {
             // Cached messages stay on screen: a thread you have already read
             // should still be readable on a train.
@@ -74,7 +78,8 @@ public final class ThreadLoader {
         // can be replaced with the answer.
         try? await store.refreshParticipants(threadID: threadID, accountKey: accountKey)
 
-        messages = (try? await store.messages(threadID: threadID, accountKey: accountKey)) ?? []
+        messages = ((try? await store.messages(threadID: threadID, accountKey: accountKey)) ?? [])
+            .map(overlaid)
         snoozedUntil = try? await store.snoozedUntil(
             threadID: threadID, accountKey: accountKey)
         ownAddresses = ((try? await store.identities(accountKey: accountKey)) ?? [])
@@ -94,6 +99,60 @@ public final class ThreadLoader {
                 ($0.role == nil ? 1 : 0, $0.name.lowercased())
                     < ($1.role == nil ? 1 : 0, $1.name.lowercased())
             }
+    }
+
+    // MARK: - End-to-end encryption
+
+    /// An encrypted message with what the device opened of it laid over the
+    /// stored copy, which has no body. Nothing of it is written back.
+    private func overlaid(_ message: MessageSnapshot) -> MessageSnapshot {
+        guard message.isEncrypted else { return message }
+        guard let encryption else {
+            var locked = message
+            locked.encryption = .notSetUp
+            return locked
+        }
+        let (state, mail) = encryption.state(of: message)
+        var result = message
+        result.encryption = state
+        if let mail {
+            result.subject = mail.subject ?? message.subject
+            result.htmlBody = mail.html
+            result.textBody = mail.text
+            result.hasBody = true
+            result.inlineParts = []
+            result.attachments = []
+        }
+        return result
+    }
+
+    /// Opens every encrypted message of the conversation not opened yet.
+    private func openEncrypted() async {
+        guard let encryption, messages.contains(where: { $0.isEncrypted }) else { return }
+        if encryption.state == .unknown { await encryption.refresh() }
+        let waiting = messages.filter { $0.isEncrypted && $0.encryption == .opening }
+        guard waiting.isEmpty == false else {
+            messages = messages.map(overlaid)
+            return
+        }
+        for message in waiting {
+            await encryption.open(message, accountID: accountID)
+            messages = messages.map(overlaid)
+        }
+    }
+
+    /// After the keys were unlocked: tries the messages again.
+    public func reopen() async {
+        messages = messages.map(overlaid)
+        await openEncrypted()
+    }
+
+    /// The subject an encrypted conversation's newest opened message gives,
+    /// for the reader's title: the stored one is a placeholder.
+    public var openedSubject: String? {
+        messages.last {
+            $0.encryption.map { if case .opened = $0 { true } else { false } } ?? false
+        }?.subject
     }
 
     /// One round trip: the thread's message ids, then those messages with

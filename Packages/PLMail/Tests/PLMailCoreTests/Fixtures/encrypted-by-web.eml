@@ -1,0 +1,48 @@
+From: E2E Mailbox <mailbox@e2e.test>
+To: mailbox@e2e.test
+Subject: ...
+Date: Fri, 11 Dec 2026 22:04:44 GMT
+Message-ID: <b0960e0b-95ee-4bcb-845d-1ff62f575118@plmail.test>
+MIME-Version: 1.0
+Content-Type: multipart/encrypted; protocol="application/pgp-encrypted"; boundary="----=_plmail_2bce989eabdc4f68a3edbaeead746b10"
+
+This is an OpenPGP/MIME encrypted message (RFC 4880 and 3156)
+------=_plmail_2bce989eabdc4f68a3edbaeead746b10
+Content-Type: application/pgp-encrypted
+Content-Description: PGP/MIME version identification
+
+Version: 1
+
+------=_plmail_2bce989eabdc4f68a3edbaeead746b10
+Content-Type: application/octet-stream; name="encrypted.asc"
+Content-Description: OpenPGP encrypted message
+Content-Disposition: inline; filename="encrypted.asc"
+
+-----BEGIN PGP MESSAGE-----
+
+wV4DSCGb5bu2PVcSAQdA3nHb05PB2dNPGlIFECBdQkq92ORk/4bLqYeDEu5R
+sBswRPJ4qSKwFVdauuFbiHsIQW4nZVD9Uq+ZPUGbaIQq0EeV0I3GCfoXNHFv
+artbuhp00sKkAcP6DkKSit4Q8Wpdd6rmmDKWn+SfS1BrbHfOTN+F0tCAoHB0
++PXpIoxH0oaNvzRaLBzEQH1BhEv05GEMSF10+qtICjeCnb70G/AP/9LTX86r
+FSBRSISK+8forUOHIb5IEP2MPgRfdzuFAHWnJIcrJ7nq7x1wk6Y5RnqexSoZ
+BRekdItUMiJtNE5+ielTuG/4AfbEtO47EUKBn4JUEbQnH8NLJfv9nO/qQe/o
+7ZhuYRdAKBXiiEi0i5g60etFERX4Q2pFiQ4jUfIQUkDqaZLDeipbK8zpMqLR
+xm8Qt5LIpi6QtZ0ildka6hN7Y67NWv/+wQqRw4wEA0OQjA+otXeNCJ4XVCQP
+9U/SIJbgWxkJ3/8nRR5HX114FAC9G21Jr8oah3ojqJqwXtb+T2+6NfCn5R2N
+1B78KPEupZMS0PG+dOIaF4fOPWkcPfU3LZBns5yF/++r0fkhIadDOpM/GG0a
+vx7GWam5WO/H+0D2f7Ax4widWn7Ls6H3v3kfdHW5Bnm+rwtZCotKs24tpKG9
+JntiDYHtVOiST6JQ/rmLofNurfbjcvQJ94T+TjCw69KrLMt8jFVvMAzhriiJ
+h1hKeNb53eLOPNp5cZbnGhoKVD9aUptTBx/IXoYg/QKBwIMytkBldoD3bmEL
+Yci2TxgndIoTCrQwgq/BMfW46lf8KPYQSTWLN4fKP/KqSDjdhwOrh6d7LuXf
+Q8R5RAwfNwp3V7b4wWSEbTMPuXVSl6/+4SgtCNGQBqsGna/3g9imrmorBfTb
+tpbpzJ02Zg1MMD6I7wumXVAoWL6HxosjyjYMdz3LYiuERfFga5e1ydcKPSFz
+1ll97c1stQ0rAbppYZiwCLZ8IUk8ohrrWUcvEXBIJGnPI2pX2+YSICS9CcVA
+E+h3usaoMtv/EM1KZn0ELiLMBip893YtZE8irAQb/s/B6O5N2VQ002EUqCzr
+dg8caNOowbxMKh7iqHgjge5lPTTgFx2kS626iMv5zKmwx2p0KXwgr2lKaJ+/
+H7XV+Nm4f50eSkMl0rTefoC9Flxvb7I75VNTzzLMmUkFlf828H3Hfgh8vB8C
+gMmdvQNOQbgTved1elgECQAiLp/y4vQU4ZiWIDYlgomzExJ3rnnXkNY295hn
+T9A9bcf9peoW66j3ObK7n3pvU5F+LA==
+=9bor
+-----END PGP MESSAGE-----
+
+------=_plmail_2bce989eabdc4f68a3edbaeead746b10--

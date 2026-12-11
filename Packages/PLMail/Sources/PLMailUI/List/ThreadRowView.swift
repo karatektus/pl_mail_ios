@@ -467,6 +467,13 @@ public struct ThreadRowView: View {
                     .foregroundStyle(palette.inkFaint.color)
             }
 
+            if thread.isEncrypted {
+                Image(systemName: "lock.fill")
+                    .font(.caption2)
+                    .foregroundStyle(palette.inkFaint.color)
+                    .accessibilityLabel(Text(.ui("End-to-end encrypted")))
+            }
+
             if thread.isPinned {
                 Image(systemName: "pin.fill")
                     .font(.caption2)
@@ -666,6 +673,11 @@ public struct ThreadRowView: View {
     /// The web UI falls back to a translated "(no subject)" rather than
     /// showing an empty row; a blank line reads as a rendering bug.
     private var subject: String {
+        // The server sees "..." where the sender protected the subject; what
+        // it really says opens only in the reader.
+        if thread.isEncrypted, thread.subject == "..." || thread.subject?.isEmpty != false {
+            return String(localized: .ui("Encrypted message"))
+        }
         guard let subject = thread.subject, subject.isEmpty == false else {
             return "(no subject)"
         }

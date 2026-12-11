@@ -127,6 +127,7 @@ final class AppModel {
         // is delete someone's mailbox.
         if UserDefaults.standard.bool(forKey: "plmail.resetForUITests") {
             try? credentials.delete()
+            KeychainVault().forgetAll()
 
             let container = container
             let semaphore = DispatchSemaphore(value: 0)
@@ -212,6 +213,10 @@ final class AppModel {
         }
 
         try? credentials.delete()
+
+        // The opened encryption keys belonged to that credential too: the
+        // next person to sign in must unlock their own.
+        KeychainVault().forgetAll()
 
         // System search belonged to that credential too. An item left behind
         // is the previous account's subject and sender sitting in Spotlight

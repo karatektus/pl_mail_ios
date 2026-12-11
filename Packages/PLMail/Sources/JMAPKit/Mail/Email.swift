@@ -47,6 +47,11 @@ public struct Email: Hashable, Sendable, Codable {
     /// Plain text, whitespace-collapsed, capped at 256 characters.
     public var preview: String?
 
+    /// `pgp_encrypted`, `pgp_signed`, `smime_encrypted`… for end-to-end
+    /// encrypted or signed mail (pl_mail#28); nil for ordinary mail. The body
+    /// of an encrypted one is empty: the device opens the raw message.
+    public var cryptoType: String?
+
     public var textBody: [BodyPart]?
     public var htmlBody: [BodyPart]?
     public var attachments: [BodyPart]?
@@ -67,7 +72,7 @@ public struct Email: Hashable, Sendable, Codable {
         case messageID = "messageId"
         case inReplyTo, references, subject
         case from, sender, to, cc, bcc, replyTo
-        case hasAttachment, preview, textBody, htmlBody, attachments, bodyValues
+        case hasAttachment, preview, cryptoType, textBody, htmlBody, attachments, bodyValues
     }
 }
 

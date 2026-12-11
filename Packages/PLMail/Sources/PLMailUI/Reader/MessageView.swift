@@ -38,6 +38,8 @@ struct MessageView: View {
     /// a sender is trusted, which would otherwise dismiss the source view
     /// mid-read.
     let onShowSource: () -> Void
+    /// Asks for the keys when an encrypted message cannot be opened yet.
+    var onUnlock: () -> Void = {}
 
     /// The open find, or nil when the bar is closed.
     var find: ThreadFindModel?
@@ -70,11 +72,17 @@ struct MessageView: View {
                     MessageDetailsView(message: message)
                 }
 
+                if let encryption = message.encryption {
+                    EncryptionNotice(state: encryption, onUnlock: onUnlock)
+                }
+
                 if wasRemoteContentBlocked && isRemoteContentAllowed == false {
                     remoteContentNotice
                 }
 
-                body(for: message)
+                if message.isEncrypted == false || message.hasDecryptedBody {
+                    body(for: message)
+                }
 
                 // Hidden while a find is live: the body is forced open for the
                 // search, so the toggle would be a control with nothing to
@@ -348,7 +356,8 @@ struct MessageView: View {
                 onRemoteContentBlocked: onRemoteContentBlocked,
                 findMatches: find?.bodyMatches(in: message.id) ?? [],
                 currentFindOccurrence: find?.currentOccurrence(in: message.id, field: .body),
-                onCurrentMatchPositioned: onCurrentMatchPositioned
+                onCurrentMatchPositioned: onCurrentMatchPositioned,
+                isSanitised: message.isEncrypted == false
             )
             // **The one thing in the reader that is not paper.** A message body
             // renders on white — deliberately, and in every appearance, because
@@ -488,6 +497,99 @@ struct MessageView: View {
         )
         .padding(.horizontal, 16)
         .padding(.top, 12)
+    }
+}
+
+extension MessageSnapshot {
+    /// An encrypted message's body is shown only once the device opened it.
+    fileprivate var hasDecryptedBody: Bool {
+        if case .opened = encryption { return true }
+        return false
+    }
+}
+
+/// What end-to-end encryption says about one message: opened and by whom
+/// signed, or why it is not open.
+struct EncryptionNotice: View {
+    let state: MessageEncryption
+    let onUnlock: () -> Void
+
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Image(systemName: symbol)
+                .foregroundStyle(tint)
+                .accessibilityHidden(true)
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.footnote.weight(.medium))
+                if let detail {
+                    Text(detail)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+
+            Spacer(minLength: 4)
+
+            if state == .opening {
+                ProgressView().controlSize(.small)
+            } else if state == .locked {
+                Button(.ui("Unlock"), action: onUnlock)
+                    .font(.footnote.weight(.medium))
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("encryption-notice")
+    }
+
+    private var symbol: String {
+        switch state {
+        case .opened(.invalid), .failed: "exclamationmark.lock"
+        case .opened: "lock.fill"
+        default: "lock"
+        }
+    }
+
+    private var tint: Color {
+        switch state {
+        case .opened(.verified): .green
+        case .opened(.invalid), .failed: .orange
+        default: .secondary
+        }
+    }
+
+    private var title: LocalizedStringResource {
+        switch state {
+        case .opening: .ui("Decrypting…")
+        case .opened(.verified): .ui("End-to-end encrypted · Signature verified")
+        case .opened(.unknownKey): .ui("End-to-end encrypted · Signed with an unknown key")
+        case .opened(.invalid): .ui("End-to-end encrypted · Signature doesn't match")
+        case .opened(.none): .ui("End-to-end encrypted")
+        case .locked: .ui("End-to-end encrypted")
+        case .notSetUp: .ui("End-to-end encrypted")
+        case .noKey: .ui("Encrypted to a key you don't have")
+        case .failed: .ui("This message couldn't be decrypted")
+        }
+    }
+
+    private var detail: LocalizedStringResource? {
+        switch state {
+        case .opened(.unknownKey):
+            .ui("plMail has no key for this sender yet, so it can't tell who signed it.")
+        case .opened(.invalid):
+            .ui("The message may have been changed after it was signed.")
+        case .locked: .ui("Unlock your keys on this device to read it.")
+        case .notSetUp: .ui("Set up end-to-end encryption in plMail on the web to read it.")
+        case .noKey: .ui("None of your keys opens this message.")
+        case .failed: .ui("It may have been changed on the way.")
+        default: nil
+        }
     }
 }
 

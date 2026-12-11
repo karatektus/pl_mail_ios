@@ -667,3 +667,42 @@
 
 /* The header row inside the list card when the lists show single emails (pl_mail#615): how many emails the feed holds. */
 "%lld emails" = "%lld E-Mails";
+
+/* End-to-end encryption, reader and settings (pl_mail#28) */
+"Unlock" = "Entsperren";
+"Decrypting…" = "Wird entschlüsselt …";
+"End-to-end encrypted · Signature verified" = "Ende-zu-Ende-verschlüsselt · Signatur bestätigt";
+"End-to-end encrypted · Signed with an unknown key" = "Ende-zu-Ende-verschlüsselt · Mit unbekanntem Schlüssel signiert";
+"End-to-end encrypted · Signature doesn't match" = "Ende-zu-Ende-verschlüsselt · Signatur stimmt nicht";
+"End-to-end encrypted" = "Ende-zu-Ende-verschlüsselt";
+"Encrypted to a key you don't have" = "Mit einem Schlüssel verschlüsselt, den du nicht hast";
+"This message couldn't be decrypted" = "Diese Nachricht ließ sich nicht entschlüsseln";
+"plMail has no key for this sender yet, so it can't tell who signed it." = "plMail hat noch keinen Schlüssel dieses Absenders und kann nicht sagen, wer signiert hat.";
+"The message may have been changed after it was signed." = "Die Nachricht wurde nach dem Signieren vielleicht verändert.";
+"Unlock your keys on this device to read it." = "Entsperre deine Schlüssel auf diesem Gerät, um sie zu lesen.";
+"Set up end-to-end encryption in plMail on the web to read it." = "Richte die Ende-zu-Ende-Verschlüsselung in plMail im Web ein, um sie zu lesen.";
+"None of your keys opens this message." = "Keiner deiner Schlüssel öffnet diese Nachricht.";
+"It may have been changed on the way." = "Sie wurde unterwegs vielleicht verändert.";
+"That doesn't open your keys. Try again." = "Damit lassen sich deine Schlüssel nicht öffnen. Versuch es noch einmal.";
+"Unlock your keys" = "Schlüssel entsperren";
+"Encryption passphrase" = "Verschlüsselungs-Passphrase";
+"plMail password" = "plMail-Passwort";
+"The passphrase you chose when you set up encryption. Your keys stay on this device; the passphrase is not kept." = "Die Passphrase, die du beim Einrichten der Verschlüsselung gewählt hast. Deine Schlüssel bleiben auf diesem Gerät; die Passphrase wird nicht gespeichert.";
+"The password you sign in to plMail with on the web. Your keys stay on this device; the password is not kept." = "Das Passwort, mit dem du dich im Web bei plMail anmeldest. Deine Schlüssel bleiben auf diesem Gerät; das Passwort wird nicht gespeichert.";
+"Unlock keys…" = "Schlüssel entsperren …";
+"Remove keys from this device" = "Schlüssel von diesem Gerät entfernen";
+"Retired: opens older mail" = "Ausgemustert: öffnet ältere Mails";
+"Keys" = "Schlüssel";
+"End-to-end encryption" = "Ende-zu-Ende-Verschlüsselung";
+"Remove keys from this device?" = "Schlüssel von diesem Gerät entfernen?";
+"Remove keys" = "Schlüssel entfernen";
+"Encrypted mail can't be read here until you unlock again. Your keys stay safe on the server." = "Verschlüsselte Mails lassen sich hier erst wieder lesen, wenn du erneut entsperrst. Deine Schlüssel bleiben sicher auf dem Server.";
+"Not offered by this server" = "Von diesem Server nicht angeboten";
+"Not set up" = "Nicht eingerichtet";
+"Locked" = "Gesperrt";
+"Unlocked" = "Entsperrt";
+"Sign in to plMail on the web once: it makes your keys. Then unlock them here." = "Melde dich einmal im Web bei plMail an: Dort entstehen deine Schlüssel. Dann entsperrst du sie hier.";
+"Your keys are on the server, sealed with your password. Unlock them once to read and send encrypted mail on this device." = "Deine Schlüssel liegen auf dem Server, versiegelt mit deinem Passwort. Entsperre sie einmal, um auf diesem Gerät verschlüsselte Mails zu lesen und zu senden.";
+"Encrypted mail opens on this device. The keys are kept in its Keychain and never leave it." = "Verschlüsselte Mails öffnen sich auf diesem Gerät. Die Schlüssel liegen in seinem Schlüsselbund und verlassen es nie.";
+"Mail only you and the people you write to can read." = "Mails, die nur du und die Menschen lesen können, denen du schreibst.";
+"Encrypted message" = "Verschlüsselte Nachricht";
