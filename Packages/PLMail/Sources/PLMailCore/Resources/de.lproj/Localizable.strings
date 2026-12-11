@@ -215,3 +215,6 @@
 "You have no key for this From address, so nothing can be encrypted from it." = "Für diese Absenderadresse hast du keinen Schlüssel, also lässt sich von ihr nichts verschlüsseln.";
 "A recipient's key changed while you were writing. Nothing was sent; it will try again." = "Der Schlüssel eines Empfängers hat sich beim Schreiben geändert. Es wurde nichts gesendet; es wird erneut versucht.";
 "The message couldn't be encrypted. Nothing was sent." = "Die Nachricht ließ sich nicht verschlüsseln. Es wurde nichts gesendet.";
+
+/* Templates */
+"Templates could not be loaded." = "Die Vorlagen konnten nicht geladen werden.";

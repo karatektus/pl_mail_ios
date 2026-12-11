@@ -26,6 +26,9 @@ public struct ComposeView: View {
     private enum Field: Hashable { case to, cc, bcc, subject, body }
 
     @State private var bodySelection = AttributedTextSelection()
+    @State private var isPickingTemplate = false
+    @State private var isConfirmingOpenFields = false
+    @State private var pendingSend: (() -> Void)?
     @State private var showsMoreRecipients = false
     @State private var isPickingFiles = false
     @State private var pickedPhotos: [PhotosPickerItem] = []
@@ -126,6 +129,13 @@ public struct ComposeView: View {
                         }
 
                         Button(.ui("File"), systemImage: "folder") { isPickingFiles = true }
+
+                        if model.offersTemplates {
+                            Divider()
+                            Button(.ui("Template"), systemImage: "doc.text") {
+                                isPickingTemplate = true
+                            }
+                        }
                     } label: {
                         Label(.ui("Attach"), systemImage: "paperclip")
                     }
@@ -173,6 +183,23 @@ public struct ComposeView: View {
                 guard items.isEmpty == false else { return }
 
                 Task { await attach(items) }
+            }
+            .sheet(isPresented: $isPickingTemplate) {
+                TemplatePickerView(model: model) { insertion in
+                    model.insert(insertion, at: &bodySelection)
+                }
+            }
+            .alert(
+                Text(.ui("Send with fields not filled in?")),
+                isPresented: $isConfirmingOpenFields
+            ) {
+                Button(.ui("Send anyway")) {
+                    pendingSend?()
+                    pendingSend = nil
+                }
+                Button(.ui("Cancel"), role: .cancel) { pendingSend = nil }
+            } message: {
+                Text(.ui("These still read as placeholders: \(openFieldNames)."))
             }
             .sheet(isPresented: $isShowingEncryption) {
                 EncryptionRecipientsView(model: model)
@@ -358,7 +385,9 @@ public struct ComposeView: View {
     /// somebody to send to.
     private var sendControl: some View {
         HStack(spacing: 2) {
-            Button(action: model.send) {
+            Button {
+                confirmingOpenFields(model.send)
+            } label: {
                 Text(.ui("Send"))
                     .font(.subheadline.weight(.semibold))
                     // Not assumed white: the accent is the user's, and a pale
@@ -380,7 +409,7 @@ public struct ComposeView: View {
 
             Menu {
                 SendLaterMenu(
-                    onPick: { model.scheduleSend(at: $0) },
+                    onPick: { date in confirmingOpenFields { model.scheduleSend(at: date) } },
                     onPickExact: { isPickingSendTime = true }
                 )
             } label: {
@@ -399,6 +428,21 @@ public struct ComposeView: View {
 
     private var palette: ThemePalette {
         theme.palette(for: colorScheme)
+    }
+
+    private var openFieldNames: String {
+        model.unfilledTemplateFields.joined(separator: ", ")
+    }
+
+    /// Sends, unless a template left a placeholder: "Hi First name," is
+    /// not a message anybody meant to send.
+    private func confirmingOpenFields(_ send: @escaping () -> Void) {
+        if model.unfilledTemplateFields.isEmpty {
+            send()
+        } else {
+            pendingSend = send
+            isConfirmingOpenFields = true
+        }
     }
 
     /// Names a link's recipients for a dialog.
@@ -887,6 +931,11 @@ private struct RecipientField: View {
     @Binding var text: String
     let model: ComposeModel
     @Binding var askingFragment: String
+    /// What the text field shows: its own state, so a commit can clear it.
+    /// Bound straight to the fragment of `text`, a typed "a@b.c," was
+    /// committed while the field kept showing it, and the next redraw wrote
+    /// it back as a second recipient.
+    @State private var draft = ""
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -910,7 +959,7 @@ private struct RecipientField: View {
                         }
                     }
 
-                    TextField("", text: typing)
+                    TextField("", text: $draft)
                         .keyboardType(.emailAddress)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
@@ -922,7 +971,10 @@ private struct RecipientField: View {
             .onChange(of: current) { _, fragment in
                 askingFragment = fragment
                 model.lookUpContacts(for: fragment)
+                if fragment != draft { draft = fragment }
             }
+            .onChange(of: draft) { _, typed in type(typed) }
+            .onAppear { draft = current }
 
             if matches.isEmpty == false {
                 ScrollView(.horizontal) {
@@ -959,13 +1011,18 @@ private struct RecipientField: View {
         RecipientTokens.fragment(in: text)
     }
 
-    /// The text field's own binding: the fragment after the last separator,
-    /// written back into the whole string.
-    private var typing: Binding<String> {
-        Binding(
-            get: { current },
-            set: { fragment in text = RecipientTokens.joined(committed, typing: fragment) }
-        )
+    /// The field's text written back into the whole string. A separator
+    /// commits what came before it, and the field starts again empty.
+    private func type(_ typed: String) {
+        guard typed != current else { return }
+
+        let joined = RecipientTokens.joined(committed, typing: typed)
+        if RecipientTokens.endsWithSeparator(typed) {
+            text = joined
+            draft = ""
+        } else {
+            text = joined
+        }
     }
 
     private func remove(at index: Int) {

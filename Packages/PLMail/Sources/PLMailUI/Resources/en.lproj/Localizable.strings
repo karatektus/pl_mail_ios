@@ -733,3 +733,31 @@
 
 /* Files inside an encrypted message */
 "Opens the decrypted file" = "Opens the decrypted file";
+
+/* Templates */
+"Every account" = "Every account";
+"File under" = "File under";
+"From your organisation" = "From your organisation";
+"Insert a variable" = "Insert a variable";
+"Insert one from Attach in the composer. Variables are filled in for each message." = "Insert one from Attach in the composer. Variables are filled in for each message.";
+"New template" = "New template";
+"No templates yet. Write one here and keep it with Save as template." = "No templates yet. Write one here and keep it with Save as template.";
+"Recipient's address" = "Recipient's address";
+"Recipient's first name" = "Recipient's first name";
+"Recipient's name" = "Recipient's name";
+"Save as template" = "Save as template";
+"Send anyway" = "Send anyway";
+"Send with fields not filled in?" = "Send with fields not filled in?";
+"Template" = "Template";
+"Templates could not be loaded." = "Templates could not be loaded.";
+"Templates" = "Templates";
+"That template could not be inserted." = "That template could not be inserted.";
+"The name is for you; it is never sent. The subject fills an empty subject line." = "The name is for you; it is never sent. The subject fills an empty subject line.";
+"Today's date" = "Today's date";
+"Written by an administrator. You can insert them, not change them." = "Written by an administrator. You can insert them, not change them.";
+"Your address" = "Your address";
+"Your name" = "Your name";
+"Yours" = "Yours";
+"For %@" = "For %@";
+"Kept as “%@”." = "Kept as “%@”.";
+"These still read as placeholders: %@." = "These still read as placeholders: %@.";

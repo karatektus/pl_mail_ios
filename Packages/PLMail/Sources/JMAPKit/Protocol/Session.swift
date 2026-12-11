@@ -145,9 +145,13 @@ extension Session {
         public var policies: Policies?
         /// End-to-end encryption's constants; absent on a server without it.
         public var keys: KeysCapability?
+        /// Templates (`urn:plmail:params:jmap:templates`): the variables
+        /// a template may hold. Absent: the server has no templates.
+        public var templates: TemplatesCapability?
 
         private enum CodingKeys: String, CodingKey {
             case keys = "urn:plmail:params:jmap:keys"
+            case templates = "urn:plmail:params:jmap:templates"
             case policies = "urn:plmail:params:jmap:policies"
             case unifiedInboxes = "urn:plmail:params:jmap:unifiedinboxes"
             case pins = "urn:plmail:params:jmap:pins"

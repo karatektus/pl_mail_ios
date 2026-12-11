@@ -315,7 +315,15 @@ public final class ComposeModel {
     /// comes back as a bare `<div>`: the round trip Android's `Signatures.kt`
     /// documents does not happen on this server, and a client that scoped its
     /// swap to the marker would find nothing to scope to.
-    private var appendedSignature: String?
+    var appendedSignature: String?
+    /// The template named the signature: a From change keeps it.
+    var isSignaturePinned = false
+    /// Open recipient markers from inserted templates, waiting for To.
+    var openMarkers: [TemplateInsertion.OpenMarker] = []
+    var accountIDOfComposer: AccountID { accountID }
+    /// Set once the Session is read; nil while the server offers no templates.
+    var templatesCapability: TemplatesCapability?
+    var accountIDValue: String { accountID.rawValue }
 
     /// How long the server holds a send before releasing it, so it can still be
     /// called back.
@@ -622,6 +630,7 @@ public final class ComposeModel {
 
         if let session = try? await client.session() {
             limits = AttachmentLimits(session: session, accountID: accountID)
+            templatesCapability = session.capabilities.templates
         }
 
         // A composer that opened is not a composer that was written in.
@@ -856,7 +865,7 @@ public final class ComposeModel {
     /// Idempotent, so the several places that settle the identity — the first
     /// load, the refresh, a From swap — can all call it without counting.
     private func applySignature(of identity: SendingIdentity?) {
-        guard editingEmailID == nil else { return }
+        guard editingEmailID == nil, isSignaturePinned == false else { return }
 
         let block = Self.signatureBlock(identity?.textSignature)
 
@@ -1164,7 +1173,10 @@ public final class ComposeModel {
     /// Records that something changed and re-arms the debounce.
     private func noteEdited(recipientsChanged: Bool = false) {
         if recipientsChanged, isLoaded { hasEditedRecipients = true }
-        if recipientsChanged { scheduleKeyLookup() }
+        if recipientsChanged {
+            scheduleKeyLookup()
+            fillOpenMarkers()
+        }
 
         guard isLoaded, isSending == false else { return }
 

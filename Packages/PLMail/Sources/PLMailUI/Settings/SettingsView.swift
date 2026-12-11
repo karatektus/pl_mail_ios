@@ -101,6 +101,12 @@ public struct SettingsView: View {
                         }
 
                         NavigationLink {
+                            TemplatesView(sync: sync)
+                        } label: {
+                            Label(.ui("Templates"), systemImage: "doc.text")
+                        }
+
+                        NavigationLink {
                             EncryptionSettingsView(encryption: sync.encryption)
                         } label: {
                             Label(.ui("End-to-end encryption"), systemImage: "lock")

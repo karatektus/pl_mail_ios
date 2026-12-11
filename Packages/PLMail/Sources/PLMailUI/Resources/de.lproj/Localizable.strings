@@ -727,3 +727,31 @@
 
 /* Files inside an encrypted message */
 "Opens the decrypted file" = "Öffnet die entschlüsselte Datei";
+
+/* Templates */
+"Every account" = "Alle Konten";
+"File under" = "Ablegen unter";
+"From your organisation" = "Von deiner Organisation";
+"Insert a variable" = "Variable einfügen";
+"Insert one from Attach in the composer. Variables are filled in for each message." = "Füge eine im Verfassen-Fenster über Anhängen ein. Variablen werden für jede Nachricht ausgefüllt.";
+"New template" = "Neue Vorlage";
+"No templates yet. Write one here and keep it with Save as template." = "Noch keine Vorlagen. Schreib hier eine und behalte sie mit „Als Vorlage speichern“.";
+"Recipient's address" = "Adresse des Empfängers";
+"Recipient's first name" = "Vorname des Empfängers";
+"Recipient's name" = "Name des Empfängers";
+"Save as template" = "Als Vorlage speichern";
+"Send anyway" = "Trotzdem senden";
+"Send with fields not filled in?" = "Mit nicht ausgefüllten Feldern senden?";
+"Template" = "Vorlage";
+"Templates could not be loaded." = "Die Vorlagen konnten nicht geladen werden.";
+"Templates" = "Vorlagen";
+"That template could not be inserted." = "Diese Vorlage konnte nicht eingefügt werden.";
+"The name is for you; it is never sent. The subject fills an empty subject line." = "Der Name ist für dich und wird nie gesendet. Der Betreff füllt eine leere Betreffzeile.";
+"Today's date" = "Heutiges Datum";
+"Written by an administrator. You can insert them, not change them." = "Von einem Administrator geschrieben. Du kannst sie einfügen, aber nicht ändern.";
+"Your address" = "Deine Adresse";
+"Your name" = "Dein Name";
+"Yours" = "Deine";
+"For %@" = "Für %@";
+"Kept as “%@”." = "Gespeichert als „%@“.";
+"These still read as placeholders: %@." = "Das sind noch Platzhalter: %@.";
