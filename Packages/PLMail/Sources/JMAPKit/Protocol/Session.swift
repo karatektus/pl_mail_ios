@@ -85,6 +85,14 @@ public struct Session: Hashable, Sendable, Decodable {
         accounts[accountID]?.accountCapabilities.submission
     }
 
+    /// Every account serving tasks, the one nominated for tasks first: lists
+    /// made in plMail live there, synced ones in their own account.
+    public var taskAccountIDs: [AccountID] {
+        let primary = primaryAccounts[Capability.tasks.rawValue]
+        return accounts.filter { $0.value.accountCapabilities.tasks != nil }.map(\.key)
+            .sorted { ($0 == primary ? 0 : 1, $0.rawValue) < ($1 == primary ? 0 : 1, $1.rawValue) }
+    }
+
     /// Accounts in a stable order, since the wire form is a dictionary.
     ///
     /// **Mail accounts only.** plMail also publishes a user-level account
@@ -401,8 +409,11 @@ public struct SessionAccount: Hashable, Sendable, Decodable {
         /// plMail while JMAP accounts are per connected mailbox, so every other
         /// account answers `accountNotSupportedByMethod`.
         public var calendars: CalendarAccountCapabilities?
+        /// Tasks (draft-ietf-jmap-tasks); only its presence is read.
+        public var tasks: JSONValue?
 
         private enum CodingKeys: String, CodingKey {
+            case tasks = "urn:ietf:params:jmap:tasks"
             case mail = "urn:ietf:params:jmap:mail"
             case submission = "urn:ietf:params:jmap:submission"
             case calendars = "urn:ietf:params:jmap:calendars"

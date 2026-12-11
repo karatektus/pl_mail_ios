@@ -33,6 +33,8 @@ public struct MailView: View {
     /// `availability` emits `false` first so the entry point cannot flicker in
     /// on launch and out again.
     @State private var calendar: CalendarService
+    @State private var tasks: TasksService
+    @State private var isShowingTasks = false
     @State private var selectedFeed: FeedID?
     /// Which slice of the inbox is showing, or nil for the whole of it.
     ///
@@ -155,6 +157,7 @@ public struct MailView: View {
         _calendar = State(
             wrappedValue: CalendarService.make(
                 client: sync.jmapClient, store: store, serverID: connection.host))
+        _tasks = State(wrappedValue: TasksService(client: sync.jmapClient))
         // Re-reads structure once the server agrees: the sidebar and both
         // pickers read the sync service's mailbox list, and nothing local
         // recomputes it after a label is created or destroyed.
@@ -456,6 +459,8 @@ public struct MailView: View {
                 sync: sync, outbox: outbox, labelActions: labels, actions: actions,
                 calendar: calendar,
                 openCalendar: { isShowingCalendar = true },
+                tasks: tasks,
+                openTasks: { isShowingTasks = true },
                 compose: compose,
                 selection: $selectedFeed)
         }
@@ -610,6 +615,15 @@ public struct MailView: View {
                         set: { isShowingCalendar = $0 })
                 ) {
                     CalendarView(service: calendar)
+                }
+                // Tasks push the same way on a phone; on a separated layout
+                // they take a sheet below.
+                .navigationDestination(
+                    isPresented: Binding(
+                        get: { isShowingTasks && layout.isSeparated == false },
+                        set: { isShowingTasks = $0 })
+                ) {
+                    TasksView(service: tasks)
                 }
                 .toolbar {
                     // The calendar is reached from its sidebar row, not from
@@ -1023,8 +1037,9 @@ public struct MailView: View {
                 // above phone width it is in the list toolbar, and below ~400pt —
                 // a Slide Over panel — a 56pt circle with a 20pt inset is a
                 // quarter of the window sitting on top of the mail.
+                // Not over Tasks either, whose add field sits where it would.
                 if isSelectionActive == false, isReadingOnPhone == false,
-                    layout.usesFloatingCompose
+                    isShowingTasks == false, layout.usesFloatingCompose
                 {
                     composeButton
                 }
@@ -1125,6 +1140,22 @@ public struct MailView: View {
             // push — `state` is the literal string "fixed" — and this audience runs
             // the server on a Raspberry Pi with one PHP worker pool.
             .task(id: sync.accounts.count) { await calendar.probeAvailability() }
+            .task(id: sync.accounts.count) { await tasks.probeAvailability() }
+            .sheet(
+                isPresented: Binding(
+                    get: { isShowingTasks && layout.isSeparated },
+                    set: { isShowingTasks = $0 })
+            ) {
+                NavigationStack {
+                    TasksView(service: tasks)
+                        .toolbar {
+                            ToolbarItem(placement: .confirmationAction) {
+                                Button(.ui("Done")) { isShowingTasks = false }
+                            }
+                        }
+                }
+                .themedSheet(theme, reduceMotion: reduceMotion)
+            }
             // Shortcuts and Siri. The router holds the request because an intent
             // is built by the system and cannot be handed a reference to any of
             // this; here is where it gets picked up.

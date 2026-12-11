@@ -618,3 +618,25 @@
 "Rename for this account…" = "Rename for this account…";
 "Rename for this account" = "Rename for this account";
 "Only this account's label changes. A name another label already has joins that label." = "Only this account's label changes. A name another label already has joins that label.";
+
+/* Tasks (#10). */
+"Tasks" = "Tasks";
+"My Day" = "My Day";
+"Couldn't save the task" = "Couldn't save the task";
+"Mark as not done" = "Mark as not done";
+"Mark as done" = "Mark as done";
+"Reminder" = "Reminder";
+"Nothing due today." = "Nothing due today.";
+"No tasks in this list." = "No tasks in this list.";
+"Add a task for today" = "Add a task for today";
+"Add a task" = "Add a task";
+"Overdue" = "Overdue";
+"Due date" = "Due date";
+"Due" = "Due";
+"Add a step" = "Add a step";
+"Steps" = "Steps";
+"Delete task" = "Delete task";
+"Task" = "Task";
+
+/* Tasks: the section of finished tasks (#10). */
+"Completed" = "Completed";

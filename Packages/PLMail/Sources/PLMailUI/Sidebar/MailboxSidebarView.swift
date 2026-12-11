@@ -38,6 +38,8 @@ public struct MailboxSidebarView: View {
     /// the same `isShowingCalendar` the toolbar button and ⌘0 drive — so the
     /// three cannot disagree about what is on screen.
     let openCalendar: (() -> Void)?
+    let tasks: TasksService?
+    let openTasks: (() -> Void)?
     /// Starts a new message, when the shell wants the compose entry point to
     /// live here — the resident-sidebar layouts, where the mock pins a
     /// full-width Compose button above the mailboxes. Nil on layouts whose
@@ -71,9 +73,13 @@ public struct MailboxSidebarView: View {
         actions: MailActions? = nil,
         calendar: CalendarService? = nil,
         openCalendar: (() -> Void)? = nil,
+        tasks: TasksService? = nil,
+        openTasks: (() -> Void)? = nil,
         compose: (() -> Void)? = nil,
         selection: Binding<FeedID?>
     ) {
+        self.tasks = tasks
+        self.openTasks = openTasks
         self.sync = sync
         self.outbox = outbox
         self.labelActions = labelActions
@@ -240,6 +246,7 @@ public struct MailboxSidebarView: View {
             }
 
             calendarRow
+            tasksRow
 
             // Only when there is something in it. A permanent Outbox row is
             // a permanent suggestion that mail might be stuck, and on a
@@ -398,6 +405,27 @@ public struct MailboxSidebarView: View {
                 .ui(
                     "Only this account's label changes. A name another label already has joins that label."
                 ))
+        }
+    }
+
+    /// Tasks (#10), if this server serves them: absent, not disabled, like
+    /// the calendar row.
+    @ViewBuilder
+    private var tasksRow: some View {
+        if let openTasks, tasks?.isAvailable == true {
+            Section {
+                Button(action: openTasks) {
+                    Label {
+                        Text(.ui("Tasks"))
+                            .foregroundStyle(.primary)
+                    } icon: {
+                        Image(systemName: "checklist")
+                            .foregroundStyle(.themeAccent)
+                    }
+                }
+                .listRowSeparator(.hidden)
+                .listRowBackground(Color.clear)
+            }
         }
     }
 

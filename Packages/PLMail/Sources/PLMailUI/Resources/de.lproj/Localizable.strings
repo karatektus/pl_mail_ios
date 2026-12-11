@@ -612,3 +612,25 @@
 "Rename for this account…" = "Für dieses Konto umbenennen …";
 "Rename for this account" = "Für dieses Konto umbenennen";
 "Only this account's label changes. A name another label already has joins that label." = "Nur das Label dieses Kontos ändert sich. Ein Name, den schon ein anderes Label trägt, führt beide zusammen.";
+
+/* Tasks (#10). */
+"Tasks" = "Aufgaben";
+"My Day" = "Mein Tag";
+"Couldn't save the task" = "Die Aufgabe konnte nicht gespeichert werden";
+"Mark as not done" = "Als nicht erledigt markieren";
+"Mark as done" = "Als erledigt markieren";
+"Reminder" = "Erinnerung";
+"Nothing due today." = "Heute ist nichts fällig.";
+"No tasks in this list." = "Keine Aufgaben in dieser Liste.";
+"Add a task for today" = "Aufgabe für heute hinzufügen";
+"Add a task" = "Aufgabe hinzufügen";
+"Overdue" = "Überfällig";
+"Due date" = "Fälligkeitsdatum";
+"Due" = "Fällig";
+"Add a step" = "Schritt hinzufügen";
+"Steps" = "Schritte";
+"Delete task" = "Aufgabe löschen";
+"Task" = "Aufgabe";
+
+/* Tasks: the section of finished tasks (#10). */
+"Completed" = "Erledigt";
