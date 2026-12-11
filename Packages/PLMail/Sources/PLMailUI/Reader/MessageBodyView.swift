@@ -172,7 +172,9 @@ private struct WebBody: UIViewRepresentable {
     private static func document(
         html: String, inlineParts: [AttachmentSnapshot], style: MessageRenderStyle
     ) -> String {
-        var body = html
+        // Viewport-sized declarations make the self-sizing view grow without
+        // end; see ViewportUnits.
+        var body = ViewportUnits.drop(html)
 
         // Rewrite cid: references onto the custom scheme, so they are
         // served from the local cache rather than fetched.
