@@ -309,7 +309,8 @@ public struct ThreadRowView: View {
         let circle = SenderAvatar(
             name: thread.participantsSummary,
             address: thread.participantsAddress,
-            isSelected: isSelected
+            isSelected: isSelected,
+            picture: thread.senderPicture
         )
 
         if let onToggleSelection {

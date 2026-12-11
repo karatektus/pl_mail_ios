@@ -1,6 +1,13 @@
 #if os(iOS)
 
+import PLMailCore
 import SwiftUI
+import UIKit
+
+extension EnvironmentValues {
+    /// Where sender pictures come from; nil draws initials only.
+    @Entry public var senderPictures: SenderPictures?
+}
 
 /// The correspondent, as a circle.
 ///
@@ -20,6 +27,12 @@ struct SenderAvatar: View {
     /// and it means multi-select costs no extra column and no mode switch that
     /// reflows the list.
     var isSelected = false
+
+    /// The server's picture for this sender, as a path; nil for initials.
+    var picture: String? = nil
+
+    @Environment(\.senderPictures) private var senderPictures
+    @State private var image: UIImage?
 
     /// The checkmark's own curve, already reconciled with Reduce Motion.
     ///
@@ -45,6 +58,12 @@ struct SenderAvatar: View {
                     Image(systemName: "checkmark")
                         .font(.system(size: diameter * 0.42, weight: .bold))
                         .foregroundStyle(.white)
+                } else if let image {
+                    Image(uiImage: image)
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: diameter, height: diameter)
+                        .clipShape(.circle)
                 } else {
                     Text(initials)
                         .font(.system(size: diameter * 0.4, weight: .semibold, design: .rounded))
@@ -54,6 +73,15 @@ struct SenderAvatar: View {
             }
             .animation(fastAnimation, value: isSelected)
             .accessibilityHidden(true)
+            // A BIMI logo is SVG, which UIImage cannot draw: initials stay.
+            .task(id: picture) {
+                guard let picture, let senderPictures else {
+                    image = nil
+                    return
+                }
+                let data = await senderPictures.data(for: picture)
+                image = data.flatMap(UIImage.init(data:))
+            }
     }
 
     /// The address when there is one: a display name changes between messages

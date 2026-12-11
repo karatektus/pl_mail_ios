@@ -221,6 +221,8 @@ public final class MailSyncService {
     public let store: SyncStore
     /// End-to-end encryption's keys on this device (pl_mail#28).
     public let encryption: EncryptionService
+    /// Sender pictures, fetched with this account's credentials.
+    public let senderPictures: SenderPictures
     private let delta: DeltaSync
     private let breaker: CircuitBreaker
     private let events: EventSourceClient
@@ -252,6 +254,7 @@ public final class MailSyncService {
         self.client = client
         self.store = store
         encryption = EncryptionService(client: client, server: connection.host)
+        senderPictures = SenderPictures(client: client)
         let queue = ActionQueue.shared(serverID: connection.host)
         self.queue = queue
         drain = ActionDrain(queue: queue)

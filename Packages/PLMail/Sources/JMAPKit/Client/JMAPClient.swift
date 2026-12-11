@@ -174,6 +174,22 @@ public actor JMAPClient {
         return body
     }
 
+    /// A path on the server (such as a sender picture), fetched with the
+    /// same credentials as every request.
+    public func data(atPath path: String) async throws -> Data {
+        guard let url = URL(string: path, relativeTo: discoveryURL)?.absoluteURL else {
+            throw JMAPError.malformedResponse("Not a usable path: \(path)")
+        }
+        var request = URLRequest(url: url)
+        request.setValue(credential.authorizationHeader, forHTTPHeaderField: "Authorization")
+        let prepared = request
+        let (body, response) = try await withPermit { try await self.transport.send(prepared) }
+        guard (200..<300).contains(response.statusCode) else {
+            throw JMAPError.unexpectedStatus(code: response.statusCode)
+        }
+        return body
+    }
+
     /// Runs `body` holding one concurrency permit.
     ///
     /// Before the first Session arrives there is no advertised limit to

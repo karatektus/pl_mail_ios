@@ -129,7 +129,8 @@ struct MessageView: View {
                 SenderAvatar(
                     name: message.fromName ?? message.displayName,
                     address: message.fromAddress,
-                    diameter: isExpanded ? 38 : 30
+                    diameter: isExpanded ? 38 : 30,
+                    picture: message.senderPicture
                 )
 
                 VStack(alignment: .leading, spacing: 2) {

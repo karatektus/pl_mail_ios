@@ -51,6 +51,9 @@ public struct Email: Hashable, Sendable, Codable {
     /// encrypted or signed mail (pl_mail#28); nil for ordinary mail. The body
     /// of an encrypted one is empty: the device opens the raw message.
     public var cryptoType: String?
+    /// The picture the web shows beside the sender, as a path on the server
+    /// (plMail extension, asked for by name); nil for initials.
+    public var senderPicture: String?
 
     public var textBody: [BodyPart]?
     public var htmlBody: [BodyPart]?
@@ -72,7 +75,8 @@ public struct Email: Hashable, Sendable, Codable {
         case messageID = "messageId"
         case inReplyTo, references, subject
         case from, sender, to, cc, bcc, replyTo
-        case hasAttachment, preview, cryptoType, textBody, htmlBody, attachments, bodyValues
+        case hasAttachment, preview, cryptoType, senderPicture, textBody, htmlBody, attachments,
+            bodyValues
     }
 }
 

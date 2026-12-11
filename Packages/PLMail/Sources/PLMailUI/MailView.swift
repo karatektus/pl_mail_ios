@@ -1118,6 +1118,7 @@ public struct MailView: View {
             // `SearchResultsView` builds — which this package cannot reach with an
             // initialiser argument.
             .environment(\.mailLayout, layout)
+            .environment(\.senderPictures, sync.senderPictures)
             .shortcuts {
                 // Every one of these has a visible equivalent: the sidebar rows,
                 // the sidebar toggle in the split view's own chrome, the search

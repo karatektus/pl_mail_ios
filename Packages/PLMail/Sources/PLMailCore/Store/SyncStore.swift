@@ -309,6 +309,9 @@ public actor SyncStore {
         if email.cryptoType != nil || stored.cryptoType != nil {
             stored.cryptoType = email.cryptoType
         }
+        if email.senderPicture != nil || stored.senderPicture != nil {
+            stored.senderPicture = email.senderPicture
+        }
         if let size = email.size { stored.size = size }
         if let hasAttachment = email.hasAttachment { stored.hasAttachment = hasAttachment }
 
@@ -403,6 +406,7 @@ public actor SyncStore {
         thread.snippet = email.preview
         thread.hasAttachment = email.hasAttachment
         thread.cryptoType = email.cryptoType
+        thread.senderPicture = email.senderPicture
         thread.isFlagged = email.isFlagged
         thread.isUnread = email.isSeen == false
 
@@ -609,6 +613,7 @@ public actor SyncStore {
         )
         snapshot.isPinned = email.isPinned
         snapshot.cryptoType = email.cryptoType
+        snapshot.senderPicture = email.senderPicture
         return snapshot
     }
 

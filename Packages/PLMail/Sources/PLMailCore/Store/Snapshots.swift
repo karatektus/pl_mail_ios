@@ -124,6 +124,8 @@ public struct MessageSnapshot: Hashable, Sendable, Identifiable {
     public var isPinned: Bool = false
     /// The server's `cryptoType` (pl_mail#28).
     public var cryptoType: String?
+    /// The sender's picture, as a path on the server.
+    public var senderPicture: String?
     /// Where opening an encrypted message stands; nil for ordinary mail.
     public var encryption: MessageEncryption?
     /// The files inside an opened encrypted message, in memory only.

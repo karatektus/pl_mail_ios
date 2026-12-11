@@ -30,6 +30,8 @@ public struct ListRow {
     public var isEncrypted: Bool {
         (email.map(\.cryptoType) ?? thread.cryptoType) == "pgp_encrypted"
     }
+    /// The sender's picture path, when the server has one.
+    public var senderPicture: String? { email.map(\.senderPicture) ?? thread.senderPicture }
     public var participantsSummary: String {
         guard let email else { return thread.participantsSummary }
         return email.fromName ?? email.fromAddress ?? ""
