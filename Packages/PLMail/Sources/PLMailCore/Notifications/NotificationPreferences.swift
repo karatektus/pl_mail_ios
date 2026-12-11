@@ -29,14 +29,27 @@ public struct NotificationPolicy: Hashable, Sendable {
     /// it is also in a label the user turned on.
     public var disabledScopes: Set<String>
 
+    /// The server's switches that are on (pl_mail#369), when it keeps them:
+    /// then they decide, the same as on the web, and the per-label choices
+    /// above are not used.
+    public var serverScopes: Set<String>?
+
     public init(
         mutedAccounts: Set<String> = [],
         enabledScopes: Set<String> = [],
-        disabledScopes: Set<String> = []
+        disabledScopes: Set<String> = [],
+        serverScopes: Set<String>? = nil
     ) {
         self.mutedAccounts = mutedAccounts
         self.enabledScopes = enabledScopes
         self.disabledScopes = disabledScopes
+        self.serverScopes = serverScopes
+    }
+
+    /// The server's rule: a message is announced when one of its keys is on.
+    public func allows(accountKey: String, serverKeys: [String]) -> Bool {
+        guard mutedAccounts.contains(accountKey) == false, let serverScopes else { return false }
+        return serverKeys.contains { serverScopes.contains($0) }
     }
 
     /// What the user has said about one scope, if anything.
@@ -103,6 +116,7 @@ public final class NotificationPreferences {
         static let mutedAccounts = "de.plmail.notify.mutedAccounts"
         static let enabledScopes = "de.plmail.notify.enabledScopes"
         static let disabledScopes = "de.plmail.notify.disabledScopes"
+        static let serverScopes = "de.plmail.notify.serverScopes"
     }
 
     @ObservationIgnored private nonisolated(unsafe) let defaults: UserDefaults
@@ -119,7 +133,8 @@ public final class NotificationPreferences {
         policy = NotificationPolicy(
             mutedAccounts: Set(defaults.stringArray(forKey: Key.mutedAccounts) ?? []),
             enabledScopes: Set(defaults.stringArray(forKey: Key.enabledScopes) ?? []),
-            disabledScopes: Set(defaults.stringArray(forKey: Key.disabledScopes) ?? []))
+            disabledScopes: Set(defaults.stringArray(forKey: Key.disabledScopes) ?? []),
+            serverScopes: defaults.stringArray(forKey: Key.serverScopes).map(Set.init))
     }
 
     /// Whether this account is allowed to speak at all.
@@ -142,6 +157,17 @@ public final class NotificationPreferences {
 
     public func choice(forScope key: String) -> NotificationPolicy.Choice {
         policy.choice(forScope: key)
+    }
+
+    /// The server's switches, kept here so a background pass can decide
+    /// without asking; nil when the server keeps none.
+    public func setServerScopes(_ scopes: Set<String>?) {
+        policy.serverScopes = scopes
+        if let scopes {
+            defaults.set(Array(scopes).sorted(), forKey: Key.serverScopes)
+        } else {
+            defaults.removeObject(forKey: Key.serverScopes)
+        }
     }
 
     /// Records a deliberate answer about one scope.

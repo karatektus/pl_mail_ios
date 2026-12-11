@@ -776,3 +776,7 @@
 "Reading and writing" = "Reading and writing";
 "Search" = "Search";
 "These settings open in plMail on the web; they apply here too." = "These settings open in plMail on the web; they apply here too.";
+
+/* Notification settings kept by the server */
+"Inbox tabs" = "Inbox tabs";
+"Kept by your server, so the web and your other devices notify for the same mail." = "Kept by your server, so the web and your other devices notify for the same mail.";

@@ -61,6 +61,23 @@ public enum NotifyScopes {
     /// two ways is a preference that saves and never loads.
     public static func key(forPath path: String) -> String { "label:\(path)" }
 
+    /// The server's keys for one message (pl_mail#369): its Inbox tab while
+    /// it is in the Inbox, and each label without a role by its label id.
+    /// Sent mail and drafts fall under nothing.
+    public static func serverKeys(
+        forMailboxIDs mailboxIDs: Set<String>, category: String?, in mailboxes: [MailboxSnapshot]
+    ) -> [String] {
+        var keys: [String] = []
+        for mailbox in mailboxes where mailboxIDs.contains(mailbox.mailboxID.rawValue) {
+            if mailbox.role == .inbox {
+                keys.append("category:\(category ?? MessageCategory.primary.rawValue)")
+            } else if mailbox.role == nil, let label = mailbox.labelID {
+                keys.append("label:\(label.rawValue)")
+            }
+        }
+        return keys
+    }
+
     /// The full path of a mailbox, parents first, joined by `/`.
     ///
     /// - Parameters:

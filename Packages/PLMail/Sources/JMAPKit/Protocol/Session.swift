@@ -150,11 +150,14 @@ extension Session {
         public var templates: TemplatesCapability?
         /// Remote images: the user's switch to load every message's images.
         public var remoteImages: RemoteImagesCapability?
+        /// Notification switches kept per user; present when the server has them.
+        public var notifications: NotificationsCapability?
 
         private enum CodingKeys: String, CodingKey {
             case keys = "urn:plmail:params:jmap:keys"
             case templates = "urn:plmail:params:jmap:templates"
             case remoteImages = "urn:plmail:params:jmap:remoteimages"
+            case notifications = "urn:plmail:params:jmap:notifications"
             case policies = "urn:plmail:params:jmap:policies"
             case unifiedInboxes = "urn:plmail:params:jmap:unifiedinboxes"
             case pins = "urn:plmail:params:jmap:pins"

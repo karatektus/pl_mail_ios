@@ -225,6 +225,8 @@ public final class MailSyncService {
     public let senderPictures: SenderPictures
     /// Whose remote images load, kept in step with the web.
     public let trustedSenders: TrustedSenders
+    /// The notification switches the server keeps (pl_mail#369).
+    public let notificationSettings: ServerNotificationSettings
     private let delta: DeltaSync
     private let breaker: CircuitBreaker
     private let events: EventSourceClient
@@ -258,6 +260,7 @@ public final class MailSyncService {
         encryption = EncryptionService(client: client, server: connection.host)
         senderPictures = SenderPictures(client: client)
         trustedSenders = TrustedSenders(client: client)
+        notificationSettings = ServerNotificationSettings(client: client)
         let queue = ActionQueue.shared(serverID: connection.host)
         self.queue = queue
         drain = ActionDrain(queue: queue)
@@ -556,6 +559,9 @@ public final class MailSyncService {
             // screen again and look like the gesture had been undone.
             await drainQueuedActions()
             _ = await delta.pull(accounts: accounts)
+            // Before announcing: the switches are the web's, and may have
+            // changed there since the last pass.
+            await notificationSettings.refresh()
             lastCheckedAt = .now
         } catch {
             logger.error("Background refresh failed: \(error, privacy: .public)")

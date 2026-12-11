@@ -2,6 +2,7 @@
 
 public import PLMailCore
 
+import JMAPKit
 import SwiftUI
 import UIKit
 import UserNotifications
@@ -41,11 +42,16 @@ struct NotificationsView: View {
         Form {
             permissionSection
             accountsSection
-            scopesSection
+            if sync.notificationSettings.scopes != nil {
+                serverScopesSection
+            } else {
+                scopesSection
+            }
         }
         .navigationTitle(Text(.ui("Notifications")))
         .navigationBarTitleDisplayMode(.inline)
         .task { await readAuthorisation() }
+        .task { await sync.notificationSettings.refresh() }
     }
 
     // MARK: - Permission
@@ -113,6 +119,69 @@ struct NotificationsView: View {
         Binding(
             get: { preferences.isMuted(accountKey: account.accountKey) == false },
             set: { preferences.setMuted($0 == false, accountKey: account.accountKey) })
+    }
+
+    // MARK: - The server's switches
+
+    /// The switches the server keeps (pl_mail#369): the same on the web and
+    /// on every device, by Inbox tab and by label.
+    @ViewBuilder
+    private var serverScopesSection: some View {
+        let settings = sync.notificationSettings
+
+        Section {
+            ForEach(MessageCategory.allCases, id: \.self) { category in
+                serverRow(key: "category:\(category.rawValue)", title: category.displayName)
+            }
+        } header: {
+            Text(.ui("Inbox tabs"))
+        } footer: {
+            if let failure = settings.failure {
+                Text(verbatim: failure)
+            } else {
+                Text(
+                    .ui(
+                        "Kept by your server, so the web and your other devices notify for the same mail."
+                    ))
+            }
+        }
+
+        let labels = serverLabels
+        if labels.isEmpty == false {
+            Section {
+                ForEach(labels, id: \.key) { label in
+                    serverRow(key: label.key, title: label.title)
+                }
+            } header: {
+                Text(.ui("Labels"))
+            }
+        }
+    }
+
+    /// One switch per label, whichever accounts it is in: a label id spans
+    /// them, as the web's switch does.
+    private var serverLabels: [(key: String, title: String)] {
+        var seen: Set<String> = []
+        return sync.mailboxes
+            .filter { $0.role == nil && $0.labelID != nil }
+            .compactMap { mailbox -> (key: String, title: String)? in
+                guard let label = mailbox.labelID?.rawValue, seen.insert(label).inserted else {
+                    return nil
+                }
+                return ("label:\(label)", NotifyScopes.path(of: mailbox, in: sync.mailboxes))
+            }
+            .sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
+    }
+
+    private func serverRow(key: String, title: String) -> some View {
+        Toggle(
+            isOn: Binding(
+                get: { sync.notificationSettings.isOn(key) },
+                set: { on in Task { await sync.notificationSettings.set(key, on: on) } })
+        ) {
+            Text(verbatim: title)
+        }
+        .accessibilityIdentifier("notify-\(key)")
     }
 
     // MARK: - Scopes

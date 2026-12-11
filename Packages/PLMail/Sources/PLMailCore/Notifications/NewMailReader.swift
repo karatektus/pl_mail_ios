@@ -76,6 +76,16 @@ public actor NewMailReader {
 
         descriptor.fetchLimit = limit
 
+        // The category names the Inbox tab, which is what the server's
+        // notification switches are about. New mail is unread, so only
+        // unread conversations are looked up.
+        let threads = FetchDescriptor<StoredThread>(
+            predicate: #Predicate { thread in thread.accountKey == accountKey && thread.isUnread })
+        var categories: [String: String] = [:]
+        for thread in (try? modelContext.fetch(threads)) ?? [] {
+            if let category = thread.category { categories[thread.threadID] = category }
+        }
+
         return try modelContext.fetch(descriptor).compactMap { email in
             guard let receivedAt = email.receivedAt, receivedAt > since else { return nil }
 
@@ -94,7 +104,8 @@ public actor NewMailReader {
                 subject: email.subject,
                 preview: email.preview,
                 receivedAt: receivedAt,
-                mailboxIDs: Set(email.mailboxIDs))
+                mailboxIDs: Set(email.mailboxIDs),
+                category: categories[threadID])
         }
     }
 

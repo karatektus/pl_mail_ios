@@ -23,6 +23,8 @@ public struct NewMailMessage: Hashable, Sendable, Identifiable {
     /// The message's mailbox bindings, for ``NotifyScopes``. Carried rather
     /// than resolved in the query so the veto rules stay pure and testable.
     public var mailboxIDs: Set<String>
+    /// The conversation's built-in category, which names its Inbox tab.
+    public var category: String? = nil
 
     /// The dedupe key, and the same shape ``StoreKey/object(accountKey:id:)``
     /// uses. Two accounts on one server hand out overlapping message ids, so
@@ -40,8 +42,10 @@ public struct NewMailMessage: Hashable, Sendable, Identifiable {
         subject: String? = nil,
         preview: String = "",
         receivedAt: Date,
-        mailboxIDs: Set<String> = []
+        mailboxIDs: Set<String> = [],
+        category: String? = nil
     ) {
+        self.category = category
         self.accountKey = accountKey
         self.accountName = accountName
         self.threadID = threadID
@@ -141,6 +145,13 @@ public enum NewMailAnnouncement {
         let byAccount = Dictionary(grouping: mailboxes, by: \.accountKey)
 
         return messages.filter { message in
+            if policy.serverScopes != nil {
+                let keys = NotifyScopes.serverKeys(
+                    forMailboxIDs: message.mailboxIDs, category: message.category,
+                    in: byAccount[message.accountKey] ?? [])
+                return policy.allows(accountKey: message.accountKey, serverKeys: keys)
+            }
+
             let scopes = NotifyScopes.scopes(
                 forMailboxIDs: message.mailboxIDs,
                 in: byAccount[message.accountKey] ?? [])
