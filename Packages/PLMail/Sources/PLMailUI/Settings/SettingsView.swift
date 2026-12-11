@@ -133,7 +133,7 @@ public struct SettingsView: View {
                         }
 
                         NavigationLink {
-                            RemoteImagesView()
+                            RemoteImagesView(trusted: sync.trustedSenders)
                         } label: {
                             Label(.ui("Remote images"), systemImage: "photo")
                         }

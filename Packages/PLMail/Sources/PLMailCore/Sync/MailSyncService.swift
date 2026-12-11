@@ -223,6 +223,8 @@ public final class MailSyncService {
     public let encryption: EncryptionService
     /// Sender pictures, fetched with this account's credentials.
     public let senderPictures: SenderPictures
+    /// Whose remote images load, kept in step with the web.
+    public let trustedSenders: TrustedSenders
     private let delta: DeltaSync
     private let breaker: CircuitBreaker
     private let events: EventSourceClient
@@ -255,6 +257,7 @@ public final class MailSyncService {
         self.store = store
         encryption = EncryptionService(client: client, server: connection.host)
         senderPictures = SenderPictures(client: client)
+        trustedSenders = TrustedSenders(client: client)
         let queue = ActionQueue.shared(serverID: connection.host)
         self.queue = queue
         drain = ActionDrain(queue: queue)

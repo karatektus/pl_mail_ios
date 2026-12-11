@@ -12,6 +12,7 @@ import SwiftUI
 /// now with nowhere to see it again or take it back. A permission that can only
 /// ever be granted is not a permission.
 struct RemoteImagesView: View {
+    let trusted: TrustedSenders
     @State private var senders: [String] = []
     @State private var isConfirmingRevokeAll = false
 
@@ -25,8 +26,10 @@ struct RemoteImagesView: View {
                         Text(verbatim: sender)
                             .swipeActions {
                                 Button(.ui("Block"), systemImage: "eye.slash", role: .destructive) {
-                                    policy.revoke(sender: sender)
-                                    reload()
+                                    Task {
+                                        await trusted.remove(entry: sender)
+                                        reload()
+                                    }
                                 }
                             }
                     }
@@ -64,12 +67,22 @@ struct RemoteImagesView: View {
             titleVisibility: .visible
         ) {
             Button(.ui("Block all again"), role: .destructive) {
-                policy.revokeAll()
-                reload()
+                Task {
+                    await trusted.distrustAll()
+                    reload()
+                }
             }
             Button(.ui("Cancel"), role: .cancel) {}
         }
         .onAppear(perform: reload)
+        .task {
+            await trusted.refresh()
+            reload()
+        }
+        .refreshable {
+            await trusted.refresh()
+            reload()
+        }
     }
 
     /// Read on appear rather than held in a binding: `RemoteContentPolicy` is a

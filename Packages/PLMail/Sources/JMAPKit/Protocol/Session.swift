@@ -148,10 +148,13 @@ extension Session {
         /// Templates (`urn:plmail:params:jmap:templates`): the variables
         /// a template may hold. Absent: the server has no templates.
         public var templates: TemplatesCapability?
+        /// Remote images: the user's switch to load every message's images.
+        public var remoteImages: RemoteImagesCapability?
 
         private enum CodingKeys: String, CodingKey {
             case keys = "urn:plmail:params:jmap:keys"
             case templates = "urn:plmail:params:jmap:templates"
+            case remoteImages = "urn:plmail:params:jmap:remoteimages"
             case policies = "urn:plmail:params:jmap:policies"
             case unifiedInboxes = "urn:plmail:params:jmap:unifiedinboxes"
             case pins = "urn:plmail:params:jmap:pins"

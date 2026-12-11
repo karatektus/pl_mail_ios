@@ -30,9 +30,46 @@ public struct RemoteContentPolicy {
     }
 
     public func isAllowed(sender: String?) -> Bool {
+        if defaults.bool(forKey: Self.alwaysKey) { return true }
         guard let sender = Self.normalise(sender) else { return false }
 
-        return allowed().contains(sender)
+        return allowed().contains { Self.entry($0, matches: sender) }
+    }
+
+    private static let alwaysKey = "de.plmail.alwaysShowImages"
+
+    /// The server's switch to load every message's images.
+    public func setAlwaysShowImages(_ on: Bool) {
+        defaults.set(on, forKey: Self.alwaysKey)
+    }
+
+    /// The server's list, in place of what is here.
+    public func replace(with entries: [String]) {
+        let normalised = entries.compactMap(Self.normalise)
+        defaults.set(Array(Set(normalised)).sorted(), forKey: Self.key)
+    }
+
+    /// An address, `*@domain`, or a pattern with `*` in the local part
+    /// (everything else literal), as the server's list holds them.
+    static func entry(_ entry: String, matches sender: String) -> Bool {
+        guard entry.contains("*") else { return entry == sender }
+        guard let at = entry.lastIndex(of: "@"), let senderAt = sender.lastIndex(of: "@") else {
+            return false
+        }
+        guard entry[at...] == sender[senderAt...] else { return false }
+
+        let pattern = entry[..<at].split(separator: "*", omittingEmptySubsequences: false).map(
+            String.init)
+        var local = Substring(sender[..<senderAt])
+        guard let first = pattern.first, local.hasPrefix(first) else { return false }
+        local = local.dropFirst(first.count)
+        for (index, piece) in pattern.dropFirst().enumerated() {
+            let isLast = index == pattern.count - 2
+            if isLast { return local.hasSuffix(piece) && local.count >= piece.count }
+            guard let range = local.range(of: piece) else { return false }
+            local = local[range.upperBound...]
+        }
+        return local.isEmpty
     }
 
     public func allow(sender: String?) {
@@ -47,7 +84,7 @@ public struct RemoteContentPolicy {
         guard let sender = Self.normalise(sender) else { return }
 
         var senders = allowed()
-        senders.remove(sender)
+        senders = senders.filter { $0 != sender && Self.entry($0, matches: sender) == false }
         defaults.set(Array(senders).sorted(), forKey: Self.key)
     }
 

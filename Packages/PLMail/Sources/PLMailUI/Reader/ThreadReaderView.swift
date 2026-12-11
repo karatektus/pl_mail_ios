@@ -300,6 +300,10 @@ public struct ThreadReaderView: View {
             await loader.load()
             expandNewest()
         }
+        .task {
+            await sync.trustedSenders.refresh(atMostEvery: .seconds(60))
+            remoteContentRevision += 1
+        }
         // Published for the scene rather than for this view's focus: the menu
         // bar has to be live while the caret is in the find bar or nowhere at
         // all. See ``MailMessageCommands``.
@@ -1124,6 +1128,9 @@ public struct ThreadReaderView: View {
         guard let sender = message.fromAddress else { return }
         remoteContent.allow(sender: sender)
         remoteContentRevision += 1
+        // The same list the web's "Always show images from this sender"
+        // keeps (pl_mail#934).
+        Task { await sync.trustedSenders.trust(sender) }
     }
 
     @ViewBuilder
