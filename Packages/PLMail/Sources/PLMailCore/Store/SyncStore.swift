@@ -38,6 +38,7 @@ public actor SyncStore {
             }
             account.isPersonal = entry.account.isPersonal
             account.isReadOnly = entry.account.isReadOnly
+            account.sharedSendMode = entry.account.accountCapabilities.sharedMailbox?.send
             account.sortIndex = index
         }
 
@@ -1573,6 +1574,7 @@ public actor SyncStore {
             mailboxState: account.mailboxState.map(StateToken.init(rawValue:)),
             isReadOnly: account.isReadOnly,
             isPersonal: account.isPersonal,
+            sharedSendMode: account.sharedSendMode,
             lastSyncedAt: account.lastSyncedAt,
             lastSyncError: account.lastSyncError
         )

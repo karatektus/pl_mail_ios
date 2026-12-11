@@ -64,6 +64,16 @@ public final class MailSyncService {
 
     public func rights(forAccountKey key: String) -> SharedMailboxRights? { sharedRights[key] }
 
+    /// Shared mailboxes that went away at the last refresh, by name, until
+    /// the user has been told (``acknowledgeRevokedMailboxes()``).
+    public private(set) var revokedMailboxes: [String] = []
+
+    public func acknowledgeRevokedMailboxes() { revokedMailboxes = [] }
+
+    /// What an administrator allows the user, as of the last session
+    /// (pl_mail#598). Everything, until a session says otherwise.
+    public private(set) var policies = Policies()
+
     /// The user's own accounts' keys: what the cross-account lists cover.
     public var personalAccountKeys: Set<String> {
         Set(accounts.filter(\.isPersonal).map(\.accountKey))
@@ -114,10 +124,49 @@ public final class MailSyncService {
     }
 
     /// The accounts a unified inbox lists; empty for an inbox not known.
+    /// A shared mailbox the user put into it counts too: the server names
+    /// those in `SharedMailbox/get`, not in the inbox's own `accountIds`.
     public func accountKeys(ofInbox id: String) -> Set<String> {
         guard let inbox = unifiedInboxes.first(where: { $0.id == id }) else { return [] }
         let ids = Set(inbox.accountIDs)
-        return Set(accounts.filter { ids.contains($0.accountID) }.map(\.accountKey))
+        return Set(
+            accounts.filter {
+                ids.contains($0.accountID) || sharedInboxes[$0.accountID.rawValue] == id
+            }
+            .map(\.accountKey))
+    }
+
+    /// Shared mailbox account id → the unified inbox the user put it in.
+    private var sharedInboxes: [String: String] = [:]
+
+    /// The accounts the cross-account Inbox covers: the user's own, and the
+    /// shared mailboxes they put into it.
+    public var mainInboxAccountKeys: Set<String> {
+        Set(accounts.filter { $0.isPersonal || joinsMainInbox($0) }.map(\.accountKey))
+    }
+
+    /// Whether a shared mailbox's mail joins the user's Inbox: when they put
+    /// it in their first unified inbox, which is the Inbox when there is one.
+    func joinsMainInbox(_ account: AccountSnapshot) -> Bool {
+        guard let target = sharedInboxes[account.accountID.rawValue] else { return false }
+        return target == unifiedInboxes.first?.id
+    }
+
+    private func refreshSharedMailboxSettings(session: Session) async {
+        guard accounts.contains(where: { $0.isPersonal == false }) else {
+            sharedInboxes = [:]
+            return
+        }
+        do {
+            var builder = RequestBuilder(session: session)
+            let call = builder.add(SharedMailboxGet())
+            let list = try await client.send(builder).result(of: call).list
+            sharedInboxes = Dictionary(
+                list.compactMap { entry in entry.unifiedInboxID.map { (entry.id, $0) } },
+                uniquingKeysWith: { first, _ in first })
+        } catch {
+            logger.error("SharedMailbox/get failed: \(error, privacy: .public)")
+        }
     }
 
     /// Highlighted match text, keyed by `accountKey#emailId`.
@@ -838,15 +887,26 @@ public final class MailSyncService {
 
         do {
             let session = try await client.verify()
+            let sharedBefore = accounts.filter { $0.isPersonal == false }
             accounts = try await store.syncAccounts(session: session, serverID: serverID)
+            // A share taken away, or team features switched off: the mailbox
+            // is gone from the session and from the store. Said, rather than
+            // a sidebar row vanishing for no reason anyone can see.
+            let live = Set(accounts.map(\.accountKey))
+            let removed = sharedBefore.filter { live.contains($0.accountKey) == false }
+            if removed.isEmpty == false {
+                revokedMailboxes = removed.map(\.displayName)
+            }
             pins = session.capabilities.pins
             listView = session.capabilities.listView ?? Session.ListViewCapabilities()
+            policies = session.capabilities.policies ?? Policies()
             sharedRights = Dictionary(
                 uniqueKeysWithValues: accounts.compactMap { account in
                     session.accounts[account.accountID]?.accountCapabilities.sharedMailbox
                         .map { (account.accountKey, $0) }
                 })
             await refreshUnifiedInboxes(session: session)
+            await refreshSharedMailboxSettings(session: session)
         } catch JMAPError.notAuthenticated {
             // Never retried and never backed off: a revoked app password stays
             // revoked, and hammering a home server over it helps nobody.
@@ -1270,6 +1330,8 @@ public final class MailSyncService {
         // A shared mailbox is its own list (pl_mail#598): its mail joins the
         // cross-account lists only through a unified inbox that names it.
         switch feed {
+        case .unified(.inbox):
+            guard account.isPersonal || joinsMainInbox(account) else { return nil }
         case .unified, .unifiedLabel, .category:
             guard account.isPersonal else { return nil }
         default:

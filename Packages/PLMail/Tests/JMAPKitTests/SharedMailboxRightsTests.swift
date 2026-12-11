@@ -77,4 +77,15 @@ struct SharedMailboxRightsTests {
         #expect(ids.contains("2"))
         #expect(ids.contains("3") == false)
     }
+
+    @Test("Policies: a switched-off feature reads off, an unlisted one on")
+    func policies() throws {
+        let json =
+            #"{"features": {"labels": false, "groupware": true}, "mailboxes": {"add": "no"}}"#
+        let policies = try JSONDecoder().decode(Policies.self, from: Data(json.utf8))
+        #expect(policies.labels == false)
+        #expect(policies.groupware)
+        #expect(policies.ownSignature)
+        #expect(Policies().labels)
+    }
 }

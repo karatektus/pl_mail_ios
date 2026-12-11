@@ -20,8 +20,11 @@ import SwiftUI
 /// Save the user pressed only to change a name is the worst version of it.
 public struct IdentitiesView: View {
     @State private var editor: IdentityEditor
+    /// The organisation sets the signature (pl_mail#598): shown, not edited.
+    private let isSignatureManaged: Bool
 
     public init(sync: MailSyncService, store: SyncStore) {
+        isSignatureManaged = sync.policies.ownSignature == false
         _editor = State(
             wrappedValue: IdentityEditor(
                 client: sync.jmapClient, store: store, accounts: sync.accounts))
@@ -46,7 +49,8 @@ public struct IdentitiesView: View {
                     ForEach(group.identities) { identity in
                         NavigationLink {
                             IdentityDetailView(
-                                identity: identity, group: group, editor: editor)
+                                identity: identity, group: group, editor: editor,
+                                isSignatureManaged: isSignatureManaged)
                         } label: {
                             row(for: identity)
                         }
@@ -114,11 +118,16 @@ private struct IdentityDetailView: View {
     /// False when the stored signature carries markup a plain-text field would
     /// destroy. The field is then not offered at all — see ``SignatureText``.
     @State private var isEditable: Bool
+    private let isSignatureManaged: Bool
     @State private var isSaving = false
     @State private var isConfirmingReplace = false
     @Environment(\.dismiss) private var dismiss
 
-    init(identity: IdentitySnapshot, group: IdentityEditor.Group, editor: IdentityEditor) {
+    init(
+        identity: IdentitySnapshot, group: IdentityEditor.Group, editor: IdentityEditor,
+        isSignatureManaged: Bool = false
+    ) {
+        self.isSignatureManaged = isSignatureManaged
         self.identity = identity
         self.group = group
         self.editor = editor
@@ -205,6 +214,24 @@ private struct IdentityDetailView: View {
 
     @ViewBuilder
     private var signatureSection: some View {
+        if isSignatureManaged {
+            Section {
+                Text(verbatim: SignatureText.plainText(fromHTML: identity.htmlSignature))
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .textSelection(.enabled)
+            } header: {
+                Text(.ui("Signature"))
+            } footer: {
+                Text(.ui("Your organisation sets this signature."))
+            }
+        } else {
+            editableSignatureSection
+        }
+    }
+
+    @ViewBuilder
+    private var editableSignatureSection: some View {
         Section {
             if isEditable {
                 // A `TextEditor` rather than a `TextField`: a signature is

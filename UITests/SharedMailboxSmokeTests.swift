@@ -1,11 +1,14 @@
 import XCTest
 
-/// A mailbox shared read-only with the user, against a real server (#14,
-/// pl_mail#598): it has a section of its own, its mail stays out of the user's
-/// Inbox, its own Inbox lists it, and archiving there is refused with the
-/// reason before anything moves.
+/// A mailbox shared with the user, against a real server (#14, pl_mail#598):
+/// it has a section of its own, its mail stays out of the user's Inbox unless
+/// they put it there, its own Inbox lists it, archiving there is refused with
+/// the reason before anything moves, and the From picker offers its address
+/// "on behalf".
 ///
-/// Needs `app:test:seed-shared-mailbox --email=<owner> --member=<user>:read`.
+/// Needs `app:test:seed-shared-mailbox --email=<owner>
+/// --member=<user>:read+on-behalf`, and the user's unified inboxes with
+/// id "1" first.
 ///
 ///     TEST_RUNNER_PLMAIL_TEST_SERVER=http://127.0.0.1:8001 \
 ///     TEST_RUNNER_PLMAIL_TEST_TOKEN=plmail_… \
@@ -29,7 +32,12 @@ final class SharedMailboxSmokeTests: XCTestCase {
         app.launch()
     }
 
-    func testASharedMailboxIsItsOwnAndReadOnly() throws {
+    override func tearDownWithError() throws {
+        if server != nil, token != nil { try putSupport(inInbox: nil) }
+    }
+
+    func testASharedMailboxIsItsOwnAndMayNotBeMoved() throws {
+        try putSupport(inInbox: nil)
         try signIn()
 
         let list = app.collectionViews.firstMatch
@@ -68,10 +76,73 @@ final class SharedMailboxSmokeTests: XCTestCase {
         archive.tap()
 
         XCTAssertTrue(
-            app.staticTexts["You can only read this shared mailbox."].waitForExistence(timeout: 10),
-            "Archiving in a read-only mailbox was not refused with the reason.")
+            app.staticTexts["You can't move or label mail in this shared mailbox."]
+                .waitForExistence(timeout: 10),
+            "Archiving without the organise right was not refused with the reason.")
         XCTAssertTrue(row.exists, "The row was moved although the archive was refused.")
         attach("refused")
+    }
+
+    func testPutInTheInboxItJoinsItAndSendsOnBehalf() throws {
+        try putSupport(inInbox: "1")
+        try signIn()
+
+        let row = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Order 4411'"))
+            .firstMatch
+        XCTAssertTrue(
+            row.waitForExistence(timeout: timeout),
+            "The shared mailbox the user put in their Inbox is not in it.")
+        attach("joined")
+
+        app.buttons["New message"].tap()
+        XCTAssertTrue(app.buttons["Cancel"].waitForExistence(timeout: 10), "No composer.")
+        // "From, <address>": a list row reads "From <sender>, …" without the comma.
+        let from = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'From,'")).firstMatch
+        XCTAssertTrue(from.waitForExistence(timeout: 10), "No From picker.")
+        from.tap()
+        XCTAssertTrue(
+            app.buttons.matching(NSPredicate(format: "label CONTAINS 'on behalf'")).firstMatch
+                .waitForExistence(timeout: 5),
+            "The shared address is not offered on behalf.")
+        attach("from")
+    }
+
+    /// Sets which unified inbox lists Support, straight over JMAP.
+    private func putSupport(inInbox inbox: String?) throws {
+        let base = try XCTUnwrap(server)
+        var request = URLRequest(url: try XCTUnwrap(URL(string: base + "/jmap/api")))
+        request.httpMethod = "POST"
+        request.setValue("Bearer \(try XCTUnwrap(token))", forHTTPHeaderField: "Authorization")
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        let update: [String: Any] = ["unifiedInboxId": inbox ?? NSNull()]
+        request.httpBody = try JSONSerialization.data(withJSONObject: [
+            "using": ["urn:ietf:params:jmap:core", "urn:plmail:params:jmap:shared-mailbox"],
+            "methodCalls": [["SharedMailbox/get", [String: Any](), "g"]],
+        ])
+        let list = try call(request)
+        let mailboxes = (list["list"] as? [[String: Any]]) ?? []
+        let id = try XCTUnwrap(
+            mailboxes.first { ($0["name"] as? String) == "Support" }?["id"] as? String,
+            "Support is not shared with the test user.")
+        request.httpBody = try JSONSerialization.data(withJSONObject: [
+            "using": ["urn:ietf:params:jmap:core", "urn:plmail:params:jmap:shared-mailbox"],
+            "methodCalls": [["SharedMailbox/set", ["update": [id: update]], "s"]],
+        ])
+        _ = try call(request)
+    }
+
+    private func call(_ request: URLRequest) throws -> [String: Any] {
+        let done = expectation(description: "JMAP")
+        nonisolated(unsafe) var body: Data?
+        URLSession.shared.dataTask(with: request) { data, _, _ in
+            body = data
+            done.fulfill()
+        }
+        .resume()
+        wait(for: [done], timeout: 15)
+        let json = try JSONSerialization.jsonObject(with: try XCTUnwrap(body)) as? [String: Any]
+        let responses = try XCTUnwrap(json?["methodResponses"] as? [[Any]])
+        return try XCTUnwrap(responses.first?[1] as? [String: Any])
     }
 
     private func attach(_ name: String) {

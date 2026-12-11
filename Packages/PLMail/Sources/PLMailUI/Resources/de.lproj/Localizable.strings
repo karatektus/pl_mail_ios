@@ -650,3 +650,14 @@
 "Shared mailboxes" = "Geteilte Postfächer";
 "Shared by %@" = "Geteilt von %@";
 "Read only" = "Nur lesen";
+
+/* From picker: an address of a shared mailbox and how mail from it goes out (pl_mail#598). %@ is the address as shown. */
+"%@ · on behalf" = "%@ · im Auftrag";
+"%@ · send as" = "%@ · senden als";
+
+/* Identity settings: the signature comes from the organisation's policy (pl_mail#598). */
+"Your organisation sets this signature." = "Deine Organisation legt diese Signatur fest.";
+
+/* A shared mailbox was taken away from the user (pl_mail#598). %@ is the mailbox name(s). */
+"No longer shared with you" = "Nicht mehr mit dir geteilt";
+"%@ was removed from your mailboxes. Drafts you wrote there stay in the mailbox." = "%@ wurde aus deinen Postfächern entfernt. Entwürfe, die du dort geschrieben hast, bleiben im Postfach.";

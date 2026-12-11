@@ -72,6 +72,9 @@ public final class StoredAccount {
     public var name: String = ""
     public var isPersonal: Bool = true
     public var isReadOnly: Bool = false
+    /// How the user may send from a mailbox shared with them (`none`,
+    /// `draft`, `on_behalf`, `as`; pl_mail#598). Nil for their own accounts.
+    public var sharedSendMode: String?
     public var sortIndex: Int = 0
 
     // One sync cursor per JMAP object type. `"0"` is always answerable, so a

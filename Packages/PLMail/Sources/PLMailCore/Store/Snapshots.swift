@@ -22,6 +22,16 @@ public struct AccountSnapshot: Hashable, Sendable, Identifiable {
     /// False for a mailbox somebody shared with the user (pl_mail#598): its
     /// mail stays out of the user's own cross-account lists.
     public var isPersonal: Bool = true
+    /// How the user may send from a shared mailbox (`none`, `draft`,
+    /// `on_behalf`, `as`); nil for their own accounts.
+    public var sharedSendMode: String?
+
+    /// Whether mail may go out from this account at all. A shared mailbox's
+    /// own right decides; for the user's own accounts, read-only does.
+    public var maySend: Bool {
+        guard let sharedSendMode else { return isReadOnly == false }
+        return sharedSendMode == "on_behalf" || sharedSendMode == "as"
+    }
 
     /// When this account last completed a sync, and what stopped it if one
     /// did. Both are already written on every pass; they are carried here so

@@ -491,6 +491,20 @@ public struct ComposeView: View {
 
     // MARK: - Fields
 
+    /// A shared mailbox's address with how it goes out (pl_mail#598): on
+    /// behalf names the user in `Sender:`, which the recipient sees, so it is
+    /// said before sending rather than discovered.
+    private func subtitle(of identity: ComposeModel.SendingIdentity) -> String {
+        switch identity.sharedSendMode {
+        case "on_behalf":
+            String(localized: LocalizedStringResource.ui("\(identity.displayName) · on behalf"))
+        case "as":
+            String(localized: LocalizedStringResource.ui("\(identity.displayName) · send as"))
+        default:
+            identity.displayName
+        }
+    }
+
     private var recipients: some View {
         Section {
             // Always shown, even with one identity: sending as the wrong
@@ -502,7 +516,11 @@ public struct ComposeView: View {
                         // common single-account setup it is noise; across
                         // accounts it is the difference between two identical
                         // display names fronting two different mailboxes.
-                        if spansAccounts {
+                        // On one line: a menu picker shows only a row's first
+                        // text, so a subtitle saying "on behalf" never showed.
+                        if identity.sharedSendMode != nil {
+                            Text(subtitle(of: identity)).tag(Optional(identity))
+                        } else if spansAccounts {
                             VStack(alignment: .leading, spacing: 1) {
                                 Text(identity.displayName)
                                 Text(identity.accountName)
@@ -516,7 +534,7 @@ public struct ComposeView: View {
                     }
                 }
             } else if let identity = model.selectedIdentity {
-                LabeledContent(.ui("From"), value: identity.displayName)
+                LabeledContent(.ui("From"), value: subtitle(of: identity))
             }
 
             RecipientField(

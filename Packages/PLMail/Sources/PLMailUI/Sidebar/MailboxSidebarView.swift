@@ -245,8 +245,11 @@ public struct MailboxSidebarView: View {
                 }
             }
 
-            calendarRow
-            tasksRow
+            // Groupware switched off by an administrator (pl_mail#598).
+            if sync.policies.groupware {
+                calendarRow
+                tasksRow
+            }
 
             // Only when there is something in it. A permanent Outbox row is
             // a permanent suggestion that mail might be stuck, and on a
@@ -922,7 +925,7 @@ public struct MailboxSidebarView: View {
     }
 
     private func unreadCount(for role: MailboxRole) -> Int {
-        let own = sync.personalAccountKeys
+        let own = role == .inbox ? sync.mainInboxAccountKeys : sync.personalAccountKeys
         return sync.mailboxes
             .filter { $0.role == role && own.contains($0.accountKey) }
             .reduce(0) { $0 + $1.unreadThreads }

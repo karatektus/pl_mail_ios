@@ -141,8 +141,11 @@ extension Session {
         /// Present when the server keeps unified inboxes (pl_mail#265). Only
         /// its presence is read.
         public var unifiedInboxes: JSONValue?
+        /// What an administrator allows the user (pl_mail#598).
+        public var policies: Policies?
 
         private enum CodingKeys: String, CodingKey {
+            case policies = "urn:plmail:params:jmap:policies"
             case unifiedInboxes = "urn:plmail:params:jmap:unifiedinboxes"
             case pins = "urn:plmail:params:jmap:pins"
             case listView = "urn:plmail:params:jmap:listview"

@@ -62,16 +62,20 @@ struct LabelManagerView: View {
                             row(mailbox)
                         }
 
-                        Button {
-                            draftName = ""
-                            draftColor = nil
-                            draftParent = nil
-                            labels.dismissFailure()
-                            creatingIn = account
-                        } label: {
-                            Label(.ui("New label"), systemImage: "plus.circle")
+                        // Not offered when an administrator switched labels
+                        // off (pl_mail#598): the server would refuse it.
+                        if sync.policies.labels {
+                            Button {
+                                draftName = ""
+                                draftColor = nil
+                                draftParent = nil
+                                labels.dismissFailure()
+                                creatingIn = account
+                            } label: {
+                                Label(.ui("New label"), systemImage: "plus.circle")
+                            }
+                            .disabled(labels.isBusy)
                         }
-                        .disabled(labels.isBusy)
                     } header: {
                         Text(account.displayName)
                     }

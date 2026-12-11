@@ -76,3 +76,82 @@ public struct AccountPresentation: Hashable, Sendable, Decodable {
         managed = (try? c.decodeIfPresent(Bool.self, forKey: .managed)) ?? false
     }
 }
+
+/// What an administrator allows the user (`urn:plmail:params:jmap:policies`,
+/// top level of the session, pl_mail#598). Absent, or with team features off,
+/// everything is allowed. The server refuses a switched-off feature's methods
+/// with `forbidden` either way; this is so the app does not offer them.
+public struct Policies: Hashable, Sendable, Decodable {
+    /// Feature name → allowed. A name not listed is allowed.
+    public var features: [String: Bool]
+
+    public init(features: [String: Bool] = [:]) { self.features = features }
+
+    public func allows(_ feature: String) -> Bool { features[feature] ?? true }
+
+    /// Labels may be created.
+    public var labels: Bool { allows("labels") }
+    /// Calendars, contacts and tasks.
+    public var groupware: Bool { allows("groupware") }
+    /// False: the user's signature comes from the organisation, and
+    /// `Identity/get` already returns it.
+    public var ownSignature: Bool { allows("signature") }
+    public var templates: Bool { allows("templates") }
+
+    private enum CodingKeys: String, CodingKey { case features }
+
+    public init(from decoder: any Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        features = (try? c.decodeIfPresent([String: Bool].self, forKey: .features)) ?? [:]
+    }
+}
+
+/// The member's own settings for one mailbox shared with them
+/// (`SharedMailbox/get`, pl_mail#598). Only what the app reads.
+public struct SharedMailboxSettings: Hashable, Sendable, Codable {
+    /// The shared mailbox's account id.
+    public var id: String
+    public var nickname: String?
+    public var hidden: Bool
+    /// The user's unified inbox that also lists its mail, or nil.
+    public var unifiedInboxID: String?
+
+    private enum CodingKeys: String, CodingKey {
+        case id, nickname, hidden
+        case unifiedInboxID = "unifiedInboxId"
+    }
+
+    public init(
+        id: String, nickname: String? = nil, hidden: Bool = false, unifiedInboxID: String? = nil
+    ) {
+        self.id = id
+        self.nickname = nickname
+        self.hidden = hidden
+        self.unifiedInboxID = unifiedInboxID
+    }
+
+    public init(from decoder: any Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(String.self, forKey: .id)
+        nickname = try? c.decodeIfPresent(String.self, forKey: .nickname)
+        hidden = (try? c.decodeIfPresent(Bool.self, forKey: .hidden)) ?? false
+        unifiedInboxID = try? c.decodeIfPresent(String.self, forKey: .unifiedInboxID)
+    }
+}
+
+/// `SharedMailbox/get`: no `accountId`, one object per mailbox shared with
+/// the user.
+public struct SharedMailboxGet: JMAPMethod {
+    public static let name = "SharedMailbox/get"
+    public static let capability = Capability.sharedMailbox
+
+    public struct Arguments: Encodable, Sendable {}
+
+    public struct Result: Decodable, Sendable {
+        public var list: [SharedMailboxSettings]
+    }
+
+    public var arguments = Arguments()
+
+    public init() {}
+}

@@ -1027,6 +1027,28 @@ public struct MailView: View {
         // split view collapses the same three into one stack, so `Back`
         // genuinely means back and no second layout has to be maintained.
         shell
+            // A shared mailbox taken away (pl_mail#598): said once, and the
+            // list moves off it if it was showing.
+            .alert(
+                Text(.ui("No longer shared with you")),
+                isPresented: Binding(
+                    get: { sync.revokedMailboxes.isEmpty == false },
+                    set: { if $0 == false { sync.acknowledgeRevokedMailboxes() } })
+            ) {
+                Button(.ui("OK")) { sync.acknowledgeRevokedMailboxes() }
+            } message: {
+                Text(
+                    .ui(
+                        "\(sync.revokedMailboxes.formatted(.list(type: .and))) was removed from your mailboxes. Drafts you wrote there stay in the mailbox."
+                    ))
+            }
+            .onChange(of: sync.accounts) {
+                if case .mailbox(let key, _) = selectedFeed,
+                    sync.accounts.contains(where: { $0.accountKey == key }) == false
+                {
+                    selectedFeed = .unified(.inbox)
+                }
+            }
             // Over the whole split view rather than over the list column, so on a
             // tablet it sits at the window's right edge instead of floating in the
             // middle against a column divider. Collapsed on iPhone the two are the

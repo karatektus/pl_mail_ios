@@ -656,3 +656,14 @@
 "Shared mailboxes" = "Shared mailboxes";
 "Shared by %@" = "Shared by %@";
 "Read only" = "Read only";
+
+/* From picker: an address of a shared mailbox and how mail from it goes out (pl_mail#598). %@ is the address as shown. */
+"%@ · on behalf" = "%@ · on behalf";
+"%@ · send as" = "%@ · send as";
+
+/* Identity settings: the signature comes from the organisation's policy (pl_mail#598). */
+"Your organisation sets this signature." = "Your organisation sets this signature.";
+
+/* A shared mailbox was taken away from the user (pl_mail#598). %@ is the mailbox name(s). */
+"No longer shared with you" = "No longer shared with you";
+"%@ was removed from your mailboxes. Drafts you wrote there stay in the mailbox." = "%@ was removed from your mailboxes. Drafts you wrote there stay in the mailbox.";

@@ -202,6 +202,10 @@ public final class ComposeModel {
         /// What the account is called, for a picker that would otherwise show
         /// two identical display names from two different mailboxes.
         public var accountName: String
+        /// `on_behalf` or `as` for an address of a mailbox shared with the
+        /// user (pl_mail#598): the picker says which, since on behalf names
+        /// the user in `Sender:`. Nil for their own addresses.
+        public var sharedSendMode: String? = nil
 
         /// Unique across accounts. An identity id is only unique within one, so
         /// keying a picker on it alone collapses two accounts' primaries into
@@ -637,13 +641,16 @@ public final class ComposeModel {
     private func loadIdentities() async -> [SendingIdentity] {
         let stored = (try? await store.accounts()) ?? []
         let ranked = order.ordered(stored, key: \.accountKey)
+        // The user's own addresses first, shared mailboxes' after: kept
+        // apart in the picker, as on the web.
+        let others = ranked.filter { $0.accountKey != accountKey }
         let accounts =
             ranked.filter { $0.accountKey == accountKey }
-            + ranked.filter { $0.accountKey != accountKey }
+            + others.filter(\.isPersonal) + others.filter { $0.isPersonal == false }
         var found: [SendingIdentity] = []
 
         for account in accounts {
-            guard account.isReadOnly == false else { continue }
+            guard account.maySend else { continue }
 
             let identities = (try? await store.identities(accountKey: account.accountKey)) ?? []
 
@@ -652,7 +659,8 @@ public final class ComposeModel {
                     identity: $0,
                     accountKey: account.accountKey,
                     accountID: account.accountID,
-                    accountName: account.name)
+                    accountName: account.name,
+                    sharedSendMode: account.sharedSendMode)
             }
         }
 
