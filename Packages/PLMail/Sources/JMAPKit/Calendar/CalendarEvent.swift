@@ -38,6 +38,8 @@ public struct CalendarEvent: Hashable, Sendable, Decodable {
 
     /// Emitted only when non-empty, so nil and "" are the same event.
     public var description: String?
+    /// The online meeting card's data, nil without a call (pl_mail#1038).
+    public var onlineMeeting: OnlineMeeting?
 
     /// A **local wall clock**, never an instant — see ``LocalDateTime``.
     ///
@@ -154,6 +156,7 @@ public struct CalendarEvent: Hashable, Sendable, Decodable {
         case recurrenceIDTimeZone = "recurrenceIdTimeZone"
         case recurrenceRule
         case isRecurring = "plmail.org:isRecurring"
+        case onlineMeeting = "plmail.org:onlineMeeting"
         case id, uid, title, description, start, duration, timeZone, showWithoutTime
         case status, privacy, locations, recurrenceOverrides
         case sequence, created, updated, kind, source
@@ -171,6 +174,8 @@ public struct CalendarEvent: Hashable, Sendable, Decodable {
         }
         title = try container.decodeIfPresent(String.self, forKey: .title)
         description = try container.decodeIfPresent(String.self, forKey: .description)
+        // A malformed card is no reason to lose the event.
+        onlineMeeting = try? container.decodeIfPresent(OnlineMeeting.self, forKey: .onlineMeeting)
         start = try container.decodeIfPresent(LocalDateTime.self, forKey: .start)
         duration = try container.decodeIfPresent(String.self, forKey: .duration)
         timeZone = try container.decodeIfPresent(String.self, forKey: .timeZone)

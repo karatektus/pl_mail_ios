@@ -634,3 +634,14 @@
 
 /* Tasks: the section of finished tasks (#10). */
 "Completed" = "Erledigt";
+
+/* Calendar: the online meeting card in event details (#15). */
+"Meeting ID" = "Besprechungs-ID";
+"Passcode" = "Kenncode";
+"Conference ID" = "Konferenz-ID";
+"Online meeting" = "Onlinebesprechung";
+"Full invitation text" = "Vollständiger Einladungstext";
+"Join with %@" = "Mit %@ teilnehmen";
+"Join meeting" = "Teilnehmen";
+"Dial in, %@" = "Einwählen, %@";
+"Copy %@" = "%@ kopieren";

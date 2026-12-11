@@ -640,3 +640,14 @@
 
 /* Tasks: the section of finished tasks (#10). */
 "Completed" = "Completed";
+
+/* Calendar: the online meeting card in event details (#15). */
+"Meeting ID" = "Meeting ID";
+"Passcode" = "Passcode";
+"Conference ID" = "Conference ID";
+"Online meeting" = "Online meeting";
+"Full invitation text" = "Full invitation text";
+"Join with %@" = "Join with %@";
+"Join meeting" = "Join meeting";
+"Dial in, %@" = "Dial in, %@";
+"Copy %@" = "Copy %@";

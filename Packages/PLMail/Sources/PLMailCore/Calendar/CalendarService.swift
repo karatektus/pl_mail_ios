@@ -683,6 +683,7 @@ public final class CalendarService {
     static let seriesProperties = [
         "id", "uid", "calendarIds", "title", "description", "start", "duration", "timeZone",
         "showWithoutTime", "locations", "status", "privacy", "plmail.org:isRecurring", "kind",
+        "plmail.org:onlineMeeting",
         "source",
         "sequence", "created", "updated",
     ]

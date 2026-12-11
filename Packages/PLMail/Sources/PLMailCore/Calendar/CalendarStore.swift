@@ -179,6 +179,9 @@ public actor CalendarStore {
             stored.hasExplicitTimeZone = event.timeZone != nil || event.showWithoutTime == true
             stored.showWithoutTime = event.showWithoutTime ?? stored.showWithoutTime
             stored.eventDescription = event.description ?? stored.eventDescription
+            // Assigned, not kept: every series read asks for it, and absent
+            // means the call was taken out of the event.
+            stored.onlineMeetingJSON = event.onlineMeeting.flatMap { try? JSONEncoder().encode($0) }
             stored.locationName = event.locationName ?? stored.locationName
             stored.status = event.status?.rawValue ?? stored.status
             stored.privacy = event.privacy?.rawValue ?? stored.privacy
@@ -646,6 +649,9 @@ public actor CalendarStore {
         snapshot.hasExplicitTimeZone = event.hasExplicitTimeZone
         snapshot.showWithoutTime = event.showWithoutTime
         snapshot.eventDescription = event.eventDescription
+        snapshot.onlineMeeting = event.onlineMeetingJSON.flatMap {
+            try? JSONDecoder().decode(OnlineMeeting.self, from: $0)
+        }
         snapshot.locationName = event.locationName
         snapshot.status = event.status
         snapshot.privacy = event.privacy

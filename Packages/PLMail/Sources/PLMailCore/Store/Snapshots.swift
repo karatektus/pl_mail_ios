@@ -323,6 +323,8 @@ public struct CalendarEventSnapshot: Hashable, Sendable, Identifiable {
 
     public var showWithoutTime: Bool = false
     public var eventDescription: String?
+    /// The online meeting card's data, nil without a call (#15).
+    public var onlineMeeting: OnlineMeeting?
     /// plMail keeps a place as a label, so there is nothing to geocode.
     public var locationName: String?
     public var status: String?

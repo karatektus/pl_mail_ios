@@ -555,6 +555,8 @@ public final class StoredCalendarEvent {
     /// All-day. On the wire this is emitted only when true.
     public var showWithoutTime: Bool = false
     public var eventDescription: String?
+    /// `plmail.org:onlineMeeting` as JSON, nil without a call (#15).
+    public var onlineMeetingJSON: Data?
     /// plMail stores a place as a **label**, not coordinates, so there is
     /// nothing to put on a map and nothing to geocode.
     public var locationName: String?

@@ -113,7 +113,9 @@ struct EventDetailView: View {
                 }
             }
 
-            if let text = series?.eventDescription, text.isEmpty == false {
+            if let meeting = series?.onlineMeeting {
+                OnlineMeetingSection(meeting: meeting, fullText: series?.eventDescription)
+            } else if let text = series?.eventDescription, text.isEmpty == false {
                 Section {
                     Text(text)
                 } header: {
