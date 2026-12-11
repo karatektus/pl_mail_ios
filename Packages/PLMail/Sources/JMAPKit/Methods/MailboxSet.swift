@@ -124,14 +124,20 @@ public struct MailboxSet: JMAPMethod {
         /// label's colour is the one thing about it a user may change, so this
         /// is settable even where ``MailboxRights/mayRename`` is false.
         public var color: LabelColor??
+        /// `"account"` renames the label for this account alone (pl_mail#698):
+        /// split off where it is on other accounts too, joined to a label that
+        /// already has the new name. Nil renames it everywhere.
+        public var renameScope: String?
 
         public init(
             name: String? = nil,
             parentID: MailboxID?? = nil,
             isSubscribed: Bool? = nil,
             sortOrder: Int? = nil,
-            color: LabelColor?? = nil
+            color: LabelColor?? = nil,
+            renameScope: String? = nil
         ) {
+            self.renameScope = renameScope
             self.name = name
             self.parentID = parentID
             self.isSubscribed = isSubscribed
@@ -143,12 +149,14 @@ public struct MailboxSet: JMAPMethod {
             case name
             case parentID = "parentId"
             case isSubscribed, sortOrder, color
+            case renameScope = "plmail:renameScope"
         }
 
         public func encode(to encoder: any Encoder) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
 
             try container.encodeIfPresent(name, forKey: .name)
+            try container.encodeIfPresent(renameScope, forKey: .renameScope)
             try container.encodeIfPresent(isSubscribed, forKey: .isSubscribed)
             try container.encodeIfPresent(sortOrder, forKey: .sortOrder)
 
@@ -234,9 +242,11 @@ public struct MailboxSet: JMAPMethod {
     }
 
     public static func rename(
-        _ id: MailboxID, to name: String, accountID: AccountID
+        _ id: MailboxID, to name: String, accountID: AccountID, accountOnly: Bool = false
     ) -> MailboxSet {
-        MailboxSet(accountID: accountID, update: [id: Patch(name: name)])
+        MailboxSet(
+            accountID: accountID,
+            update: [id: Patch(name: name, renameScope: accountOnly ? "account" : nil)])
     }
 
     /// Sets or clears one label's colour and touches nothing else.

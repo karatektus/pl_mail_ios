@@ -143,8 +143,17 @@ public final class LabelActions {
 
     // MARK: - Renaming
 
+    /// Renames a label, everywhere or on one account.
+    ///
+    /// - Parameters:
+    ///   - mailboxID: The label's binding on this account.
+    ///   - name: The new name.
+    ///   - accountID: The account the binding is on.
+    ///   - accountOnly: Rename it on this account alone (pl_mail#698), as a
+    ///     label listed under its account does.
+    /// - Returns: Whether the server said it did it.
     public func rename(
-        _ mailboxID: MailboxID, to name: String, accountID: AccountID
+        _ mailboxID: MailboxID, to name: String, accountID: AccountID, accountOnly: Bool = false
     ) async -> Bool {
         let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
 
@@ -154,7 +163,7 @@ public final class LabelActions {
         }
 
         return await send(
-            MailboxSet.rename(mailboxID, to: name, accountID: accountID),
+            MailboxSet.rename(mailboxID, to: name, accountID: accountID, accountOnly: accountOnly),
             accountID: accountID
         ) { result in
             // The id has to appear in `updated`. A server that answers 200

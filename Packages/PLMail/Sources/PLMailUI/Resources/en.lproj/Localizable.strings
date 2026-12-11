@@ -612,3 +612,9 @@
 
 /* Sidebar: the automatic unified inbox holding the accounts in no other inbox (pl_mail#265). */
 "Other" = "Other";
+
+/* Sidebar, labels by account (#6). */
+"Shared with other accounts" = "Shared with other accounts";
+"Rename for this account…" = "Rename for this account…";
+"Rename for this account" = "Rename for this account";
+"Only this account's label changes. A name another label already has joins that label." = "Only this account's label changes. A name another label already has joins that label.";

@@ -52,6 +52,12 @@ public struct MailboxSidebarView: View {
     @State private var dropTarget: DropTarget?
     @State private var showingOutbox = false
     @State private var showingLabelManager = false
+    /// The label being renamed from under its account (#6), and the name typed.
+    @State private var renamingLabel: MailboxSnapshot?
+    @State private var renameText = ""
+
+    /// Labels by account (pl_mail#690/#698), the user's choice on the web.
+    private var labelsByAccount: Bool { sync.listView.labelsByAccount }
     /// Unsubscribed labels are hidden until asked for. plMail creates Archive
     /// unsubscribed, so "hidden" here means "not on the sidebar by default",
     /// never "empty" — the mail is real and has to be reachable.
@@ -268,7 +274,10 @@ public struct MailboxSidebarView: View {
             // lives here. Hiding the section until a label exists would leave
             // a new account with no way to create its first.
             Section {
-                ForEach(labels(in: hierarchy), id: \.id) { label in
+                // By account, each account lists its own labels and the merged
+                // list keeps only labels on no account — none, for labels this
+                // app knows from their mailboxes.
+                ForEach(labelsByAccount ? [] : labels(in: hierarchy), id: \.id) { label in
                     let feed = FeedID.unifiedLabel(label.labelID)
                     let isSelected = selection == feed
 
@@ -338,10 +347,12 @@ public struct MailboxSidebarView: View {
                 .listRowSeparator(.hidden)
                 .listRowBackground(Color.clear)
             } header: {
-                eyebrow(.ui("Labels"))
+                if labelsByAccount == false {
+                    eyebrow(.ui("Labels"))
+                }
             }
 
-            if sync.accounts.count > 1 {
+            if sync.accounts.count > 1 || labelsByAccount {
                 Section {
                     ForEach(sync.accounts) { account in
                         accountGroup(for: account, hierarchy: hierarchy)
@@ -370,6 +381,23 @@ public struct MailboxSidebarView: View {
         }
         .sheet(isPresented: $showingLabelManager) {
             LabelManagerView(sync: sync, labels: labelActions)
+        }
+        .alert(
+            .ui("Rename for this account"),
+            isPresented: Binding(
+                get: { renamingLabel != nil }, set: { if $0 == false { renamingLabel = nil } }),
+            presenting: renamingLabel
+        ) { mailbox in
+            TextField(.ui("Name"), text: $renameText)
+            Button(.ui("Rename")) { renameForAccount(mailbox) }
+            Button(.ui("Cancel"), role: .cancel) {}
+        } message: { _ in
+            // Says what happens to the other accounts, the part that differs
+            // from a rename in the label manager.
+            Text(
+                .ui(
+                    "Only this account's label changes. A name another label already has joins that label."
+                ))
         }
     }
 
@@ -481,6 +509,14 @@ public struct MailboxSidebarView: View {
                     .accessibilityLabel(
                         Text(spokenName(of: mailbox, in: hierarchy, nested: nested)))
 
+                    // The same labelId on another account: one label, shared.
+                    if labelsByAccount, isShared(mailbox) {
+                        Image(systemName: "link")
+                            .font(.system(size: 11))
+                            .foregroundStyle(.secondary)
+                            .accessibilityLabel(Text(.ui("Shared with other accounts")))
+                    }
+
                     Spacer(minLength: 8)
 
                     // The same split as the unified rows above: a tally for
@@ -500,7 +536,16 @@ public struct MailboxSidebarView: View {
                     .mailbox(
                         accountKey: account.accountKey, mailboxID: mailbox.mailboxID,
                         role: mailbox.role, name: mailbox.name),
-                    current: $dropTarget, accept: accept)
+                    current: $dropTarget, accept: accept
+                )
+                .contextMenu {
+                    if labelsByAccount, mailbox.role == nil, mailbox.labelID != nil {
+                        Button(.ui("Rename for this account…"), systemImage: "pencil") {
+                            renameText = mailbox.name
+                            renamingLabel = mailbox
+                        }
+                    }
+                }
             }
 
             if hiddenMailboxCount(for: account) > 0 {
@@ -587,6 +632,29 @@ public struct MailboxSidebarView: View {
             case (nil, _?): return false
             case (nil, nil):
                 return first.name.localizedStandardCompare(second.name) == .orderedAscending
+            }
+        }
+    }
+
+    private func isShared(_ mailbox: MailboxSnapshot) -> Bool {
+        guard mailbox.role == nil, let labelID = mailbox.labelID else { return false }
+        return sync.mailboxes.contains {
+            $0.labelID == labelID && $0.accountKey != mailbox.accountKey
+        }
+    }
+
+    private func renameForAccount(_ mailbox: MailboxSnapshot) {
+        let name = renameText
+        guard name != mailbox.name,
+            let accountID = sync.accounts.first(where: { $0.accountKey == mailbox.accountKey })?
+                .accountID
+        else { return }
+        Task {
+            if await labelActions.rename(
+                mailbox.mailboxID, to: name, accountID: accountID, accountOnly: true)
+            {
+                await sync.refresh(
+                    feed: .mailbox(accountKey: mailbox.accountKey, mailboxID: mailbox.mailboxID))
             }
         }
     }
