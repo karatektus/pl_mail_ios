@@ -6,8 +6,8 @@ import XCTest
 /// its protected subject, its body and a verified signature.
 ///
 /// Needs the seeded user's keyring (sign in once on the web) and a message
-/// made with Packages/PLMail/Tools/pgp-vectors/make-mail.mjs, subject
-/// "Secret plans", imported into the inbox. The seeded user's password is
+/// made with Packages/PLMail/Tools/pgp-vectors/make-mail.mjs (`--files`),
+/// subject "Secret plans", imported into the inbox. The seeded user's password is
 /// its address, which `PLMAIL_TEST_PASSWORD` overrides.
 ///
 ///     TEST_RUNNER_PLMAIL_TEST_SERVER=http://127.0.0.1:8001 \
@@ -73,7 +73,22 @@ final class EncryptedMailSmokeTests: XCTestCase {
             app.webViews.staticTexts["Only the two of us can read this."].waitForExistence(
                 timeout: timeout),
             "The decrypted body is not shown.")
+        XCTAssertTrue(
+            app.webViews.images["dot"].waitForExistence(timeout: timeout),
+            "The inline image inside the encrypted message is not shown.")
         attach("opened")
+
+        let file = app.buttons.matching(NSPredicate(format: "label CONTAINS 'plan.pdf'")).firstMatch
+        XCTAssertTrue(
+            file.waitForExistence(timeout: timeout), "The encrypted attachment is not listed.")
+        file.tap()
+        XCTAssertTrue(
+            app.navigationBars.matching(NSPredicate(format: "identifier CONTAINS 'plan'"))
+                .firstMatch
+                .waitForExistence(timeout: timeout)
+                || app.staticTexts["plan.pdf"].waitForExistence(timeout: 5),
+            "The attachment did not open in Quick Look. Tree:\n\(app.debugDescription)")
+        attach("attachment-preview")
     }
 
     func testAnEncryptedMessageIsSealedAndSent() throws {

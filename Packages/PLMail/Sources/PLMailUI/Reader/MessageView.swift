@@ -98,6 +98,15 @@ struct MessageView: View {
                 if message.attachments.isEmpty == false {
                     attachments
                 }
+
+                if message.openedFiles.contains(where: { $0.isInline == false }) {
+                    OpenedFilesList(
+                        files: message.openedFiles.filter { $0.isInline == false },
+                        onPreview: onPreview
+                    )
+                    .padding(.horizontal, 16)
+                    .padding(.top, 12)
+                }
             }
         }
         .padding(.vertical, isExpanded ? 12 : 8)
@@ -350,8 +359,9 @@ struct MessageView: View {
                 accountKey: message.accountKey,
                 loadRemoteContent: isRemoteContentAllowed,
                 renderStyle: renderStyle(for: message),
-                inlineProvider: { part, _ in
-                    await downloadContext.data(for: part, blobs: blobs)
+                inlineProvider: { [message] part, _ in
+                    if let opened = message.openedData(partID: part.partID) { return opened }
+                    return await downloadContext.data(for: part, blobs: blobs)
                 },
                 onRemoteContentBlocked: onRemoteContentBlocked,
                 findMatches: find?.bodyMatches(in: message.id) ?? [],

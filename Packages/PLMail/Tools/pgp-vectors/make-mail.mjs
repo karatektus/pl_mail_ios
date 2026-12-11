@@ -1,7 +1,5 @@
 // Builds a PGP/MIME message the way plMail's web does (mime.js + openpgp.js),
-// signed with the seeded user's own address key, encrypted to it. Copy
-// pl_mail's assets/crypto/mime.js beside this file as mime.mjs, then:
-// node make-mail.mjs <Keyring/get object.json> <password> <subject> <text> <out.eml>
+// signed with the seeded user's own address key, encrypted to it.
 import * as openpgp from './openpgp.mjs';
 import { buildEntity, normalise } from './mime.mjs';
 import { readFileSync, writeFileSync } from 'fs';
@@ -24,7 +22,14 @@ const token = new TextDecoder().decode(await open(userKey, k.token, 'plmail/addr
 const priv = await openpgp.decryptKey({ privateKey: await openpgp.readPrivateKey({ armoredKey: k.privateKey }), passphrase: token });
 const pub = await openpgp.readKey({ armoredKey: k.publicKey });
 const address = k.addresses[0].email;
-const inner = buildEntity({ text, html: `<p>${text}</p>`, protectedHeaders: { Subject: subject, From: `E2E Mailbox <${address}>`, To: address } });
+const withFiles = process.argv.includes('--files');
+const png = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='), (c) => c.charCodeAt(0));
+const inner = buildEntity({
+  text, html: withFiles ? `<p>${text}</p><img src="cid:dot@plmail" alt="dot">` : `<p>${text}</p>`,
+  attachments: withFiles ? [{ filename: 'plan.pdf', contentType: 'application/pdf', bytes: new TextEncoder().encode('%PDF-1.4\n%secret plan\n') }] : [],
+  related: withFiles ? [{ contentId: 'dot@plmail', contentType: 'image/png', bytes: png }] : [],
+  protectedHeaders: { Subject: subject, From: `E2E Mailbox <${address}>`, To: address },
+});
 const armored = await openpgp.encrypt({ message: await openpgp.createMessage({ text: normalise(inner) + '\r\n', format: 'binary' }), encryptionKeys: pub, signingKeys: priv });
 const marker = '----=_plmail_' + crypto.randomUUID().replaceAll('-', '');
 const mail = [

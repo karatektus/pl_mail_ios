@@ -724,3 +724,6 @@
 "Can't send this unencrypted, and there's no key for %@." = "Das kann nicht unverschlüsselt gehen, und für %@ gibt es keinen Schlüssel.";
 "End-to-end encrypted and signed." = "Ende-zu-Ende-verschlüsselt und signiert.";
 "Goes unencrypted: no key for %@." = "Geht unverschlüsselt: kein Schlüssel für %@.";
+
+/* Files inside an encrypted message */
+"Opens the decrypted file" = "Öffnet die entschlüsselte Datei";

@@ -730,3 +730,6 @@
 "Can't send this unencrypted, and there's no key for %@." = "Can't send this unencrypted, and there's no key for %@.";
 "End-to-end encrypted and signed." = "End-to-end encrypted and signed.";
 "Goes unencrypted: no key for %@." = "Goes unencrypted: no key for %@.";
+
+/* Files inside an encrypted message */
+"Opens the decrypted file" = "Opens the decrypted file";

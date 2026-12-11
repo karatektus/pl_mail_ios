@@ -120,7 +120,15 @@ public final class ThreadLoader {
             result.htmlBody = mail.html
             result.textBody = mail.text
             result.hasBody = true
-            result.inlineParts = []
+            result.openedFiles = mail.attachments
+            // Inline images by a part id no server knows: the reader serves
+            // them from `openedFiles`, never from a download.
+            result.inlineParts = mail.attachments.filter(\.isInline).map {
+                AttachmentSnapshot(
+                    partID: "\(MessageSnapshot.openedPartPrefix)\($0.id)", blobID: "",
+                    name: $0.name, type: $0.type,
+                    size: $0.data.count, cid: $0.contentID, isInline: true)
+            }
             result.attachments = []
         }
         return result

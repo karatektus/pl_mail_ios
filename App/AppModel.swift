@@ -144,6 +144,10 @@ final class AppModel {
         }
         #endif
 
+        // Decrypted files written out for Quick Look by a run that ended
+        // before its reader closed.
+        OpenedFiles.removeAll()
+
         // A malformed keychain entry means onboarding, not a crash: it is
         // replaceable, and the user can sign in again.
         connect(to: try? credentials.load())

@@ -126,6 +126,18 @@ public struct MessageSnapshot: Hashable, Sendable, Identifiable {
     public var cryptoType: String?
     /// Where opening an encrypted message stands; nil for ordinary mail.
     public var encryption: MessageEncryption?
+    /// The files inside an opened encrypted message, in memory only.
+    public var openedFiles: [OpenedMail.Attachment] = []
+
+    /// The part id prefix of a file inside an opened encrypted message.
+    public static let openedPartPrefix = "opened-"
+
+    /// The bytes of an opened message's file, by its part id.
+    public func openedData(partID: String) -> Data? {
+        guard partID.hasPrefix(Self.openedPartPrefix) else { return nil }
+        let id = partID.dropFirst(Self.openedPartPrefix.count)
+        return openedFiles.first { $0.id == id }?.data
+    }
 
     /// End-to-end encrypted with OpenPGP: the body is opened on the device.
     public var isEncrypted: Bool { cryptoType == "pgp_encrypted" }
