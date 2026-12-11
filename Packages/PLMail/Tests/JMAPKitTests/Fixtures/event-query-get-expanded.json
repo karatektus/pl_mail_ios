@@ -34,19 +34,21 @@
                         "privacy": "public",
                         "duration": "PT15M",
                         "timeZone": "Europe/Berlin",
-                        "recurrenceRules": null,
                         "recurrenceOverrides": null,
                         "id": "10867_20260803T080000Z",
-                        "calendarId": "10542",
+                        "calendarIds": {
+                            "10542": true
+                        },
                         "sequence": 0,
                         "created": "2026-08-05T21:10:21Z",
                         "updated": "2026-08-05T21:18:20Z",
-                        "isRecurring": true,
+                        "plmail.org:isRecurring": true,
                         "kind": null,
                         "source": "manual",
-                        "seriesId": "10867",
+                        "baseEventId": "10867",
                         "recurrenceId": "2026-08-03T10:00:00",
-                        "recurrenceIdTimeZone": "Europe/Berlin"
+                        "recurrenceIdTimeZone": "Europe/Berlin",
+                        "recurrenceRule": null
                     },
                     {
                         "uid": "df7a06897f850359167280505e68e0ef@plmail",
@@ -57,19 +59,21 @@
                         "privacy": "public",
                         "duration": "PT15M",
                         "timeZone": "Europe/Berlin",
-                        "recurrenceRules": null,
                         "recurrenceOverrides": null,
                         "id": "10867_20260805T080000Z",
-                        "calendarId": "10542",
+                        "calendarIds": {
+                            "10542": true
+                        },
                         "sequence": 0,
                         "created": "2026-08-05T21:10:21Z",
                         "updated": "2026-08-05T21:18:20Z",
-                        "isRecurring": true,
+                        "plmail.org:isRecurring": true,
                         "kind": null,
                         "source": "manual",
-                        "seriesId": "10867",
+                        "baseEventId": "10867",
                         "recurrenceId": "2026-08-05T10:00:00",
-                        "recurrenceIdTimeZone": "Europe/Berlin"
+                        "recurrenceIdTimeZone": "Europe/Berlin",
+                        "recurrenceRule": null
                     },
                     {
                         "uid": "a2b69d2799e0d4e3bbcf91cf88f18bb1@plmail",
@@ -88,11 +92,13 @@
                         },
                         "description": "Kontrolle",
                         "id": "10865",
-                        "calendarId": "10542",
+                        "calendarIds": {
+                            "10542": true
+                        },
                         "sequence": 0,
                         "created": "2026-08-05T21:10:21Z",
                         "updated": "2026-08-05T21:11:02Z",
-                        "isRecurring": false,
+                        "plmail.org:isRecurring": false,
                         "kind": null,
                         "source": "manual"
                     },
@@ -105,19 +111,21 @@
                         "privacy": "public",
                         "duration": "PT15M",
                         "timeZone": "Europe/Berlin",
-                        "recurrenceRules": null,
                         "recurrenceOverrides": null,
                         "id": "10867_20260807T080000Z",
-                        "calendarId": "10542",
+                        "calendarIds": {
+                            "10542": true
+                        },
                         "sequence": 0,
                         "created": "2026-08-05T21:10:21Z",
                         "updated": "2026-08-05T21:18:20Z",
-                        "isRecurring": true,
+                        "plmail.org:isRecurring": true,
                         "kind": null,
                         "source": "manual",
-                        "seriesId": "10867",
+                        "baseEventId": "10867",
                         "recurrenceId": "2026-08-07T10:00:00",
-                        "recurrenceIdTimeZone": "Europe/Berlin"
+                        "recurrenceIdTimeZone": "Europe/Berlin",
+                        "recurrenceRule": null
                     },
                     {
                         "uid": "5f471c1d3b569b7c7d4861711ce2d8bf@plmail",
@@ -129,11 +137,13 @@
                         "duration": "P1D",
                         "showWithoutTime": true,
                         "id": "10866",
-                        "calendarId": "10542",
+                        "calendarIds": {
+                            "10542": true
+                        },
                         "sequence": 0,
                         "created": "2026-08-05T21:10:21Z",
                         "updated": "2026-08-05T21:10:21Z",
-                        "isRecurring": false,
+                        "plmail.org:isRecurring": false,
                         "kind": null,
                         "source": "manual"
                     }
@@ -161,7 +171,7 @@
                 "notUpdated": {
                     "10867_20260807T080000Z": {
                         "type": "invalidArguments",
-                        "description": "This id names one occurrence of a series, which CalendarEvent/set cannot write. Send the series id \u2014 \"seriesId\" on the instance object \u2014 and patch \"recurrenceOverrides\" under this instance's \"recurrenceId\"."
+                        "description": "This id names one occurrence of a series, which CalendarEvent/set cannot write. Send the series id — \"seriesId\" on the instance object — and patch \"recurrenceOverrides\" under this instance's \"recurrenceId\"."
                     }
                 },
                 "destroyed": [],

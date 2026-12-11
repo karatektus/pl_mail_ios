@@ -31,6 +31,10 @@ public final class CalendarAvailability {
     /// The account calendar methods are addressed to, once known.
     public private(set) var accountID: AccountID?
 
+    /// Every account that serves calendars, the primary first. See
+    /// ``Session/calendarAccountIDs``.
+    public private(set) var accountIDs: [AccountID] = []
+
     /// The server's own horizon strings. **Opaque PHP relative-date
     /// expressions** — quote them in diagnostics, never parse them.
     public private(set) var horizon: SessionAccount.MaterialisedHorizon?
@@ -59,6 +63,7 @@ public final class CalendarAvailability {
         if let session {
             sessionPublishesCalendars = session.capabilities.calendars != nil
             accountID = session.calendarAccountID
+            accountIDs = session.calendarAccountIDs
 
             if let accountID,
                 let capabilities = session.accounts[accountID]?.accountCapabilities.calendars
@@ -85,6 +90,7 @@ public final class CalendarAvailability {
     public func forgetSession() {
         sessionPublishesCalendars = nil
         accountID = nil
+        accountIDs = []
         horizon = nil
     }
 }

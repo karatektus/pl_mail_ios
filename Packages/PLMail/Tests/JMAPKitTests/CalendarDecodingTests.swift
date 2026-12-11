@@ -532,3 +532,33 @@ struct CalendarDecodingTests {
         ).list
     }
 }
+
+/// Since plMail v0.5.0 each calendar sits under the account that owns it
+/// (pl_mail#923), so the client reads every account that declares calendars.
+@Suite("Calendar accounts")
+struct CalendarAccountsTests {
+    @Test("every calendar account is listed, the nominated primary first")
+    func primaryFirst() throws {
+        // The captured session, re-shaped the way v0.5.0 publishes it: a
+        // second mail account without calendars, a connection's and plMail's
+        // own, the latter nominated.
+        var root: [String: JSONValue] = try Fixture.decode("session-calendars")
+        var accounts = try #require(root["accounts"]?.objectValue)
+        let mail = try #require(accounts["1"]?.objectValue)
+        var plain = mail
+        var plainCaps = try #require(mail["accountCapabilities"]?.objectValue)
+        plainCaps[Capability.calendars.rawValue] = nil
+        plain["accountCapabilities"] = .object(plainCaps)
+        accounts = [
+            "1": .object(mail), "2": .object(plain), "c7": .object(mail), "local": .object(mail),
+        ]
+        root["accounts"] = .object(accounts)
+        var primaries = try #require(root["primaryAccounts"]?.objectValue)
+        primaries[Capability.calendars.rawValue] = .string("local")
+        root["primaryAccounts"] = .object(primaries)
+        let session = try JSONDecoder().decode(
+            Session.self, from: try JSONEncoder().encode(JSONValue.object(root)))
+
+        #expect(session.calendarAccountIDs.map(\.rawValue) == ["local", "1", "c7"])
+    }
+}

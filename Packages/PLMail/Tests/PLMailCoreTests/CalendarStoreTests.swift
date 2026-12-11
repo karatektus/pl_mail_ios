@@ -68,9 +68,9 @@ struct CalendarStoreTests {
         let store = makeStore()
         let events: [CalendarEvent] = try decode(
             """
-            [{"id":"42","uid":"a@plmail","calendarId":"3","title":"Standup",
-              "start":"2026-08-03T09:00:00","duration":"PT15M","isRecurring":true},
-             {"id":"42_20260803T070000Z","seriesId":"42","recurrenceId":"2026-08-03T09:00:00",
+            [{"id":"42","uid":"a@plmail","calendarIds":{"3":true},"title":"Standup",
+              "start":"2026-08-03T09:00:00","duration":"PT15M","plmail.org:isRecurring":true},
+             {"id":"42_20260803T070000Z","baseEventId":"42","recurrenceId":"2026-08-03T09:00:00",
               "title":"Standup","start":"2026-08-03T09:00:00","duration":"PT15M"}]
             """)
 
@@ -123,15 +123,15 @@ struct CalendarStoreTests {
         _ = try await store.replaceCalendars(calendars, accountKey: accountKey)
 
         let series: [CalendarEvent] = try decode(
-            #"[{"id":"42","uid":"a@plmail","calendarId":"3","title":"Standup","start":"2026-08-03T09:00:00","duration":"PT15M"}]"#
+            #"[{"id":"42","uid":"a@plmail","calendarIds":{"3":true},"title":"Standup","start":"2026-08-03T09:00:00","duration":"PT15M"}]"#
         )
         try await store.upsertSeries(series, accountKey: accountKey)
 
         let both: [CalendarEvent] = try decode(
             """
-            [{"id":"42_1","seriesId":"42","calendarId":"3","recurrenceId":"2026-08-03T09:00:00",
+            [{"id":"42_1","baseEventId":"42","calendarIds":{"3":true},"recurrenceId":"2026-08-03T09:00:00",
               "title":"Standup","start":"2026-08-03T09:00:00","duration":"PT15M"},
-             {"id":"42_2","seriesId":"42","calendarId":"3","recurrenceId":"2026-08-10T09:00:00",
+             {"id":"42_2","baseEventId":"42","calendarIds":{"3":true},"recurrenceId":"2026-08-10T09:00:00",
               "title":"Standup","start":"2026-08-10T09:00:00","duration":"PT15M"}]
             """)
 
@@ -143,7 +143,7 @@ struct CalendarStoreTests {
 
         let one: [CalendarEvent] = try decode(
             """
-            [{"id":"42_1","seriesId":"42","calendarId":"3","recurrenceId":"2026-08-03T09:00:00",
+            [{"id":"42_1","baseEventId":"42","calendarIds":{"3":true},"recurrenceId":"2026-08-03T09:00:00",
               "title":"Standup","start":"2026-08-03T09:00:00","duration":"PT15M"}]
             """)
         _ = try await store.replaceOccurrences(
@@ -159,7 +159,7 @@ struct CalendarStoreTests {
         let store = makeStore()
         let outside: [CalendarEvent] = try decode(
             """
-            [{"id":"9_1","seriesId":"9","recurrenceId":"2026-07-31T23:00:00","title":"Edge",
+            [{"id":"9_1","baseEventId":"9","recurrenceId":"2026-07-31T23:00:00","title":"Edge",
               "start":"2026-07-31T23:00:00","duration":"PT1H"}]
             """)
 
@@ -188,9 +188,9 @@ struct CalendarStoreTests {
         let store = makeStore()
         let events: [CalendarEvent] = try decode(
             """
-            [{"id":"42_a","seriesId":"42","recurrenceId":"2026-08-03T09:00:00","title":"Standup",
+            [{"id":"42_a","baseEventId":"42","recurrenceId":"2026-08-03T09:00:00","title":"Standup",
               "start":"2026-08-03T09:00:00","duration":"PT15M"},
-             {"id":"42_b","seriesId":"42","recurrenceId":"2026-08-03T16:00:00","title":"Standup",
+             {"id":"42_b","baseEventId":"42","recurrenceId":"2026-08-03T16:00:00","title":"Standup",
               "start":"2026-08-03T16:00:00","duration":"PT15M"}]
             """)
 

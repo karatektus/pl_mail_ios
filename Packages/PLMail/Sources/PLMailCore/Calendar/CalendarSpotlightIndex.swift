@@ -75,10 +75,18 @@ public actor CalendarSpotlightIndex {
     /// it on a timer**: it is a consequence of a window having been re-queried,
     /// not a way of finding out whether it should be.
     public func refresh(accountKey: String) async {
-        let rows: [CalendarOccurrenceSnapshot]
+        await refresh(accountKeys: [accountKey])
+    }
+
+    /// Every calendar account at once: reconciling one account at a time
+    /// would remove the others' entries as vanished.
+    public func refresh(accountKeys: [String]) async {
+        var rows: [CalendarOccurrenceSnapshot] = []
 
         do {
-            rows = try await store.allOccurrences(accountKey: accountKey)
+            for key in accountKeys {
+                rows += try await store.allOccurrences(accountKey: key)
+            }
         } catch {
             Self.logger.error("Could not read events to index: \(error, privacy: .public)")
 

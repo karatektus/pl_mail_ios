@@ -52,6 +52,26 @@ public struct Session: Hashable, Sendable, Decodable {
         return accounts.first { $0.value.accountCapabilities.calendars != nil }?.key
     }
 
+    /// Every account that serves calendars, the nominated primary first.
+    ///
+    /// Since plMail v0.5.0 each calendar is published under the account that
+    /// owns it: a mail account's under that account, a CalDAV connection's
+    /// under `c<id>`, plMail's own under `local` (the primary). Reading only
+    /// the primary loses every calendar from connections and mail accounts
+    /// (pl_mail_ios#12). Against an older server this is the single primary.
+    public var calendarAccountIDs: [AccountID] {
+        var ids =
+            accounts
+            .filter { $0.value.accountCapabilities.calendars != nil }
+            .map(\.key)
+            .sorted { $0.rawValue < $1.rawValue }
+        if let primary = calendarAccountID {
+            ids.removeAll { $0 == primary }
+            ids.insert(primary, at: 0)
+        }
+        return ids
+    }
+
     /// What one account will accept for a scheduled send.
     ///
     /// Per account rather than per server because JMAP puts it there, and
@@ -101,7 +121,7 @@ extension Session {
             case core = "urn:ietf:params:jmap:core"
             case push = "urn:plmail:params:jmap:push"
             case apns = "urn:plmail:params:jmap:apns"
-            case calendars = "urn:plmail:params:jmap:calendars"
+            case calendars = "urn:ietf:params:jmap:calendars"
             case appearance = "urn:plmail:params:jmap:appearance"
         }
     }
@@ -306,7 +326,7 @@ public struct SessionAccount: Hashable, Sendable, Decodable {
         private enum CodingKeys: String, CodingKey {
             case mail = "urn:ietf:params:jmap:mail"
             case submission = "urn:ietf:params:jmap:submission"
-            case calendars = "urn:plmail:params:jmap:calendars"
+            case calendars = "urn:ietf:params:jmap:calendars"
         }
     }
 

@@ -32,26 +32,6 @@
                         "status": "confirmed",
                         "privacy": "public",
                         "timeZone": "Europe/Berlin",
-                        "recurrenceRules": [
-                            {
-                                "@type": "RecurrenceRule",
-                                "byDay": [
-                                    {
-                                        "day": "mo",
-                                        "@type": "NDay"
-                                    },
-                                    {
-                                        "day": "we",
-                                        "@type": "NDay"
-                                    },
-                                    {
-                                        "day": "fr",
-                                        "@type": "NDay"
-                                    }
-                                ],
-                                "frequency": "weekly"
-                            }
-                        ],
                         "recurrenceOverrides": {
                             "2026-08-07T10:00:00": {
                                 "title": "Standup (Retro-Woche)",
@@ -59,13 +39,33 @@
                             }
                         },
                         "id": "10867",
-                        "calendarId": "10542",
+                        "calendarIds": {
+                            "10542": true
+                        },
                         "sequence": 0,
                         "created": "2026-08-05T21:10:21Z",
                         "updated": "2026-08-05T21:11:21Z",
-                        "isRecurring": true,
+                        "plmail.org:isRecurring": true,
                         "kind": null,
-                        "source": "manual"
+                        "source": "manual",
+                        "recurrenceRule": {
+                            "@type": "RecurrenceRule",
+                            "byDay": [
+                                {
+                                    "day": "mo",
+                                    "@type": "NDay"
+                                },
+                                {
+                                    "day": "we",
+                                    "@type": "NDay"
+                                },
+                                {
+                                    "day": "fr",
+                                    "@type": "NDay"
+                                }
+                            ],
+                            "frequency": "weekly"
+                        }
                     }
                 ],
                 "notFound": []

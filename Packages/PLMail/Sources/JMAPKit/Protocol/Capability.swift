@@ -39,12 +39,12 @@ public enum Capability: String, Codable, CaseIterable, Sendable {
     case apns = "urn:plmail:params:jmap:apns"
     /// plMail's calendar extension.
     ///
-    /// Deliberately **not** `urn:ietf:params:jmap:calendars`: JMAP for
-    /// Calendars is an unratified draft whose objects have been renamed
-    /// between revisions, so the IETF URN would promise a contract that can
-    /// change underneath a shipped client. This one is in the server's
-    /// `Capability::SUPPORTED`, so unlike ``apns`` it really is declarable.
-    case calendars = "urn:plmail:params:jmap:calendars"
+    /// The server dropped its vendor `urn:plmail:params:jmap:calendars`
+    /// (pl_mail#879) and publishes calendars only under the IETF draft's URN,
+    /// in the draft's shape: `calendarIds`, one `recurrenceRule`,
+    /// `baseEventId`, and `plmail.org:isRecurring` as a vendor property.
+    /// ``CalendarEvent`` decodes those names into plMail's own Swift names.
+    case calendars = "urn:ietf:params:jmap:calendars"
     /// plMail's appearance extension — `Appearance/get` and `Appearance/set`.
     ///
     /// **Declarable**, unlike ``push`` and ``apns``: it is in the server's own

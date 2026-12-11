@@ -266,10 +266,10 @@ extension CalendarEventGet {
     /// fields a detail screen draws from the series would move that text once
     /// per occurrence over a domestic uplink.
     ///
-    /// `seriesId` earns its place twice over: it is the row an occurrence hangs
+    /// `baseEventId` earns its place twice over: it is the row an occurrence hangs
     /// off, and the only id `CalendarEvent/set` will accept back.
     public static let occurrenceProperties = [
-        "id", "seriesId", "recurrenceId", "title", "start", "duration", "timeZone",
+        "id", "baseEventId", "recurrenceId", "title", "start", "duration", "timeZone",
         "showWithoutTime", "status",
     ]
 }

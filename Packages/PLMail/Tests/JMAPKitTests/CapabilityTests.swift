@@ -16,7 +16,7 @@ struct CapabilityTests {
     @Test("plMail's own URNs are spelled the way the server spells them")
     func vendorURNs() {
         #expect(Capability.apns.rawValue == "urn:plmail:params:jmap:apns")
-        #expect(Capability.calendars.rawValue == "urn:plmail:params:jmap:calendars")
+        #expect(Capability.calendars.rawValue == "urn:ietf:params:jmap:calendars")
         #expect(Capability.appearance.rawValue == "urn:plmail:params:jmap:appearance")
     }
 

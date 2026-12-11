@@ -30,7 +30,7 @@ public actor CalendarStore {
     /// the expanded one names, which is a guarantee about two separate queries
     /// that nothing enforces.
     public static let occurrenceProperties =
-        CalendarEventGet.occurrenceProperties + ["calendarId"]
+        CalendarEventGet.occurrenceProperties + ["calendarIds"]
 
     // MARK: - Calendars
 
@@ -123,6 +123,16 @@ public actor CalendarStore {
         descriptor.fetchLimit = 1
 
         return try modelContext.fetch(descriptor).first?.accountKey
+    }
+
+    /// Every account key calendar rows of one server are filed under.
+    ///
+    /// Since calendars are published per owning account (pl_mail#923), one
+    /// server holds several; the offline calendar draws all of them.
+    public func storedAccountKeys(server: String) throws -> [String] {
+        let prefix = "\(server)/"
+        let rows = try modelContext.fetch(FetchDescriptor<StoredCalendar>())
+        return Array(Set(rows.map(\.accountKey).filter { $0.hasPrefix(prefix) })).sorted()
     }
 
     public func calendarCount() throws -> Int {

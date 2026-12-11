@@ -326,7 +326,7 @@ struct EventFormTests {
         let draft = try #require(state.draft(untitled: "Untitled"))
 
         #expect(draft.recurrence == .never)
-        #expect(draft.patch().namedProperties.contains("recurrenceRules") == false)
+        #expect(draft.patch().namedProperties.contains("recurrenceRule") == false)
     }
 
     @Test("a create carries exactly the chosen frequency, and none for a one-off")
@@ -397,7 +397,7 @@ struct EventFormTests {
         #expect(body["title"] as? String == "Standup")
         #expect(body["start"] as? String == "2026-08-03T09:00:00")
         #expect(body["duration"] as? String == "PT1H")
-        #expect(body["calendarId"] as? String == "3")
+        #expect(body["calendarIds"] as? [String: Bool] == ["3": true])
         #expect(body["description"] as? String == "Bring numbers")
         // **Omitted, not null.** Absent means the calendar's own zone; an
         // explicit null would be floating time, which is a different event.
@@ -441,10 +441,10 @@ struct EventFormTests {
         #expect(named.contains("title"))
         #expect(named.contains("start"))
         #expect(named.contains("duration"))
-        #expect(named.contains("calendarId"))
+        #expect(named.contains("calendarIds"))
         #expect(named.contains("uid") == false)
         #expect(named.contains("timeZone") == false)
-        #expect(named.contains("recurrenceRules") == false)
+        #expect(named.contains("recurrenceRule") == false)
         // Naming it replaces the whole map, dropping every other exception on
         // the series.
         #expect(named.contains("recurrenceOverrides") == false)

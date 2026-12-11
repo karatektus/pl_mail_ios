@@ -17,17 +17,16 @@ struct CalendarRequestTests {
     /// A wrong URN in `using` makes the server refuse the **entire** request
     /// with `unknownCapability`, so this is not a detail: all four methods must
     /// name the vendor URN, and it must be one the request may declare.
-    @Test("every calendar method declares the vendor calendars URN")
+    @Test("every calendar method declares the IETF calendars URN")
     func capability() {
         #expect(CalendarGet.capability == .calendars)
         #expect(CalendarEventQuery.capability == .calendars)
         #expect(CalendarEventGet.capability == .calendars)
         #expect(CalendarEventSet.capability == .calendars)
 
-        #expect(Capability.calendars.rawValue == "urn:plmail:params:jmap:calendars")
-        // Deliberately not the IETF draft's URN, which names an unratified
-        // contract no client could rely on.
-        #expect(Capability.calendars.rawValue != "urn:ietf:params:jmap:calendars")
+        #expect(Capability.calendars.rawValue == "urn:ietf:params:jmap:calendars")
+        // The vendor URN is gone from the server (pl_mail#879).
+        #expect(Capability.calendars.rawValue != "urn:plmail:params:jmap:calendars")
         #expect(Capability.calendars.isSupportedInUsing)
     }
 
@@ -38,8 +37,8 @@ struct CalendarRequestTests {
         builder.add(CalendarEventQuery(accountID: account, filter: try window()))
 
         #expect(
-            builder.makeRequest().using
-                == ["urn:ietf:params:jmap:core", "urn:plmail:params:jmap:calendars"])
+            Set(builder.makeRequest().using)
+                == ["urn:ietf:params:jmap:core", "urn:ietf:params:jmap:calendars"])
     }
 
     // MARK: - Calendar/get
@@ -137,9 +136,9 @@ struct CalendarRequestTests {
     /// `seriesId` earns its place in the occurrence property list twice over:
     /// it is the row an occurrence hangs off, and the only id
     /// `CalendarEvent/set` accepts back.
-    @Test("the occurrence property list asks for seriesId and recurrenceId")
+    @Test("the occurrence property list asks for baseEventId and recurrenceId")
     func occurrenceProperties() {
-        #expect(CalendarEventGet.occurrenceProperties.contains("seriesId"))
+        #expect(CalendarEventGet.occurrenceProperties.contains("baseEventId"))
         #expect(CalendarEventGet.occurrenceProperties.contains("recurrenceId"))
         // Not the fields a series row already holds — a month of occurrences
         // would carry each description once per instance.
@@ -160,7 +159,7 @@ struct CalendarRequestTests {
 
         #expect(
             try string(event)
-                == #"{"@type":"Event","calendarId":"10542","duration":"PT15M","#
+                == #"{"@type":"Event","calendarIds":{"10542":true},"duration":"PT15M","#
                 + #""start":"2026-08-03T09:00:00","status":"confirmed","title":"Standup"}"#)
     }
 
@@ -172,7 +171,7 @@ struct CalendarRequestTests {
             NewCalendarEvent(
                 calendarID: calendar, title: "T", start: try localTime("2026-08-03T09:00:00")))
 
-        for absent in ["showWithoutTime", "locations", "recurrenceRules", "timeZone", "uid"] {
+        for absent in ["showWithoutTime", "locations", "recurrenceRule", "timeZone", "uid"] {
             #expect(plain.contains(absent) == false)
         }
     }
@@ -195,7 +194,7 @@ struct CalendarRequestTests {
 
     /// At most one rule, and lower-case day codes — a rule spelled `MO` simply
     /// never fires on a Monday.
-    @Test("a recurrence rule is sent as a one-element array with @type and lower-case days")
+    @Test("a recurrence rule is sent as one object with @type and lower-case days")
     func recurrenceRuleShape() throws {
         let event = NewCalendarEvent(
             calendarID: calendar,
@@ -207,8 +206,8 @@ struct CalendarRequestTests {
         #expect(
             try string(event)
                 .contains(
-                    #""recurrenceRules":[{"@type":"RecurrenceRule","#
-                        + #""byDay":[{"@type":"NDay","day":"mo"}],"frequency":"weekly"}]"#))
+                    #""recurrenceRule":{"@type":"RecurrenceRule","#
+                        + #""byDay":[{"@type":"NDay","day":"mo"}],"frequency":"weekly"}"#))
     }
 
     // MARK: - The three-state timezone
@@ -275,7 +274,7 @@ struct CalendarRequestTests {
         #expect(patch.namedProperties.allSatisfy { $0.contains("/") == false })
         #expect(
             patch.namedProperties == [
-                "calendarId", "description", "duration", "locations", "showWithoutTime",
+                "calendarIds", "description", "duration", "locations", "showWithoutTime",
                 "start", "status", "title",
             ])
     }
@@ -302,7 +301,7 @@ struct CalendarRequestTests {
         var patch = CalendarEventPatch()
         patch.setRecurrenceRule(nil)
 
-        #expect(try string(patch) == #"{"recurrenceRules":null}"#)
+        #expect(try string(patch) == #"{"recurrenceRule":null}"#)
     }
 
     /// `recurrenceOverrides` is **replaced whole**: send one override and every

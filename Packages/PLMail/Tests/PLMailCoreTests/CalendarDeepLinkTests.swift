@@ -130,7 +130,7 @@ struct CalendarDeepLinkResolutionTests {
             [CalendarEvent].self,
             from: Data(
                 """
-                [{"id":"42_1","seriesId":"42","recurrenceId":"2026-08-03T09:00:00",
+                [{"id":"42_1","baseEventId":"42","recurrenceId":"2026-08-03T09:00:00",
                   "title":"Standup","start":"2026-08-03T09:00:00","duration":"PT15M"}]
                 """.utf8))
 

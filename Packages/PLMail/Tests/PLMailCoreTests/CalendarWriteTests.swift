@@ -32,14 +32,14 @@ struct CalendarWriteTests {
               "maxCallsInRequest": 32, "maxObjectsInGet": 500,
               "maxObjectsInSet": 500, "collationAlgorithms": []
             },
-            "urn:plmail:params:jmap:calendars": {}
+            "urn:ietf:params:jmap:calendars": {}
           },
           "accounts": {
             "7": {
               "name": "me@example.test", "isPersonal": true, "isReadOnly": false,
               "accountCapabilities": {
                 "urn:ietf:params:jmap:mail": {},
-                "urn:plmail:params:jmap:calendars": {}
+                "urn:ietf:params:jmap:calendars": {}
               }
             }
           },
@@ -105,18 +105,18 @@ struct CalendarWriteTests {
 
         let series: [CalendarEvent] = try decode(
             """
-            [{"id":"41","uid":"abc@plmail","calendarId":"3","title":"Standup",
+            [{"id":"41","uid":"abc@plmail","calendarIds":{"3":true},"title":"Standup",
               "start":"2026-08-03T09:00:00","duration":"PT15M","timeZone":"Europe/Berlin",
               "showWithoutTime":false,"description":"Bring numbers",
               "locations":{"1":{"@type":"Location","name":"Kitchen"}},
-              "status":"confirmed","isRecurring":\(recurring),"sequence":0,
+              "status":"confirmed","plmail.org:isRecurring":\(recurring),"sequence":0,
               "created":"2026-07-01T08:00:00Z","updated":"2026-07-02T08:00:00Z"}]
             """)
         try await store.upsertSeries(series, accountKey: accountKey)
 
         let occurrences: [CalendarEvent] = try decode(
             """
-            [{"id":"41_2026-08-03T09:00:00","seriesId":"41","calendarId":"3",
+            [{"id":"41_2026-08-03T09:00:00","baseEventId":"41","calendarIds":{"3":true},
               "recurrenceId":"2026-08-03T09:00:00","recurrenceIdTimeZone":"Europe/Berlin",
               "start":"2026-08-03T09:00:00","duration":"PT15M","timeZone":"Europe/Berlin",
               "showWithoutTime":false,"title":"Standup","status":"confirmed"}]
@@ -162,8 +162,8 @@ struct CalendarWriteTests {
             answering: response(
                 """
                 {"accountId":"7","oldState":"fixed","newState":"fixed",
-                 "created":{"new1":{"id":"97","uid":"new@plmail","calendarId":"3",
-                                    "isRecurring":false,"sequence":0}},
+                 "created":{"new1":{"id":"97","uid":"new@plmail","calendarIds":{"3":true},
+                                    "plmail.org:isRecurring":false,"sequence":0}},
                  "notCreated":{},"updated":{},"notUpdated":{},
                  "destroyed":[],"notDestroyed":{}}
                 """))
@@ -460,7 +460,7 @@ struct CalendarWriteTests {
 
         #expect(patch["title"] as? String == "Standup (moved)")
         #expect(patch["start"] as? String == "2026-08-04T11:00:00")
-        #expect(patch.keys.contains("recurrenceRules") == false)
+        #expect(patch.keys.contains("recurrenceRule") == false)
         #expect(patch.keys.contains("uid") == false)
         #expect(patch.keys.contains("timeZone") == false)
         // A key with a `/` in it is a JSON-pointer path, refused with

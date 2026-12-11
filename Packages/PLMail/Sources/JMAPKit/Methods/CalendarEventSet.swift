@@ -138,8 +138,20 @@ public struct CreatedCalendarEvent: Hashable, Sendable, Decodable {
     public var sequence: Int?
 
     private enum CodingKeys: String, CodingKey {
-        case calendarID = "calendarId"
-        case id, uid, isRecurring, sequence
+        case calendarIDs = "calendarIds"
+        case isRecurring = "plmail.org:isRecurring"
+        case id, uid, sequence
+    }
+
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(CalendarEventID.self, forKey: .id)
+        uid = try container.decodeIfPresent(String.self, forKey: .uid)
+        if let ids = try container.decodeIfPresent([String: Bool].self, forKey: .calendarIDs) {
+            calendarID = ids.filter(\.value).keys.sorted().first.map(CalendarID.init(rawValue:))
+        }
+        isRecurring = try container.decodeIfPresent(Bool.self, forKey: .isRecurring)
+        sequence = try container.decodeIfPresent(Int.self, forKey: .sequence)
     }
 }
 
@@ -284,7 +296,7 @@ public struct NewCalendarEvent: Hashable, Sendable, Encodable {
         var container = encoder.container(keyedBy: JMAPCodingKey.self)
 
         try container.encode("Event", forKey: JMAPCodingKey("@type"))
-        try container.encode(calendarID, forKey: JMAPCodingKey("calendarId"))
+        try container.encode([calendarID.rawValue: true], forKey: JMAPCodingKey("calendarIds"))
         try container.encodeIfPresent(uid, forKey: JMAPCodingKey("uid"))
         try container.encode(title, forKey: JMAPCodingKey("title"))
         try container.encodeIfPresent(eventDescription, forKey: JMAPCodingKey("description"))
@@ -309,7 +321,7 @@ public struct NewCalendarEvent: Hashable, Sendable, Encodable {
         try container.encode(status, forKey: JMAPCodingKey("status"))
 
         if let recurrenceRule {
-            try container.encode([recurrenceRule], forKey: JMAPCodingKey("recurrenceRules"))
+            try container.encode(recurrenceRule, forKey: JMAPCodingKey("recurrenceRule"))
         }
 
         if let recurrenceOverrides, recurrenceOverrides.isEmpty == false {
@@ -396,17 +408,17 @@ public struct CalendarEventPatch: Hashable, Sendable, Encodable {
 
     /// Moving an event between calendars is a plain property change.
     public mutating func setCalendarID(_ value: CalendarID) {
-        fields["calendarId"] = .string(value.rawValue)
+        fields["calendarIds"] = .object([value.rawValue: .bool(true)])
     }
 
     /// Nil stops the event recurring.
     public mutating func setRecurrenceRule(_ value: RecurrenceRule?) {
         guard let value else {
-            fields["recurrenceRules"] = .null
+            fields["recurrenceRule"] = .null
             return
         }
 
-        fields["recurrenceRules"] = .array([value.jsonValue])
+        fields["recurrenceRule"] = value.jsonValue
     }
 
     /// **Replaces the whole map.** Send every override the series should keep;

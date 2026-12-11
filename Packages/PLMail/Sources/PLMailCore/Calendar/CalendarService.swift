@@ -94,25 +94,47 @@ public final class CalendarService {
         self.today = today
     }
 
-    /// The store key calendar rows are filed under. Calendars are user-scoped
-    /// server-side, so this records *which* account answered rather than
-    /// partitioning anything.
+    /// The store keys calendar rows are filed under, one per account that
+    /// serves calendars, the primary first.
     ///
-    /// Falls back to ``cachedAccountKey`` because the session is what names the
-    /// account and a launch with no network has no session. Without the
+    /// Since plMail v0.5.0 a calendar is published under the account that owns
+    /// it (a mail account, a connection's `c<id>`, plMail's own `local`), so
+    /// one server is several keys (pl_mail_ios#12).
+    ///
+    /// Falls back to ``cachedAccountKeys`` because the session is what names
+    /// the accounts and a launch with no network has no session. Without the
     /// fallback an offline calendar drew its events with **no colours, no
-    /// calendar names and an empty sidebar** — the occurrence query treats a
-    /// nil key as "any account" and the calendar query does not.
-    private var accountKey: String? {
-        availability.accountID.map { StoreKey.account(server: serverID, account: $0) }
-            ?? cachedAccountKey
+    /// calendar names and an empty sidebar**.
+    private var accountKeys: [String] {
+        let live = availability.accountIDs.map {
+            StoreKey.account(server: serverID, account: $0)
+        }
+        return live.isEmpty ? cachedAccountKeys : live
     }
 
-    /// What the cache says the key is, read once and kept.
-    ///
-    /// `@ObservationIgnored` because nothing draws it: it is an identifier, and
-    /// every value derived from it is already published.
-    @ObservationIgnored private var cachedAccountKey: String?
+    /// The primary key, where a key is needed and no object names one.
+    private var accountKey: String? { accountKeys.first }
+
+    /// What the cache says the keys are, read once and kept.
+    @ObservationIgnored private var cachedAccountKeys: [String] = []
+
+    /// Which account key a calendar is filed under, from the last cache read.
+    @ObservationIgnored private var calendarAccounts: [CalendarID: String] = [:]
+
+    /// The account id a store key names, if it is one of this server's.
+    private func accountID(ofKey key: String) -> AccountID? {
+        let prefix = "\(serverID)/"
+        guard key.hasPrefix(prefix) else { return nil }
+        return AccountID(rawValue: String(key.dropFirst(prefix.count)))
+    }
+
+    /// The key a series is filed under: the first account holding it.
+    private func accountKey(ofSeries id: CalendarEventID) async -> String? {
+        for key in accountKeys where (try? await store.series(id: id, accountKey: key)) != nil {
+            return key
+        }
+        return nil
+    }
 
     // MARK: - Showing a window
 
@@ -131,19 +153,27 @@ public final class CalendarService {
     /// Called after a write, and on returning to the screen.
     public func loadFromCache(_ window: CalendarWindow) async {
         do {
-            if availability.accountID == nil, cachedAccountKey == nil {
-                cachedAccountKey = try await store.storedAccountKey()
+            if availability.accountIDs.isEmpty, cachedAccountKeys.isEmpty {
+                cachedAccountKeys = try await store.storedAccountKeys(server: serverID)
             }
 
-            let occurrences = try await store.occurrences(in: window, accountKey: accountKey)
-            let calendars = try await store.calendars(accountKey: accountKey ?? "")
+            let keys = Set(accountKeys)
+            let occurrences = try await store.occurrences(in: window)
+                .filter { keys.contains($0.accountKey) }
+            var calendars: [CalendarSnapshot] = []
+            for key in accountKeys {
+                calendars += try await store.calendars(accountKey: key)
+            }
+            calendarAccounts = Dictionary(
+                calendars.map { ($0.calendarID, $0.accountKey) },
+                uniquingKeysWith: { first, _ in first })
             var series: [CalendarEventID: CalendarEventSnapshot] = [:]
 
-            for id in Set(occurrences.map(\.seriesID)) {
-                if let key = accountKey,
-                    let snapshot = try await store.series(id: id, accountKey: key)
+            for occurrence in occurrences where series[occurrence.seriesID] == nil {
+                if let snapshot = try await store.series(
+                    id: occurrence.seriesID, accountKey: occurrence.accountKey)
                 {
-                    series[id] = snapshot
+                    series[occurrence.seriesID] = snapshot
                 }
             }
 
@@ -180,9 +210,9 @@ public final class CalendarService {
     /// drag every other occurrence onto the week the user happened to be
     /// looking at.
     public func series(_ id: CalendarEventID) async -> CalendarEventSnapshot? {
-        guard let accountKey else { return nil }
+        guard let key = await accountKey(ofSeries: id) else { return nil }
 
-        return try? await store.series(id: id, accountKey: accountKey)
+        return try? await store.series(id: id, accountKey: key)
     }
 
     /// Hides or shows a calendar **on this device only**.
@@ -224,7 +254,9 @@ public final class CalendarService {
     /// series' occurrences land is a question only the server can answer, and
     /// expanding a rule on the device is the one thing this client may not do.
     public func create(_ draft: EventDraft) async -> CalendarWriteOutcome {
-        await perform { writer, accountID, accountKey in
+        // To the account that owns the chosen calendar, not the primary.
+        let key = calendarAccounts[draft.calendarID] ?? accountKey
+        return await perform(accountKey: key) { writer, accountID, accountKey in
             await writer.create(draft, accountID: accountID, accountKey: accountKey)
         }
     }
@@ -235,14 +267,16 @@ public final class CalendarService {
         _ id: CalendarEventID,
         to draft: EventDraft
     ) async -> CalendarWriteOutcome {
-        await perform { writer, accountID, accountKey in
+        let key = await accountKey(ofSeries: id) ?? accountKey
+        return await perform(accountKey: key) { writer, accountID, accountKey in
             await writer.update(id, to: draft, accountID: accountID, accountKey: accountKey)
         }
     }
 
     /// Deletes a **series**, whole and unrecoverably.
     public func delete(_ id: CalendarEventID) async -> CalendarWriteOutcome {
-        await perform { writer, accountID, accountKey in
+        let key = await accountKey(ofSeries: id) ?? accountKey
+        return await perform(accountKey: key) { writer, accountID, accountKey in
             await writer.delete(id, accountID: accountID, accountKey: accountKey)
         }
     }
@@ -252,9 +286,10 @@ public final class CalendarService {
     /// already happened by the time a refusal arrives and the screen is still
     /// drawing the optimistic version.
     private func perform(
+        accountKey: String?,
         _ body: (CalendarWriter, AccountID, String) async -> CalendarWriteOutcome
     ) async -> CalendarWriteOutcome {
-        guard let accountID = availability.accountID, let accountKey else {
+        guard let accountKey, let accountID = accountID(ofKey: accountKey) else {
             return .noCalendar
         }
 
@@ -328,10 +363,46 @@ public final class CalendarService {
 
         await availability.refresh(session: session)
 
-        guard let accountID = session.calendarAccountID, let accountKey else {
+        let accountIDs = session.calendarAccountIDs
+        guard accountIDs.isEmpty == false else {
             return .noCalendarAccount
         }
 
+        // Rows of this server filed under an account that no longer serves
+        // calendars are stale copies: before v0.5.0 every calendar sat under
+        // the first mail account, and keeping those would draw each calendar
+        // twice (pl_mail_android#158).
+        let liveKeys = Set(accountIDs.map { StoreKey.account(server: serverID, account: $0) })
+        for stale in (try? await store.storedAccountKeys(server: serverID)) ?? []
+        where liveKeys.contains(stale) == false {
+            try? await store.deleteCalendarData(accountKey: stale)
+        }
+        cachedAccountKeys = []
+
+        var combined: CalendarRefreshSummary?
+        for accountID in accountIDs {
+            let outcome = await perform(
+                window, session: session, accountID: accountID,
+                accountKey: StoreKey.account(server: serverID, account: accountID))
+            guard case .refreshed(let summary) = outcome else { return outcome }
+            if var total = combined {
+                total.requests += summary.requests
+                total.series += summary.series
+                total.occurrences += summary.occurrences
+                total.mayBeIncomplete = total.mayBeIncomplete || summary.mayBeIncomplete
+                combined = total
+            } else {
+                combined = summary
+            }
+        }
+        return combined.map(CalendarRefresh.refreshed) ?? .noCalendarAccount
+    }
+
+    /// One account's window: its calendars, series and occurrences, replacing
+    /// only what that account holds so the other accounts' days stay drawn.
+    private func perform(
+        _ window: CalendarWindow, session: Session, accountID: AccountID, accountKey: String
+    ) async -> CalendarRefresh {
         // Clamped **before** the request. A window past the horizon is refused
         // whole with `cannotCalculateOccurrences`, not answered short, so
         // asking optimistically means getting nothing at all.
@@ -477,9 +548,9 @@ public final class CalendarService {
     /// index is a consequence of the cache having changed, and if it has not,
     /// there is nothing to say. It asks no server anything either way.
     public func indexForSpotlight() async {
-        guard let accountKey else { return }
+        guard accountKeys.isEmpty == false else { return }
 
-        await spotlight.refresh(accountKey: accountKey)
+        await spotlight.refresh(accountKeys: accountKeys)
     }
 
     /// One occurrence, straight out of the cache.
@@ -610,8 +681,9 @@ public final class CalendarService {
     /// elaborate imported rule because somebody corrected a typo. An editor
     /// that means to touch recurrence fetches the whole body first.
     static let seriesProperties = [
-        "id", "uid", "calendarId", "title", "description", "start", "duration", "timeZone",
-        "showWithoutTime", "locations", "status", "privacy", "isRecurring", "kind", "source",
+        "id", "uid", "calendarIds", "title", "description", "start", "duration", "timeZone",
+        "showWithoutTime", "locations", "status", "privacy", "plmail.org:isRecurring", "kind",
+        "source",
         "sequence", "created", "updated",
     ]
 }

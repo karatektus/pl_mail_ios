@@ -19,7 +19,7 @@
         "urn:plmail:params:jmap:push": {
             "vapidPublicKey": "BEHNJ0GsA0-mfHQll1bJQg0NCPwsze1JwpiY6oqJF_x8ywGy9aMouny4L2BpTlulke8JUG00kreEqgTXKQCeuk0"
         },
-        "urn:plmail:params:jmap:calendars": {}
+        "urn:ietf:params:jmap:calendars": {}
     },
     "accounts": {
         "1": {
@@ -45,7 +45,7 @@
                     "maxDelayedSend": 0,
                     "submissionExtensions": {}
                 },
-                "urn:plmail:params:jmap:calendars": {
+                "urn:ietf:params:jmap:calendars": {
                     "maxEventsInGet": 100,
                     "maxEventsInSet": 500,
                     "mayCreateCalendar": false,
@@ -84,7 +84,7 @@
     },
     "primaryAccounts": {
         "urn:ietf:params:jmap:mail": "1",
-        "urn:plmail:params:jmap:calendars": "1"
+        "urn:ietf:params:jmap:calendars": "1"
     },
     "username": "e2e@plmail.test",
     "apiUrl": "http://127.0.0.1:8002/jmap/api",

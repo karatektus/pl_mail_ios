@@ -103,11 +103,11 @@
                         "duration": "P1D",
                         "showWithoutTime": true,
                         "id": "10866",
-                        "calendarId": "10542",
+                        "calendarIds": {"10542": true},
                         "sequence": 0,
                         "created": "2026-08-05T21:10:21Z",
                         "updated": "2026-08-05T21:10:21Z",
-                        "isRecurring": false,
+                        "plmail.org:isRecurring": false,
                         "kind": null,
                         "source": "manual"
                     }

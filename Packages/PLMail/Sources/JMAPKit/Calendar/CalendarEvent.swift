@@ -142,15 +142,62 @@ public struct CalendarEvent: Hashable, Sendable, Decodable {
     /// which is not the event's own zone and not the device's.
     public var recurrenceIDTimeZone: String?
 
+    /// The draft's names, which are what the server publishes under
+    /// `urn:ietf:params:jmap:calendars`. The Swift names keep plMail's own
+    /// vocabulary (`calendarID`, `recurrenceRules`, `seriesID`) because every
+    /// caller already reads them that way; only the wire spelling moved.
     private enum CodingKeys: String, CodingKey {
         case type = "@type"
-        case calendarID = "calendarId"
-        case seriesID = "seriesId"
+        case calendarIDs = "calendarIds"
+        case seriesID = "baseEventId"
         case recurrenceID = "recurrenceId"
         case recurrenceIDTimeZone = "recurrenceIdTimeZone"
+        case recurrenceRule
+        case isRecurring = "plmail.org:isRecurring"
         case id, uid, title, description, start, duration, timeZone, showWithoutTime
-        case status, privacy, locations, recurrenceRules, recurrenceOverrides
-        case sequence, created, updated, isRecurring, kind, source
+        case status, privacy, locations, recurrenceOverrides
+        case sequence, created, updated, kind, source
+    }
+
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(CalendarEventID.self, forKey: .id)
+        type = try container.decodeIfPresent(String.self, forKey: .type)
+        uid = try container.decodeIfPresent(String.self, forKey: .uid)
+        // An id-to-true map in the draft. plMail files an event in exactly one
+        // calendar (`maxCalendarsPerEvent: 1`), so the first true key is it.
+        if let ids = try container.decodeIfPresent([String: Bool].self, forKey: .calendarIDs) {
+            calendarID = ids.filter(\.value).keys.sorted().first.map(CalendarID.init(rawValue:))
+        }
+        title = try container.decodeIfPresent(String.self, forKey: .title)
+        description = try container.decodeIfPresent(String.self, forKey: .description)
+        start = try container.decodeIfPresent(LocalDateTime.self, forKey: .start)
+        duration = try container.decodeIfPresent(String.self, forKey: .duration)
+        timeZone = try container.decodeIfPresent(String.self, forKey: .timeZone)
+        showWithoutTime = try container.decodeIfPresent(Bool.self, forKey: .showWithoutTime)
+        status = try container.decodeIfPresent(EventStatus.self, forKey: .status)
+        privacy = try container.decodeIfPresent(EventPrivacy.self, forKey: .privacy)
+        locations = try container.decodeIfPresent([String: EventLocation].self, forKey: .locations)
+        // The draft carries one rule where plMail's vocabulary had a list of
+        // at most one. Explicit null and absent both mean "no rule".
+        if container.contains(.recurrenceRule) {
+            recurrenceRules = try container.decodeIfPresent(
+                RecurrenceRule.self, forKey: .recurrenceRule
+            )
+            .map { [$0] }
+        }
+        recurrenceOverrides = try container.decodeIfPresent(
+            [LocalDateTime: JSONValue].self, forKey: .recurrenceOverrides)
+        sequence = try container.decodeIfPresent(Int.self, forKey: .sequence)
+        created = try container.decodeIfPresent(UTCDate.self, forKey: .created)
+        updated = try container.decodeIfPresent(UTCDate.self, forKey: .updated)
+        isRecurring = try container.decodeIfPresent(Bool.self, forKey: .isRecurring)
+        kind = try container.decodeIfPresent(ExtractionKind.self, forKey: .kind)
+        source = try container.decodeIfPresent(EventSource.self, forKey: .source)
+        seriesID = try container.decodeIfPresent(CalendarEventID.self, forKey: .seriesID)
+        recurrenceID = try container.decodeIfPresent(LocalDateTime.self, forKey: .recurrenceID)
+        recurrenceIDTimeZone = try container.decodeIfPresent(
+            String.self, forKey: .recurrenceIDTimeZone)
     }
 }
 
