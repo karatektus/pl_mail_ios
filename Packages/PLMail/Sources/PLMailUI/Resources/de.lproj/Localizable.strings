@@ -596,3 +596,10 @@
 "Oldest first" = "Älteste zuerst";
 "Newest first" = "Neueste zuerst";
 "Conversation order" = "Reihenfolge in Unterhaltungen";
+
+/* Composer: the size images are sent at (#3). */
+"Image size" = "Bildgröße";
+"Original" = "Original";
+"Large (2048 px)" = "Groß (2048 px)";
+"Medium (1280 px)" = "Mittel (1280 px)";
+"Small (800 px)" = "Klein (800 px)";

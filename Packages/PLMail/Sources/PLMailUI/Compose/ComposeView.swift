@@ -710,6 +710,19 @@ public struct ComposeView: View {
                     }
                     .accessibilityElement(children: .combine)
                 }
+
+                // Shown once the draft holds an image (#3). Every image is
+                // scaled from the original kept on the device, so the choice
+                // can change, or go back to Original, until the message goes.
+                if model.hasImages {
+                    Picker(selection: imageSizeBinding) {
+                        ForEach(ImageSize.allCases) { size in
+                            Text(Self.title(of: size)).tag(size)
+                        }
+                    } label: {
+                        Label(.ui("Image size"), systemImage: "photo.badge.arrow.down")
+                    }
+                }
             } header: {
                 Text(.ui("Attachments"))
             } footer: {
@@ -721,6 +734,19 @@ public struct ComposeView: View {
                         "\(model.attachmentsSize.formatted(.byteCount(style: .file))) of \(model.limits.maxTotalBytes.formatted(.byteCount(style: .file)))"
                     ))
             }
+        }
+    }
+
+    private var imageSizeBinding: Binding<ImageSize> {
+        Binding(get: { model.imageSize }, set: { model.setImageSize($0) })
+    }
+
+    private static func title(of size: ImageSize) -> LocalizedStringResource {
+        switch size {
+        case .original: .ui("Original")
+        case .large: .ui("Large (2048 px)")
+        case .medium: .ui("Medium (1280 px)")
+        case .small: .ui("Small (800 px)")
         }
     }
 

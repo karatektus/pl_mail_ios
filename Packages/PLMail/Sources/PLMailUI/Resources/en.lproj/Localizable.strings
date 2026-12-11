@@ -602,3 +602,10 @@
 "Oldest first" = "Oldest first";
 "Newest first" = "Newest first";
 "Conversation order" = "Conversation order";
+
+/* Composer: the size images are sent at (#3). */
+"Image size" = "Image size";
+"Original" = "Original";
+"Large (2048 px)" = "Large (2048 px)";
+"Medium (1280 px)" = "Medium (1280 px)";
+"Small (800 px)" = "Small (800 px)";

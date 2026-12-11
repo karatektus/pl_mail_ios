@@ -165,6 +165,17 @@ public final class ComposeModel {
         /// reopened draft, or a `u-` id from an upload this composer made —
         /// either way, re-listing it costs no bytes.
         public var blobID: BlobID?
+        /// The picked file, kept on the device while the draft is open so the
+        /// image size can be changed again, or back to Original (#3).
+        public var original: Original?
+
+        public struct Original: Sendable, Hashable {
+            public var name: String
+            public var type: String
+            public var data: Data
+        }
+
+        public var isImage: Bool { ImageScaling.isScalable(type: original?.type ?? type) }
 
         public init(
             name: String, type: String, size: Int, data: Data? = nil, blobID: BlobID? = nil
@@ -519,11 +530,50 @@ public final class ComposeModel {
             return false
         }
 
-        attachments.append(
-            PendingAttachment(name: name, type: type, size: stripped.count, data: stripped))
+        var attachment = PendingAttachment(
+            name: name, type: type, size: stripped.count, data: stripped)
+        if ImageScaling.isScalable(type: type) {
+            attachment.original = .init(name: name, type: type, data: stripped)
+            Self.apply(imageSize, to: &attachment)
+        }
+        attachments.append(attachment)
         noteEdited()
 
         return true
+    }
+
+    /// The size every image in this draft is sent at; Original by default.
+    public private(set) var imageSize: ImageSize = .original
+
+    /// Whether the size choice has anything to act on.
+    public var hasImages: Bool { attachments.contains(where: \.isImage) }
+
+    /// Rescales every image picked on this device from its original. Images
+    /// that exist only on the server (a reopened draft) are left alone.
+    public func setImageSize(_ size: ImageSize) {
+        guard size != imageSize else { return }
+        imageSize = size
+        var changed = false
+        for index in attachments.indices where attachments[index].original != nil {
+            let before = attachments[index].data
+            Self.apply(size, to: &attachments[index])
+            if attachments[index].data != before { changed = true }
+        }
+        if changed { noteEdited() }
+    }
+
+    private static func apply(_ size: ImageSize, to attachment: inout PendingAttachment) {
+        guard let original = attachment.original else { return }
+        let scaled = ImageScaling.scale(
+            data: original.data, type: original.type, name: original.name, to: size)
+        let data = scaled?.data ?? original.data
+        guard data != attachment.data else { return }
+        attachment.data = data
+        attachment.type = scaled?.type ?? original.type
+        attachment.name = scaled?.name ?? original.name
+        attachment.size = data.count
+        // A different file: uploaded again at the next save.
+        attachment.blobID = nil
     }
 
     public func removeAttachment(_ id: PendingAttachment.ID) {
