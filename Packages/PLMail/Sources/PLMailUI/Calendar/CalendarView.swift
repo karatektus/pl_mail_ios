@@ -88,6 +88,7 @@ public struct CalendarView: View {
     @Environment(\.timeZone) private var timeZone
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.theme) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorScheme) private var colorScheme
 
     private var palette: ThemePalette { theme.palette(for: colorScheme) }
@@ -189,8 +190,20 @@ public struct CalendarView: View {
             .refreshable { await service.refresh(window) }
             .task(id: fetchWindow) { await show() }
             .environment(\.calendarEventActions, eventActions)
-            .navigationDestination(item: $pushed) { cluster in
-                detail(for: cluster)
+            // A sheet, not a push: the calendar is itself a destination of
+            // the mail stack on a phone, and a `navigationDestination(item:)`
+            // inside it never pushed — the app spun re-rendering the calendar
+            // and the details did not open.
+            .sheet(item: $pushed) { cluster in
+                NavigationStack {
+                    detail(for: cluster)
+                        .toolbar {
+                            ToolbarItem(placement: .confirmationAction) {
+                                Button(.ui("Done")) { pushed = nil }
+                            }
+                        }
+                }
+                .themedSheet(theme, reduceMotion: reduceMotion)
             }
             .sheet(item: $editing) { request in
                 editor(for: request)
@@ -812,10 +825,22 @@ public struct CalendarView: View {
             cluster: cluster,
             series: openSeries,
             calendar: service.calendar(cluster.representative.calendarID),
-            onEdit: { if let openSeries { editing = .edit(openSeries) } },
-            onDelete: { deleting = openSeries },
-            onShare: { share(cluster) }
+            onEdit: { afterDetails { if let openSeries { editing = .edit(openSeries) } } },
+            onDelete: { afterDetails { deleting = openSeries } },
+            onShare: { afterDetails { share(cluster) } }
         )
+    }
+
+    /// Runs an action that presents from the calendar itself (the editor,
+    /// the delete confirmation, the share sheet) once the details sheet a
+    /// phone shows them in is gone: one view presents one thing at a time.
+    private func afterDetails(_ action: @escaping @MainActor () -> Void) {
+        guard pushed != nil else { return action() }
+        pushed = nil
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(450))
+            action()
+        }
     }
 
     private var isConfirmingDelete: Binding<Bool> {

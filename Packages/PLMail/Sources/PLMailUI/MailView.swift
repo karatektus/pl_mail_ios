@@ -609,21 +609,28 @@ public struct MailView: View {
                 // its three-column board, standing inspector and year grid
                 // would all collapse to their smallest form on the largest
                 // screen. That case is covered by the full-screen cover below.
+                //
+                // Tasks push the same way on a phone (a sheet on a separated
+                // layout, below). **One destination for both:** two
+                // `navigationDestination(isPresented:)` on one stack re-render
+                // each other without end, which hung the calendar's details.
                 .navigationDestination(
                     isPresented: Binding(
-                        get: { isShowingCalendar && layout.isSeparated == false },
-                        set: { isShowingCalendar = $0 })
+                        get: {
+                            (isShowingCalendar || isShowingTasks) && layout.isSeparated == false
+                        },
+                        set: { shown in
+                            if shown == false {
+                                isShowingCalendar = false
+                                isShowingTasks = false
+                            }
+                        })
                 ) {
-                    CalendarView(service: calendar)
-                }
-                // Tasks push the same way on a phone; on a separated layout
-                // they take a sheet below.
-                .navigationDestination(
-                    isPresented: Binding(
-                        get: { isShowingTasks && layout.isSeparated == false },
-                        set: { isShowingTasks = $0 })
-                ) {
-                    TasksView(service: tasks)
+                    if isShowingTasks {
+                        TasksView(service: tasks)
+                    } else {
+                        CalendarView(service: calendar)
+                    }
                 }
                 .toolbar {
                     // The calendar is reached from its sidebar row, not from
@@ -1037,9 +1044,11 @@ public struct MailView: View {
                 // above phone width it is in the list toolbar, and below ~400pt —
                 // a Slide Over panel — a 56pt circle with a 20pt inset is a
                 // quarter of the window sitting on top of the mail.
-                // Not over Tasks either, whose add field sits where it would.
+                // Not over Tasks or the calendar either: neither is mail, and
+                // Tasks' add field sits where it would.
                 if isSelectionActive == false, isReadingOnPhone == false,
-                    isShowingTasks == false, layout.usesFloatingCompose
+                    isShowingTasks == false, isShowingCalendar == false,
+                    layout.usesFloatingCompose
                 {
                     composeButton
                 }
