@@ -667,3 +667,9 @@
 /* A shared mailbox was taken away from the user (pl_mail#598). %@ is the mailbox name(s). */
 "No longer shared with you" = "No longer shared with you";
 "%@ was removed from your mailboxes. Drafts you wrote there stay in the mailbox." = "%@ was removed from your mailboxes. Drafts you wrote there stay in the mailbox.";
+
+/* Reader opened from a one-email row (conversation view off, pl_mail#615): shows the rest. %lld is how many emails the conversation has. */
+"Show the whole conversation (%lld)" = "Show the whole conversation (%lld)";
+
+/* The header row inside the list card when the lists show single emails (pl_mail#615): how many emails the feed holds. */
+"%lld emails" = "%lld emails";

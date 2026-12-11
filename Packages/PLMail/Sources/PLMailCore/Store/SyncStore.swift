@@ -748,11 +748,17 @@ public actor SyncStore {
     ///   refuses the change they were anticipating.
     @discardableResult
     public func removeFromFeeds(
-        _ threadID: String, accountKey: String
+        _ threadID: String, accountKey: String, emailIDs: [String]? = nil
     ) throws
         -> [RemovedFeedRow]
     {
-        let entries = try feedEntries(threadID: threadID, accountKey: accountKey)
+        var entries = try feedEntries(threadID: threadID, accountKey: accountKey)
+        // One email's rows only, when the lists show emails and the action
+        // was on that email (pl_mail#615).
+        if listsEmails, let emailIDs {
+            let wanted = Set(emailIDs)
+            entries = entries.filter { wanted.contains($0.emailID) }
+        }
 
         let removed = entries.map {
             RemovedFeedRow(
@@ -775,7 +781,9 @@ public actor SyncStore {
     /// for a change that never happened.
     public func restoreFeedRows(_ rows: [RemovedFeedRow]) throws {
         for row in rows {
-            let uid = "\(row.feedID)#\(row.accountKey)#\(row.threadID)"
+            let uid = entryUID(
+                feedID: row.feedID, accountKey: row.accountKey, threadID: row.threadID,
+                emailID: row.emailID)
 
             guard try existing(StoredFeedEntry.self, uid: uid) == nil else { continue }
 
@@ -932,7 +940,15 @@ public actor SyncStore {
 
             guard let email = try existing(StoredEmail.self, uid: uid) else { continue }
 
-            if let threadID = email.threadID { affectedThreads.insert(threadID) }
+            if let threadID = email.threadID {
+                affectedThreads.insert(threadID)
+                if listsEmails {
+                    for entry in try feedEntries(threadID: threadID, accountKey: accountKey)
+                    where entry.emailID == emailID {
+                        modelContext.delete(entry)
+                    }
+                }
+            }
 
             modelContext.delete(email)
         }
@@ -969,6 +985,49 @@ public actor SyncStore {
 
     // MARK: - Feed
 
+    /// One row per email rather than per conversation (pl_mail#615, the
+    /// user's `conversationView` off). Rows are then keyed by email.
+    /// Kept in the defaults beside the rows it describes, so a cold launch
+    /// keys rows the way the stored ones already are.
+    public var listsEmails: Bool {
+        modeOverride ?? (persistsMode && UserDefaults.standard.bool(forKey: Self.listsEmailsKey))
+    }
+
+    /// Set once switched in this process; an in-memory store (a test) keeps
+    /// its mode here only, so it never leaks into another store's.
+    private var modeOverride: Bool? = nil
+
+    private var persistsMode: Bool {
+        modelContainer.configurations.contains { $0.isStoredInMemoryOnly == false }
+    }
+
+    /// Switches how rows are keyed. Every stored list and cursor is dropped
+    /// when it changes, so the two kinds never mix in one list; the store is
+    /// a cache and the lists page again.
+    /// - Returns: Whether the mode changed.
+    @discardableResult
+    public func setListsEmails(_ value: Bool) throws -> Bool {
+        guard listsEmails != value else { return false }
+        try modelContext.delete(model: StoredFeedEntry.self)
+        try modelContext.delete(model: StoredFeedCursor.self)
+        try modelContext.save()
+        modeOverride = value
+        if persistsMode { UserDefaults.standard.set(value, forKey: Self.listsEmailsKey) }
+        return true
+    }
+
+    private static let listsEmailsKey = "plmail.store.listsEmails"
+
+    /// A feed row's key: per conversation, or per email when the lists show
+    /// single emails.
+    private func entryUID(
+        feedID: String, accountKey: String, threadID: String, emailID: String
+    ) -> String {
+        listsEmails
+            ? "\(feedID)#\(accountKey)#\(threadID)#\(emailID)"
+            : "\(feedID)#\(accountKey)#\(threadID)"
+    }
+
     /// Replaces one account's slice of a feed with a freshly-paged prefix.
     public func replaceFeedSlice(
         _ rows: [FeedRow],
@@ -991,7 +1050,9 @@ public actor SyncStore {
         cursor: FeedCursorSnapshot
     ) throws {
         for row in rows {
-            let uid = "\(feedID)#\(accountKey)#\(row.threadID)"
+            let uid = entryUID(
+                feedID: feedID, accountKey: accountKey, threadID: row.threadID,
+                emailID: row.emailID)
 
             // A thread can be pushed into a later page by new mail arriving,
             // so the same thread can be paged twice. Updating rather than
@@ -1023,7 +1084,9 @@ public actor SyncStore {
     /// has been read that deep.
     public func mergeFeedRows(_ rows: [FeedRow], feedID: String, accountKey: String) throws {
         for row in rows {
-            let uid = "\(feedID)#\(accountKey)#\(row.threadID)"
+            let uid = entryUID(
+                feedID: feedID, accountKey: accountKey, threadID: row.threadID,
+                emailID: row.emailID)
             if let existing = try existing(StoredFeedEntry.self, uid: uid) {
                 existing.sortDate = row.sortDate
                 existing.emailID = row.emailID
@@ -1056,8 +1119,9 @@ public actor SyncStore {
         from boundary: Date
     ) throws -> Bool {
         let stored = try feedEntries(feedID: feedID, accountKey: accountKey)
-        let existingThreadIDs = Set(stored.map(\.threadID))
-        let incomingThreadIDs = Set(rows.map(\.threadID))
+        // By row key: per email when the lists show emails.
+        let existingThreadIDs = Set(stored.map { listsEmails ? $0.emailID : $0.threadID })
+        let incomingThreadIDs = Set(rows.map { listsEmails ? $0.emailID : $0.threadID })
 
         let overlaps =
             stored.isEmpty || incomingThreadIDs.isEmpty
@@ -1068,7 +1132,9 @@ public actor SyncStore {
         }
 
         for row in rows {
-            let uid = "\(feedID)#\(accountKey)#\(row.threadID)"
+            let uid = entryUID(
+                feedID: feedID, accountKey: accountKey, threadID: row.threadID,
+                emailID: row.emailID)
 
             if let entry = try existing(StoredFeedEntry.self, uid: uid) {
                 entry.sortDate = row.sortDate
@@ -1200,6 +1266,27 @@ public actor SyncStore {
             let uid = StoreKey.object(accountKey: accountKey, id: threadID)
 
             guard let thread = try existing(StoredThread.self, uid: uid) else { continue }
+
+            // One projection per email when the lists show emails: each is
+            // matched by its own mailboxes, so your reply is in Sent and not
+            // in the Inbox (pl_mail#615).
+            if listsEmails {
+                for emailID in thread.emailIDs {
+                    let emailUID = StoreKey.object(accountKey: accountKey, id: emailID)
+                    guard let email = try existing(StoredEmail.self, uid: emailUID) else {
+                        continue
+                    }
+                    projections.append(
+                        ThreadProjection(
+                            threadID: threadID,
+                            mailboxIDs: Set(email.mailboxIDs),
+                            sortDate: email.receivedAt ?? .distantPast,
+                            newestEmailID: emailID,
+                            category: MessageCategory(wire: thread.category)
+                        ))
+                }
+                continue
+            }
 
             var mailboxIDs: Set<String> = []
 
@@ -1336,7 +1423,14 @@ public actor SyncStore {
         guard changes.isEmpty == false else { return }
 
         for change in changes {
-            let uid = "\(change.feedID)#\(change.accountKey)#\(change.threadID)"
+            let emailID: String =
+                switch change.kind {
+                case .insert(_, let emailID): emailID
+                case .remove: change.emailID ?? ""
+                }
+            let uid = entryUID(
+                feedID: change.feedID, accountKey: change.accountKey,
+                threadID: change.threadID, emailID: emailID)
 
             switch change.kind {
             case .remove:
@@ -1592,8 +1686,9 @@ public actor SyncStore {
             // token written by a newer server degrades to "no colour chosen"
             // instead of the snapshot failing to carry the label at all.
             color: LabelColor(wire: mailbox.color),
-            unreadThreads: mailbox.unreadThreads,
-            totalThreads: mailbox.totalThreads,
+            // Counted in emails when the lists show emails (pl_mail#615).
+            unreadThreads: listsEmails ? mailbox.unreadEmails : mailbox.unreadThreads,
+            totalThreads: listsEmails ? mailbox.totalEmails : mailbox.totalThreads,
             isSubscribed: mailbox.isSubscribed,
             mayRename: mailbox.mayRename,
             mayDelete: mailbox.mayDelete

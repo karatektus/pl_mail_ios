@@ -34,7 +34,7 @@ public struct ThreadRowView: View {
         }
     }
 
-    let thread: StoredThread
+    let thread: ListRow
     /// Shown only in a unified feed, where "which mailbox is this from?"
     /// is a real question. In a single-account list it is noise.
     let account: AccountTag?
@@ -119,7 +119,7 @@ public struct ThreadRowView: View {
     @ScaledMetric(relativeTo: .caption2) private var statusWidth: CGFloat = 44
 
     public init(
-        thread: StoredThread,
+        thread: ListRow,
         account: AccountTag? = nil,
         isSelected: Bool = false,
         isOpen: Bool = false,

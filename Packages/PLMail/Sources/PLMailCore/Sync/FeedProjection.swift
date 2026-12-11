@@ -19,12 +19,17 @@ public struct FeedProjectionChange: Hashable, Sendable {
     public var accountKey: String
     public var threadID: String
     public var kind: Kind
+    /// The row's email, which keys the row when the lists show emails.
+    public var emailID: String?
 
-    public init(feedID: String, accountKey: String, threadID: String, kind: Kind) {
+    public init(
+        feedID: String, accountKey: String, threadID: String, kind: Kind, emailID: String? = nil
+    ) {
         self.feedID = feedID
         self.accountKey = accountKey
         self.threadID = threadID
         self.kind = kind
+        self.emailID = emailID
     }
 }
 
@@ -201,7 +206,8 @@ public enum FeedProjection {
                         feedID: entry.feed.rawValue,
                         accountKey: accountKey,
                         threadID: threadID,
-                        kind: .remove
+                        kind: .remove,
+                        emailID: newestEmailID
                     ))
             }
         }

@@ -42,13 +42,20 @@ public struct ThreadListView: View {
     /// miss a pin older than its window.
     @Query(filter: #Predicate<StoredThread> { $0.isPinned == true })
     private var pinnedThreads: [StoredThread]
+    /// The emails rows stand for when the lists show single emails
+    /// (pl_mail#615), bounded like `threads`; empty otherwise.
+    @Query private var emails: [StoredEmail]
+    /// Pinned emails, however old, for the same reason as `pinnedThreads`.
+    @Query private var pinnedEmails: [StoredEmail]
+    /// See ``rows``. Rebuilt from `emails` when they change.
+    @State private var cachedEmailsByKey: [String: StoredEmail] = [:]
 
     /// The pinned rows of this feed, newest first. Rebuilt when the entries or
     /// the pins change, never per frame.
     @State private var pinnedEntryUIDs: [String] = []
 
     /// Asked before a pin past the user's `reminderAt`.
-    @State private var confirmingPin: StoredThread?
+    @State private var confirmingPin: ListRow?
 
     /// How many threads the join will hold at once. See the descriptor in
     /// `init` for why this is bounded rather than open.
@@ -283,6 +290,16 @@ public struct ThreadListView: View {
 
         recent.fetchLimit = Self.joinableThreadLimit
         _threads = Query(recent)
+
+        let listsEmails = sync.listsEmails
+        var recentEmails = FetchDescriptor<StoredEmail>(
+            predicate: #Predicate { _ in listsEmails },
+            sortBy: [SortDescriptor(\.receivedAt, order: .reverse)]
+        )
+        recentEmails.fetchLimit = Self.joinableThreadLimit
+        _emails = Query(recentEmails)
+        _pinnedEmails = Query(
+            filter: #Predicate<StoredEmail> { $0.isPinned == true && listsEmails })
     }
 
     public var body: some View {
@@ -318,6 +335,11 @@ public struct ThreadListView: View {
                 rebuildPinned()
             }
             .onChange(of: entries.count) { _, _ in rebuildPinned() }
+            .onChange(of: emails, initial: true) { _, _ in rebuildEmailCache() }
+            .onChange(of: pinnedEmails) { _, _ in
+                rebuildEmailCache()
+                rebuildPinned()
+            }
             .confirmationDialog(
                 Text(.ui("Pin anyway?")),
                 isPresented: Binding(
@@ -349,7 +371,7 @@ public struct ThreadListView: View {
                 // starred, that erases the state it is sitting on top of.
                 // Owning the tap means owning the highlight.
                 Button {
-                    let ref = ThreadRef(thread: row.thread)
+                    let ref = ThreadRef(row: row.thread)
 
                     if isSelecting {
                         // Ticking a row for a bulk action is not opening it.
@@ -673,11 +695,14 @@ public struct ThreadListView: View {
                 // Counted from the feed table rather than from `rows`, which is
                 // the *built window* and would read "150 conversations" in a
                 // 60,000-message mailbox.
-                Text(.ui("\(entries.count) conversations"))
-                    .font(.system(size: 12))
-                    .monospacedDigit()
-                    .foregroundStyle(palette.inkFaint.color)
-                    .lineLimit(1)
+                Text(
+                    sync.listsEmails
+                        ? .ui("\(entries.count) emails") : .ui("\(entries.count) conversations")
+                )
+                .font(.system(size: 12))
+                .monospacedDigit()
+                .foregroundStyle(palette.inkFaint.color)
+                .lineLimit(1)
 
                 // Only where the bar that used to hold them is gone. Collapsed
                 // they are still toolbar items, and drawing them twice would
@@ -759,7 +784,7 @@ public struct ThreadListView: View {
     private var selectAllButton: some View {
         Button(allChecked ? .ui("Deselect all") : .ui("Select all loaded")) {
             immediately {
-                checked = allChecked ? [] : Set(rows.map { ThreadRef(thread: $0.thread) })
+                checked = allChecked ? [] : Set(rows.map { ThreadRef(row: $0.thread) })
             }
         }
     }
@@ -787,7 +812,7 @@ public struct ThreadListView: View {
 
             Button {
                 immediately {
-                    checked = isAllChecked ? [] : Set(rows.map { ThreadRef(thread: $0.thread) })
+                    checked = isAllChecked ? [] : Set(rows.map { ThreadRef(row: $0.thread) })
                 }
             } label: {
                 Image(systemName: isAllChecked ? "checkmark.square.fill" : "square")
@@ -925,7 +950,7 @@ public struct ThreadListView: View {
         }
 
         HiddenShortcut(title: .ui("Select all loaded"), key: "a") {
-            checked = Set(rows.map { ThreadRef(thread: $0.thread) })
+            checked = Set(rows.map { ThreadRef(row: $0.thread) })
         }
     }
 
@@ -943,7 +968,7 @@ public struct ThreadListView: View {
 
         guard loaded.isEmpty == false else { return }
 
-        let current = loaded.firstIndex { ThreadRef(thread: $0.thread) == cursor }
+        let current = loaded.firstIndex { ThreadRef(row: $0.thread) == cursor }
         let next =
             if let current {
                 min(max(current + offset, 0), loaded.count - 1)
@@ -952,7 +977,7 @@ public struct ThreadListView: View {
             }
 
         let row = loaded[next]
-        let ref = ThreadRef(thread: row.thread)
+        let ref = ThreadRef(row: row.thread)
 
         immediately { cursor = ref }
 
@@ -969,7 +994,7 @@ public struct ThreadListView: View {
 
     /// Return, which means whatever tapping the row means.
     private func open(_ ref: ThreadRef?) {
-        guard let ref, let row = rows.first(where: { ThreadRef(thread: $0.thread) == ref })
+        guard let ref, let row = rows.first(where: { ThreadRef(row: $0.thread) == ref })
         else { return }
 
         if isSelecting {
@@ -990,7 +1015,7 @@ public struct ThreadListView: View {
     /// Account-qualified, because two servers can and do hand out the same
     /// thread id — an unqualified key would badge an unrelated conversation in
     /// the other account.
-    private static func key(of thread: StoredThread) -> String {
+    private static func key(of thread: ListRow) -> String {
         "\(thread.accountKey)#\(thread.threadID)"
     }
 
@@ -1043,7 +1068,7 @@ public struct ThreadListView: View {
         }
     }
 
-    private func noteDisplayed(_ thread: StoredThread) {
+    private func noteDisplayed(_ thread: ListRow) {
         guard thread.isNew else { return }
 
         let key = Self.key(of: thread)
@@ -1058,7 +1083,7 @@ public struct ThreadListView: View {
     ///
     /// Coming back from a message you have just read to a row still shouting
     /// "New" reads as the app not having noticed what you did.
-    private func spendBadge(for thread: StoredThread) {
+    private func spendBadge(for thread: ListRow) {
         badgedNew.remove(Self.key(of: thread))
     }
 
@@ -1071,11 +1096,11 @@ public struct ThreadListView: View {
     /// leave the other thirty behind. Otherwise just this row — including when
     /// a selection exists but this row is not in it, which is a drag *out* of
     /// the selection and means what it says.
-    private func dragPayload(for thread: StoredThread) -> ThreadTransfer {
-        let ref = ThreadRef(thread: thread)
+    private func dragPayload(for thread: ListRow) -> ThreadTransfer {
+        let ref = ThreadRef(row: thread)
         let dragged =
             checked.contains(ref)
-            ? rows.filter { checked.contains(ThreadRef(thread: $0.thread)) }.map(\.thread)
+            ? rows.filter { checked.contains(ThreadRef(row: $0.thread)) }.map(\.thread)
             : [thread]
 
         return ThreadTransfer(
@@ -1083,7 +1108,7 @@ public struct ThreadListView: View {
                 ThreadTransfer.Item(
                     accountKey: $0.accountKey,
                     threadID: $0.threadID,
-                    subject: ThreadRef(thread: $0).subject,
+                    subject: ThreadRef(row: $0).subject,
                     emailIDs: $0.emailIDs)
             })
     }
@@ -1110,11 +1135,11 @@ public struct ThreadListView: View {
     /// closures, one an interpolated dictionary lookup, inside a `List` that
     /// already carries the swipe and menu builders was past what it will solve.
     private func rowContent(
-        for row: (entry: StoredFeedEntry, thread: StoredThread)
+        for row: (entry: StoredFeedEntry, thread: ListRow)
     )
         -> some View
     {
-        let ref = ThreadRef(thread: row.thread)
+        let ref = ThreadRef(row: row.thread)
         // `highlights`, not the compatibility `snippets` view: the row draws a
         // subject match on the subject line and a body match in the preview
         // slot, and the body-only dictionary cannot tell it which it has.
@@ -1190,7 +1215,7 @@ public struct ThreadListView: View {
     /// Unread — because a swipe that says "Read" on something already read is
     /// a button whose effect you cannot predict until you have pressed it.
     @ViewBuilder
-    private func swipeButton(_ action: SwipeAction, for thread: StoredThread) -> some View {
+    private func swipeButton(_ action: SwipeAction, for thread: ListRow) -> some View {
         if action != .nothing {
             Button(role: action.isDestructive ? .destructive : nil) {
                 perform(action, on: thread)
@@ -1205,7 +1230,7 @@ public struct ThreadListView: View {
     }
 
     @ViewBuilder
-    private func swipeLabel(_ action: SwipeAction, for thread: StoredThread) -> some View {
+    private func swipeLabel(_ action: SwipeAction, for thread: ListRow) -> some View {
         switch action {
         case .archive: Label(.ui("Archive"), systemImage: "archivebox")
         case .trash: Label(.ui("Trash"), systemImage: "trash")
@@ -1216,7 +1241,7 @@ public struct ThreadListView: View {
         }
     }
 
-    private func perform(_ action: SwipeAction, on thread: StoredThread) {
+    private func perform(_ action: SwipeAction, on thread: ListRow) {
         let target = target(for: thread)
 
         switch action {
@@ -1230,7 +1255,7 @@ public struct ThreadListView: View {
     }
 
     @ViewBuilder
-    private func rowMenu(for thread: StoredThread) -> some View {
+    private func rowMenu(for thread: ListRow) -> some View {
         Button {
             act { await actions.setFlagged(thread.isFlagged == false, target(for: thread)) }
         } label: {
@@ -1288,7 +1313,7 @@ public struct ThreadListView: View {
         }
     }
 
-    private func readLabel(for thread: StoredThread, long: Bool) -> some View {
+    private func readLabel(for thread: ListRow, long: Bool) -> some View {
         let title: LocalizedStringResource =
             switch (thread.isUnread, long) {
             case (true, true): .ui("Mark as read")
@@ -1301,7 +1326,7 @@ public struct ThreadListView: View {
             title, systemImage: thread.isUnread ? "envelope.open" : "envelope.badge")
     }
 
-    private func starLabel(for thread: StoredThread) -> some View {
+    private func starLabel(for thread: ListRow) -> some View {
         Label(
             thread.isFlagged ? .ui("Remove star") : .ui("Star"),
             systemImage: thread.isFlagged ? "star.slash" : "star")
@@ -1356,7 +1381,7 @@ public struct ThreadListView: View {
     /// rather than sending ids the server no longer has.
     private var checkedTargets: [ActionTarget] {
         rows
-            .filter { checked.contains(ThreadRef(thread: $0.thread)) }
+            .filter { checked.contains(ThreadRef(row: $0.thread)) }
             .map { target(for: $0.thread) }
     }
 
@@ -1451,7 +1476,7 @@ public struct ThreadListView: View {
     /// of the selection.
     private var anySnoozed: Bool {
         rows.contains {
-            checked.contains(ThreadRef(thread: $0.thread)) && $0.thread.snoozedUntil != nil
+            checked.contains(ThreadRef(row: $0.thread)) && $0.thread.snoozedUntil != nil
         }
     }
 
@@ -1500,7 +1525,7 @@ public struct ThreadListView: View {
     /// read and an unread message and pressing Read should leave both read,
     /// not flip each one.
     private var anyUnread: Bool {
-        rows.contains { checked.contains(ThreadRef(thread: $0.thread)) && $0.thread.isUnread }
+        rows.contains { checked.contains(ThreadRef(row: $0.thread)) && $0.thread.isUnread }
     }
 
     /// Only the rows actually loaded. "Select all" cannot mean the whole
@@ -1512,7 +1537,7 @@ public struct ThreadListView: View {
 
     private var anyUnstarred: Bool {
         rows.contains {
-            checked.contains(ThreadRef(thread: $0.thread)) && $0.thread.isFlagged == false
+            checked.contains(ThreadRef(row: $0.thread)) && $0.thread.isFlagged == false
         }
     }
 
@@ -1522,25 +1547,25 @@ public struct ThreadListView: View {
     /// Joined here rather than denormalised into the feed row so that a
     /// thread changing — read, starred, a new reply — updates every list it
     /// appears in without touching the ordering.
-    private var rows: [(entry: StoredFeedEntry, thread: StoredThread)] {
+    private var rows: [(entry: StoredFeedEntry, thread: ListRow)] {
         // **Sliced, not whole.** `List` is lazy about drawing rows; it is not
         // lazy about the array it is handed. A 60,000-message mailbox built
         // 60,000 tuples and asked `ForEach` to diff 60,000 identities on every
         // body evaluation — every scroll frame, every selection change. The
         // window grows as the reader reaches the end, so nothing is
         // unreachable; it simply is not all built at once.
-        typealias Row = (entry: StoredFeedEntry, thread: StoredThread)
+        typealias Row = (entry: StoredFeedEntry, thread: ListRow)
         let pinned = Set(pinnedEntryUIDs)
         var built: [Row] = []
         for uid in pinnedEntryUIDs {
             guard let entry = entries.first(where: { $0.uid == uid }),
-                let thread = cachedThreadsByKey[ThreadKey(entry)]
+                let row = listRow(for: entry)
             else { continue }
-            built.append((entry: entry, thread: thread))
+            built.append((entry: entry, thread: row))
         }
         for entry in entries.prefix(visibleCount) where pinned.contains(entry.uid) == false {
-            guard let thread = cachedThreadsByKey[ThreadKey(entry)] else { continue }
-            built.append((entry: entry, thread: thread))
+            guard let row = listRow(for: entry) else { continue }
+            built.append((entry: entry, thread: row))
         }
         return built
     }
@@ -1559,6 +1584,24 @@ public struct ThreadListView: View {
         return feed.title(mailboxes: sync.mailboxes)
     }
 
+    /// An entry's row: its conversation, and with the lists showing single
+    /// emails, its email too (pl_mail#615). Nil while either is not cached.
+    private func listRow(for entry: StoredFeedEntry) -> ListRow? {
+        guard let thread = cachedThreadsByKey[ThreadKey(entry)] else { return nil }
+        guard sync.listsEmails else { return ListRow(thread: thread, email: nil) }
+        guard let email = cachedEmailsByKey["\(entry.accountKey)#\(entry.emailID)"] else {
+            return nil
+        }
+        return ListRow(thread: thread, email: email)
+    }
+
+    private func rebuildEmailCache() {
+        var byKey: [String: StoredEmail] = [:]
+        for email in emails { byKey["\(email.accountKey)#\(email.emailID)"] = email }
+        for email in pinnedEmails { byKey["\(email.accountKey)#\(email.emailID)"] = email }
+        cachedEmailsByKey = byKey
+    }
+
     private func rebuildThreadCache(_ latest: [StoredThread]) {
         var byKey: [ThreadKey: StoredThread] = [:]
         for thread in latest where byKey[ThreadKey(thread)] == nil {
@@ -1572,17 +1615,26 @@ public struct ThreadListView: View {
     /// above the rest (#654), so the pinned set is found over all entries, not
     /// only the built window.
     private func rebuildPinned() {
-        guard sync.pins != nil, pinnedThreads.isEmpty == false else {
+        let pinnedAny =
+            sync.listsEmails ? pinnedEmails.isEmpty == false : pinnedThreads.isEmpty == false
+        guard sync.pins != nil, pinnedAny else {
             if pinnedEntryUIDs.isEmpty == false { pinnedEntryUIDs = [] }
             return
         }
-        let keys = Set(pinnedThreads.map(ThreadKey.init))
-        let uids = entries.filter { keys.contains(ThreadKey($0)) }.map(\.uid)
+        let uids: [String]
+        if sync.listsEmails {
+            // A pin is the email's own when the lists show emails.
+            let keys = Set(pinnedEmails.map { "\($0.accountKey)#\($0.emailID)" })
+            uids = entries.filter { keys.contains("\($0.accountKey)#\($0.emailID)") }.map(\.uid)
+        } else {
+            let keys = Set(pinnedThreads.map(ThreadKey.init))
+            uids = entries.filter { keys.contains(ThreadKey($0)) }.map(\.uid)
+        }
         if uids != pinnedEntryUIDs { pinnedEntryUIDs = uids }
     }
 
     /// Pins or unpins, asking first when the user is past their reminder.
-    private func pin(_ thread: StoredThread, confirmed: Bool = false) {
+    private func pin(_ thread: ListRow, confirmed: Bool = false) {
         let pinning = thread.isPinned == false
         if pinning, confirmed == false, sync.pins?.asksBeforePinning == true {
             confirmingPin = thread
@@ -1593,7 +1645,7 @@ public struct ThreadListView: View {
         act { await actions.setPinned(pinning, target(for: thread)) }
     }
 
-    private func pinLabel(for thread: StoredThread) -> some View {
+    private func pinLabel(for thread: ListRow) -> some View {
         Label(
             thread.isPinned ? .ui("Unpin") : .ui("Pin"),
             systemImage: thread.isPinned ? "pin.slash" : "pin")
@@ -1625,6 +1677,11 @@ public struct ThreadListView: View {
         init(_ thread: StoredThread) {
             accountKey = thread.accountKey
             threadID = thread.threadID
+        }
+
+        init(_ row: ListRow) {
+            accountKey = row.accountKey
+            threadID = row.threadID
         }
     }
 
@@ -1731,7 +1788,7 @@ public struct ThreadListView: View {
     ///
     /// The whole thread: archiving one reply and leaving the rest is not
     /// something anyone means, and this is a list of conversations.
-    private func target(for thread: StoredThread) -> ActionTarget {
+    private func target(for thread: ListRow) -> ActionTarget {
         ActionTarget(
             threadID: thread.threadID,
             accountKey: thread.accountKey,

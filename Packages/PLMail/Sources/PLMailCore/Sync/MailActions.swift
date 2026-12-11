@@ -139,7 +139,9 @@ public final class MailActions {
             kind: .archive,
             inverseKind: .moveToInbox,
             localChange: {
-                try await $0.removeFromFeeds(target.threadID, accountKey: target.accountKey)
+                try await $0.removeFromFeeds(
+                    target.threadID, accountKey: target.accountKey,
+                    emailIDs: target.emailIDs.map(\.rawValue))
             },
             request: EmailSet.archive(
                 ids: target.emailIDs, inbox: inbox, archive: archive,
@@ -166,7 +168,9 @@ public final class MailActions {
             kind: .trash,
             inverseKind: .moveToInbox,
             localChange: {
-                try await $0.removeFromFeeds(target.threadID, accountKey: target.accountKey)
+                try await $0.removeFromFeeds(
+                    target.threadID, accountKey: target.accountKey,
+                    emailIDs: target.emailIDs.map(\.rawValue))
             },
             request: EmailSet.trash(ids: target.emailIDs, accountID: target.accountID),
             undoMessage: "Moved to Trash",
@@ -518,7 +522,9 @@ public final class MailActions {
             kind: isSpam ? .spam : .moveToInbox,
             inverseKind: isSpam ? .moveToInbox : .spam,
             localChange: {
-                try await $0.removeFromFeeds(target.threadID, accountKey: target.accountKey)
+                try await $0.removeFromFeeds(
+                    target.threadID, accountKey: target.accountKey,
+                    emailIDs: target.emailIDs.map(\.rawValue))
             },
             request: EmailSet.setSpam(
                 isSpam, ids: target.emailIDs, inbox: inbox, junk: junk,
@@ -850,7 +856,9 @@ public final class MailActions {
 
         switch action {
         case .archive, .trash:
-            return try await store.removeFromFeeds(target.threadID, accountKey: target.accountKey)
+            return try await store.removeFromFeeds(
+                target.threadID, accountKey: target.accountKey,
+                emailIDs: target.emailIDs.map(\.rawValue))
 
         case .setSeen(let isSeen):
             try await store.setSeen(isSeen, emailIDs: emailIDs, accountKey: target.accountKey)
@@ -1061,7 +1069,9 @@ public final class MailActions {
             try? await store.restoreFeedRows(rows)
 
         case .archive, .trash, .spam, .snooze:
-            try? await store.removeFromFeeds(target.threadID, accountKey: target.accountKey)
+            try? await store.removeFromFeeds(
+                target.threadID, accountKey: target.accountKey,
+                emailIDs: target.emailIDs.map(\.rawValue))
 
         case .setSeen(let isSeen):
             try? await store.setSeen(isSeen, emailIDs: emailIDs, accountKey: target.accountKey)

@@ -177,6 +177,7 @@ public struct MailView: View {
         if let account = sync.accounts.first(where: { $0.accountKey == ref.accountKey }) {
             ThreadReaderView(
                 threadID: ref.threadID,
+                focusedEmailID: ref.emailID,
                 accountKey: ref.accountKey,
                 accountID: account.accountID,
                 subject: ref.subject,

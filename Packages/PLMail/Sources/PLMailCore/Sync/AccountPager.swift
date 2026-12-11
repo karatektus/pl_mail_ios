@@ -26,10 +26,18 @@ public struct AccountPager: Sendable {
     /// Everything the feed selects, before paging narrows it.
     public let baseFilter: EmailFilter?
 
-    public init(accountKey: String, accountID: AccountID, baseFilter: EmailFilter?) {
+    /// One row per conversation, or per email when the user turned
+    /// conversation view off (pl_mail#615).
+    public let collapseThreads: Bool
+
+    public init(
+        accountKey: String, accountID: AccountID, baseFilter: EmailFilter?,
+        collapseThreads: Bool = true
+    ) {
         self.accountKey = accountKey
         self.accountID = accountID
         self.baseFilter = baseFilter
+        self.collapseThreads = collapseThreads
     }
 
     public struct Page: Sendable {
@@ -56,7 +64,7 @@ public struct AccountPager: Sendable {
                 accountID: accountID,
                 filter: filter(for: cursor),
                 sort: [.newestFirst],
-                collapseThreads: true,
+                collapseThreads: collapseThreads,
                 limit: Self.pageSize + cursor.boundaryIDs.count
             )
         )
@@ -116,7 +124,7 @@ public struct AccountPager: Sendable {
                 accountID: accountID,
                 filter: baseFilter.map { .and([$0, pinned]) } ?? pinned,
                 sort: [.newestFirst],
-                collapseThreads: true,
+                collapseThreads: collapseThreads,
                 limit: Self.pageSize
             )
         )

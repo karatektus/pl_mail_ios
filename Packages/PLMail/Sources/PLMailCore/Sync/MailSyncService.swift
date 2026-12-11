@@ -70,6 +70,18 @@ public final class MailSyncService {
 
     public func acknowledgeRevokedMailboxes() { revokedMailboxes = [] }
 
+    /// One row per email: the user turned conversation view off on the web
+    /// (pl_mail#615). Actions then act on that email alone.
+    /// Until this launch's session says, what the store's rows were keyed
+    /// by last time, so a cold launch draws them the way they are.
+    public var listsEmails: Bool {
+        isListViewKnown
+            ? listView.conversationView == false
+            : UserDefaults.standard.bool(forKey: "plmail.store.listsEmails")
+    }
+
+    private var isListViewKnown = false
+
     /// What an administrator allows the user, as of the last session
     /// (pl_mail#598). Everything, until a session says otherwise.
     public private(set) var policies = Policies()
@@ -899,6 +911,13 @@ public final class MailSyncService {
             }
             pins = session.capabilities.pins
             listView = session.capabilities.listView ?? Session.ListViewCapabilities()
+            isListViewKnown = true
+            // Rows per email or per conversation; a switch drops every stored
+            // list, and the merges paging them (pl_mail#615).
+            if try await store.setListsEmails(listView.conversationView == false) {
+                merges = [:]
+                mergedAccounts = [:]
+            }
             policies = session.capabilities.policies ?? Policies()
             sharedRights = Dictionary(
                 uniqueKeysWithValues: accounts.compactMap { account in
@@ -1416,7 +1435,8 @@ public final class MailSyncService {
         return AccountPager(
             accountKey: account.accountKey,
             accountID: account.accountID,
-            baseFilter: filter
+            baseFilter: filter,
+            collapseThreads: listsEmails == false
         )
     }
 

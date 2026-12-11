@@ -81,6 +81,8 @@ public struct MailboxSnapshot: Hashable, Sendable, Identifiable {
     /// token also arrives here as nil — the vocabulary can grow, and a label
     /// that fails to parse would vanish from the sidebar.
     public var color: LabelColor?
+    /// Conversations, or emails when the lists show single emails
+    /// (pl_mail#615): whichever a row of the list is.
     public var unreadThreads: Int
     public var totalThreads: Int
     /// The label's visibility toggle in plMail, and **not** a synonym for

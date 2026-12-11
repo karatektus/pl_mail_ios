@@ -97,9 +97,14 @@ public struct ThreadReaderView: View {
     private let actions: MailActions
     private let outbox: OutboxSender
     private let threadID: String
+    /// The one email a row stood for when the lists show single emails
+    /// (pl_mail#615): shown alone until the user opens the whole
+    /// conversation, and what the reader's actions act on.
+    @State private var focusedEmailID: String?
 
     public init(
         threadID: String,
+        focusedEmailID: String? = nil,
         accountKey: String,
         accountID: AccountID,
         subject: String,
@@ -121,6 +126,7 @@ public struct ThreadReaderView: View {
         self.actions = actions
         self.outbox = outbox
         self.threadID = threadID
+        _focusedEmailID = State(initialValue: focusedEmailID)
         downloadContext = DownloadContext(
             accountID: accountID, client: client, credential: credential)
         _loader = State(
@@ -167,6 +173,18 @@ public struct ThreadReaderView: View {
                     case .fold(let indices):
                         foldCard(indices.map { loader.messages[$0] })
                     }
+                }
+
+                if focusIndex != nil, loader.messages.count > 1 {
+                    separator
+                    Button {
+                        focusedEmailID = nil
+                    } label: {
+                        Label(
+                            .ui("Show the whole conversation (\(loader.messages.count))"),
+                            systemImage: "text.bubble")
+                    }
+                    .padding(16)
                 }
             }
             // Full bleed, because the hairlines are: a rule that stops short of
@@ -894,7 +912,9 @@ public struct ThreadReaderView: View {
             threadID: threadID,
             accountKey: accountKey,
             accountID: accountID,
-            emailIDs: loader.messages.map { EmailID(rawValue: $0.emailID) }
+            emailIDs: focusIndex != nil
+                ? [EmailID(rawValue: focusedEmailID ?? "")]
+                : loader.messages.map { EmailID(rawValue: $0.emailID) }
         )
     }
 
@@ -963,6 +983,7 @@ public struct ThreadReaderView: View {
     /// What the conversation draws, folds included, in the chosen order.
     /// See ``ConversationFold`` for the rules shared with web and Android.
     private var foldItems: [ConversationFold.Item] {
+        if let focusIndex { return [.message(focusIndex)] }
         let messages = loader.messages
         let opened = Set(
             messages.indices.filter { openedFolds.contains(messages[$0].id) })
@@ -971,6 +992,12 @@ public struct ThreadReaderView: View {
             isKept: { messages[$0].isSeen == false || messages[$0].isDraft },
             opened: opened,
             newestFirst: newestFirst)
+    }
+
+    /// Where the focused email is, once the conversation has loaded.
+    private var focusIndex: Int? {
+        guard let focusedEmailID else { return nil }
+        return loader.messages.firstIndex { $0.emailID == focusedEmailID }
     }
 
     /// The B2 card: overlapping avatars of who is inside, how many, the

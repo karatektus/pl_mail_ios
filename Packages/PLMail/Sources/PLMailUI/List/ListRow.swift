@@ -1,0 +1,52 @@
+#if os(iOS)
+
+import Foundation
+public import PLMailCore
+
+/// One row of a mail list: a conversation, or a single email of one when the
+/// user turned conversation view off (pl_mail#615).
+///
+/// Holds the models rather than copies of their fields, so a row still
+/// redraws on its own when its thread or email changes; every property reads
+/// through at the place it is used. With an email, what the row shows and
+/// what its actions touch is that email alone.
+public struct ListRow {
+    public let thread: StoredThread
+    public let email: StoredEmail?
+
+    public init(thread: StoredThread, email: StoredEmail?) {
+        self.thread = thread
+        self.email = email
+    }
+
+    public var threadID: String { thread.threadID }
+    public var accountKey: String { thread.accountKey }
+    /// What an action on this row acts on.
+    public var emailIDs: [String] { email.map { [$0.emailID] } ?? thread.emailIDs }
+
+    public var subject: String? { email.map(\.subject) ?? thread.subject }
+    public var snippet: String { email?.preview ?? thread.snippet }
+    public var participantsSummary: String {
+        guard let email else { return thread.participantsSummary }
+        return email.fromName ?? email.fromAddress ?? ""
+    }
+    public var participantsAddress: String? {
+        email.map(\.fromAddress) ?? thread.participantsAddress
+    }
+    public var latestReceivedAt: Date { email?.receivedAt ?? thread.latestReceivedAt }
+    public var newestEmailID: String? { email?.emailID ?? thread.newestEmailID }
+    public var messageCount: Int { email == nil ? thread.messageCount : 1 }
+
+    public var isUnread: Bool { email.map { $0.isSeen == false } ?? thread.isUnread }
+    public var isFlagged: Bool { email?.isFlagged ?? thread.isFlagged }
+    public var isPinned: Bool { email?.isPinned ?? thread.isPinned }
+    public var isDraft: Bool { email?.isDraft ?? thread.isDraft }
+    public var hasAttachment: Bool { email?.hasAttachment ?? thread.hasAttachment }
+
+    /// Conversation state, whichever row stands for it.
+    public var snoozedUntil: Date? { thread.snoozedUntil }
+    public var isNew: Bool { thread.isNew }
+    public var category: String? { thread.category }
+}
+
+#endif
