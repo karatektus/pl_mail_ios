@@ -712,3 +712,21 @@
 "Encrypted mail opens on this device. The keys are kept in its Keychain and never leave it." = "Encrypted mail opens on this device. The keys are kept in its Keychain and never leave it.";
 "Mail only you and the people you write to can read." = "Mail only you and the people you write to can read.";
 "Encrypted message" = "Encrypted message";
+
+/* Composer encryption lock and panel (#7, pl_mail#703) */
+"Encrypted" = "Encrypted";
+"Not encrypted" = "Not encrypted";
+"This message" = "This message";
+"Auto" = "Auto";
+"Encryption for these addresses" = "Encryption for these addresses";
+"Kept for future mail too. Auto encrypts whenever plMail has a key." = "Kept for future mail too. Auto encrypts whenever plMail has a key.";
+"Encryption" = "Encryption";
+"Couldn't save that" = "Couldn't save that";
+"Encryption for %@" = "Encryption for %@";
+"Looking for a key…" = "Looking for a key…";
+"No key for this address, so it can't be encrypted." = "No key for this address, so it can't be encrypted.";
+"The server didn't keep that choice. Try again." = "The server didn't keep that choice. Try again.";
+"No key for %@. Remove them, or switch encryption off." = "No key for %@. Remove them, or switch encryption off.";
+"Can't send this unencrypted, and there's no key for %@." = "Can't send this unencrypted, and there's no key for %@.";
+"End-to-end encrypted and signed." = "End-to-end encrypted and signed.";
+"Goes unencrypted: no key for %@." = "Goes unencrypted: no key for %@.";

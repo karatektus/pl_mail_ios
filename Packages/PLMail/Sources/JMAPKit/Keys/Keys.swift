@@ -103,6 +103,16 @@ public struct ContactKeyLookup: JMAPMethod {
             public var publicKey: String
             public var origin: String?
             public var originHost: String?
+
+            public init(
+                fingerprint: String, publicKey: String, origin: String? = nil,
+                originHost: String? = nil
+            ) {
+                self.fingerprint = fingerprint
+                self.publicKey = publicKey
+                self.origin = origin
+                self.originHost = originHost
+            }
         }
 
         public var email: String
@@ -110,6 +120,13 @@ public struct ContactKeyLookup: JMAPMethod {
         public var key: Key?
         /// `auto`, `always` or `never`: the stored default for this address.
         public var encrypt: String
+
+        public init(email: String, own: Bool = false, key: Key? = nil, encrypt: String = "auto") {
+            self.email = email
+            self.own = own
+            self.key = key
+            self.encrypt = encrypt
+        }
     }
 
     public struct Sender: Hashable, Sendable, Decodable {

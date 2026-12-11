@@ -76,6 +76,98 @@ final class EncryptedMailSmokeTests: XCTestCase {
         attach("opened")
     }
 
+    func testAnEncryptedMessageIsSealedAndSent() throws {
+        try signIn()
+        XCTAssertTrue(
+            app.collectionViews.firstMatch.waitForExistence(timeout: timeout),
+            "The list never appeared.")
+
+        // The keys first, from Settings, as someone would before writing.
+        let back = app.buttons["BackButton"]
+        if back.waitForExistence(timeout: 5) { back.tap() }
+        app.buttons["Settings"].firstMatch.tap()
+        let encryption = app.buttons["End-to-end encryption"]
+        XCTAssertTrue(
+            encryption.waitForExistence(timeout: timeout), "No encryption page in Settings.")
+        encryption.tap()
+        let unlockKeys = app.buttons["Unlock keys…"]
+        XCTAssertTrue(
+            unlockKeys.waitForExistence(timeout: timeout), "The keys do not show as locked.")
+        unlockKeys.tap()
+        let secret = app.secureTextFields["unlock-secret"]
+        XCTAssertTrue(secret.waitForExistence(timeout: timeout), "No password field.")
+        secret.typeText(password + "\n")
+        XCTAssertTrue(
+            app.staticTexts["mailbox@e2e.test"].waitForExistence(timeout: timeout),
+            "The address key is not listed.")
+        attach("settings-unlocked")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        app.buttons["Done"].firstMatch.tap()
+
+        let compose = app.buttons["New message"]
+        if compose.waitForExistence(timeout: 5) == false, app.cells.firstMatch.exists {
+            app.cells.element(boundBy: 0).tap()
+        }
+        XCTAssertTrue(compose.waitForExistence(timeout: timeout), "No compose button.")
+        compose.tap()
+
+        let to = app.textFields.element(boundBy: 0)
+        XCTAssertTrue(to.waitForExistence(timeout: timeout), "The composer never opened.")
+        to.tap()
+        to.typeText("mailbox@e2e.test")
+        let subject = app.textFields["Subject"]
+        if subject.exists {
+            subject.tap()
+            subject.typeText("Sealed from iOS")
+        }
+        let body = app.textViews.element(boundBy: 0)
+        body.tap()
+        app.typeText("Encrypted on the phone.")
+
+        allowContactsIfAsked()
+
+        // The note under the recipients has scrolled away with the body;
+        // the lock says the same.
+        let lock = app.buttons["compose-encryption"]
+        XCTAssertTrue(lock.waitForExistence(timeout: timeout), "No lock in the composer.")
+        let deadline = Date.now.addingTimeInterval(timeout)
+        while lock.label != "Encrypted", Date.now < deadline {
+            _ = lock.waitForExistence(timeout: 1)
+        }
+        XCTAssertEqual(lock.label, "Encrypted", "Automatic did not choose encryption.")
+        attach("compose-encrypted")
+
+        // The lock switches it off and opens the panel; Auto brings it back.
+        app.buttons["compose-encryption"].tap()
+        let mode = app.segmentedControls["encryption-mode"]
+        XCTAssertTrue(mode.waitForExistence(timeout: timeout), "The encryption panel did not open.")
+        XCTAssertTrue(mode.buttons["Off"].isSelected, "The lock did not switch encryption off.")
+        XCTAssertTrue(
+            app.descendants(matching: .any)["encryption-row-mailbox@e2e.test"].exists,
+            "No row for the recipient.")
+        attach("panel")
+        mode.buttons["Auto"].tap()
+        app.buttons["Done"].firstMatch.tap()
+
+        app.buttons["Send"].firstMatch.tap()
+        XCTAssertTrue(
+            app.collectionViews.firstMatch.waitForExistence(timeout: timeout),
+            "The composer did not close on send.")
+        attach("sent")
+    }
+
+    /// The composer's address-book suggestions ask for Contacts once; the
+    /// system sheet would sit over everything this test taps.
+    private func allowContactsIfAsked() {
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let share = springboard.buttons.matching(
+            NSPredicate(
+                format:
+                    "label BEGINSWITH 'Share All' OR label BEGINSWITH 'Alle' OR label == 'Allow'")
+        ).firstMatch
+        if share.waitForExistence(timeout: 2) { share.tap() }
+    }
+
     private func attach(_ name: String) {
         let shot = XCTAttachment(screenshot: app.screenshot())
         shot.name = name

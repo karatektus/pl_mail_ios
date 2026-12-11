@@ -271,12 +271,13 @@ public final class ComposeModel {
 
         selectedIdentity = identity
         applySignature(of: identity)
+        scheduleKeyLookup(after: .zero)
     }
 
     private let kind: Kind
     private let accountKey: String
     private let accountID: AccountID
-    private let client: JMAPClient
+    let client: JMAPClient
     private let store: SyncStore
     private let outbox: Outbox
     private let contacts: any ContactSource
@@ -289,6 +290,13 @@ public final class ComposeModel {
     /// Asks the sender to try now. Separate from the outbox itself because
     /// draining is main-actor work that touches observable state.
     private let onQueued: @MainActor () -> Void
+    /// End-to-end encryption (pl_mail#28, #7); nil leaves every message plain.
+    let encryption: EncryptionService?
+    /// What plMail knows about each recipient's key and stored rule.
+    public internal(set) var recipientKeys: [String: ContactKeyLookup.Recipient] = [:]
+    /// The lock: automatic, or switched on or off for this message.
+    public var encryptionMode: EncryptionMode = .auto
+    var keyLookupTask: Task<Void, Never>?
     private let logger = Logger(subsystem: "de.plmail", category: "compose")
     private var sendTask: Task<Void, Never>?
     /// Exactly what was appended, and where it ends.
@@ -395,8 +403,10 @@ public final class ComposeModel {
         contacts: (any ContactSource)? = nil,
         preference: ServerSuggestionPreference = ServerSuggestionPreference(),
         order: AccountOrder = .shared,
+        encryption: EncryptionService? = nil,
         onQueued: @escaping @MainActor () -> Void = {}
     ) {
+        self.encryption = encryption
         self.order = order
         self.kind = kind
         self.accountKey = accountKey
@@ -503,10 +513,10 @@ public final class ComposeModel {
     /// addresses, which is the entire purpose of Bcc — could not be sent at
     /// all, with a disabled button and no explanation.
     public var canSend: Bool {
-        allRecipients.isEmpty == false && status == .editing
+        allRecipients.isEmpty == false && status == .editing && encryptionPlan.blocked == nil
     }
 
-    private var allRecipients: [EmailAddress] {
+    var allRecipients: [EmailAddress] {
         RecipientParsing.addresses(in: to) + RecipientParsing.addresses(in: cc)
             + RecipientParsing.addresses(in: bcc)
     }
@@ -1154,6 +1164,7 @@ public final class ComposeModel {
     /// Records that something changed and re-arms the debounce.
     private func noteEdited(recipientsChanged: Bool = false) {
         if recipientsChanged, isLoaded { hasEditedRecipients = true }
+        if recipientsChanged { scheduleKeyLookup() }
 
         guard isLoaded, isSending == false else { return }
 
@@ -1164,6 +1175,10 @@ public final class ComposeModel {
 
     private func scheduleAutosave() {
         autosaveTask?.cancel()
+
+        // A draft on the server is plaintext; a message that will go
+        // encrypted is not written there half-way.
+        guard encryptionPlan.encrypt == false else { return }
 
         // Doubling per failure, capped. Nothing here retries on its own: this
         // task only exists because somebody typed, so a server that is down
@@ -1628,6 +1643,7 @@ public final class ComposeModel {
 
         queued.sendAfter = sendAfter
         queued.undoGraceSeconds = undoGrace
+        queued.encrypts = encryptionPlan.encrypt
 
         do {
             try await outbox.enqueue(queued)

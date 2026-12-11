@@ -103,4 +103,38 @@ struct EncryptedMailTests {
         #expect(opened.attachments.map(\.name) == ["Résumé.pdf"])
         #expect(opened.attachments.first?.data == Data("%PDF-".utf8))
     }
+
+    @Test("What the app seals opens: protected subject, bodies, files, signature")
+    func sealRoundTrip() throws {
+        let (key, publicKey) = try addressKey()
+        var content = OutgoingMail.Content(
+            from: .init(email: "mailbox@e2e.test", name: "E2E Mailbox"), messageID: "<x@e2e.test>")
+        content.to = [.init(email: "Mailbox@E2E.test", name: "Jörg Öster")]
+        content.subject = "Grüße aus dem Zug, ein ganz langer Betreff der umbrochen werden muss"
+        content.text = "Hallo\nzusammen"
+        content.html = "<p>Hallo</p><img src=\"cid:pic@plmail\">"
+        content.files = [
+            .init(name: "Résumé.pdf", type: "application/pdf", data: Data("%PDF-1".utf8)),
+            .init(
+                name: "pic.png", type: "image/png", data: Data([1, 2, 3]), contentID: "pic@plmail"),
+        ]
+        let sealed = try OutgoingMail.seal(content, to: [publicKey], signer: key)
+        let raw = String(decoding: sealed, as: UTF8.self)
+        #expect(raw.contains("Subject: ...\r\n"))
+        #expect(raw.contains("Grüße") == false)
+        #expect(raw.contains("multipart/encrypted"))
+
+        let opened = try EncryptedMail.open(sealed, keys: [key], signers: [publicKey])
+        #expect(opened.subject == content.subject)
+        #expect(opened.text == "Hallo\r\nzusammen")
+        #expect(opened.html == content.html)
+        #expect(opened.signature == .verified)
+        #expect(opened.attachments.filter { $0.isInline == false }.map(\.name) == ["Résumé.pdf"])
+        #expect(opened.attachments.first { $0.contentID == "pic@plmail" }?.isInline == true)
+
+        if let directory = ProcessInfo.processInfo.environment["PGP_EXPORT_DIR"] {
+            try sealed.write(
+                to: URL(fileURLWithPath: directory).appending(path: "sealed-by-app.eml"))
+        }
+    }
 }

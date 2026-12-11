@@ -31,6 +31,7 @@ public struct ComposeView: View {
     @State private var pickedPhotos: [PhotosPickerItem] = []
     @State private var isPickingPhotos = false
     @State private var isPickingSendTime = false
+    @State private var isShowingEncryption = false
     @State private var attachmentError: String?
     @State private var isConfirmingClose = false
     /// The recipient fragment the privacy question was raised over, so saying
@@ -75,6 +76,7 @@ public struct ComposeView: View {
                 kind: kind, accountKey: accountKey, accountID: accountID,
                 client: client, store: store,
                 outbox: outbox.queue,
+                encryption: outbox.encryption,
                 onQueued: { outbox.drain() }))
     }
 
@@ -130,6 +132,22 @@ public struct ComposeView: View {
                     .disabled(model.isSending)
                 }
 
+                if model.offersEncryption {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button {
+                            model.toggleEncryption()
+                            isShowingEncryption = true
+                        } label: {
+                            Label(
+                                model.encryptionPlan.encrypt
+                                    ? .ui("Encrypted") : .ui("Not encrypted"),
+                                systemImage: model.encryptionPlan.encrypt
+                                    ? "lock.fill" : "lock.open")
+                        }
+                        .accessibilityIdentifier("compose-encryption")
+                        .disabled(model.isSending)
+                    }
+                }
             }
             .safeAreaInset(edge: .bottom) { sendingBar }
             // Copied into memory on pick rather than held as a URL: the
@@ -155,6 +173,10 @@ public struct ComposeView: View {
                 guard items.isEmpty == false else { return }
 
                 Task { await attach(items) }
+            }
+            .sheet(isPresented: $isShowingEncryption) {
+                EncryptionRecipientsView(model: model)
+                    .presentationDetents([.medium, .large])
             }
             .sheet(isPresented: $isPickingSendTime) {
                 SendLaterSheet { model.scheduleSend(at: $0) }
@@ -560,6 +582,8 @@ public struct ComposeView: View {
             }
         } footer: {
             serverSuggestionChoice
+
+            EncryptionNote(plan: model.encryptionPlan, offered: model.offersEncryption)
 
             // Named rather than dropped. A typed address without an `@` used
             // to be filtered out at send with nothing said, so the composer

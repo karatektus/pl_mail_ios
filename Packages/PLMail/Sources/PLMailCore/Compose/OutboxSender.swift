@@ -2,6 +2,7 @@ import Foundation
 import JMAPKit
 import OSLog
 import Observation
+import PGPKit
 
 /// Gets queued mail out once the server can be reached.
 ///
@@ -39,6 +40,9 @@ public final class OutboxSender {
     /// held across the request is what makes "still here" and "not yet sent"
     /// the same statement.
     private var inFlight: Set<UUID> = []
+
+    /// Seals messages queued encrypted (pl_mail#28). Nil, they wait.
+    public var encryption: EncryptionService?
 
     public init(outbox: Outbox, client: JMAPClient, store: SyncStore) {
         queue = outbox
@@ -568,6 +572,8 @@ public final class OutboxSender {
     private func send(
         _ message: Outbox.PendingMessage, hold: SubmissionHold?
     ) async throws -> Accepted {
+        if message.encrypts { return try await sendSealed(message, hold: hold) }
+
         var files: [DraftAttachment] = []
 
         for attachment in message.attachments {
@@ -709,6 +715,158 @@ public final class OutboxSender {
         case refused
     }
 
+    /// Why an encrypted message did not go; it stays queued, and the row says.
+    enum SealFailure: Error {
+        case missing([String])
+        case locked
+        case noOwnKey
+        case keysChanged
+        case unusable
+    }
+
+    // MARK: - End-to-end encrypted
+
+    /// Seals the message on the device, imports it as the draft, and submits
+    /// that, as the web and the Android app do. The import names every key
+    /// it is encrypted to, and the server refuses it unless those are each
+    /// recipient's current key: nothing leaves that a recipient cannot read.
+    private func sendSealed(
+        _ message: Outbox.PendingMessage, hold: SubmissionHold?
+    ) async throws -> Accepted {
+        guard let encryption else { throw SealFailure.locked }
+        if encryption.state == .unknown { await encryption.refresh() }
+        guard encryption.state == .unlocked else { throw SealFailure.locked }
+        guard let from = message.from?.email else { throw SealFailure.noOwnKey }
+
+        let everyone: [EmailAddress] = message.to + message.cc + message.bcc
+        let recipients: [String] = everyone.map {
+            $0.email.trimmingCharacters(in: .whitespaces).lowercased()
+        }
+        let wanted: [String] = Array(Set(recipients.filter { $0.isEmpty == false })).sorted()
+
+        let session = try await client.session()
+        var lookup = RequestBuilder(session: session)
+        let call = lookup.add(
+            ContactKeyLookup(
+                accountID: message.accountID, emails: wanted, from: from, lookup: false))
+        let answer = try await client.send(lookup).result(of: call)
+        var byAddress: [String: ContactKeyLookup.Recipient] = [:]
+        for recipient in answer.recipients where byAddress[recipient.email.lowercased()] == nil {
+            byAddress[recipient.email.lowercased()] = recipient
+        }
+
+        let missing = wanted.filter { byAddress[$0]?.key == nil }
+        if missing.isEmpty == false { throw SealFailure.missing(missing) }
+
+        guard
+            let signer =
+                answer.sender?.fingerprint.flatMap({ named in
+                    encryption.addressKeys.first {
+                        $0.fingerprint.caseInsensitiveCompare(named) == .orderedSame
+                    }
+                }) ?? encryption.signingKey(for: from)
+        else { throw SealFailure.noOwnKey }
+
+        var publicKeys: [PublicKey] = []
+        var fingerprints: [String] = []
+        for address in wanted {
+            guard let key = byAddress[address]?.key else { continue }
+            guard let parsed = try? PublicKey(armored: key.publicKey) else {
+                throw SealFailure.unusable
+            }
+            if fingerprints.contains(key.fingerprint.lowercased()) == false {
+                publicKeys.append(parsed)
+                fingerprints.append(key.fingerprint.lowercased())
+            }
+        }
+        if fingerprints.contains(signer.fingerprint.lowercased()) == false {
+            fingerprints.append(signer.fingerprint.lowercased())
+        }
+
+        var files: [OutgoingMail.File] = []
+        for attachment in message.attachments {
+            let data =
+                if let blobID = attachment.blobID {
+                    try await client.download(
+                        blobID: BlobID(blobID), accountID: message.accountID, type: attachment.type)
+                } else {
+                    attachment.data
+                }
+            files.append(
+                OutgoingMail.File(name: attachment.name, type: attachment.type, data: data))
+        }
+
+        func address(_ address: EmailAddress) -> OutgoingMail.Address {
+            OutgoingMail.Address(email: address.email, name: address.name)
+        }
+        var content = OutgoingMail.Content(
+            from: OutgoingMail.Address(email: from, name: message.from?.name),
+            messageID: OutgoingMail.messageID(for: from))
+        content.to = message.to.map(address)
+        content.cc = message.cc.map(address)
+        content.bcc = message.bcc.map(address)
+        content.subject = message.subject
+        content.html = message.html
+        content.text = message.body
+        content.files = files
+        content.inReplyTo = (message.inReplyTo ?? []).map(Self.bracketed)
+        content.references = (message.references ?? []).map(Self.bracketed)
+
+        let signingKey = signer.key
+        let sealed: Data
+        do {
+            sealed = try await Task.detached(priority: .userInitiated) {
+                try OutgoingMail.seal(content, to: publicKeys, signer: signingKey)
+            }.value
+        } catch {
+            throw SealFailure.unusable
+        }
+
+        guard let drafts = try await store.mailbox(role: .drafts, accountKey: message.accountKey)
+        else {
+            throw SendFailure.noDraftsMailbox
+        }
+        let blob = try await client.upload(
+            sealed, type: "message/rfc822", accountID: message.accountID)
+
+        var importing = RequestBuilder(session: session)
+        importing.declare(.keys)
+        let imported = importing.add(
+            EmailImport(
+                accountID: message.accountID, blobID: blob.blobID, mailboxID: drafts,
+                keywords: ["$draft", "$seen"], fingerprints: fingerprints,
+                signer: signer.fingerprint.lowercased()))
+        let result = try await client.send(importing).result(of: imported)
+        if let refusal = result.notCreated?[EmailImport.creationID] {
+            // `forbidden` names the fingerprints: a key changed since the lookup.
+            throw refusal.type == "forbidden" ? SealFailure.keysChanged : SendFailure.refused
+        }
+        guard let emailID = result.created?[EmailImport.creationID]?.id else {
+            throw SendFailure.refused
+        }
+        await queue.recordDraft(message.id, emailID: emailID.rawValue)
+
+        var submitting = RequestBuilder(session: session)
+        let submit = submitting.add(
+            EmailSubmissionSet(
+                accountID: message.accountID, emailID: emailID.rawValue,
+                identityID: message.identityID,
+                hold: hold))
+        if let editing = message.editingEmailID {
+            // The draft this was written in, now superseded by the sealed one.
+            submitting.add(EmailSet(accountID: message.accountID, destroy: [EmailID(editing)]))
+        }
+        let results = try await client.send(submitting)
+        return try accept(
+            results.failure(of: submit), try results.result(of: submit), emailID: emailID.rawValue,
+            hold: hold)
+    }
+
+    private static func bracketed(_ id: String) -> String {
+        let trimmed = id.trimmingCharacters(in: .whitespaces)
+        return trimmed.hasPrefix("<") ? trimmed : "<\(trimmed)>"
+    }
+
     /// Shown on a row the server declined to hold.
     ///
     /// Not an error — the message is safe and will be sent — but the promise
@@ -724,6 +882,29 @@ public final class OutboxSender {
             String(localized: "This account has no Drafts mailbox to send from.", bundle: .module)
         case SendFailure.refused:
             String(localized: "The server wouldn't accept this message.", bundle: .module)
+        case SealFailure.missing(let addresses):
+            String(
+                localized:
+                    "There is no key for \(addresses.joined(separator: ", ")). Remove them, or switch encryption off for this message.",
+                bundle: .module)
+        case SealFailure.locked:
+            String(
+                localized:
+                    "Your keys are locked on this device. Unlock them in Settings, or switch encryption off.",
+                bundle: .module)
+        case SealFailure.noOwnKey:
+            String(
+                localized:
+                    "You have no key for this From address, so nothing can be encrypted from it.",
+                bundle: .module)
+        case SealFailure.keysChanged:
+            String(
+                localized:
+                    "A recipient's key changed while you were writing. Nothing was sent; it will try again.",
+                bundle: .module)
+        case SealFailure.unusable:
+            String(
+                localized: "The message couldn't be encrypted. Nothing was sent.", bundle: .module)
         case JMAPError.notAuthenticated:
             String(localized: "Sign in again to send this.", bundle: .module)
         default:

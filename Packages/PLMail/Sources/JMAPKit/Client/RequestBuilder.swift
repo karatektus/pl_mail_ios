@@ -85,6 +85,14 @@ public struct RequestBuilder: Sendable {
         return CallHandle(callID: callID)
     }
 
+    /// Declares a capability no method added names, for a method whose
+    /// arguments reach into it: `Email/import` reading plMail's `fingerprints`.
+    public mutating func declare(_ capability: Capability) {
+        precondition(
+            capability.isSupportedInUsing, "\(capability.rawValue) cannot appear in `using`.")
+        capabilities.insert(capability)
+    }
+
     /// The encodable request body.
     public func makeRequest() -> JMAPRequest {
         JMAPRequest(

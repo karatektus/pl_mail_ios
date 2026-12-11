@@ -281,6 +281,7 @@ final class AppModel {
             client: service.jmapClient,
             store: store
         )
+        sender.encryption = service.encryption
         outbox = sender
         push = PushRegistrar(client: service.jmapClient)
 

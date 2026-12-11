@@ -706,3 +706,21 @@
 "Encrypted mail opens on this device. The keys are kept in its Keychain and never leave it." = "Verschlüsselte Mails öffnen sich auf diesem Gerät. Die Schlüssel liegen in seinem Schlüsselbund und verlassen es nie.";
 "Mail only you and the people you write to can read." = "Mails, die nur du und die Menschen lesen können, denen du schreibst.";
 "Encrypted message" = "Verschlüsselte Nachricht";
+
+/* Composer encryption lock and panel (#7, pl_mail#703) */
+"Encrypted" = "Verschlüsselt";
+"Not encrypted" = "Nicht verschlüsselt";
+"This message" = "Diese Nachricht";
+"Auto" = "Auto";
+"Encryption for these addresses" = "Verschlüsselung für diese Adressen";
+"Kept for future mail too. Auto encrypts whenever plMail has a key." = "Gilt auch für künftige Mails. Auto verschlüsselt, sobald plMail einen Schlüssel hat.";
+"Encryption" = "Verschlüsselung";
+"Couldn't save that" = "Konnte nicht gespeichert werden";
+"Encryption for %@" = "Verschlüsselung für %@";
+"Looking for a key…" = "Suche nach einem Schlüssel …";
+"No key for this address, so it can't be encrypted." = "Für diese Adresse gibt es keinen Schlüssel, daher lässt sie sich nicht verschlüsseln.";
+"The server didn't keep that choice. Try again." = "Der Server hat diese Wahl nicht gespeichert. Versuch es noch einmal.";
+"No key for %@. Remove them, or switch encryption off." = "Kein Schlüssel für %@. Entferne die Adressen oder schalte die Verschlüsselung aus.";
+"Can't send this unencrypted, and there's no key for %@." = "Das kann nicht unverschlüsselt gehen, und für %@ gibt es keinen Schlüssel.";
+"End-to-end encrypted and signed." = "Ende-zu-Ende-verschlüsselt und signiert.";
+"Goes unencrypted: no key for %@." = "Geht unverschlüsselt: kein Schlüssel für %@.";

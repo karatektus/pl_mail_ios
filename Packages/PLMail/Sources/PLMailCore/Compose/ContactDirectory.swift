@@ -53,8 +53,16 @@ public actor SystemContacts: ContactSource {
 
         guard await isAuthorised() else { return nil }
 
-        let keys = [CNContactGivenNameKey, CNContactFamilyNameKey, CNContactEmailAddressesKey]
-        let request = CNContactFetchRequest(keysToFetch: keys as [CNKeyDescriptor])
+        // The formatter's own descriptor, not just the two name keys: it reads
+        // more than those (middle name, prefixes, order), and a key it needs
+        // but was not fetched raises CNPropertyNotFetchedException, an
+        // Objective-C exception no `catch` here stops, which took the whole
+        // app down on the first suggestion once Contacts was allowed.
+        let keys: [CNKeyDescriptor] = [
+            CNContactFormatter.descriptorForRequiredKeys(for: .fullName),
+            CNContactEmailAddressesKey as CNKeyDescriptor,
+        ]
+        let request = CNContactFetchRequest(keysToFetch: keys)
         var found: [EmailAddress] = []
 
         do {
