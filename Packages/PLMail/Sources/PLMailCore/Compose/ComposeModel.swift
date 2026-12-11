@@ -97,7 +97,7 @@ public final class ComposeModel {
     public private(set) var draftID: EmailID?
 
     /// Files picked for this message.
-    public private(set) var attachments: [PendingAttachment] = []
+    public internal(set) var attachments: [PendingAttachment] = []
 
     /// What this server will accept, once the Session has been read.
     public private(set) var limits: AttachmentLimits = .unknown
@@ -251,22 +251,8 @@ public final class ComposeModel {
         let previous = selectedIdentity
 
         if let identity, let previous, identity.accountKey != previous.accountKey {
-            // A part with no local bytes cannot follow the message across. Said
-            // now, while both choices are still on screen, rather than as a
-            // failed send hours later.
-            if let orphan = attachments.first(where: { $0.data == nil }) {
-                identityRefusal = String(
-                    localized:
-                        "\(orphan.name) is stored on \(previous.accountName) and can't move to another account. Remove it, or send from \(previous.displayName).",
-                    bundle: .module)
-
-                return
-            }
-
-            draftID = nil
-            savedAttachmentBlobs = []
-
-            for index in attachments.indices { attachments[index].blobID = nil }
+            moveAccount(to: identity, from: previous)
+            return
         }
 
         selectedIdentity = identity
@@ -275,8 +261,12 @@ public final class ComposeModel {
     }
 
     private let kind: Kind
-    private let accountKey: String
-    private let accountID: AccountID
+    /// The account the message is written in: its Drafts hold the draft and
+    /// its blobs the files. Follows From across accounts (#178).
+    private var accountKey: String
+    private var accountID: AccountID
+    /// Set while a From change moves the message to another account.
+    public private(set) var isMovingAccount = false
     let client: JMAPClient
     private let store: SyncStore
     private let outbox: Outbox
@@ -522,7 +512,83 @@ public final class ComposeModel {
     /// all, with a disabled button and no explanation.
     public var canSend: Bool {
         allRecipients.isEmpty == false && status == .editing && encryptionPlan.blocked == nil
+            && isMovingAccount == false
     }
+
+    /// Moves the message to the account of a From in another account: the
+    /// files held on the server are copied there (Blob/copy), files with
+    /// bytes here are uploaded again on the next save, and the draft left in
+    /// the old account is thrown away once the move has worked. A file that
+    /// cannot be copied keeps the message where it was, and says why.
+    private func moveAccount(to identity: SendingIdentity, from previous: SendingIdentity) {
+        let oldAccountID = accountID
+        let oldDraft = draftID
+        let held = attachments.filter { $0.data == nil }.compactMap(\.blobID)
+
+        isMovingAccount = true
+        autosaveTask?.cancel()
+
+        Task { [weak self] in
+            guard let self else { return }
+            defer { isMovingAccount = false }
+
+            var copies: [String: String] = [:]
+            if held.isEmpty == false {
+                do {
+                    var builder = RequestBuilder(session: try await client.session())
+                    let copy = builder.add(
+                        BlobCopy(from: oldAccountID, to: identity.accountID, blobIDs: held))
+                    let result = try await client.send(builder).result(of: copy)
+                    copies = result.copied ?? [:]
+                    if let failed = held.first(where: { copies[$0.rawValue] == nil }),
+                        let part = attachments.first(where: { $0.blobID == failed })
+                    {
+                        throw MoveFailure(name: part.name)
+                    }
+                } catch {
+                    let name =
+                        (error as? MoveFailure)?.name ?? attachments.first { $0.data == nil }?.name
+                        ?? ""
+                    identityRefusal = String(
+                        localized:
+                            "\(name) is stored on \(previous.accountName) and can't move to another account. Remove it, or send from \(previous.displayName).",
+                        bundle: .module)
+                    return
+                }
+            }
+
+            for index in attachments.indices {
+                if attachments[index].data == nil, let blob = attachments[index].blobID,
+                    let copy = copies[blob.rawValue]
+                {
+                    attachments[index].blobID = BlobID(copy)
+                } else if attachments[index].data != nil {
+                    attachments[index].blobID = nil
+                }
+            }
+
+            accountKey = identity.accountKey
+            accountID = identity.accountID
+            draftID = nil
+            confirmedState = nil
+            savedAttachmentBlobs = []
+            selectedIdentity = identity
+            applySignature(of: identity)
+            scheduleKeyLookup(after: .zero)
+            hasUnsavedChanges = true
+            scheduleAutosave()
+
+            if let oldDraft {
+                var builder = try? RequestBuilder(session: await client.session())
+                if builder != nil {
+                    _ = builder?.add(EmailSet.trash(ids: [oldDraft], accountID: oldAccountID))
+                    if let builder { _ = try? await client.send(builder) }
+                }
+            }
+        }
+    }
+
+    private struct MoveFailure: Error { let name: String }
 
     var allRecipients: [EmailAddress] {
         RecipientParsing.addresses(in: to) + RecipientParsing.addresses(in: cc)
