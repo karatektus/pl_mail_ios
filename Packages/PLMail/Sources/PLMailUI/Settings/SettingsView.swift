@@ -70,6 +70,10 @@ public struct SettingsView: View {
             wrappedValue: AppearanceSettings(client: sync.jmapClient))
     }
 
+    /// How an open conversation is drawn (pl_mail#976). Only the drawing
+    /// turns round; which message opens and what folds do not change.
+    @AppStorage(ConversationOrder.storageKey) private var newestFirst = false
+
     public var body: some View {
         NavigationStack {
             List {
@@ -120,6 +124,13 @@ public struct SettingsView: View {
                             RemoteImagesView()
                         } label: {
                             Label(.ui("Remote images"), systemImage: "photo")
+                        }
+
+                        Picker(selection: $newestFirst) {
+                            Text(.ui("Oldest first")).tag(false)
+                            Text(.ui("Newest first")).tag(true)
+                        } label: {
+                            Label(.ui("Conversation order"), systemImage: "arrow.up.arrow.down")
                         }
                     } header: {
                         Text(.ui("This device"))

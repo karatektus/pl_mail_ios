@@ -590,3 +590,9 @@
 "Pinned" = "Angeheftet";
 "Pin anyway?" = "Trotzdem anheften?";
 "You already have %lld pinned. Pins keep a conversation at the top of every list it is in." = "Du hast schon %lld angeheftet. Angeheftete Unterhaltungen bleiben oben in jeder Liste, in der sie stehen.";
+
+/* Reader: folded middle of a long conversation (#11) and conversation order (#976). */
+"Shows the folded messages" = "Zeigt die eingeklappten Nachrichten";
+"Oldest first" = "Älteste zuerst";
+"Newest first" = "Neueste zuerst";
+"Conversation order" = "Reihenfolge in Unterhaltungen";

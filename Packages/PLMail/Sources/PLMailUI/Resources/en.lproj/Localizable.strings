@@ -596,3 +596,9 @@
 "Pinned" = "Pinned";
 "Pin anyway?" = "Pin anyway?";
 "You already have %lld pinned. Pins keep a conversation at the top of every list it is in." = "You already have %lld pinned. Pins keep a conversation at the top of every list it is in.";
+
+/* Reader: folded middle of a long conversation (#11) and conversation order (#976). */
+"Shows the folded messages" = "Shows the folded messages";
+"Oldest first" = "Oldest first";
+"Newest first" = "Newest first";
+"Conversation order" = "Conversation order";

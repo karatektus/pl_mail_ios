@@ -14,7 +14,12 @@ import SwiftUI
 public struct ThreadReaderView: View {
     @State private var loader: ThreadLoader
     @State private var expanded: Set<String> = []
-    @State private var showsEarlierMessages = false
+    /// Folds the reader opened, by their first message's id (pl_mail_ios#11).
+    @State private var openedFolds: Set<String> = []
+
+    /// Conversation order (pl_mail#976): the app's own setting, since the
+    /// web's `reading.newest_first` is not on the wire.
+    @AppStorage(ConversationOrder.storageKey) private var newestFirst = false
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     /// The chips' tints and the reader's own animation curves, both of which
     /// the server sets and neither of which reached this view before.
@@ -147,18 +152,20 @@ public struct ThreadReaderView: View {
             LazyVStack(alignment: .leading, spacing: 0) {
                 header
 
-                ForEach(Array(loader.messages.enumerated()), id: \.element.id) { index, message in
-                    // The middle of a long thread, behind one bar. Rendered at
-                    // the first hidden position so it keeps its place in the
-                    // chronology instead of floating to the top.
-                    if index == collapsedRange?.lowerBound {
+                let items = foldItems
+                ForEach(Array(items.enumerated()), id: \.element) { offset, item in
+                    // B2: no rule touches the fold card, above or below; its
+                    // own fill sets it apart.
+                    if Self.isFold(item) == false,
+                        offset == 0 || Self.isFold(items[offset - 1]) == false
+                    {
                         separator
-                        earlierMessagesBar
                     }
-
-                    if collapsedRange?.contains(index) != true {
-                        separator
-                        row(for: message, with: scroller)
+                    switch item {
+                    case .message(let index):
+                        row(for: loader.messages[index], with: scroller)
+                    case .fold(let indices):
+                        foldCard(indices.map { loader.messages[$0] })
                     }
                 }
             }
@@ -916,10 +923,10 @@ public struct ThreadReaderView: View {
     /// sits. ``settle(on:at:with:)`` refines it when that answer arrives, and
     /// for a match in a header or a short message there is nothing to refine.
     private func reveal(_ match: ThreadFindMatch, with scroller: ScrollViewProxy) {
-        if let index = loader.messages.firstIndex(where: { $0.id == match.messageID }),
-            collapsedRange?.contains(index) == true
-        {
-            showsEarlierMessages = true
+        // A match inside a fold opens the fold it is in.
+        for case .fold(let indices) in foldItems
+        where indices.contains(where: { loader.messages[$0].id == match.messageID }) {
+            if let first = indices.min() { openedFolds.insert(loader.messages[first].id) }
         }
 
         // A match inside a collapsed message is a match nobody can see.
@@ -953,38 +960,89 @@ public struct ThreadReaderView: View {
 
     // MARK: - State
 
-    /// Which messages are folded away.
-    ///
-    /// The first is kept because a thread's opening message is what the rest is
-    /// answering, and the last two because that is the conversation as it
-    /// stands. Everything between is history — the part people scroll past.
-    ///
-    /// Only past four: below that the bar costs a tap and saves nothing.
-    private var collapsedRange: Range<Int>? {
-        guard showsEarlierMessages == false, loader.messages.count > 4 else { return nil }
-
-        return 1..<(loader.messages.count - 2)
+    /// What the conversation draws, folds included, in the chosen order.
+    /// See ``ConversationFold`` for the rules shared with web and Android.
+    private var foldItems: [ConversationFold.Item] {
+        let messages = loader.messages
+        let opened = Set(
+            messages.indices.filter { openedFolds.contains(messages[$0].id) })
+        return ConversationFold.items(
+            count: messages.count,
+            isKept: { messages[$0].isSeen == false || messages[$0].isDraft },
+            opened: opened,
+            newestFirst: newestFirst)
     }
 
-    private var earlierMessagesBar: some View {
-        Button {
-            withAnimation(slowAnimation) { showsEarlierMessages = true }
-        } label: {
-            HStack(spacing: 8) {
-                Image(systemName: "ellipsis.circle.fill")
-                    .foregroundStyle(palette.inkFaint.color)
+    /// The B2 card: overlapping avatars of who is inside, how many, the
+    /// senders with their counts and the date range. No rule touches it; its
+    /// own fill sets it apart. Opening it marks nothing read.
+    private func foldCard(_ folded: [MessageSnapshot]) -> some View {
+        let senders = FoldSenders(folded.map { ($0.fromName, $0.fromAddress) })
+        let dates = folded.compactMap(\.receivedAt).sorted()
 
-                Text(.ui("\(collapsedRange?.count ?? 0) earlier messages"))
-                    .font(.subheadline)
-                    .foregroundStyle(palette.inkMuted.color)
+        return Button {
+            guard
+                let first = folded.min(by: {
+                    ($0.receivedAt ?? .distantPast) < ($1.receivedAt ?? .distantPast)
+                })
+            else { return }
+            withAnimation(slowAnimation) { _ = openedFolds.insert(first.id) }
+        } label: {
+            HStack(spacing: 12) {
+                ZStack(alignment: .leading) {
+                    ForEach(Array(senders.people.prefix(3).enumerated()), id: \.offset) {
+                        offset, person in
+                        SenderAvatar(name: person.name, address: person.address, diameter: 28)
+                            .overlay(Circle().stroke(palette.surface.color, lineWidth: 2))
+                            .offset(x: CGFloat(offset) * 16)
+                    }
+                }
+                .frame(
+                    width: 28 + CGFloat(min(senders.people.count, 3) - 1) * 16, alignment: .leading)
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(.ui("\(folded.count) earlier messages"))
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(palette.ink.color)
+                    Text(senders.summary)
+                        .font(.caption)
+                        .foregroundStyle(palette.inkMuted.color)
+                        .lineLimit(1)
+                    if let first = dates.first, let last = dates.last {
+                        Text(Self.dateRange(first, last))
+                            .font(.caption2)
+                            .foregroundStyle(palette.inkFaint.color)
+                    }
+                }
 
                 Spacer(minLength: 0)
+
+                Image(systemName: "chevron.down")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(palette.inkFaint.color)
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 12)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 10)
+            .background(palette.sunken.color, in: .rect(cornerRadius: 12))
+            .padding(.horizontal, 12)
+            .padding(.vertical, 6)
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityHint(Text(.ui("Shows the folded messages")))
+    }
+
+    private static func isFold(_ item: ConversationFold.Item) -> Bool {
+        if case .fold = item { return true }
+        return false
+    }
+
+    private static func dateRange(_ first: Date, _ last: Date) -> String {
+        let style = Date.FormatStyle(date: .abbreviated, time: .omitted)
+        let start = first.formatted(style)
+        let end = last.formatted(style)
+        return start == end ? start : "\(start) – \(end)"
     }
 
     private func isExpanded(_ message: MessageSnapshot) -> Bool {
