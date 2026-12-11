@@ -122,8 +122,12 @@ extension Session {
         /// Conversations or single emails, and labels by account (#615, #690).
         /// Absent reads as conversations and merged labels.
         public var listView: ListViewCapabilities?
+        /// Present when the server keeps unified inboxes (pl_mail#265). Only
+        /// its presence is read.
+        public var unifiedInboxes: JSONValue?
 
         private enum CodingKeys: String, CodingKey {
+            case unifiedInboxes = "urn:plmail:params:jmap:unifiedinboxes"
             case pins = "urn:plmail:params:jmap:pins"
             case listView = "urn:plmail:params:jmap:listview"
             case core = "urn:ietf:params:jmap:core"

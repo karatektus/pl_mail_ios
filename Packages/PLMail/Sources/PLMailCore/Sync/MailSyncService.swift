@@ -57,6 +57,57 @@ public final class MailSyncService {
     /// Conversations or single emails (#615), as of the last Session.
     public private(set) var listView = Session.ListViewCapabilities()
 
+    /// The user's unified inboxes (pl_mail#265) that list at least one of this
+    /// server's accounts, in the web sidebar's order. Empty where the server
+    /// keeps none, and then the single cross-account Inbox stands alone.
+    /// Remembered across launches so the sidebar does not change shape
+    /// before the first sync.
+    public private(set) var unifiedInboxes: [UnifiedInbox] = []
+
+    private var unifiedInboxesKey: String { "plmail.unifiedInboxes.\(serverID)" }
+
+    /// Several inboxes to draw; one alone is the ordinary Inbox row.
+    public var showsUnifiedInboxes: Bool { unifiedInboxes.count > 1 }
+
+    private func restoreUnifiedInboxes() {
+        guard let data = UserDefaults.standard.data(forKey: unifiedInboxesKey),
+            let stored = try? JSONDecoder().decode([UnifiedInbox].self, from: data)
+        else { return }
+        unifiedInboxes = stored
+    }
+
+    private func refreshUnifiedInboxes(session: Session) async {
+        guard session.capabilities.unifiedInboxes != nil,
+            let accountID = session.primaryMailAccountID
+        else {
+            unifiedInboxes = []
+            UserDefaults.standard.removeObject(forKey: unifiedInboxesKey)
+            return
+        }
+        do {
+            var builder = RequestBuilder(session: session)
+            let call = builder.add(UnifiedInboxGet(accountID: accountID))
+            let list = try await client.send(builder).result(of: call).list
+            let mine = Set(accounts.map(\.accountID))
+            // As the web: an inbox none of whose accounts is here (Other while
+            // empty) is left out.
+            unifiedInboxes = list.filter { $0.accountIDs.contains(where: mine.contains) }
+                .sorted { ($0.sortOrder, $0.id) < ($1.sortOrder, $1.id) }
+            if let data = try? JSONEncoder().encode(unifiedInboxes) {
+                UserDefaults.standard.set(data, forKey: unifiedInboxesKey)
+            }
+        } catch {
+            logger.error("UnifiedInbox/get failed: \(error, privacy: .public)")
+        }
+    }
+
+    /// The accounts a unified inbox lists; empty for an inbox not known.
+    public func accountKeys(ofInbox id: String) -> Set<String> {
+        guard let inbox = unifiedInboxes.first(where: { $0.id == id }) else { return [] }
+        let ids = Set(inbox.accountIDs)
+        return Set(accounts.filter { ids.contains($0.accountID) }.map(\.accountKey))
+    }
+
     /// Highlighted match text, keyed by `accountKey#emailId`.
     ///
     /// In memory rather than in the store: it belongs to one query rather than
@@ -135,6 +186,7 @@ public final class MailSyncService {
         breaker = CircuitBreaker()
         events = EventSourceClient(client: client, credential: connection.credential)
         shown = ShownThreads(client: client, store: store)
+        restoreUnifiedInboxes()
     }
 
     // MARK: - The New marker
@@ -777,6 +829,7 @@ public final class MailSyncService {
             accounts = try await store.syncAccounts(session: session, serverID: serverID)
             pins = session.capabilities.pins
             listView = session.capabilities.listView ?? Session.ListViewCapabilities()
+            await refreshUnifiedInboxes(session: session)
         } catch JMAPError.notAuthenticated {
             // Never retried and never backed off: a revoked app password stays
             // revoked, and hammering a home server over it helps nobody.
@@ -1235,6 +1288,20 @@ public final class MailSyncService {
             guard accountKey == account.accountKey else { return nil }
 
             filter = .inMailbox(mailboxID)
+
+        case .unifiedInbox(let id):
+            guard accountKeys(ofInbox: id).contains(account.accountKey),
+                let inbox = try? await store.mailbox(role: .inbox, accountKey: account.accountKey)
+            else { return nil }
+
+            filter = .inMailbox(inbox)
+
+        case .inboxCategory(let id, let category):
+            guard accountKeys(ofInbox: id).contains(account.accountKey),
+                let inbox = try? await store.mailbox(role: .inbox, accountKey: account.accountKey)
+            else { return nil }
+
+            filter = .and([.inMailbox(inbox), .threadCategory(category)])
 
         case .searchResults(let raw):
             let parsed = SearchQuery.parse(raw)

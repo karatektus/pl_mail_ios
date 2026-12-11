@@ -59,9 +59,28 @@ public enum Capability: String, Codable, CaseIterable, Sendable {
     /// back to its local default rather than reporting an error.
     case appearance = "urn:plmail:params:jmap:appearance"
 
+    // plMail's other extensions, each in the server's `Capability::SUPPORTED`
+    // (src/Jmap/Protocol/Capability.php), so each may be declared.
+
+    /// `Task/*`, `TaskList/*` — draft-ietf-jmap-tasks.
+    case tasks = "urn:ietf:params:jmap:tasks"
+    /// RFC 9610 `AddressBook/*`, `ContactCard/*`.
+    case ietfContacts = "urn:ietf:params:jmap:contacts"
+    /// plMail's `Contact/*`: autocomplete, duplicates, merge.
+    case contacts = "urn:plmail:params:jmap:contacts"
+    case templates = "urn:plmail:params:jmap:templates"
+    case inboxTabs = "urn:plmail:params:jmap:inboxtabs"
+    case unifiedInboxes = "urn:plmail:params:jmap:unifiedinboxes"
+    case notifications = "urn:plmail:params:jmap:notifications"
+    case integrations = "urn:plmail:params:jmap:integrations"
+    case ai = "urn:plmail:params:jmap:ai"
+    case sharedMailbox = "urn:plmail:params:jmap:shared-mailbox"
+
     /// The capabilities a request may declare. Advertised ≠ usable.
     public static let supportedInUsing: Set<Capability> = [
-        .core, .mail, .submission, .calendars, .appearance,
+        .core, .mail, .submission, .calendars, .appearance, .tasks, .ietfContacts, .contacts,
+        .templates, .inboxTabs, .unifiedInboxes, .notifications, .integrations, .ai,
+        .sharedMailbox,
     ]
 
     public var isSupportedInUsing: Bool {

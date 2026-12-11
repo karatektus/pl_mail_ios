@@ -609,3 +609,6 @@
 "Large (2048 px)" = "Large (2048 px)";
 "Medium (1280 px)" = "Medium (1280 px)";
 "Small (800 px)" = "Small (800 px)";
+
+/* Sidebar: the automatic unified inbox holding the accounts in no other inbox (pl_mail#265). */
+"Other" = "Other";

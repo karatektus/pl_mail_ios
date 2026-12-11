@@ -69,6 +69,19 @@ public enum FeedProjection {
         category: MessageCategory? = nil
     ) -> Bool? {
         switch feed {
+        // A unified inbox is the Inbox of its accounts; the projection only
+        // ever sees an account that has paged the feed, and the pager pages
+        // none outside the inbox, so the plain inbox rules are the whole test.
+        case .unifiedInbox:
+            return belongs(
+                in: .unified(.inbox), mailboxIDs: mailboxIDs, accountKey: accountKey,
+                mailboxes: mailboxes, category: category)
+
+        case .inboxCategory(_, let wanted):
+            return belongs(
+                in: .category(wanted), mailboxIDs: mailboxIDs, accountKey: accountKey,
+                mailboxes: mailboxes, category: category)
+
         case .searchResults:
             // Rows here answer a question, not a state. A conversation that
             // gains a label does not thereby match a search for "invoice".

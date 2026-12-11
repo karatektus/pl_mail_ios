@@ -33,9 +33,15 @@ public enum FeedID: Hashable, Sendable {
     /// backgrounding, but pruned when the search is abandoned — a stored feed
     /// per query typed would grow without bound.
     case searchResults(query: String)
+    /// One of the user's unified inboxes, by id (pl_mail#265).
+    case unifiedInbox(String)
+    /// One tab of a unified inbox: its accounts' inboxes, one category.
+    case inboxCategory(inbox: String, category: MessageCategory)
 
     public var rawValue: String {
         switch self {
+        case .unifiedInbox(let id): "uinbox:\(id)"
+        case .inboxCategory(let inbox, let category): "uinboxcat:\(category.rawValue):\(inbox)"
         case .unified(let role): "unified:\(role.rawValue)"
         case .unifiedLabel(let label): "label:\(label.rawValue)"
         case .category(let category): "category:\(category.rawValue)"
@@ -64,7 +70,15 @@ public enum FeedID: Hashable, Sendable {
     /// port, so splitting on the first colon would name a server that does not
     /// exist.
     public init?(rawValue: String) {
-        if let role = rawValue.dropping(prefix: "unified:") {
+        if let rest = rawValue.dropping(prefix: "uinboxcat:") {
+            guard let colon = rest.firstIndex(of: ":"),
+                let category = MessageCategory(wire: String(rest[..<colon]))
+            else { return nil }
+            self = .inboxCategory(
+                inbox: String(rest[rest.index(after: colon)...]), category: category)
+        } else if let id = rawValue.dropping(prefix: "uinbox:") {
+            self = .unifiedInbox(String(id))
+        } else if let role = rawValue.dropping(prefix: "unified:") {
             self = .unified(MailboxRole(rawValue: String(role)))
         } else if let label = rawValue.dropping(prefix: "label:") {
             self = .unifiedLabel(LabelID(String(label)))
@@ -112,6 +126,7 @@ public enum FeedID: Hashable, Sendable {
     /// two of them.
     public var category: MessageCategory? {
         if case .category(let category) = self { return category }
+        if case .inboxCategory(_, let category) = self { return category }
 
         return nil
     }
@@ -123,10 +138,23 @@ public enum FeedID: Hashable, Sendable {
     /// category filter is cross-account by construction, and offering it over
     /// one account's list would be a control that quietly changes which
     /// accounts the list covers.
+    ///
+    /// One of the user's unified inboxes (pl_mail#265) counts too: it is the
+    /// Inbox of its accounts, and the tabs narrow over those.
     public var isUnifiedInbox: Bool {
-        if case .unified(.inbox) = self { return true }
+        switch self {
+        case .unified(.inbox), .unifiedInbox: true
+        default: false
+        }
+    }
 
-        return false
+    /// The same list narrowed to one category tab.
+    public func narrowed(to category: MessageCategory) -> FeedID {
+        if case .unifiedInbox(let id) = self {
+            return .inboxCategory(inbox: id, category: category)
+        }
+
+        return .category(category)
     }
 
     /// What to show as the list's title.
@@ -154,6 +182,9 @@ public enum FeedID: Hashable, Sendable {
 
         case .searchResults:
             return "Results"
+
+        case .unifiedInbox, .inboxCategory:
+            return MailboxRole.inbox.displayName
         }
     }
 }

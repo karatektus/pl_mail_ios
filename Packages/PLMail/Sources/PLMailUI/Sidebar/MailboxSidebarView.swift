@@ -221,36 +221,15 @@ public struct MailboxSidebarView: View {
 
             Section {
                 ForEach(unifiedRoles, id: \.self) { role in
-                    let feed = FeedID.unified(role)
-                    let isSelected = selection == feed
-
-                    HStack(spacing: 8) {
-                        Label {
-                            rowTitle(Text(role.displayName), isSelected: isSelected)
-                        } icon: {
-                            Image(systemName: role.symbolName)
-                                .foregroundStyle(Self.tint(for: role, accent: accent))
+                    // Several unified inboxes (pl_mail#265) stand where the
+                    // one Inbox row would, in the web sidebar's order.
+                    if role == .inbox, sync.showsUnifiedInboxes {
+                        ForEach(sync.unifiedInboxes) { inbox in
+                            unifiedInboxRow(inbox)
                         }
-
-                        Spacer(minLength: 8)
-
-                        // Drafts is a pile of things you started, not mail that
-                        // arrived. An accent capsule there reads as "six new",
-                        // which is the one thing a draft is not — so it takes
-                        // the outlined tally instead, and counts everything in
-                        // the mailbox rather than the unread part of it, since
-                        // a draft you have not read is not a state that exists.
-                        if Self.usesTallyBadge(for: role) {
-                            countBadge(totalCount(for: role))
-                        } else {
-                            unreadBadge(unreadCount(for: role))
-                        }
+                    } else {
+                        roleRow(role)
                     }
-                    .accessibilityElement(children: .combine)
-                    .tag(feed)
-                    .listRowSeparator(.hidden)
-                    .listRowBackground(rowPill(isSelected: isSelected))
-                    .dropTarget(.role(role), current: $dropTarget, accept: accept)
                 }
             }
 
@@ -658,6 +637,99 @@ public struct MailboxSidebarView: View {
     /// Only roles that actually exist somewhere. An account with no
     /// Archive binding — the default, since plMail creates it hidden —
     /// should not put an empty row in everyone's sidebar.
+    @ViewBuilder
+    private func roleRow(_ role: MailboxRole) -> some View {
+        let feed = FeedID.unified(role)
+        let isSelected = selection == feed
+
+        HStack(spacing: 8) {
+            Label {
+                rowTitle(Text(role.displayName), isSelected: isSelected)
+            } icon: {
+                Image(systemName: role.symbolName)
+                    .foregroundStyle(Self.tint(for: role, accent: accent))
+            }
+
+            Spacer(minLength: 8)
+
+            // Drafts is a pile of things you started, not mail that
+            // arrived. An accent capsule there reads as "six new",
+            // which is the one thing a draft is not — so it takes
+            // the outlined tally instead, and counts everything in
+            // the mailbox rather than the unread part of it, since
+            // a draft you have not read is not a state that exists.
+            if Self.usesTallyBadge(for: role) {
+                countBadge(totalCount(for: role))
+            } else {
+                unreadBadge(unreadCount(for: role))
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .tag(feed)
+        .listRowSeparator(.hidden)
+        .listRowBackground(rowPill(isSelected: isSelected))
+        .dropTarget(.role(role), current: $dropTarget, accept: accept)
+    }
+
+    private func unifiedInboxRow(_ inbox: UnifiedInbox) -> some View {
+        let feed = FeedID.unifiedInbox(inbox.id)
+        let isSelected = selection == feed
+        let keys = sync.accountKeys(ofInbox: inbox.id)
+        let unread = sync.mailboxes
+            .filter { $0.role == .inbox && keys.contains($0.accountKey) }
+            .reduce(0) { $0 + $1.unreadThreads }
+
+        return HStack(spacing: 8) {
+            Label {
+                rowTitle(Text(Self.title(of: inbox)), isSelected: isSelected)
+            } icon: {
+                Image(systemName: Self.symbol(forInboxIcon: inbox.icon, isOther: inbox.isOther))
+                    .foregroundStyle(Self.tint(for: .inbox, accent: accent))
+            }
+
+            Spacer(minLength: 8)
+
+            unreadBadge(unread)
+        }
+        .accessibilityElement(children: .combine)
+        .tag(feed)
+        .listRowSeparator(.hidden)
+        .listRowBackground(rowPill(isSelected: isSelected))
+    }
+
+    static func title(of inbox: UnifiedInbox) -> String {
+        if let name = inbox.name, name.isEmpty == false { return name }
+        return inbox.isOther
+            ? String(localized: .ui("Other")) : MailboxRole.inbox.displayName
+    }
+
+    /// The web's Font Awesome names, mapped to the nearest SF Symbol; anything
+    /// not listed takes the tray.
+    static func symbol(forInboxIcon icon: String?, isOther: Bool) -> String {
+        switch icon {
+        case "briefcase": "briefcase"
+        case "house", "home": "house"
+        case "user": "person"
+        case "users", "user-group", "people-group": "person.2"
+        case "building": "building.2"
+        case "star": "star"
+        case "heart": "heart"
+        case "boxes-stacked", "box-archive", "box": "shippingbox"
+        case "envelope": "envelope"
+        case "graduation-cap", "school": "graduationcap"
+        case "cart-shopping", "bag-shopping": "cart"
+        case "plane": "airplane"
+        case "code": "chevron.left.forwardslash.chevron.right"
+        case "flask": "flask"
+        case "gamepad": "gamecontroller"
+        case "music": "music.note"
+        case "globe": "globe"
+        case "bell": "bell"
+        case "tag": "tag"
+        default: isOther ? "tray.2" : "tray"
+        }
+    }
+
     private var unifiedRoles: [MailboxRole] {
         Self.unifiedRoles(in: sync.mailboxes)
     }

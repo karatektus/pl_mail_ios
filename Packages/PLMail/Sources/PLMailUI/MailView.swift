@@ -490,7 +490,7 @@ public struct MailView: View {
         guard let selectedFeed else { return nil }
         guard selectedFeed.isUnifiedInbox, let inboxCategory else { return selectedFeed }
 
-        return .category(inboxCategory)
+        return selectedFeed.narrowed(to: inboxCategory)
     }
 
     /// Whether the category control is drawn at all.
@@ -1165,6 +1165,21 @@ public struct MailView: View {
             // Whether the server classifies mail is a fact about the cache, not
             // about this screen — but the tabs are drawn from it, so it is re-read
             // whenever the visible feed changes rather than once at launch.
+            // With several unified inboxes the plain Inbox has no sidebar
+            // row: stand on the first of them instead, and back again when
+            // they go (pl_mail#265).
+            .onChange(of: sync.unifiedInboxes, initial: true) { _, inboxes in
+                switch selectedFeed {
+                case .unified(.inbox)? where sync.showsUnifiedInboxes:
+                    selectedFeed = inboxes.first.map { .unifiedInbox($0.id) }
+                case .unifiedInbox(let id)?
+                where sync.showsUnifiedInboxes == false
+                    || inboxes.contains(where: { $0.id == id }) == false:
+                    selectedFeed = .unified(.inbox)
+                default:
+                    break
+                }
+            }
             .task(id: selectedFeed) { await sync.refreshCategoryAvailability() }
             .task(id: listFeed) {
                 guard let listFeed else { return }

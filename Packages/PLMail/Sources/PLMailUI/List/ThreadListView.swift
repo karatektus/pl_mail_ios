@@ -572,7 +572,7 @@ public struct ThreadListView: View {
         // a back chevron floating in it.
         .navigationTitle(
             layout.isSeparated
-                ? Text(verbatim: "") : Text(verbatim: feed.title(mailboxes: sync.mailboxes))
+                ? Text(verbatim: "") : Text(verbatim: feedTitle)
         )
         // **Gone entirely on a separated layout**, which is what reclaims the
         // band of empty pane above the header. The bar was already carrying no
@@ -651,7 +651,7 @@ public struct ThreadListView: View {
             if isSelecting || layout.isSeparated {
                 Text(
                     verbatim: isSelecting
-                        ? "\(checked.count) selected" : feed.title(mailboxes: sync.mailboxes)
+                        ? "\(checked.count) selected" : feedTitle
                 )
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(palette.ink.color)
@@ -1546,6 +1546,19 @@ public struct ThreadListView: View {
     }
 
     /// The join's right-hand side: the recent threads, plus every pinned one.
+    /// The list's title: a unified inbox goes by its own name (pl_mail#265).
+    private var feedTitle: String {
+        let inboxID: String? =
+            switch feed {
+            case .unifiedInbox(let id), .inboxCategory(let id, _): id
+            default: nil
+            }
+        if let inboxID, let inbox = sync.unifiedInboxes.first(where: { $0.id == inboxID }) {
+            return MailboxSidebarView.title(of: inbox)
+        }
+        return feed.title(mailboxes: sync.mailboxes)
+    }
+
     private func rebuildThreadCache(_ latest: [StoredThread]) {
         var byKey: [ThreadKey: StoredThread] = [:]
         for thread in latest where byKey[ThreadKey(thread)] == nil {
