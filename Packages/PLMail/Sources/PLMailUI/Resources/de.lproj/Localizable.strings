@@ -755,3 +755,18 @@
 "For %@" = "Für %@";
 "Kept as “%@”." = "Gespeichert als „%@“.";
 "These still read as placeholders: %@." = "Das sind noch Platzhalter: %@.";
+
+/* Settings on the web */
+"Assistant" = "Assistent";
+"Calendars and contacts" = "Kalender und Kontakte";
+"Filters" = "Filter";
+"Inboxes and tabs" = "Posteingänge und Tabs";
+"Integrations" = "Integrationen";
+"Language and region" = "Sprache und Region";
+"Mail accounts" = "E-Mail-Konten";
+"On the web" = "Im Web";
+"Opens plMail on the web" = "Öffnet plMail im Web";
+"Profile and security" = "Profil und Sicherheit";
+"Reading and writing" = "Lesen und Schreiben";
+"Search" = "Suche";
+"These settings open in plMail on the web; they apply here too." = "Diese Einstellungen öffnen sich in plMail im Web und gelten auch hier.";

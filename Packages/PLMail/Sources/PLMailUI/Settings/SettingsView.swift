@@ -148,6 +148,8 @@ public struct SettingsView: View {
                         Text(.ui("This device"))
                     }
 
+                    WebSettingsSection(baseURL: connection.address.baseURL)
+
                     Section {
                         NavigationLink {
                             ServerDiagnosticsView(

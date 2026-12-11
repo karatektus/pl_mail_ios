@@ -761,3 +761,18 @@
 "For %@" = "For %@";
 "Kept as “%@”." = "Kept as “%@”.";
 "These still read as placeholders: %@." = "These still read as placeholders: %@.";
+
+/* Settings on the web */
+"Assistant" = "Assistant";
+"Calendars and contacts" = "Calendars and contacts";
+"Filters" = "Filters";
+"Inboxes and tabs" = "Inboxes and tabs";
+"Integrations" = "Integrations";
+"Language and region" = "Language and region";
+"Mail accounts" = "Mail accounts";
+"On the web" = "On the web";
+"Opens plMail on the web" = "Opens plMail on the web";
+"Profile and security" = "Profile and security";
+"Reading and writing" = "Reading and writing";
+"Search" = "Search";
+"These settings open in plMail on the web; they apply here too." = "These settings open in plMail on the web; they apply here too.";
