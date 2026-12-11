@@ -53,8 +53,16 @@ public actor SystemContacts: ContactSource {
 
         guard await isAuthorised() else { return nil }
 
-        let keys = [CNContactGivenNameKey, CNContactFamilyNameKey, CNContactEmailAddressesKey]
-        let request = CNContactFetchRequest(keysToFetch: keys as [CNKeyDescriptor])
+        // CNContactFormatter reads more than the given and family name (middle
+        // name, prefix, suffix, and the organisation for a company card). A key
+        // it needs and was not fetched raises CNPropertyNotFetchedException, an
+        // Objective-C exception Swift cannot catch: the app aborted the first
+        // time a recipient was typed with such a card in the address book.
+        let keys: [CNKeyDescriptor] = [
+            CNContactFormatter.descriptorForRequiredKeys(for: .fullName),
+            CNContactEmailAddressesKey as CNKeyDescriptor,
+        ]
+        let request = CNContactFetchRequest(keysToFetch: keys)
         var found: [EmailAddress] = []
 
         do {
