@@ -73,7 +73,7 @@ struct SignatureSwapInComposerTests {
             }
           },
           "accounts": { "1": { "name": "me@example.org", "isPersonal": true,
-            "isReadOnly": false, "accountCapabilities": {} } },
+            "isReadOnly": false, "accountCapabilities": { "urn:ietf:params:jmap:mail": {} } } },
           "primaryAccounts": { "urn:ietf:params:jmap:mail": "1" },
           "username": "me@example.org",
           "apiUrl": "https://nas.local/jmap/api",

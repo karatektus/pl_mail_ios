@@ -86,8 +86,13 @@ public struct Session: Hashable, Sendable, Decodable {
     }
 
     /// Accounts in a stable order, since the wire form is a dictionary.
+    ///
+    /// **Mail accounts only.** plMail also publishes a user-level account
+    /// (`local`) carrying calendars, contacts and tasks and no mail; listing it
+    /// here made it an account in the sidebar whose mail sync always failed.
     public var orderedAccounts: [(id: AccountID, account: SessionAccount)] {
         accounts
+            .filter { $0.value.accountCapabilities.mail != nil }
             .map { (id: $0.key, account: $0.value) }
             .sorted {
                 $0.account.name.localizedStandardCompare($1.account.name) == .orderedAscending
