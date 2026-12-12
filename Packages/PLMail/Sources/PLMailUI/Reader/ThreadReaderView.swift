@@ -14,6 +14,8 @@ import SwiftUI
 public struct ThreadReaderView: View {
     @State private var loader: ThreadLoader
     @State private var expanded: Set<String> = []
+    /// The pending mark-read, while the web's delay runs (pl_mail#1119).
+    @State private var markReadTimer: Task<Void, Never>?
     /// Folds the reader opened, by their first message's id (pl_mail_ios#11).
     @State private var openedFolds: Set<String> = []
 
@@ -292,6 +294,8 @@ public struct ThreadReaderView: View {
         // it happens; without this the write waits for the next scroll, and on
         // a short thread there may never be one.
         .onChange(of: expanded) { _, _ in markDisplayedAsRead() }
+        // Leaving before the delay ran out is not having read it.
+        .onDisappear { markReadTimer?.cancel() }
         .sheet(item: $sourceMessage) { message in
             MessageSourceSheet(
                 message: message, blobs: blobs, downloadContext: downloadContext)
@@ -324,6 +328,22 @@ public struct ThreadReaderView: View {
     /// so reading the newest reply of a forty-message thread marked
     /// thirty-nine unseen messages read everywhere the account is signed in.
     private func markDisplayedAsRead() {
+        // The person's choice on the web: at once, after some seconds of
+        // reading what is on screen, or never.
+        guard let delay = ServerPreferences.markReadDelay() else { return }
+        markReadTimer?.cancel()
+        guard delay > 0 else {
+            claimDisplayed()
+            return
+        }
+        markReadTimer = Task {
+            try? await Task.sleep(for: .seconds(delay))
+            guard Task.isCancelled == false else { return }
+            claimDisplayed()
+        }
+    }
+
+    private func claimDisplayed() {
         let claimed = receipts.claim(
             messages: loader.messages, expanded: expanded, visible: visibleMessages)
 

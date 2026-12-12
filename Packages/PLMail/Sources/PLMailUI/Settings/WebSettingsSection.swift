@@ -19,8 +19,7 @@ struct WebSettingsSection: View {
 
     private var pages: [Page] {
         [
-            Page(slug: "profile", title: .ui("Profile and security"), icon: "person"),
-            Page(slug: "region", title: .ui("Language and region"), icon: "globe"),
+            Page(slug: "profile", title: .ui("Password and sign-in"), icon: "person"),
             Page(slug: "accounts", title: .ui("Mail accounts"), icon: "at"),
             Page(slug: "inboxes", title: .ui("Inboxes and tabs"), icon: "tray"),
             Page(slug: "filters", title: .ui("Filters"), icon: "line.3.horizontal.decrease"),

@@ -1184,6 +1184,25 @@ public struct MailView: View {
             .task(id: sync.accounts.count) { await calendar.probeAvailability() }
             .task(id: sync.accounts.count) { await tasks.probeAvailability() }
             .task(id: sync.accounts.count) { await contacts.probeAvailability() }
+            // Swipes are the web's too (pl_mail#1119): a choice made there is
+            // taken here, and one made here is written there.
+            .task {
+                let preferences = sync.preferences
+                SwipeActionPreference.shared.serverWriter = { right, left in
+                    Task {
+                        await preferences.update { current in
+                            if let right { current.swipeRight = right }
+                            if let left { current.swipeLeft = left }
+                        }
+                    }
+                }
+                await preferences.refresh()
+            }
+            .onChange(of: sync.preferences.revision) { _, _ in
+                guard let current = sync.preferences.current else { return }
+                SwipeActionPreference.shared.adopt(
+                    swipeRight: current.swipeRight, swipeLeft: current.swipeLeft)
+            }
             .sheet(
                 isPresented: Binding(
                     get: { isShowingContacts && layout.isSeparated },

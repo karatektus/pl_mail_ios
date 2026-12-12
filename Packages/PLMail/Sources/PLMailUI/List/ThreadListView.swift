@@ -1236,6 +1236,7 @@ public struct ThreadListView: View {
         case .trash: Label(.ui("Trash"), systemImage: "trash")
         case .readState: readLabel(for: thread, long: false)
         case .star: starLabel(for: thread)
+        case .pin: pinLabel(for: thread)
         case .spam: spamLabel
         case .nothing: EmptyView()
         }
@@ -1249,6 +1250,7 @@ public struct ThreadListView: View {
         case .trash: act { await actions.trash(target) }
         case .readState: act { await actions.setSeen(thread.isUnread, target) }
         case .star: act { await actions.setFlagged(thread.isFlagged == false, target) }
+        case .pin: pin(thread)
         case .spam: act { await actions.setSpam(isJunkFeed == false, target) }
         case .nothing: break
         }

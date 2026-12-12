@@ -1,0 +1,128 @@
+import Foundation
+import JMAPKit
+import Observation
+
+/// The rest of Settings, kept on the server so the web and every app agree
+/// (pl_mail#1119). Changes are shown at once and taken back if refused.
+///
+/// The few the app applies itself are mirrored to the device as well, so
+/// they hold before the first answer and offline: the conversation order and
+/// the mark-read delay. Conversation view and labels by account come back
+/// through the session (``MailSyncService/adoptListLayout()``).
+@MainActor
+@Observable
+public final class ServerPreferences {
+    public private(set) var current: Preferences?
+    public private(set) var capability = PreferencesCapability()
+    public private(set) var isAvailable = false
+    public private(set) var failure: String?
+    /// Bumped on every adopted change, so the swipe mirror (in the UI layer)
+    /// knows when to look again.
+    public private(set) var revision = 0
+
+    @ObservationIgnored private let client: JMAPClient
+    @ObservationIgnored private let defaults: UserDefaults
+
+    /// Where the reader finds the mark-read delay: seconds, -1 for never.
+    public static let markReadKey = "plmail.reading.markReadAfter"
+
+    public init(client: JMAPClient, defaults: UserDefaults = .standard) {
+        self.client = client
+        self.defaults = defaults
+    }
+
+    /// The delay the reader waits before marking a message read; nil never.
+    public static func markReadDelay(defaults: UserDefaults = .standard) -> Int? {
+        guard let stored = defaults.object(forKey: markReadKey) as? Int else { return 0 }
+        return stored < 0 ? nil : stored
+    }
+
+    public func refresh() async {
+        guard let session = try? await client.session() else { return }
+        guard let advertised = session.capabilities.preferences else {
+            isAvailable = false
+            return
+        }
+        isAvailable = true
+        capability = advertised
+        var builder = RequestBuilder(session: session)
+        let get = builder.add(PreferencesGet())
+        guard let fetched = try? await client.send(builder).result(of: get).list.first else {
+            return
+        }
+        adopt(fetched)
+    }
+
+    /// Changes some preferences; returns whether the server took them.
+    @discardableResult
+    public func update(_ change: (inout Preferences) -> Void) async -> Bool {
+        guard let before = current else { return false }
+        var after = before
+        change(&after)
+        let patch = Self.patch(from: before, to: after)
+        guard patch.isEmpty == false else { return true }
+        adopt(after)
+        do {
+            var builder = RequestBuilder(session: try await client.session())
+            let set = builder.add(PreferencesSet(patch))
+            if let refusal = try await client.send(builder).result(of: set).notUpdated?.values.first
+            {
+                throw TemplateRefusal(description: refusal.description ?? refusal.type)
+            }
+            failure = nil
+            return true
+        } catch {
+            adopt(before)
+            failure = error.localizedDescription
+            return false
+        }
+    }
+
+    private func adopt(_ preferences: Preferences) {
+        current = preferences
+        revision += 1
+        defaults.set(preferences.newestFirst, forKey: ConversationOrder.storageKey)
+        defaults.set(preferences.markReadAfter ?? -1, forKey: Self.markReadKey)
+    }
+
+    /// The properties that differ, in the server's spelling.
+    nonisolated static func patch(
+        from before: Preferences, to after: Preferences
+    ) -> [String: JSONValue] {
+        var patch: [String: JSONValue] = [:]
+        func text(_ value: String?) -> JSONValue { value.map(JSONValue.string) ?? .null }
+        func number(_ value: Int?) -> JSONValue { value.map(JSONValue.int) ?? .null }
+        func put<T: Equatable>(
+            _ key: String, _ path: KeyPath<Preferences, T>, _ encode: (T) -> JSONValue
+        ) {
+            if before[keyPath: path] != after[keyPath: path] {
+                patch[key] = encode(after[keyPath: path])
+            }
+        }
+        put("firstName", \.firstName) { .string($0) }
+        put("lastName", \.lastName) { .string($0) }
+        put("jobTitle", \.jobTitle, text)
+        put("phone", \.phone, text)
+        put("timeZone", \.timeZone, text)
+        put("locale", \.locale, text)
+        put("markReadAfter", \.markReadAfter, number)
+        put("swipeLeft", \.swipeLeft) { .string($0) }
+        put("swipeRight", \.swipeRight) { .string($0) }
+        put("searchSort", \.searchSort) { .string($0) }
+        put("pinDurationDays", \.pinDurationDays, number)
+        put("pinReminderAt", \.pinReminderAt) { .int($0) }
+        let switches: [(String, KeyPath<Preferences, Bool>)] = [
+            ("conversationView", \.conversationView), ("newestFirst", \.newestFirst),
+            ("deleteNowButtons", \.deleteNowButtons), ("accountInboxTabs", \.accountInboxTabs),
+            ("labelsByAccount", \.labelsByAccount), ("foldersInLabels", \.foldersInLabels),
+            ("pinKeepOnMove", \.pinKeepOnMove), ("notificationContent", \.notificationContent),
+            ("protectSubject", \.protectSubject), ("autocryptHeader", \.autocryptHeader),
+            ("attachPublicKey", \.attachPublicKey), ("signPlainMail", \.signPlainMail),
+            ("blockPartialEncryption", \.blockPartialEncryption),
+            ("lookUpKeyServers", \.lookUpKeyServers),
+            ("publishLibravatar", \.publishLibravatar),
+        ]
+        for (key, path) in switches { put(key, path) { .bool($0) } }
+        return patch
+    }
+}

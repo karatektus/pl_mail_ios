@@ -1,0 +1,170 @@
+import Foundation
+
+/// The rest of Settings (pl_mail#1119): one per-user object, the same values
+/// the web reads. Every property is spelled out by the server; a missing one
+/// (an older server) decodes to the web's default.
+public struct Preferences: Hashable, Sendable, Decodable {
+    public var firstName = ""
+    public var lastName = ""
+    public var jobTitle: String?
+    public var phone: String?
+    /// IANA; nil follows the server's default.
+    public var timeZone: String?
+    /// nil follows the server's default.
+    public var locale: String?
+    /// Seconds; 0 at once, nil never.
+    public var markReadAfter: Int? = 0
+    public var conversationView = true
+    public var newestFirst = false
+    public var swipeLeft = "archive"
+    public var swipeRight = "read_unread"
+    public var deleteNowButtons = false
+    public var searchSort = "recent"
+    public var accountInboxTabs = false
+    public var labelsByAccount = false
+    public var foldersInLabels = false
+    /// nil: until unpinned.
+    public var pinDurationDays: Int?
+    public var pinKeepOnMove = true
+    public var pinReminderAt = 20
+    public var notificationContent = false
+    public var protectSubject = true
+    public var autocryptHeader = true
+    public var attachPublicKey = false
+    public var signPlainMail = false
+    public var blockPartialEncryption = false
+    public var lookUpKeyServers = true
+    public var publishLibravatar = false
+
+    public init() {}
+
+    private enum CodingKeys: String, CodingKey, CaseIterable {
+        case firstName, lastName, jobTitle, phone, timeZone, locale, markReadAfter
+        case conversationView, newestFirst, swipeLeft, swipeRight, deleteNowButtons, searchSort
+        case accountInboxTabs, labelsByAccount, foldersInLabels, pinDurationDays, pinKeepOnMove
+        case pinReminderAt, notificationContent, protectSubject, autocryptHeader, attachPublicKey
+        case signPlainMail, blockPartialEncryption, lookUpKeyServers, publishLibravatar
+    }
+
+    public init(from decoder: any Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        func value<T: Decodable>(_ key: CodingKeys, _ fallback: T) -> T {
+            (try? c.decodeIfPresent(T.self, forKey: key)) ?? fallback
+        }
+        let base = Preferences()
+        firstName = value(.firstName, base.firstName)
+        lastName = value(.lastName, base.lastName)
+        jobTitle = try? c.decodeIfPresent(String.self, forKey: .jobTitle)
+        phone = try? c.decodeIfPresent(String.self, forKey: .phone)
+        timeZone = try? c.decodeIfPresent(String.self, forKey: .timeZone)
+        locale = try? c.decodeIfPresent(String.self, forKey: .locale)
+        markReadAfter =
+            c.contains(.markReadAfter)
+            ? (try? c.decodeIfPresent(Int.self, forKey: .markReadAfter)) : 0
+        conversationView = value(.conversationView, base.conversationView)
+        newestFirst = value(.newestFirst, base.newestFirst)
+        swipeLeft = value(.swipeLeft, base.swipeLeft)
+        swipeRight = value(.swipeRight, base.swipeRight)
+        deleteNowButtons = value(.deleteNowButtons, base.deleteNowButtons)
+        searchSort = value(.searchSort, base.searchSort)
+        accountInboxTabs = value(.accountInboxTabs, base.accountInboxTabs)
+        labelsByAccount = value(.labelsByAccount, base.labelsByAccount)
+        foldersInLabels = value(.foldersInLabels, base.foldersInLabels)
+        pinDurationDays = try? c.decodeIfPresent(Int.self, forKey: .pinDurationDays)
+        pinKeepOnMove = value(.pinKeepOnMove, base.pinKeepOnMove)
+        pinReminderAt = value(.pinReminderAt, base.pinReminderAt)
+        notificationContent = value(.notificationContent, base.notificationContent)
+        protectSubject = value(.protectSubject, base.protectSubject)
+        autocryptHeader = value(.autocryptHeader, base.autocryptHeader)
+        attachPublicKey = value(.attachPublicKey, base.attachPublicKey)
+        signPlainMail = value(.signPlainMail, base.signPlainMail)
+        blockPartialEncryption = value(.blockPartialEncryption, base.blockPartialEncryption)
+        lookUpKeyServers = value(.lookUpKeyServers, base.lookUpKeyServers)
+        publishLibravatar = value(.publishLibravatar, base.publishLibravatar)
+    }
+}
+
+/// The choices and ranges the server accepts.
+public struct PreferencesCapability: Hashable, Sendable, Decodable {
+    public var locales: [String]
+    public var swipeActions: [String]
+    public var searchSorts: [String]
+    public var markReadMaxSeconds: Int
+    public var pinDurationMaxDays: Int
+    public var pinReminderMax: Int
+
+    private enum CodingKeys: String, CodingKey {
+        case locales, swipeActions, searchSorts, markReadMaxSeconds, pinDurationMaxDays,
+            pinReminderMax
+    }
+
+    public init(
+        locales: [String] = ["en", "de"],
+        swipeActions: [String] = ["read_unread", "archive", "star", "pin", "trash", "none"],
+        searchSorts: [String] = ["recent", "relevance"], markReadMaxSeconds: Int = 300,
+        pinDurationMaxDays: Int = 3650,
+        pinReminderMax: Int = 999
+    ) {
+        self.locales = locales
+        self.swipeActions = swipeActions
+        self.searchSorts = searchSorts
+        self.markReadMaxSeconds = markReadMaxSeconds
+        self.pinDurationMaxDays = pinDurationMaxDays
+        self.pinReminderMax = pinReminderMax
+    }
+
+    public init(from decoder: any Decoder) throws {
+        let base = PreferencesCapability()
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        locales = (try? c.decodeIfPresent([String].self, forKey: .locales)) ?? base.locales
+        swipeActions =
+            (try? c.decodeIfPresent([String].self, forKey: .swipeActions)) ?? base.swipeActions
+        searchSorts =
+            (try? c.decodeIfPresent([String].self, forKey: .searchSorts)) ?? base.searchSorts
+        markReadMaxSeconds =
+            (try? c.decodeIfPresent(Int.self, forKey: .markReadMaxSeconds))
+            ?? base.markReadMaxSeconds
+        pinDurationMaxDays =
+            (try? c.decodeIfPresent(Int.self, forKey: .pinDurationMaxDays))
+            ?? base.pinDurationMaxDays
+        pinReminderMax =
+            (try? c.decodeIfPresent(Int.self, forKey: .pinReminderMax)) ?? base.pinReminderMax
+    }
+}
+
+public struct PreferencesGet: JMAPMethod {
+    public static let name = "Preferences/get"
+    public static let capability = Capability.preferences
+
+    public struct Result: Decodable, Sendable {
+        public var list: [Preferences]
+    }
+
+    public var arguments = TemplateGet.Arguments()
+
+    public init() {}
+}
+
+public struct PreferencesSet: JMAPMethod {
+    public static let name = "Preferences/set"
+    public static let capability = Capability.preferences
+
+    public struct Arguments: Encodable, Sendable {
+        public var update: [String: [String: JSONValue]]
+    }
+
+    public struct Refusal: Decodable, Sendable {
+        public var type: String
+        public var description: String?
+    }
+
+    public struct Result: Decodable, Sendable {
+        public var notUpdated: [String: Refusal]?
+    }
+
+    public var arguments: Arguments
+
+    public init(_ patch: [String: JSONValue]) {
+        arguments = Arguments(update: ["singleton": patch])
+    }
+}

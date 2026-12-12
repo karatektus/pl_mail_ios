@@ -70,8 +70,8 @@ public struct SettingsView: View {
             wrappedValue: AppearanceSettings(client: sync.jmapClient))
     }
 
-    /// How an open conversation is drawn (pl_mail#976). Only the drawing
-    /// turns round; which message opens and what folds do not change.
+    /// How an open conversation is drawn (pl_mail#976), on a server too old
+    /// to keep it.
     @AppStorage(ConversationOrder.storageKey) private var newestFirst = false
 
     public var body: some View {
@@ -138,15 +138,21 @@ public struct SettingsView: View {
                             Label(.ui("Remote images"), systemImage: "photo")
                         }
 
-                        Picker(selection: $newestFirst) {
-                            Text(.ui("Oldest first")).tag(false)
-                            Text(.ui("Newest first")).tag(true)
-                        } label: {
-                            Label(.ui("Conversation order"), systemImage: "arrow.up.arrow.down")
+                        // A server without Preferences keeps the order on
+                        // this device; otherwise it is under Reading and lists.
+                        if sync.preferences.isAvailable == false {
+                            Picker(selection: $newestFirst) {
+                                Text(.ui("Oldest first")).tag(false)
+                                Text(.ui("Newest first")).tag(true)
+                            } label: {
+                                Label(.ui("Conversation order"), systemImage: "arrow.up.arrow.down")
+                            }
                         }
                     } header: {
                         Text(.ui("This device"))
                     }
+
+                    ServerPreferencesSection(sync: sync)
 
                     WebSettingsSection(baseURL: connection.address.baseURL)
 
@@ -189,6 +195,7 @@ public struct SettingsView: View {
             }
             .themedFormSurface(palette)
             .navigationTitle(Text(.ui("Settings")))
+            .task { await sync.preferences.refresh() }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {

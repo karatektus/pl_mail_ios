@@ -227,6 +227,8 @@ public final class MailSyncService {
     public let trustedSenders: TrustedSenders
     /// The notification switches the server keeps (pl_mail#369).
     public let notificationSettings: ServerNotificationSettings
+    /// The rest of Settings, kept on the server (pl_mail#1119).
+    public let preferences: ServerPreferences
     private let delta: DeltaSync
     private let breaker: CircuitBreaker
     private let events: EventSourceClient
@@ -261,6 +263,7 @@ public final class MailSyncService {
         senderPictures = SenderPictures(client: client)
         trustedSenders = TrustedSenders(client: client)
         notificationSettings = ServerNotificationSettings(client: client)
+        preferences = ServerPreferences(client: client)
         let queue = ActionQueue.shared(serverID: connection.host)
         self.queue = queue
         drain = ActionDrain(queue: queue)
@@ -562,6 +565,7 @@ public final class MailSyncService {
             // Before announcing: the switches are the web's, and may have
             // changed there since the last pass.
             await notificationSettings.refresh()
+            await preferences.refresh()
             lastCheckedAt = .now
         } catch {
             logger.error("Background refresh failed: \(error, privacy: .public)")
@@ -905,6 +909,13 @@ public final class MailSyncService {
 
         SharedMailStore.write(
             SharedMailState(unreadCount: unread, totalCount: total, updatedAt: .now))
+    }
+
+    /// After conversation view or labels by account changed in Settings: the
+    /// session carries both, so it is read again, and the visible list with it.
+    public func adoptListLayout() async {
+        await client.invalidateSession()
+        if let visibleFeed { await refresh(feed: visibleFeed) }
     }
 
     /// Re-syncs structure and the first page of `feed`.
