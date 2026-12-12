@@ -222,3 +222,6 @@
 
 /* A tab of the user's own whose name is not known yet */
 "Tab" = "Tab";
+
+/* Settings catalogue write failure */
+"Couldn't reach your server." = "Couldn't reach your server.";

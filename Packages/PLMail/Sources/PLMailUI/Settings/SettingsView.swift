@@ -25,6 +25,8 @@ public struct SettingsView: View {
 
     @Environment(\.dismiss) private var dismiss
     @State private var isConfirmingSignOut = false
+    /// Search over every setting the server describes (pl_mail#1030).
+    @State private var query = ""
     @State private var appearance = AppearancePreference.shared
     /// The app's own, handed down from the composition root.
     ///
@@ -77,139 +79,20 @@ public struct SettingsView: View {
     public var body: some View {
         NavigationStack {
             List {
-                Group {
-                    Section {
-                        NavigationLink {
-                            AccountsView(connection: connection, sync: sync, store: store)
-                        } label: {
-                            // The server is the heading, and the mailbox count is
-                            // the thing people come here to check. Both on the row
-                            // rather than a bare "Accounts", so the common case —
-                            // "is my work mail still connected?" — is answered
-                            // without a tap.
-                            LabeledContent {
-                                Text(accountCount)
-                            } label: {
-                                Label(.ui("Accounts"), systemImage: "person.crop.circle")
-                            }
-                        }
-
-                        NavigationLink {
-                            IdentitiesView(sync: sync, store: store)
-                        } label: {
-                            Label(.ui("Sending addresses"), systemImage: "at")
-                        }
-
-                        NavigationLink {
-                            InboxesAndTabsView(sync: sync)
-                        } label: {
-                            Label(.ui("Inboxes and tabs"), systemImage: "tray.2")
-                        }
-                        .accessibilityIdentifier("settings-inboxes")
-
-                        NavigationLink {
-                            FiltersView(sync: sync)
-                        } label: {
-                            Label(.ui("Filters"), systemImage: "line.3.horizontal.decrease")
-                        }
-                        .accessibilityIdentifier("settings-filters")
-
-                        NavigationLink {
-                            TemplatesView(sync: sync)
-                        } label: {
-                            Label(.ui("Templates"), systemImage: "doc.text")
-                        }
-
-                        NavigationLink {
-                            EncryptionSettingsView(encryption: sync.encryption)
-                        } label: {
-                            Label(.ui("End-to-end encryption"), systemImage: "lock")
-                        }
-                    } header: {
-                        Text(.ui("Mail"))
-                    }
-
-                    Section {
-                        NavigationLink {
-                            AppearanceView(preference: appearance, settings: appearanceSettings)
-                        } label: {
-                            LabeledContent {
-                                Text(appearance.choice.title)
-                            } label: {
-                                Label(.ui("Appearance"), systemImage: "circle.lefthalf.filled")
-                            }
-                        }
-
-                        NavigationLink {
-                            NotificationsView(sync: sync)
-                        } label: {
-                            Label(.ui("Notifications"), systemImage: "bell")
-                        }
-
-                        NavigationLink {
-                            RemoteImagesView(trusted: sync.trustedSenders)
-                        } label: {
-                            Label(.ui("Remote images"), systemImage: "photo")
-                        }
-
-                        // A server without Preferences keeps the order on
-                        // this device; otherwise it is under Reading and lists.
-                        if sync.preferences.isAvailable == false {
-                            Picker(selection: $newestFirst) {
-                                Text(.ui("Oldest first")).tag(false)
-                                Text(.ui("Newest first")).tag(true)
-                            } label: {
-                                Label(.ui("Conversation order"), systemImage: "arrow.up.arrow.down")
-                            }
-                        }
-                    } header: {
-                        Text(.ui("This device"))
-                    }
-
-                    ServerPreferencesSection(sync: sync)
-
-                    WebSettingsSection(baseURL: connection.address.baseURL)
-
-                    Section {
-                        NavigationLink {
-                            ServerDiagnosticsView(
-                                connection: connection, sync: sync, store: store)
-                        } label: {
-                            LabeledContent {
-                                // The one place a summary earns its space: a
-                                // failing account is exactly what this screen is
-                                // for, and burying it one tap down means it is
-                                // found by people who already suspected.
-                                if sync.degradedAccounts.isEmpty == false {
-                                    Image(systemName: "exclamationmark.triangle.fill")
-                                        .foregroundStyle(ActionTint.spam)
-                                }
-                            } label: {
-                                Label(.ui("Diagnostics"), systemImage: "stethoscope")
-                            }
-                        }
-                    } footer: {
-                        Text(
-                            .ui(
-                                "Last sync, sync cursors and your server's limits. Worth a look before filing a bug."
-                            ))
-                    }
-
-                    Section {
-                        Button(.ui("Sign out"), role: .destructive) {
-                            isConfirmingSignOut = true
-                        }
-                    } footer: {
-                        Text(
-                            .ui(
-                                "Removes the app password from this device and deletes cached mail."
-                            ))
-                    }
+                if query.isEmpty == false, sync.settingsCatalogue.isAvailable {
+                    CatalogueSearchResults(
+                        catalogue: sync.settingsCatalogue, query: query, nativeScreen: nativeScreen)
+                } else {
+                    sections
                 }
             }
+            .searchable(text: $query, prompt: Text(.ui("Search settings")))
             .themedFormSurface(palette)
             .navigationTitle(Text(.ui("Settings")))
-            .task { await sync.preferences.refresh() }
+            .task {
+                await sync.preferences.refresh()
+                await sync.settingsCatalogue.refresh()
+            }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
@@ -245,6 +128,160 @@ public struct SettingsView: View {
         // be said.
         .themedFormSurface(palette)
         .listRowBackground(palette.surface.color)
+    }
+
+    /// The editors this app has for the catalogue's links; the rest open on
+    /// the web.
+    private func nativeScreen(_ screen: String) -> AnyView? {
+        switch screen {
+        case "accounts": AnyView(AccountsView(connection: connection, sync: sync, store: store))
+        case "aliases": AnyView(IdentitiesView(sync: sync, store: store))
+        case "unifiedInboxes", "inboxTabs": AnyView(InboxesAndTabsView(sync: sync))
+        case "filters": AnyView(FiltersView(sync: sync))
+        case "templates": AnyView(TemplatesView(sync: sync))
+        case "encryptionKeys", "contactKeys", "smime":
+            AnyView(EncryptionSettingsView(encryption: sync.encryption))
+        case "remoteImages": AnyView(RemoteImagesView(trusted: sync.trustedSenders))
+        case "notificationRules": AnyView(NotificationsView(sync: sync))
+        case "appearance":
+            AnyView(AppearanceView(preference: appearance, settings: appearanceSettings))
+        default: nil
+        }
+    }
+
+    @ViewBuilder
+    private var sections: some View {
+        Group {
+            Section {
+                NavigationLink {
+                    AccountsView(connection: connection, sync: sync, store: store)
+                } label: {
+                    // The server is the heading, and the mailbox count is
+                    // the thing people come here to check. Both on the row
+                    // rather than a bare "Accounts", so the common case —
+                    // "is my work mail still connected?" — is answered
+                    // without a tap.
+                    LabeledContent {
+                        Text(accountCount)
+                    } label: {
+                        Label(.ui("Accounts"), systemImage: "person.crop.circle")
+                    }
+                }
+
+                NavigationLink {
+                    IdentitiesView(sync: sync, store: store)
+                } label: {
+                    Label(.ui("Sending addresses"), systemImage: "at")
+                }
+
+                // Under the catalogue's areas where the server has
+                // them, with everything else the web sets.
+                if sync.settingsCatalogue.isAvailable == false {
+                    NavigationLink {
+                        InboxesAndTabsView(sync: sync)
+                    } label: {
+                        Label(.ui("Inboxes and tabs"), systemImage: "tray.2")
+                    }
+                    .accessibilityIdentifier("settings-inboxes")
+
+                    NavigationLink {
+                        FiltersView(sync: sync)
+                    } label: {
+                        Label(.ui("Filters"), systemImage: "line.3.horizontal.decrease")
+                    }
+                    .accessibilityIdentifier("settings-filters")
+
+                    NavigationLink {
+                        TemplatesView(sync: sync)
+                    } label: {
+                        Label(.ui("Templates"), systemImage: "doc.text")
+                    }
+
+                    NavigationLink {
+                        EncryptionSettingsView(encryption: sync.encryption)
+                    } label: {
+                        Label(.ui("End-to-end encryption"), systemImage: "lock")
+                    }
+                }
+            } header: {
+                Text(.ui("Mail"))
+            }
+
+            Section {
+                NavigationLink {
+                    AppearanceView(preference: appearance, settings: appearanceSettings)
+                } label: {
+                    LabeledContent {
+                        Text(appearance.choice.title)
+                    } label: {
+                        Label(.ui("Appearance"), systemImage: "circle.lefthalf.filled")
+                    }
+                }
+
+                NavigationLink {
+                    NotificationsView(sync: sync)
+                } label: {
+                    Label(.ui("Notifications"), systemImage: "bell")
+                }
+
+                NavigationLink {
+                    RemoteImagesView(trusted: sync.trustedSenders)
+                } label: {
+                    Label(.ui("Remote images"), systemImage: "photo")
+                }
+
+                // A server without Preferences keeps the order on
+                // this device; otherwise it is under Reading and lists.
+                if sync.preferences.isAvailable == false {
+                    Picker(selection: $newestFirst) {
+                        Text(.ui("Oldest first")).tag(false)
+                        Text(.ui("Newest first")).tag(true)
+                    } label: {
+                        Label(.ui("Conversation order"), systemImage: "arrow.up.arrow.down")
+                    }
+                }
+            } header: {
+                Text(.ui("This device"))
+            }
+
+            CatalogueAreasSection(catalogue: sync.settingsCatalogue, nativeScreen: nativeScreen)
+
+            Section {
+                NavigationLink {
+                    ServerDiagnosticsView(
+                        connection: connection, sync: sync, store: store)
+                } label: {
+                    LabeledContent {
+                        // The one place a summary earns its space: a
+                        // failing account is exactly what this screen is
+                        // for, and burying it one tap down means it is
+                        // found by people who already suspected.
+                        if sync.degradedAccounts.isEmpty == false {
+                            Image(systemName: "exclamationmark.triangle.fill")
+                                .foregroundStyle(ActionTint.spam)
+                        }
+                    } label: {
+                        Label(.ui("Diagnostics"), systemImage: "stethoscope")
+                    }
+                }
+            } footer: {
+                Text(
+                    .ui(
+                        "Last sync, sync cursors and your server's limits. Worth a look before filing a bug."
+                    ))
+            }
+
+            Section {
+                Button(.ui("Sign out"), role: .destructive) {
+                    isConfirmingSignOut = true
+                }
+            } footer: {
+                Text(
+                    .ui(
+                        "Removes the app password from this device and deletes cached mail."
+                    ))
+            }
+        }
     }
 
     private var accountCount: String {

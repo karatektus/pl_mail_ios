@@ -1053,3 +1053,9 @@
 "Stacked" = "Gestapelt";
 "Fold" = "Einklappen";
 "Show" = "Anzeigen";
+
+/* Settings catalogue (pl_mail#1030) */
+"Server %@" = "Server %@";
+
+/* Settings search prompt (pl_mail#1030) */
+"Search settings" = "Einstellungen durchsuchen";

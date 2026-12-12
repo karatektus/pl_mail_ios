@@ -35,8 +35,11 @@ final class ForwardAndSendWaitSmokeTests: XCTestCase {
 
         let list = app.collectionViews.firstMatch
         XCTAssertTrue(list.waitForExistence(timeout: timeout), "The list never appeared.")
-        let row = list.buttons.element(boundBy: 0)
-        XCTAssertTrue(row.waitForExistence(timeout: timeout), "The inbox is empty.")
+        // A message no other test looks at: the forward joins its
+        // conversation for good (the server keeps trashed mail in a thread).
+        let row = list.buttons.matching(NSPredicate(format: "label CONTAINS %@", "E2E Attachment"))
+            .firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: timeout), "No E2E Attachment message.")
         row.tap()
         let forward = app.buttons["Forward"]
         XCTAssertTrue(forward.waitForExistence(timeout: timeout), "The reader never opened.")

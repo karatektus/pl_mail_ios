@@ -250,6 +250,8 @@ public final class MailSyncService {
     public let filters: FilterRules
     /// Settings → Inboxes and tabs (pl_mail#1124).
     public let inboxSettings: InboxSettings
+    /// Every setting of the web, described by the server (pl_mail#1030).
+    public let settingsCatalogue: SettingsCatalogue
     private let delta: DeltaSync
     private let breaker: CircuitBreaker
     private let events: EventSourceClient
@@ -287,6 +289,7 @@ public final class MailSyncService {
         preferences = ServerPreferences(client: client)
         filters = FilterRules(client: client)
         inboxSettings = InboxSettings(client: client)
+        settingsCatalogue = SettingsCatalogue(client: client)
         let queue = ActionQueue.shared(serverID: connection.host)
         self.queue = queue
         drain = ActionDrain(queue: queue)
@@ -303,6 +306,14 @@ public final class MailSyncService {
         inboxSettings.onChange = { [weak self] in
             guard let self, let session = try? await self.client.session() else { return }
             await self.refreshUnifiedInboxes(session: session)
+        }
+        // A setting changed from the catalogue is read back through the typed
+        // objects the list, the sidebar and the composer follow.
+        settingsCatalogue.onChange = { [weak self] in
+            guard let self else { return }
+            await self.preferences.refresh()
+            await self.adoptListLayout()
+            await self.inboxSettings.refresh()
         }
     }
 

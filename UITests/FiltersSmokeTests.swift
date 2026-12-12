@@ -36,9 +36,14 @@ final class FiltersSmokeTests: XCTestCase {
         if back.waitForExistence(timeout: 5) { back.tap() }
         app.buttons["Settings"].firstMatch.tap()
 
-        let filters = app.buttons["settings-filters"]
-        XCTAssertTrue(filters.waitForExistence(timeout: timeout), "No Filters in Settings.")
-        filters.tap()
+        // Settings → Inbox → its page, from the server's catalogue (pl_mail#1030).
+        let area = app.buttons["catalogue-area-inbox"]
+        XCTAssertTrue(area.waitForExistence(timeout: timeout), "No Inbox in Settings.")
+        for _ in 0..<4 where area.isHittable == false { app.swipeUp() }
+        area.tap()
+        let page = app.buttons["catalogue-page-filters"]
+        XCTAssertTrue(page.waitForExistence(timeout: timeout), "No Filters in Settings.")
+        page.tap()
         let new = app.buttons["filter-new"]
         XCTAssertTrue(new.waitForExistence(timeout: timeout), "The filter list never opened.")
         new.tap()

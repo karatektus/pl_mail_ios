@@ -36,9 +36,14 @@ final class InboxesSmokeTests: XCTestCase {
         if back.waitForExistence(timeout: 5) { back.tap() }
         app.buttons["Settings"].firstMatch.tap()
 
-        let row = app.buttons["settings-inboxes"]
-        XCTAssertTrue(row.waitForExistence(timeout: timeout), "No Inboxes and tabs in Settings.")
-        row.tap()
+        // Settings → Inbox → its page, from the server's catalogue (pl_mail#1030).
+        let area = app.buttons["catalogue-area-inbox"]
+        XCTAssertTrue(area.waitForExistence(timeout: timeout), "No Inbox in Settings.")
+        for _ in 0..<4 where area.isHittable == false { app.swipeUp() }
+        area.tap()
+        let page = app.buttons["catalogue-page-inboxes"]
+        XCTAssertTrue(page.waitForExistence(timeout: timeout), "No unified inboxes in Settings.")
+        page.tap()
 
         // A tab of one's own.
         let newTab = app.buttons["new-tab"]

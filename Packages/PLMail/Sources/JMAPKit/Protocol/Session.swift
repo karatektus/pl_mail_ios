@@ -157,6 +157,9 @@ extension Session {
         /// Filters over JMAP (pl_mail#1121): the vocabulary the editor is
         /// built from.
         public var rules: RulesCapability?
+        /// The settings catalogue (pl_mail#1030): present when the server
+        /// describes its settings.
+        public var userSettings: UserSettingsCapability?
         /// Inbox tabs as the user arranged them (pl_mail#1124); only its
         /// presence is read.
         public var inboxTabs: JSONValue?
@@ -168,6 +171,7 @@ extension Session {
             case notifications = "urn:plmail:params:jmap:notifications"
             case preferences = "urn:plmail:params:jmap:preferences"
             case rules = "urn:plmail:params:jmap:rules"
+            case userSettings = "urn:ietf:params:jmap:usersettings"
             case policies = "urn:plmail:params:jmap:policies"
             case unifiedInboxes = "urn:plmail:params:jmap:unifiedinboxes"
             case inboxTabs = "urn:plmail:params:jmap:inboxtabs"
