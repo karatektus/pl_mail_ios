@@ -927,3 +927,44 @@
 "example.com" = "example.com";
 "list.example.com" = "list.example.com";
 "Text" = "Text";
+
+/* Filters in Settings */
+"*.example.com" = "*.example.com";
+"A connection you cannot use here" = "Eine Verbindung, die du hier nicht nutzen kannst";
+"A tab that no longer exists" = "Ein Tab, den es nicht mehr gibt";
+"Add group" = "Gruppe hinzufügen";
+"Bcc contains" = "Bcc enthält";
+"Flag" = "Markierung";
+"Folder (optional)" = "Ordner (optional)";
+"Group" = "Gruppe";
+"Has header" = "Hat Kopfzeile";
+"Header matches" = "Kopfzeile passt auf";
+"Header name, e.g. X-Priority" = "Name der Kopfzeile, z. B. X-Priority";
+"invoice-*@example.com" = "rechnung-*@example.com";
+"Is not" = "Ist nicht";
+"Is" = "Ist";
+"Kilobytes" = "Kilobyte";
+"Larger than" = "Größer als";
+"Mail matches" = "Mail erfüllt";
+"None of these" = "Keine davon";
+"Order * shipped" = "Bestellung * versandt";
+"Received after" = "Empfangen nach";
+"Received before" = "Empfangen vor";
+"Run on this mailbox's mail, for everyone who reads it." = "Laufen auf den Mails dieses Postfachs, für alle, die es lesen.";
+"Smaller than" = "Kleiner als";
+"Starred" = "Markiert";
+"Subject matches" = "Betreff passt auf";
+"Value, * for any text" = "Wert, * für beliebigen Text";
+"Yes" = "Ja";
+"All of %lld conditions" = "Alle von %lld Bedingungen";
+"Any of %lld conditions" = "Eine von %lld Bedingungen";
+"None of %lld conditions" = "Keine von %lld Bedingungen";
+"Condition %@" = "Bedingung %@";
+"Flag %@" = "Markierung %@";
+"Would catch %lld messages." = "Würde %lld Nachrichten erfassen.";
+"Would catch more than %lld messages." = "Würde mehr als %lld Nachrichten erfassen.";
+"From address matches" = "Absenderadresse passt auf";
+"From domain matches" = "Absenderdomain passt auf";
+
+/* Filters in Settings */
+"Contains (optional)" = "Enthält (optional)";

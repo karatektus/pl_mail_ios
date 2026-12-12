@@ -1,164 +1,139 @@
 import Foundation
 import JMAPKit
 
-/// A filter as the app's editor shows it: a name, where it runs, a list of
-/// conditions all or any of which must hold, and its actions.
-///
-/// The server's tree can say more than this — NOT, nesting, headers, sizes,
-/// dates. A filter written that way on the web is still listed and can be
-/// switched off, renamed, reordered and given other actions, but its
-/// conditions are kept exactly as they are (``conditionsAreEditable`` false):
-/// flattening them would change what it catches.
-public struct FilterDraft: Hashable, Sendable {
-    public enum Match: String, Hashable, Sendable, CaseIterable {
+/// One node of a filter's conditions: a group (all, any or none of its
+/// children) or a single condition. Any tree the server stores reads into
+/// this and writes back as the same tree; whether it is a valid filter is the
+/// server's to say (``FilterRules/preview(_:)``), never this type's.
+public struct FilterNode: Hashable, Sendable, Identifiable {
+    public enum Operator: String, Hashable, Sendable, CaseIterable {
         case all = "AND"
         case any = "OR"
+        case none = "NOT"
     }
 
-    /// The conditions the editor offers.
-    public enum Field: String, Hashable, Sendable, CaseIterable {
-        case from, fromAddress, fromDomain, to, cc, subject, body, text, listId, filename
-        case hasAttachment, hasLabel, notLabel
+    public var id = UUID()
+    /// Set for a group; nil for a condition.
+    public var op: Operator?
+    public var children: [FilterNode] = []
+    /// The condition's name, as the server spells it: `from`, `minSize`, …
+    public var key = ""
+    /// The condition's value exactly as it goes over the wire.
+    public var value: JSONValue = .null
 
-        /// Takes a Mailbox id rather than text.
-        public var isMailbox: Bool { self == .hasLabel || self == .notLabel }
-        /// Takes nothing: true is the only value the editor writes.
-        public var isFlag: Bool { self == .hasAttachment }
+    public var isGroup: Bool { op != nil }
+
+    public static func group(_ op: Operator, _ children: [FilterNode] = []) -> FilterNode {
+        FilterNode(op: op, children: children)
     }
 
-    public struct Condition: Hashable, Sendable, Identifiable {
-        public let id = UUID()
-        public var field: Field
-        public var value: String
+    public static func condition(_ key: String, _ value: JSONValue) -> FilterNode {
+        FilterNode(key: key, value: value)
+    }
 
-        public init(field: Field, value: String = "") {
-            self.field = field
+    public static func == (a: FilterNode, b: FilterNode) -> Bool {
+        a.op == b.op && a.children == b.children && a.key == b.key && a.value == b.value
+    }
+
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(op)
+        hasher.combine(children)
+        hasher.combine(key)
+    }
+
+    /// Reads the server's tree. A FilterCondition naming several properties
+    /// means all of them, and is read as a group of all, which writes back as
+    /// the same filter.
+    public init(json: JSONValue) {
+        let object = json.objectValue ?? [:]
+        if let op = object["operator"]?.stringValue.flatMap(Operator.init(rawValue:)) {
+            self.op = op
+            children = (object["conditions"]?.arrayValue ?? []).map(FilterNode.init(json:))
+        } else if object.count == 1, let (key, value) = object.first {
+            self.key = key
             self.value = value
-        }
-
-        public static func == (a: Condition, b: Condition) -> Bool {
-            a.field == b.field && a.value == b.value
-        }
-
-        public func hash(into hasher: inout Hasher) {
-            hasher.combine(field)
-            hasher.combine(value)
-        }
-
-        /// Ready to save: text that is not blank, a picked label.
-        public var isComplete: Bool {
-            field.isFlag || !value.trimmingCharacters(in: .whitespaces).isEmpty
-        }
-
-        var json: (String, JSONValue) {
-            if field.isFlag { return (field.rawValue, .bool(true)) }
-            return (field.rawValue, .string(value.trimmingCharacters(in: .whitespaces)))
+        } else {
+            op = .all
+            children = object.sorted { $0.key < $1.key }.map { .condition($0.key, $0.value) }
         }
     }
 
+    public init(
+        op: Operator? = nil, children: [FilterNode] = [], key: String = "", value: JSONValue = .null
+    ) {
+        self.op = op
+        self.children = children
+        self.key = key
+        self.value = value
+    }
+
+    /// The tree the server takes.
+    public var json: JSONValue {
+        guard let op else { return .object([key: value]) }
+        return .object([
+            "operator": .string(op.rawValue), "conditions": .array(children.map(\.json)),
+        ])
+    }
+
+    /// The root as stored: `{}` for an empty all-group (every message), a
+    /// lone condition without a group around it, else the group.
+    public var rootJSON: JSONValue {
+        if op == .all, children.isEmpty { return .object([:]) }
+        if op == .all, children.count == 1, !children[0].isGroup { return children[0].json }
+        return json
+    }
+
+    /// Conditions in the whole tree, groups not counted.
+    public var conditionCount: Int {
+        isGroup ? children.reduce(0) { $0 + $1.conditionCount } : 1
+    }
+}
+
+/// A filter as the editor holds it. It knows how to say itself to the
+/// server and nothing about what the server will accept.
+public struct FilterDraft: Hashable, Sendable {
     public var name = ""
     public var accountId: String?
-    public var match = Match.all
-    public var conditions: [Condition] = []
+    public var ofMailbox = false
+    /// Always a group at the root, so the editor has one place to start.
+    public var root = FilterNode.group(.all)
     public var actions: [MailRule.Action] = [MailRule.Action(type: "applyLabel")]
     public var isEnabled = true
     public var stopProcessing = false
-    /// False when the stored tree is more than the editor can show.
-    public private(set) var conditionsAreEditable = true
-    /// The tree as stored, written back untouched when not editable.
-    private var storedConditions: JSONValue = .object([:])
 
     public init() {}
+
+    /// A new filter for a shared mailbox's own list.
+    public init(mailbox accountId: String) {
+        self.accountId = accountId
+        ofMailbox = true
+    }
 
     public init(_ rule: MailRule) {
         name = rule.name
         accountId = rule.accountId
+        ofMailbox = rule.ofMailbox
         actions = rule.actions
         isEnabled = rule.isEnabled
         stopProcessing = rule.stopProcessing
-        storedConditions = rule.conditions
-        if let (match, conditions) = Self.flatten(rule.conditions) {
-            self.match = match
-            self.conditions = conditions
-        } else {
-            conditionsAreEditable = false
-        }
+        let node = FilterNode(json: rule.conditions)
+        root = node.isGroup ? node : .group(.all, [node])
     }
 
-    /// The tree the server takes.
-    public var conditionsJSON: JSONValue {
-        guard conditionsAreEditable else { return storedConditions }
-        let leaves = conditions.map { condition -> JSONValue in
-            let (key, value) = condition.json
-            return .object([key: value])
-        }
-        switch leaves.count {
-        case 0: return .object([:])
-        case 1: return leaves[0]
-        default:
-            return .object(["operator": .string(match.rawValue), "conditions": .array(leaves)])
-        }
-    }
+    public var conditionsJSON: JSONValue { root.rootJSON }
 
-    /// What a create sends; an update sends the same, which is the whole
-    /// filter as the editor holds it.
-    public var properties: [String: JSONValue] {
-        [
-            "name": .string(name.trimmingCharacters(in: .whitespaces)),
+    /// The whole filter, for a create or an update. `ofMailbox` is the
+    /// server's to keep after the create, so an update leaves it out.
+    public func properties(creating: Bool) -> [String: JSONValue] {
+        var properties: [String: JSONValue] = [
+            "name": .string(name),
             "accountId": accountId.map(JSONValue.string) ?? .null,
             "conditions": conditionsJSON,
             "actions": .array(actions.map(\.json)),
             "isEnabled": .bool(isEnabled),
             "stopProcessing": .bool(stopProcessing),
         ]
-    }
-
-    /// Why it cannot be saved yet, or nil.
-    public var isSavable: Bool {
-        !name.trimmingCharacters(in: .whitespaces).isEmpty && !actions.isEmpty
-            && actions.allSatisfy(Self.isComplete)
-            && (!conditionsAreEditable || conditions.allSatisfy(\.isComplete))
-    }
-
-    public static func isComplete(_ action: MailRule.Action) -> Bool {
-        switch action.type {
-        case "applyLabel", "removeLabel", "moveToFolder": action.mailboxId != nil
-        case "fileInCategory": action.inboxTabId != nil
-        case "saveToIntegration": action.integrationId != nil
-        default: true
-        }
-    }
-
-    /// The tree as all-or-any of single conditions the editor knows, or nil.
-    static func flatten(_ tree: JSONValue) -> (Match, [Condition])? {
-        guard let object = tree.objectValue else { return nil }
-        if object.isEmpty { return (.all, []) }
-        if let op = object["operator"]?.stringValue {
-            guard let match = Match(rawValue: op), object.count == 2,
-                let children = object["conditions"]?.arrayValue
-            else { return nil }
-            var out: [Condition] = []
-            for child in children {
-                guard let leaf = child.objectValue, leaf.count == 1,
-                    let condition = condition(leaf)
-                else { return nil }
-                out.append(condition)
-            }
-            return (match, out)
-        }
-        // One FilterCondition with several properties: all of them hold.
-        var out: [Condition] = []
-        for (key, value) in object.sorted(by: { $0.key < $1.key }) {
-            guard let condition = condition([key: value]) else { return nil }
-            out.append(condition)
-        }
-        return (.all, out)
-    }
-
-    private static func condition(_ leaf: [String: JSONValue]) -> Condition? {
-        guard let (key, value) = leaf.first, let field = Field(rawValue: key) else { return nil }
-        if field.isFlag { return value == .bool(true) ? Condition(field: field) : nil }
-        guard let text = value.stringValue else { return nil }
-        return Condition(field: field, value: text)
+        if creating { properties["ofMailbox"] = .bool(ofMailbox) }
+        return properties
     }
 }

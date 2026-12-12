@@ -154,8 +154,9 @@ extension Session {
         public var notifications: NotificationsCapability?
         /// The rest of Settings (pl_mail#1119).
         public var preferences: PreferencesCapability?
-        /// Filters over JMAP (pl_mail#1121). Only its presence is read.
-        public var rules: JSONValue?
+        /// Filters over JMAP (pl_mail#1121): the vocabulary the editor is
+        /// built from.
+        public var rules: RulesCapability?
 
         private enum CodingKeys: String, CodingKey {
             case keys = "urn:plmail:params:jmap:keys"

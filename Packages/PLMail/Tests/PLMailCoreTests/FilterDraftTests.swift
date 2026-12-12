@@ -6,59 +6,61 @@ import Testing
 
 @Suite("Filter drafts")
 struct FilterDraftTests {
-    private func rule(_ conditions: JSONValue) -> MailRule {
-        MailRule(id: "1", name: "R", conditions: conditions, actions: [.init(type: "star")])
+    private func rule(_ conditions: JSONValue, ofMailbox: Bool = false) -> MailRule {
+        MailRule(
+            id: "1", name: "R", accountId: ofMailbox ? "7" : nil, ofMailbox: ofMailbox,
+            conditions: conditions, actions: [.init(type: "star")])
     }
 
-    @Test("all-or-any of simple conditions is editable and written back the same")
+    @Test("any tree reads in and writes back the same, nesting, NOT and headers included")
     func roundTrip() {
         let tree: JSONValue = .object([
             "operator": .string("OR"),
             "conditions": .array([
                 .object(["fromDomain": .string("shop.example")]),
-                .object(["hasAttachment": .bool(true)]),
+                .object([
+                    "operator": .string("NOT"),
+                    "conditions": .array([
+                        .object(["header": .array([.string("X-Priority"), .string("1")])]),
+                        .object(["minSize": .int(1_048_576)]),
+                    ]),
+                ]),
             ]),
         ])
         let draft = FilterDraft(rule(tree))
-        #expect(draft.conditionsAreEditable)
-        #expect(draft.match == .any)
-        #expect(draft.conditions.map(\.field) == [.fromDomain, .hasAttachment])
+        #expect(draft.root.op == .any)
+        #expect(draft.root.children[1].op == FilterNode.Operator.none)
+        #expect(draft.root.conditionCount == 3)
         #expect(draft.conditionsJSON == tree)
     }
 
-    @Test("none is every message; one is written without an operator")
+    @Test("none is every message; a lone condition is written without a group")
     func shapes() {
         var draft = FilterDraft(rule(.object([:])))
-        #expect(draft.conditions.isEmpty)
+        #expect(draft.root.children.isEmpty)
         #expect(draft.conditionsJSON == .object([:]))
-        draft.conditions = [.init(field: .subject, value: " Invoice ")]
+        draft.root.children = [.condition("subject", .string("Invoice"))]
         #expect(draft.conditionsJSON == .object(["subject": .string("Invoice")]))
+        #expect(
+            FilterDraft(rule(.object(["subject": .string("Invoice")]))).root.children.count == 1)
     }
 
-    @Test("a tree the editor cannot show is kept exactly")
-    func keepsWhatItCannotShow() {
-        let tree: JSONValue = .object([
-            "operator": .string("NOT"),
-            "conditions": .array([.object(["from": .string("x")])]),
-        ])
-        var draft = FilterDraft(rule(tree))
-        #expect(draft.conditionsAreEditable == false)
-        draft.name = "Renamed"
-        #expect(draft.properties["conditions"] == tree)
-        #expect(draft.isSavable)
+    @Test("a condition naming several properties reads as all of them")
+    func severalProperties() {
+        let draft = FilterDraft(
+            rule(.object(["from": .string("a"), "subject": .string("b")])))
+        #expect(draft.root.op == .all)
+        #expect(draft.root.children.map(\.key) == ["from", "subject"])
     }
 
-    @Test("not savable without a name, a picked label or condition text")
-    func savable() {
-        var draft = FilterDraft()
-        draft.name = "Receipts"
-        #expect(draft.isSavable == false, "Apply label without a label")
-        draft.actions = [.init(type: "applyLabel", mailboxId: "12")]
-        #expect(draft.isSavable)
-        draft.conditions = [.init(field: .from)]
-        #expect(draft.isSavable == false, "blank condition")
-        draft.conditions = [.init(field: .from, value: "shop")]
-        #expect(draft.properties["accountId"] == .null)
-        #expect(draft.isSavable)
+    @Test("ofMailbox goes with a create only; the text is sent as typed, for the server to judge")
+    func properties() {
+        var draft = FilterDraft(mailbox: "7")
+        draft.name = " Queue "
+        #expect(draft.properties(creating: true)["ofMailbox"] == .bool(true))
+        #expect(draft.properties(creating: true)["accountId"] == .string("7"))
+        #expect(draft.properties(creating: false)["ofMailbox"] == nil)
+        #expect(draft.properties(creating: true)["name"] == .string(" Queue "))
+        #expect(FilterDraft(rule(.object([:]), ofMailbox: true)).ofMailbox)
     }
 }

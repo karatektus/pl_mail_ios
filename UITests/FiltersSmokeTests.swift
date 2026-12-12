@@ -1,7 +1,8 @@
 import XCTest
 
-/// Settings → Filters (pl_mail#1121): a filter written on the phone is the
-/// one the server then holds. Removes it afterwards.
+/// Settings → Filters (pl_mail#1121): a filter with a nested group, written
+/// on the phone, is the one the server then holds, and the server previews it
+/// while it is written. Removes it afterwards.
 final class FiltersSmokeTests: XCTestCase {
     private var app: XCUIApplication!
     private let timeout: TimeInterval = 30
@@ -48,26 +49,31 @@ final class FiltersSmokeTests: XCTestCase {
         name.typeText("UITest stars")
 
         app.keyboards.buttons["Return"].tap()
-        app.buttons["Add condition"].firstMatch.tap()
-        let subjectItem = app.buttons["Subject contains"].firstMatch
-        for _ in 0..<3 where !subjectItem.exists {
-            app.buttons["filter-condition-field:0"].firstMatch.tap()
-            _ = subjectItem.waitForExistence(timeout: 2)
-        }
-        subjectItem.tap()
-        let subject = app.textFields["filter-condition-value:0"]
+        app.buttons["filter-add-condition:0"].firstMatch.tap()
+        pick("Subject contains", in: "filter-condition-field:0.0")
+        let subject = app.textFields["filter-condition-value:0.0"]
         XCTAssertTrue(subject.waitForExistence(timeout: 5), "No subject condition.")
         subject.tap()
         subject.typeText("ui-filter")
         app.keyboards.buttons["Return"].tap()
 
-        let star = app.buttons["Star"].firstMatch
-        for _ in 0..<3 where !star.exists {
-            app.buttons["filter-action-type:0"].firstMatch.tap()
-            _ = star.waitForExistence(timeout: 2)
-        }
-        XCTAssertTrue(star.exists, "Star is not among the actions.")
-        star.tap()
+        // A group one level down: any of its conditions.
+        app.buttons["filter-add-group:0"].firstMatch.tap()
+        app.buttons["Any of 1 conditions"].firstMatch.tap()
+        let from = app.textFields["filter-condition-value:1.0"]
+        XCTAssertTrue(from.waitForExistence(timeout: 5), "The group page never opened.")
+        from.tap()
+        from.typeText("shop")
+        app.keyboards.buttons["Return"].tap()
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+
+        // The server's answer under the conditions.
+        let preview = app.staticTexts["filter-preview"]
+        XCTAssertTrue(preview.waitForExistence(timeout: 10), "No preview from the server.")
+        XCTAssertTrue(preview.label.hasPrefix("Would catch"), preview.label)
+
+        app.swipeUp()
+        pick("Star", in: "filter-action-type:0")
         attach("editor")
 
         app.buttons["filter-save"].tap()
@@ -79,8 +85,13 @@ final class FiltersSmokeTests: XCTestCase {
             waitForServer { rule in
                 let actions = rule["actions"] as? [[String: Any]]
                 let conditions = rule["conditions"] as? [String: Any]
+                let children = conditions?["conditions"] as? [[String: Any]]
+                let group = children?.last?["conditions"] as? [[String: Any]]
                 return actions?.first?["type"] as? String == "star"
-                    && conditions?["subject"] as? String == "ui-filter"
+                    && conditions?["operator"] as? String == "AND"
+                    && children?.first?["subject"] as? String == "ui-filter"
+                    && children?.last?["operator"] as? String == "OR"
+                    && group?.first?["from"] as? String == "shop"
             }, "The filter never reached the server as written.")
     }
 
@@ -106,6 +117,18 @@ final class FiltersSmokeTests: XCTestCase {
         let json = try JSONSerialization.jsonObject(with: try XCTUnwrap(body)) as? [String: Any]
         let responses = try XCTUnwrap(json?["methodResponses"] as? [[Any]])
         return try XCTUnwrap(responses.first?[1] as? [String: Any])
+    }
+
+    /// Opens a picker and chooses an entry; the first tap may only put the
+    /// keyboard away.
+    private func pick(_ entry: String, in picker: String) {
+        let item = app.buttons[entry].firstMatch
+        for _ in 0..<3 where !item.isHittable {
+            app.buttons[picker].firstMatch.tap()
+            _ = item.waitForExistence(timeout: 2)
+        }
+        XCTAssertTrue(item.exists, "\(entry) is not offered by \(picker).")
+        item.tap()
     }
 
     private func rules() -> [[String: Any]] {

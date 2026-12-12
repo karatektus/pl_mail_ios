@@ -933,3 +933,44 @@
 "example.com" = "example.com";
 "list.example.com" = "list.example.com";
 "Text" = "Text";
+
+/* Filters in Settings */
+"*.example.com" = "*.example.com";
+"A connection you cannot use here" = "A connection you cannot use here";
+"A tab that no longer exists" = "A tab that no longer exists";
+"Add group" = "Add group";
+"Bcc contains" = "Bcc contains";
+"Flag" = "Flag";
+"Folder (optional)" = "Folder (optional)";
+"Group" = "Group";
+"Has header" = "Has header";
+"Header matches" = "Header matches";
+"Header name, e.g. X-Priority" = "Header name, e.g. X-Priority";
+"invoice-*@example.com" = "invoice-*@example.com";
+"Is not" = "Is not";
+"Is" = "Is";
+"Kilobytes" = "Kilobytes";
+"Larger than" = "Larger than";
+"Mail matches" = "Mail matches";
+"None of these" = "None of these";
+"Order * shipped" = "Order * shipped";
+"Received after" = "Received after";
+"Received before" = "Received before";
+"Run on this mailbox's mail, for everyone who reads it." = "Run on this mailbox's mail, for everyone who reads it.";
+"Smaller than" = "Smaller than";
+"Starred" = "Starred";
+"Subject matches" = "Subject matches";
+"Value, * for any text" = "Value, * for any text";
+"Yes" = "Yes";
+"All of %lld conditions" = "All of %lld conditions";
+"Any of %lld conditions" = "Any of %lld conditions";
+"None of %lld conditions" = "None of %lld conditions";
+"Condition %@" = "Condition %@";
+"Flag %@" = "Flag %@";
+"Would catch %lld messages." = "Would catch %lld messages.";
+"Would catch more than %lld messages." = "Would catch more than %lld messages.";
+"From address matches" = "From address matches";
+"From domain matches" = "From domain matches";
+
+/* Filters in Settings */
+"Contains (optional)" = "Contains (optional)";
