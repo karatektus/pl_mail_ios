@@ -40,6 +40,14 @@ public struct Preferences: Hashable, Sendable, Decodable {
     public var inboxTabs = true
     public var tabSorting = "rules"
     public var tabSortingOverridesProvider = false
+    /// Settings → Assistant (pl_mail#1126): the person's own switch per
+    /// feature key, and what they told the assistant.
+    public var assistantFeatures: [String: Bool] = [:]
+    public var assistantAboutMe = ""
+    public var assistantInstructions = ""
+    public var assistantReplyContext = "message"
+    /// Nil: the person's own language.
+    public var assistantTranslateInto: String?
 
     public init() {}
 
@@ -50,6 +58,8 @@ public struct Preferences: Hashable, Sendable, Decodable {
         case pinReminderAt, notificationContent, protectSubject, autocryptHeader, attachPublicKey
         case signPlainMail, blockPartialEncryption, lookUpKeyServers, publishLibravatar
         case inboxTabs, tabSorting, tabSortingOverridesProvider
+        case assistantFeatures, assistantAboutMe, assistantInstructions, assistantReplyContext
+        case assistantTranslateInto
     }
 
     public init(from decoder: any Decoder) throws {
@@ -91,6 +101,12 @@ public struct Preferences: Hashable, Sendable, Decodable {
         tabSorting = value(.tabSorting, base.tabSorting)
         tabSortingOverridesProvider = value(
             .tabSortingOverridesProvider, base.tabSortingOverridesProvider)
+        assistantFeatures = value(.assistantFeatures, base.assistantFeatures)
+        assistantAboutMe = value(.assistantAboutMe, base.assistantAboutMe)
+        assistantInstructions = value(.assistantInstructions, base.assistantInstructions)
+        assistantReplyContext = value(.assistantReplyContext, base.assistantReplyContext)
+        assistantTranslateInto = try? c.decodeIfPresent(
+            String.self, forKey: .assistantTranslateInto)
     }
 }
 
@@ -105,10 +121,19 @@ public struct PreferencesCapability: Hashable, Sendable, Decodable {
     /// What can sort mail into tabs, and whether the assistant may be chosen.
     public var tabSortings: [String] = ["rules", "assistant"]
     public var tabSortingAssistant = false
+    /// The assistant features the installation offers; the others cannot be
+    /// switched on.
+    public var assistantFeatures: [String] = []
+    public var assistantReplyContexts: [String] = ["none", "message", "thread"]
+    public var translationLanguages: [String] = []
+    public var assistantAboutMeMax = 1200
+    public var assistantInstructionsMax = 600
 
     private enum CodingKeys: String, CodingKey {
         case locales, swipeActions, searchSorts, markReadMaxSeconds, pinDurationMaxDays,
-            pinReminderMax, tabSortings, tabSortingAssistant
+            pinReminderMax, tabSortings, tabSortingAssistant, assistantFeatures,
+            assistantReplyContexts, translationLanguages, assistantAboutMeMax,
+            assistantInstructionsMax
     }
 
     public init(
@@ -147,6 +172,21 @@ public struct PreferencesCapability: Hashable, Sendable, Decodable {
         tabSortingAssistant =
             (try? c.decodeIfPresent(Bool.self, forKey: .tabSortingAssistant))
             ?? base.tabSortingAssistant
+        assistantFeatures =
+            (try? c.decodeIfPresent([String].self, forKey: .assistantFeatures))
+            ?? base.assistantFeatures
+        assistantReplyContexts =
+            (try? c.decodeIfPresent([String].self, forKey: .assistantReplyContexts))
+            ?? base.assistantReplyContexts
+        translationLanguages =
+            (try? c.decodeIfPresent([String].self, forKey: .translationLanguages))
+            ?? base.translationLanguages
+        assistantAboutMeMax =
+            (try? c.decodeIfPresent(Int.self, forKey: .assistantAboutMeMax))
+            ?? base.assistantAboutMeMax
+        assistantInstructionsMax =
+            (try? c.decodeIfPresent(Int.self, forKey: .assistantInstructionsMax))
+            ?? base.assistantInstructionsMax
     }
 }
 

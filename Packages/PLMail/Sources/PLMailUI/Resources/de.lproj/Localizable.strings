@@ -994,3 +994,24 @@
 "Other holds the accounts that are in none of your inboxes." = "Andere enthält die Konten, die in keinem deiner Posteingänge sind.";
 "An account taken out of its last inbox goes to Other." = "Ein Konto, das du aus seinem letzten Posteingang nimmst, kommt zu Andere.";
 "Delete inbox" = "Posteingang löschen";
+
+/* Settings → Assistant */
+"Search by meaning" = "Suche nach Bedeutung";
+"Sorting into tabs" = "Sortieren in Tabs";
+"Writing help" = "Schreibhilfe";
+"Conversation summaries" = "Zusammenfassungen von Unterhaltungen";
+"Help with contacts" = "Hilfe bei Kontakten";
+"Translation" = "Übersetzung";
+"Switched off by your administrator" = "Von deiner Administration ausgeschaltet";
+"Features" = "Funktionen";
+"Writing help reads" = "Die Schreibhilfe liest";
+"My language" = "Meine Sprache";
+"Translate into" = "Übersetzen in";
+"About you" = "Über dich";
+"What the assistant should know about you when it helps you write." = "Was der Assistent über dich wissen soll, wenn er dir beim Schreiben hilft.";
+"Your instructions" = "Deine Anweisungen";
+"How the assistant should write for you." = "Wie der Assistent für dich schreiben soll.";
+"%lld of %lld characters. %@" = "%1$lld von %2$lld Zeichen. %3$@";
+"Nothing but what I write" = "Nur das, was ich schreibe";
+"The message I answer" = "Die Nachricht, auf die ich antworte";
+"The whole conversation" = "Die ganze Unterhaltung";

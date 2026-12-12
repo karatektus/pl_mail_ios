@@ -1000,3 +1000,24 @@
 "Other holds the accounts that are in none of your inboxes." = "Other holds the accounts that are in none of your inboxes.";
 "An account taken out of its last inbox goes to Other." = "An account taken out of its last inbox goes to Other.";
 "Delete inbox" = "Delete inbox";
+
+/* Settings → Assistant */
+"Search by meaning" = "Search by meaning";
+"Sorting into tabs" = "Sorting into tabs";
+"Writing help" = "Writing help";
+"Conversation summaries" = "Conversation summaries";
+"Help with contacts" = "Help with contacts";
+"Translation" = "Translation";
+"Switched off by your administrator" = "Switched off by your administrator";
+"Features" = "Features";
+"Writing help reads" = "Writing help reads";
+"My language" = "My language";
+"Translate into" = "Translate into";
+"About you" = "About you";
+"What the assistant should know about you when it helps you write." = "What the assistant should know about you when it helps you write.";
+"Your instructions" = "Your instructions";
+"How the assistant should write for you." = "How the assistant should write for you.";
+"%lld of %lld characters. %@" = "%lld of %lld characters. %@";
+"Nothing but what I write" = "Nothing but what I write";
+"The message I answer" = "The message I answer";
+"The whole conversation" = "The whole conversation";

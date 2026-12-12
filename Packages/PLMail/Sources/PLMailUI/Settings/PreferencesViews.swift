@@ -48,6 +48,12 @@ struct ServerPreferencesSection: View {
                     Label(.ui("Pinned conversations"), systemImage: "pin")
                 }
                 NavigationLink {
+                    AssistantSettingsView(preferences: sync.preferences)
+                } label: {
+                    Label(.ui("Assistant"), systemImage: "sparkles")
+                }
+                .accessibilityIdentifier("settings-assistant")
+                NavigationLink {
                     SendingEncryptionSettingsView(preferences: sync.preferences)
                 } label: {
                     Label(.ui("Encryption when sending"), systemImage: "lock.shield")

@@ -112,6 +112,17 @@ public final class ServerPreferences {
         put("pinDurationDays", \.pinDurationDays, number)
         put("pinReminderAt", \.pinReminderAt) { .int($0) }
         put("tabSorting", \.tabSorting) { .string($0) }
+        put("assistantAboutMe", \.assistantAboutMe) { .string($0) }
+        put("assistantInstructions", \.assistantInstructions) { .string($0) }
+        put("assistantReplyContext", \.assistantReplyContext) { .string($0) }
+        put("assistantTranslateInto", \.assistantTranslateInto, text)
+        // Only the switches that moved: the server takes any subset.
+        let features = after.assistantFeatures.filter {
+            before.assistantFeatures[$0.key] != $0.value
+        }
+        if features.isEmpty == false {
+            patch["assistantFeatures"] = .object(features.mapValues(JSONValue.bool))
+        }
         let switches: [(String, KeyPath<Preferences, Bool>)] = [
             ("conversationView", \.conversationView), ("newestFirst", \.newestFirst),
             ("deleteNowButtons", \.deleteNowButtons), ("accountInboxTabs", \.accountInboxTabs),

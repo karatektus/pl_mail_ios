@@ -73,4 +73,18 @@ struct ServerPreferencesTests {
                 "social": ["sortOrder": .int(2)],
             ])
     }
+
+    @Test("only the assistant switches that moved are sent")
+    func assistantFeatures() {
+        var before = Preferences()
+        before.assistantFeatures = ["search": true, "summary": true]
+        var after = before
+        after.assistantFeatures["summary"] = false
+        after.assistantTranslateInto = "de"
+        #expect(
+            ServerPreferences.patch(from: before, to: after) == [
+                "assistantFeatures": .object(["summary": .bool(false)]),
+                "assistantTranslateInto": .string("de"),
+            ])
+    }
 }
