@@ -229,6 +229,8 @@ public final class MailSyncService {
     public let notificationSettings: ServerNotificationSettings
     /// The rest of Settings, kept on the server (pl_mail#1119).
     public let preferences: ServerPreferences
+    /// The person's filters (pl_mail#1121), loaded when Settings opens them.
+    public let filters: FilterRules
     private let delta: DeltaSync
     private let breaker: CircuitBreaker
     private let events: EventSourceClient
@@ -264,6 +266,7 @@ public final class MailSyncService {
         trustedSenders = TrustedSenders(client: client)
         notificationSettings = ServerNotificationSettings(client: client)
         preferences = ServerPreferences(client: client)
+        filters = FilterRules(client: client)
         let queue = ActionQueue.shared(serverID: connection.host)
         self.queue = queue
         drain = ActionDrain(queue: queue)

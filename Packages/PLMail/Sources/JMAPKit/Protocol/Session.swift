@@ -154,6 +154,8 @@ extension Session {
         public var notifications: NotificationsCapability?
         /// The rest of Settings (pl_mail#1119).
         public var preferences: PreferencesCapability?
+        /// Filters over JMAP (pl_mail#1121). Only its presence is read.
+        public var rules: JSONValue?
 
         private enum CodingKeys: String, CodingKey {
             case keys = "urn:plmail:params:jmap:keys"
@@ -161,6 +163,7 @@ extension Session {
             case remoteImages = "urn:plmail:params:jmap:remoteimages"
             case notifications = "urn:plmail:params:jmap:notifications"
             case preferences = "urn:plmail:params:jmap:preferences"
+            case rules = "urn:plmail:params:jmap:rules"
             case policies = "urn:plmail:params:jmap:policies"
             case unifiedInboxes = "urn:plmail:params:jmap:unifiedinboxes"
             case pins = "urn:plmail:params:jmap:pins"

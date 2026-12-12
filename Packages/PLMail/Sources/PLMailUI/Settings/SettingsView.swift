@@ -101,6 +101,13 @@ public struct SettingsView: View {
                         }
 
                         NavigationLink {
+                            FiltersView(sync: sync)
+                        } label: {
+                            Label(.ui("Filters"), systemImage: "line.3.horizontal.decrease")
+                        }
+                        .accessibilityIdentifier("settings-filters")
+
+                        NavigationLink {
                             TemplatesView(sync: sync)
                         } label: {
                             Label(.ui("Templates"), systemImage: "doc.text")

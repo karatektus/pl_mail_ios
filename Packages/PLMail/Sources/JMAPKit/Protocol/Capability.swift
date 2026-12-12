@@ -73,6 +73,8 @@ public enum Capability: String, Codable, CaseIterable, Sendable {
     case unifiedInboxes = "urn:plmail:params:jmap:unifiedinboxes"
     case notifications = "urn:plmail:params:jmap:notifications"
     case preferences = "urn:plmail:params:jmap:preferences"
+    /// `MailRule/*`: the person's own filters (pl_mail#1121).
+    case rules = "urn:plmail:params:jmap:rules"
     case integrations = "urn:plmail:params:jmap:integrations"
     case ai = "urn:plmail:params:jmap:ai"
     case sharedMailbox = "urn:plmail:params:jmap:shared-mailbox"
@@ -85,7 +87,7 @@ public enum Capability: String, Codable, CaseIterable, Sendable {
     public static let supportedInUsing: Set<Capability> = [
         .core, .mail, .submission, .calendars, .appearance, .tasks, .ietfContacts, .contacts,
         .templates, .inboxTabs, .unifiedInboxes, .notifications, .preferences, .integrations, .ai,
-        .sharedMailbox, .keys, .remoteImages,
+        .sharedMailbox, .keys, .remoteImages, .rules,
     ]
 
     public var isSupportedInUsing: Bool {

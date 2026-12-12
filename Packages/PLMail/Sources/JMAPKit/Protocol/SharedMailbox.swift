@@ -97,6 +97,8 @@ public struct Policies: Hashable, Sendable, Decodable {
     /// `Identity/get` already returns it.
     public var ownSignature: Bool { allows("signature") }
     public var templates: Bool { allows("templates") }
+    /// Filters (pl_mail#1121).
+    public var rules: Bool { allows("rules") }
 
     private enum CodingKeys: String, CodingKey { case features }
 
