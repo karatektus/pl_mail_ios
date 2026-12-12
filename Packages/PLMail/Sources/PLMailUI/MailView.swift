@@ -513,7 +513,7 @@ public struct MailView: View {
     /// does not have. ``MailSyncService/hasCategories`` starts false, so the
     /// control cannot flicker in on launch and out again.
     private var offersCategories: Bool {
-        selectedFeed?.isUnifiedInbox == true && sync.hasCategories
+        selectedFeed?.isUnifiedInbox == true && sync.hasCategories && sync.showsTabs
     }
 
     /// The middle column: results while searching, otherwise the mailbox.

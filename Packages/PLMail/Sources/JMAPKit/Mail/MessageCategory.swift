@@ -12,23 +12,41 @@
 /// Primary tab that the browser's does not have, and the two would then
 /// disagree about the same mailbox.
 ///
-/// The vocabulary is closed server-side: `Email/query`'s `threadCategory`
-/// condition refuses a token outside it with `invalidArguments` naming the
-/// valid set, so there is no `other(_:)` escape hatch here — an unknown token
-/// decodes as `nil`, meaning "no tab", rather than as a filter value that
-/// would fail the query.
-public enum MessageCategory: String, Hashable, Sendable, Codable, CaseIterable {
-    case primary
-    case social
-    case promotions
-    case updates
-    case forums
+/// **An open set since pl_mail#1124.** The values are the server's tab keys:
+/// the five built-in categories, and `c` and a number for a tab the user made.
+/// A server with `urn:plmail:params:jmap:inboxtabs` sends `Thread.inboxTab`,
+/// which is what the web shows (a switched-off category reads as Primary),
+/// and that is what is kept; a server without it sends only the five. Any
+/// other token decodes as nil, "no tab", rather than as a value that would
+/// fail the query. ``allCases`` is the five built-ins.
+public struct MessageCategory: RawRepresentable, Hashable, Sendable, Codable, CaseIterable {
+    public let rawValue: String
+
+    public init(rawValue: String) {
+        self.rawValue = rawValue
+    }
+
+    public static let primary = MessageCategory(rawValue: "primary")
+    public static let social = MessageCategory(rawValue: "social")
+    public static let promotions = MessageCategory(rawValue: "promotions")
+    public static let updates = MessageCategory(rawValue: "updates")
+    public static let forums = MessageCategory(rawValue: "forums")
+
+    /// The built-in categories, in the web's default order.
+    public static let allCases: [MessageCategory] = [
+        .primary, .social, .promotions, .updates, .forums,
+    ]
+
+    /// One of the five, rather than a tab the user made.
+    public var isBuiltIn: Bool { Self.allCases.contains(self) }
 
     /// Decodes a stored or wire token, treating an unrecognised one as
     /// unclassified. See the note above on why that is not Primary.
     public init?(wire: String?) {
-        guard let wire, let known = MessageCategory(rawValue: wire) else { return nil }
+        guard let wire else { return nil }
+        let category = MessageCategory(rawValue: wire)
+        guard category.isBuiltIn || wire.wholeMatch(of: /c[0-9]+/) != nil else { return nil }
 
-        self = known
+        self = category
     }
 }

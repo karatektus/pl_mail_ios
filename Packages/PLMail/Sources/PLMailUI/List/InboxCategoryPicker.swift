@@ -41,6 +41,9 @@ struct InboxCategoryPicker: View {
     /// count lands, and a category missing from it has none — a tab that said
     /// "0" would be a tab claiming to have been counted when it has not.
     var unreadCounts: [MessageCategory: Int] = [:]
+    /// The tabs to draw, in order: the user's switched-on tabs where the
+    /// server keeps them (pl_mail#1124), otherwise ``defaultCategories``.
+    var tabs: [MessageCategory] = Self.defaultCategories
 
     /// The tab strip's own ground and its underline both come from the
     /// palette, so the strip separates from the rows below it on every theme
@@ -75,7 +78,11 @@ struct InboxCategoryPicker: View {
     /// Fixed widths rather than a scroll view: four tabs fit 404pt, and a strip
     /// that can be dragged is a strip that moves when somebody meant to scroll
     /// the list under it.
-    static let shownCategories: [MessageCategory] = [.primary, .social, .promotions, .updates]
+    ///
+    /// Since pl_mail#1124 this is only the default: a server that keeps the
+    /// user's tabs decides which are drawn and in what order, and when they
+    /// do not fit the last candidate scrolls rather than truncates.
+    static let defaultCategories: [MessageCategory] = [.primary, .social, .promotions, .updates]
 
     /// One rendering of the whole row, so every tab gives the same things up.
     ///
@@ -85,7 +92,7 @@ struct InboxCategoryPicker: View {
     /// the row looked broken.
     private func tabsRow(size: CGFloat, showsIcon: Bool, allowsScaling: Bool) -> some View {
         HStack(spacing: 0) {
-            ForEach(Self.shownCategories, id: \.self) { category in
+            ForEach(tabs, id: \.self) { category in
                 tab(for: category, size: size, showsIcon: showsIcon, allowsScaling: allowsScaling)
                     .frame(maxWidth: .infinity)
             }
@@ -110,6 +117,17 @@ struct InboxCategoryPicker: View {
             tabsRow(size: 13, showsIcon: false, allowsScaling: false)
             tabsRow(size: 12, showsIcon: false, allowsScaling: false)
             tabsRow(size: 11, showsIcon: false, allowsScaling: true)
+                .frame(minWidth: CGFloat(tabs.count) * 72)
+            // More tabs than a row holds without shrinking past reading: the
+            // strip scrolls instead.
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(tabs, id: \.self) { category in
+                        tab(for: category, size: 13, showsIcon: false, allowsScaling: false)
+                    }
+                }
+                .padding(.horizontal, 8)
+            }
         }
         // The strip's own ground, a shade under the pane, with a hairline
         // closing it off — the mock's `ink @ 4%` on a rule, which is

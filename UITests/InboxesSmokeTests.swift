@@ -93,6 +93,38 @@ final class InboxesSmokeTests: XCTestCase {
         attach("list")
     }
 
+    /// A tab of the user's own, holding one conversation, is in the inbox's
+    /// strip and lists that conversation.
+    func testATabOfOnesOwnIsInTheStrip() throws {
+        let created = try call(
+            "InboxTab/set", ["accountId": accountId, "create": ["t": ["name": "UITest Parcels"]]])
+        let tab =
+            try XCTUnwrap(
+                (created["created"] as? [String: Any])?["t"] as? [String: Any])["id"] as? String
+        let inbox = try XCTUnwrap(
+            (try call("Mailbox/get", ["accountId": accountId, "ids": NSNull()])["list"]
+                as? [[String: Any]])?.first { $0["role"] as? String == "inbox" }?["id"])
+        let query = try call(
+            "Email/query",
+            ["accountId": accountId, "filter": ["inMailbox": inbox], "limit": 1])
+        let email = try XCTUnwrap((query["ids"] as? [String])?.first)
+        let thread = try XCTUnwrap(
+            (try call(
+                "Email/get", ["accountId": accountId, "ids": [email], "properties": ["threadId"]])[
+                    "list"] as? [[String: Any]])?.first?["threadId"] as? String)
+        _ = try call(
+            "Thread/set", ["accountId": accountId, "update": [thread: ["inboxTab": tab]]])
+
+        try signIn()
+        let strip = app.buttons["UITest Parcels"].firstMatch
+        XCTAssertTrue(strip.waitForExistence(timeout: timeout), "The tab is not in the strip.")
+        strip.tap()
+        XCTAssertTrue(
+            app.collectionViews.firstMatch.cells.firstMatch.waitForExistence(timeout: timeout),
+            "The tab lists nothing.")
+        attach("strip")
+    }
+
     // MARK: - The server, directly
 
     private lazy var accountId: String = {

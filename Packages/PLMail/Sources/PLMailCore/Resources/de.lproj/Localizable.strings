@@ -222,3 +222,6 @@
 /* Contacts */
 "Your contacts could not be loaded." = "Deine Kontakte konnten nicht geladen werden.";
 "There is no address book to save into." = "Es gibt kein Adressbuch zum Speichern.";
+
+/* A tab of the user's own whose name is not known yet */
+"Tab" = "Tab";

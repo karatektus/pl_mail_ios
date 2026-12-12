@@ -50,6 +50,10 @@ public final class InboxSettings {
             }
             if let tabCall, let list = try? response.result(of: tabCall).list {
                 tabs = list.sorted { $0.sortOrder < $1.sortOrder }
+                TabNames.shared.replace(
+                    with: Dictionary(
+                        list.compactMap { tab in tab.name.map { (tab.id, $0) } },
+                        uniquingKeysWith: { first, _ in first }))
             }
         }
         isLoaded = true

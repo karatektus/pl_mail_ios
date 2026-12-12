@@ -78,9 +78,21 @@ public struct MailThread: Hashable, Sendable, Codable {
         id = try container.decode(ThreadID.self, forKey: .id)
         emailIDs = try container.decodeIfPresent([EmailID].self, forKey: .emailIDs) ?? []
         snoozedUntil = try container.decodeIfPresent(UTCDate.self, forKey: .snoozedUntil)
-        category = MessageCategory(
-            wire: try container.decodeIfPresent(String.self, forKey: .category))
+        // The tab the web shows it in, where the server says (pl_mail#1124):
+        // a tab of the user's own, or Primary for a category switched off.
+        // Otherwise the built-in category.
+        let tabs = try decoder.container(keyedBy: TabKey.self)
+        category =
+            tabs.contains(.inboxTab)
+            ? MessageCategory(wire: try tabs.decodeIfPresent(String.self, forKey: .inboxTab))
+            : MessageCategory(
+                wire: try container.decodeIfPresent(String.self, forKey: .category))
         isNew = try container.decodeIfPresent(Bool.self, forKey: .isNew) ?? false
+    }
+
+    /// Read only: encoding writes the tab back as `category`.
+    private enum TabKey: String, CodingKey {
+        case inboxTab
     }
 
     private enum CodingKeys: String, CodingKey {

@@ -35,6 +35,29 @@ struct InboxCategoryTests {
         }
     }
 
+    /// A tab of the user's own (pl_mail#1124) is a key like `c12`: it is a
+    /// feed, it decodes from a thread's `inboxTab`, which wins over the
+    /// built-in `category`, and it is queried with `threadInboxTab`.
+    @Test("a tab of the user's own is a category like the others")
+    func customTabs() throws {
+        let custom = try #require(MessageCategory(wire: "c12"))
+        #expect(custom.isBuiltIn == false)
+        #expect(FeedID(rawValue: FeedID.category(custom).rawValue) == .category(custom))
+        #expect(MessageCategory(wire: "cx") == nil)
+
+        let json = #"{"id":"t1","emailIds":[],"category":"promotions","inboxTab":"c12"}"#
+        let thread = try JSONDecoder().decode(MailThread.self, from: Data(json.utf8))
+        #expect(thread.category == custom)
+        let switchedOff = #"{"id":"t2","emailIds":[],"category":"social","inboxTab":"primary"}"#
+        #expect(
+            try JSONDecoder().decode(MailThread.self, from: Data(switchedOff.utf8)).category
+                == .primary)
+
+        let filter = String(
+            decoding: try JSONEncoder().encode(EmailFilter.threadInboxTab(custom)), as: UTF8.self)
+        #expect(filter.contains(#""threadInboxTab":"c12""#))
+    }
+
     /// A stored cursor naming a category this build has never heard of must
     /// resolve to nothing rather than to an unknown list the projection then
     /// tries to reconcile.

@@ -847,7 +847,8 @@ public struct ThreadListView: View {
     private var categoryStrip: some View {
         if let categorySelection {
             InboxCategoryPicker(
-                selection: categorySelection, isStrip: true, unreadCounts: categoryCounts)
+                selection: categorySelection, isStrip: true, unreadCounts: categoryCounts,
+                tabs: sync.stripTabs)
         }
     }
 
@@ -1736,7 +1737,7 @@ public struct ThreadListView: View {
             return
         }
 
-        categoryCounts = (try? await sync.store.unreadCountsByCategory()) ?? [:]
+        categoryCounts = (try? await sync.store.unreadCountsByCategory(sync.stripTabs)) ?? [:]
     }
 
     private func loadChips() async {

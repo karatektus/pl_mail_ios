@@ -1,5 +1,6 @@
 import Foundation
 import JMAPKit
+import os
 
 /// Names one ordered list.
 ///
@@ -200,25 +201,43 @@ extension MessageCategory {
     /// "Primary" rather than "Inbox": the tab is a slice of the inbox, and
     /// naming it after the whole would leave two rows called Inbox on screen.
     public var displayName: String {
-        switch self {
-        case .primary: String(localized: "Primary", bundle: .module)
-        case .social: String(localized: "Social", bundle: .module)
-        case .promotions: String(localized: "Promotions", bundle: .module)
-        case .updates: String(localized: "Updates", bundle: .module)
-        case .forums: String(localized: "Forums", bundle: .module)
+        switch rawValue {
+        case "primary": String(localized: "Primary", bundle: .module)
+        case "social": String(localized: "Social", bundle: .module)
+        case "promotions": String(localized: "Promotions", bundle: .module)
+        case "updates": String(localized: "Updates", bundle: .module)
+        case "forums": String(localized: "Forums", bundle: .module)
+        default: TabNames.shared.name(of: rawValue) ?? String(localized: "Tab", bundle: .module)
         }
     }
 
     /// SF Symbol, chosen so the strip is scannable before it is read — five
-    /// words of similar length are not.
+    /// words of similar length are not. A tab of the user's own is a folder.
     public var symbolName: String {
-        switch self {
-        case .primary: "person.crop.circle"
-        case .social: "person.2"
-        case .promotions: "tag"
-        case .updates: "bell"
-        case .forums: "bubble.left.and.bubble.right"
+        switch rawValue {
+        case "primary": "person.crop.circle"
+        case "social": "person.2"
+        case "promotions": "tag"
+        case "updates": "bell"
+        case "forums": "bubble.left.and.bubble.right"
+        default: "folder"
         }
+    }
+}
+
+/// The names of the user's own tabs, by key, as InboxTab/get last gave them.
+/// Read wherever a tab is titled, off the main actor included, hence the lock.
+public final class TabNames: Sendable {
+    public static let shared = TabNames()
+
+    private let names = OSAllocatedUnfairLock(initialState: [String: String]())
+
+    public func name(of key: String) -> String? {
+        names.withLock { $0[key] }
+    }
+
+    public func replace(with names: [String: String]) {
+        self.names.withLock { $0 = names }
     }
 }
 

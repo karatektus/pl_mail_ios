@@ -1408,10 +1408,12 @@ public actor SyncStore {
     /// feed changes, and on a sixty-thousand-message mailbox the difference
     /// between counting and materialising is the difference between a query
     /// and a stall.
-    public func unreadCountsByCategory() throws -> [MessageCategory: Int] {
+    public func unreadCountsByCategory(
+        _ categories: [MessageCategory] = MessageCategory.allCases
+    ) throws -> [MessageCategory: Int] {
         var counts: [MessageCategory: Int] = [:]
 
-        for category in MessageCategory.allCases {
+        for category in categories {
             let raw = category.rawValue
             let descriptor = FetchDescriptor<StoredThread>(
                 predicate: #Predicate { $0.isUnread && $0.category == raw })

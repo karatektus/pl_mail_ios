@@ -72,6 +72,9 @@ public indirect enum EmailFilter: Hashable, Sendable {
     /// which is a round trip spent learning something the client can know at
     /// compile time.
     case threadCategory(MessageCategory)
+    /// What the web lists in one tab (pl_mail#1124), any of the user's own
+    /// included. For a server with `urn:plmail:params:jmap:inboxtabs`.
+    case threadInboxTab(MessageCategory)
 }
 
 extension EmailFilter: Encodable {
@@ -133,6 +136,8 @@ extension EmailFilter: Encodable {
             try encodeCondition("listId", value, to: encoder)
         case .threadCategory(let category):
             try encodeCondition("threadCategory", category.rawValue, to: encoder)
+        case .threadInboxTab(let tab):
+            try encodeCondition("threadInboxTab", tab.rawValue, to: encoder)
         }
     }
 

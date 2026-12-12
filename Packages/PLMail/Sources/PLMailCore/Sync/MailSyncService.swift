@@ -50,6 +50,23 @@ public final class MailSyncService {
     /// delta pull — and never by anything else.
     public private(set) var hasCategories = false
 
+    /// Whether the server files conversations by the user's own tabs
+    /// (pl_mail#1124): then `Thread.inboxTab` is kept and lists are queried
+    /// with `threadInboxTab`, so a custom tab and a switched-off category read
+    /// as they do on the web.
+    public private(set) var knowsInboxTabs = false
+
+    /// The tabs the strip draws: the user's switched-on tabs in their order,
+    /// or the four built-ins on a server that does not keep tabs.
+    public var stripTabs: [MessageCategory] {
+        let fallback: [MessageCategory] = [.primary, .social, .promotions, .updates]
+        guard knowsInboxTabs, inboxSettings.tabs.isEmpty == false else { return fallback }
+        return inboxSettings.tabs.filter(\.isEnabled).compactMap { MessageCategory(wire: $0.id) }
+    }
+
+    /// The user's "Show tabs"; on until the server says otherwise.
+    public var showsTabs: Bool { preferences.current?.inboxTabs ?? true }
+
     /// The user's pin choices, or nil where the server has no pins (then no
     /// pin is offered). As of the last Session fetched.
     public private(set) var pins: Session.PinsCapabilities?
@@ -963,6 +980,8 @@ public final class MailSyncService {
                         .map { (account.accountKey, $0) }
                 })
             await refreshUnifiedInboxes(session: session)
+            knowsInboxTabs = session.capabilities.inboxTabs != nil
+            if knowsInboxTabs { await inboxSettings.refresh() }
             await refreshSharedMailboxSettings(session: session)
         } catch JMAPError.notAuthenticated {
             // Never retried and never backed off: a revoked app password stays
@@ -1381,6 +1400,11 @@ public final class MailSyncService {
     /// Returns nil when the account has no mailbox for that role — a Gmail
     /// account has no Archive binding until one exists, and skipping it is
     /// right where erroring would take down the whole list.
+    /// One tab's condition, in the vocabulary the server files by.
+    private func tabFilter(_ category: MessageCategory) -> EmailFilter {
+        knowsInboxTabs ? .threadInboxTab(category) : .threadCategory(category)
+    }
+
     private func pager(for feed: FeedID, account: AccountSnapshot) async -> AccountPager? {
         let filter: EmailFilter?
 
@@ -1427,7 +1451,7 @@ public final class MailSyncService {
             // Server-side, never by sieving a fetched page: `Email/query`
             // windows by limit, so filtering locally would draw four rows under
             // a list that had already reached its end.
-            filter = .and([.inMailbox(inbox), .threadCategory(category)])
+            filter = .and([.inMailbox(inbox), tabFilter(category)])
 
         case .mailbox(let accountKey, let mailboxID):
             guard accountKey == account.accountKey else { return nil }
@@ -1446,7 +1470,7 @@ public final class MailSyncService {
                 let inbox = try? await store.mailbox(role: .inbox, accountKey: account.accountKey)
             else { return nil }
 
-            filter = .and([.inMailbox(inbox), .threadCategory(category)])
+            filter = .and([.inMailbox(inbox), tabFilter(category)])
 
         case .searchResults(let raw):
             let parsed = SearchQuery.parse(raw)
