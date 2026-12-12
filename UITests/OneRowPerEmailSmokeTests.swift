@@ -4,8 +4,8 @@ import XCTest
 /// row per email, a row opens that email alone with a way to the rest, and
 /// starring a row stars that email only.
 ///
-/// Needs the user's conversation view switched off (`list.conversations`
-/// false in their settings) and a seeded multi-message conversation
+/// Switches conversation view off for the run and back on afterwards. Needs a
+/// seeded multi-message conversation
 /// (`app:test:seed-conversation`), which is "E2E Conversation".
 final class OneRowPerEmailSmokeTests: XCTestCase {
     private var app: XCUIApplication!
@@ -19,6 +19,8 @@ final class OneRowPerEmailSmokeTests: XCTestCase {
         try XCTSkipIf(
             server == nil || token == nil,
             "Set PLMAIL_TEST_SERVER and PLMAIL_TEST_TOKEN to run the one-row-per-email test.")
+
+        try TestServer().preferences(["conversationView": false])
 
         app = XCUIApplication()
         app.launchArguments += ["-plmail.resetForUITests", "YES"]
@@ -46,6 +48,11 @@ final class OneRowPerEmailSmokeTests: XCTestCase {
         whole.tap()
         XCTAssertFalse(whole.exists, "The whole conversation did not open.")
         attach("whole")
+    }
+
+    override func tearDownWithError() throws {
+        guard server != nil, token != nil else { return }
+        try TestServer().preferences(["conversationView": true])
     }
 
     private func attach(_ name: String) {

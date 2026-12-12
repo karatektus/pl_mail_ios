@@ -4,7 +4,8 @@ import XCTest
 /// setting on, the merged LABELS list goes, the label sits under its account,
 /// and renaming it there renames it on that account. Renames it back.
 ///
-/// Needs a user with Labels by account on and a label named "E2E Label".
+/// Needs a label named "E2E Label"; switches Labels by account on for the
+/// run and off afterwards.
 ///
 ///     TEST_RUNNER_PLMAIL_TEST_SERVER=http://127.0.0.1:8001 \
 ///     TEST_RUNNER_PLMAIL_TEST_TOKEN=plmail_… \
@@ -21,6 +22,8 @@ final class LabelsByAccountSmokeTests: XCTestCase {
         try XCTSkipIf(
             server == nil || token == nil,
             "Set PLMAIL_TEST_SERVER and PLMAIL_TEST_TOKEN to run the labels by account test.")
+
+        try TestServer().preferences(["labelsByAccount": true])
 
         app = XCUIApplication()
         app.launchArguments += ["-plmail.resetForUITests", "YES"]
@@ -79,6 +82,11 @@ final class LabelsByAccountSmokeTests: XCTestCase {
         field.tap()
         field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 30) + name)
         app.alerts.buttons["Rename"].tap()
+    }
+
+    override func tearDownWithError() throws {
+        guard server != nil, token != nil else { return }
+        try TestServer().preferences(["labelsByAccount": false])
     }
 
     private func attach(_ name: String) {

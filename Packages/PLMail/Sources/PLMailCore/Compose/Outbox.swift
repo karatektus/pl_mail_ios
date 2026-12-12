@@ -24,6 +24,17 @@ public actor Outbox {
     let directory: URL
     private let logger = Logger(subsystem: "de.plmail", category: "outbox")
 
+    /// Every server's queue, gone: for the UI-test reset only.
+    public static func removeAll() {
+        guard
+            let base = FileManager.default.urls(
+                for: .applicationSupportDirectory, in: .userDomainMask
+            ).first
+        else { return }
+        try? FileManager.default.removeItem(
+            at: base.appending(path: "plmail-outbox", directoryHint: .isDirectory))
+    }
+
     /// - Parameter serverID: Scopes the queue to one server, so signing into a
     ///   different one cannot inherit mail addressed from the previous
     ///   account.

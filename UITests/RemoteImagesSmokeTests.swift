@@ -4,7 +4,7 @@ import XCTest
 /// server trusts is listed in Settings → Remote images, and blocking it
 /// there takes it off the server.
 ///
-/// Needs `*@newsletter.test` in the user's TrustedImageSender list.
+/// Puts `*@newsletter.test` in the user's TrustedImageSender list first.
 final class RemoteImagesSmokeTests: XCTestCase {
     private var app: XCUIApplication!
     private let timeout: TimeInterval = 30
@@ -17,6 +17,11 @@ final class RemoteImagesSmokeTests: XCTestCase {
         try XCTSkipIf(
             server == nil || token == nil,
             "Set PLMAIL_TEST_SERVER and PLMAIL_TEST_TOKEN to run the remote images test.")
+
+        // The entry this test lists and then blocks, put there each run.
+        try TestServer().call(
+            "TrustedImageSender/set", ["create": ["n": ["address": "*@newsletter.test"]]],
+            using: ["urn:plmail:params:jmap:remoteimages"])
 
         app = XCUIApplication()
         app.launchArguments += ["-plmail.resetForUITests", "YES"]

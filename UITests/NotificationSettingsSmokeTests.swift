@@ -17,6 +17,8 @@ final class NotificationSettingsSmokeTests: XCTestCase {
             server == nil || token == nil,
             "Set PLMAIL_TEST_SERVER and PLMAIL_TEST_TOKEN to run the notification settings test.")
 
+        try putBack()
+
         app = XCUIApplication()
         app.launchArguments += ["-plmail.resetForUITests", "YES"]
         app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_GB"]
@@ -51,6 +53,19 @@ final class NotificationSettingsSmokeTests: XCTestCase {
         XCTAssertEqual(social.value as? String, "1", "Social did not switch on.")
         Thread.sleep(forTimeInterval: 2)
         attach("switched")
+    }
+
+    override func tearDownWithError() throws {
+        guard server != nil, token != nil else { return }
+        try putBack()
+    }
+
+    /// Primary on and nothing else: what the test reads first.
+    private func putBack() throws {
+        try TestServer().call(
+            "NotificationSettings/set",
+            ["update": ["singleton": ["scopes": ["category:primary"]]]],
+            using: ["urn:plmail:params:jmap:notifications"])
     }
 
     private func attach(_ name: String) {

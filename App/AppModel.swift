@@ -128,6 +128,10 @@ final class AppModel {
         if UserDefaults.standard.bool(forKey: "plmail.resetForUITests") {
             try? credentials.delete()
             KeychainVault().forgetAll()
+            // The outbox lives on disk beside the store, not in it: a send a
+            // previous test left behind would otherwise go out, or sit in
+            // the sidebar, during whichever test launches next.
+            Outbox.removeAll()
 
             let container = container
             let semaphore = DispatchSemaphore(value: 0)
@@ -140,7 +144,14 @@ final class AppModel {
                 semaphore.signal()
             }
 
-            _ = semaphore.wait(timeout: .now() + 5)
+            // Until it is done. A five-second cap used to let a large store
+            // (the one a full UI run leaves) finish deleting *after* the
+            // first sync had stored the new mailboxes, taking them with it:
+            // the account was drawn with nothing under it. A reset that has
+            // not finished in a minute is a broken run, said so here.
+            if semaphore.wait(timeout: .now() + 60) == .timedOut {
+                fatalError("The UI-test reset did not finish deleting the store.")
+            }
         }
         #endif
 
