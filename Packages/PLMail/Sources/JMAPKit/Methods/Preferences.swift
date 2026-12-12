@@ -35,6 +35,11 @@ public struct Preferences: Hashable, Sendable, Decodable {
     public var blockPartialEncryption = false
     public var lookUpKeyServers = true
     public var publishLibravatar = false
+    /// The sorting card (pl_mail#1124): tabs at all, what files mail into
+    /// them (`rules` or `assistant`), and whether that outranks the provider.
+    public var inboxTabs = true
+    public var tabSorting = "rules"
+    public var tabSortingOverridesProvider = false
 
     public init() {}
 
@@ -44,6 +49,7 @@ public struct Preferences: Hashable, Sendable, Decodable {
         case accountInboxTabs, labelsByAccount, foldersInLabels, pinDurationDays, pinKeepOnMove
         case pinReminderAt, notificationContent, protectSubject, autocryptHeader, attachPublicKey
         case signPlainMail, blockPartialEncryption, lookUpKeyServers, publishLibravatar
+        case inboxTabs, tabSorting, tabSortingOverridesProvider
     }
 
     public init(from decoder: any Decoder) throws {
@@ -81,6 +87,10 @@ public struct Preferences: Hashable, Sendable, Decodable {
         blockPartialEncryption = value(.blockPartialEncryption, base.blockPartialEncryption)
         lookUpKeyServers = value(.lookUpKeyServers, base.lookUpKeyServers)
         publishLibravatar = value(.publishLibravatar, base.publishLibravatar)
+        inboxTabs = value(.inboxTabs, base.inboxTabs)
+        tabSorting = value(.tabSorting, base.tabSorting)
+        tabSortingOverridesProvider = value(
+            .tabSortingOverridesProvider, base.tabSortingOverridesProvider)
     }
 }
 
@@ -92,10 +102,13 @@ public struct PreferencesCapability: Hashable, Sendable, Decodable {
     public var markReadMaxSeconds: Int
     public var pinDurationMaxDays: Int
     public var pinReminderMax: Int
+    /// What can sort mail into tabs, and whether the assistant may be chosen.
+    public var tabSortings: [String] = ["rules", "assistant"]
+    public var tabSortingAssistant = false
 
     private enum CodingKeys: String, CodingKey {
         case locales, swipeActions, searchSorts, markReadMaxSeconds, pinDurationMaxDays,
-            pinReminderMax
+            pinReminderMax, tabSortings, tabSortingAssistant
     }
 
     public init(
@@ -129,6 +142,11 @@ public struct PreferencesCapability: Hashable, Sendable, Decodable {
             ?? base.pinDurationMaxDays
         pinReminderMax =
             (try? c.decodeIfPresent(Int.self, forKey: .pinReminderMax)) ?? base.pinReminderMax
+        tabSortings =
+            (try? c.decodeIfPresent([String].self, forKey: .tabSortings)) ?? base.tabSortings
+        tabSortingAssistant =
+            (try? c.decodeIfPresent(Bool.self, forKey: .tabSortingAssistant))
+            ?? base.tabSortingAssistant
     }
 }
 

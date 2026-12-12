@@ -42,4 +42,35 @@ struct ServerPreferencesTests {
             ])
         #expect(ServerPreferences.patch(from: before, to: before).isEmpty)
     }
+
+    @Test("the sorting card's choices decode and patch under their own names")
+    func sorting() throws {
+        let json =
+            #"{"inboxTabs":false,"tabSorting":"assistant","tabSortingOverridesProvider":true}"#
+        let preferences = try JSONDecoder().decode(Preferences.self, from: Data(json.utf8))
+        #expect(preferences.inboxTabs == false)
+        #expect(preferences.tabSorting == "assistant")
+        #expect(preferences.tabSortingOverridesProvider)
+
+        var after = Preferences()
+        after.tabSorting = "assistant"
+        after.inboxTabs = false
+        #expect(
+            ServerPreferences.patch(from: Preferences(), to: after)
+                == ["tabSorting": .string("assistant"), "inboxTabs": .bool(false)])
+
+        let capability = try JSONDecoder().decode(
+            PreferencesCapability.self, from: Data(#"{"tabSortingAssistant":true}"#.utf8))
+        #expect(capability.tabSortingAssistant)
+        #expect(capability.tabSortings == ["rules", "assistant"], "absent: both")
+    }
+
+    @Test("a move sends every item's new place in one update")
+    func positions() {
+        #expect(
+            InboxSettings.positions(["primary", "c4", "social"]) == [
+                "primary": ["sortOrder": .int(0)], "c4": ["sortOrder": .int(1)],
+                "social": ["sortOrder": .int(2)],
+            ])
+    }
 }

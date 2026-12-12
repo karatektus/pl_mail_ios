@@ -21,7 +21,6 @@ struct WebSettingsSection: View {
         [
             Page(slug: "profile", title: .ui("Password and sign-in"), icon: "person"),
             Page(slug: "accounts", title: .ui("Mail accounts"), icon: "at"),
-            Page(slug: "inboxes", title: .ui("Inboxes and tabs"), icon: "tray"),
             Page(slug: "mail-search", title: .ui("Search"), icon: "magnifyingglass"),
             Page(slug: "reading", title: .ui("Reading and writing"), icon: "pencil"),
             Page(slug: "calendars", title: .ui("Calendars and contacts"), icon: "calendar"),

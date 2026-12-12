@@ -157,6 +157,9 @@ extension Session {
         /// Filters over JMAP (pl_mail#1121): the vocabulary the editor is
         /// built from.
         public var rules: RulesCapability?
+        /// Inbox tabs as the user arranged them (pl_mail#1124); only its
+        /// presence is read.
+        public var inboxTabs: JSONValue?
 
         private enum CodingKeys: String, CodingKey {
             case keys = "urn:plmail:params:jmap:keys"
@@ -167,6 +170,7 @@ extension Session {
             case rules = "urn:plmail:params:jmap:rules"
             case policies = "urn:plmail:params:jmap:policies"
             case unifiedInboxes = "urn:plmail:params:jmap:unifiedinboxes"
+            case inboxTabs = "urn:plmail:params:jmap:inboxtabs"
             case pins = "urn:plmail:params:jmap:pins"
             case listView = "urn:plmail:params:jmap:listview"
             case core = "urn:ietf:params:jmap:core"

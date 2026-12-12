@@ -231,6 +231,8 @@ public final class MailSyncService {
     public let preferences: ServerPreferences
     /// The person's filters (pl_mail#1121), loaded when Settings opens them.
     public let filters: FilterRules
+    /// Settings → Inboxes and tabs (pl_mail#1124).
+    public let inboxSettings: InboxSettings
     private let delta: DeltaSync
     private let breaker: CircuitBreaker
     private let events: EventSourceClient
@@ -267,6 +269,7 @@ public final class MailSyncService {
         notificationSettings = ServerNotificationSettings(client: client)
         preferences = ServerPreferences(client: client)
         filters = FilterRules(client: client)
+        inboxSettings = InboxSettings(client: client)
         let queue = ActionQueue.shared(serverID: connection.host)
         self.queue = queue
         drain = ActionDrain(queue: queue)
@@ -278,6 +281,12 @@ public final class MailSyncService {
         events = EventSourceClient(client: client, credential: connection.credential)
         shown = ShownThreads(client: client, store: store)
         restoreUnifiedInboxes()
+        // A change made in Settings shows in the sidebar at once rather than
+        // at the next sync.
+        inboxSettings.onChange = { [weak self] in
+            guard let self, let session = try? await self.client.session() else { return }
+            await self.refreshUnifiedInboxes(session: session)
+        }
     }
 
     // MARK: - The New marker

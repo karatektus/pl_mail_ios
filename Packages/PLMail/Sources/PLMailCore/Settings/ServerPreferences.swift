@@ -111,6 +111,7 @@ public final class ServerPreferences {
         put("searchSort", \.searchSort) { .string($0) }
         put("pinDurationDays", \.pinDurationDays, number)
         put("pinReminderAt", \.pinReminderAt) { .int($0) }
+        put("tabSorting", \.tabSorting) { .string($0) }
         let switches: [(String, KeyPath<Preferences, Bool>)] = [
             ("conversationView", \.conversationView), ("newestFirst", \.newestFirst),
             ("deleteNowButtons", \.deleteNowButtons), ("accountInboxTabs", \.accountInboxTabs),
@@ -120,7 +121,8 @@ public final class ServerPreferences {
             ("attachPublicKey", \.attachPublicKey), ("signPlainMail", \.signPlainMail),
             ("blockPartialEncryption", \.blockPartialEncryption),
             ("lookUpKeyServers", \.lookUpKeyServers),
-            ("publishLibravatar", \.publishLibravatar),
+            ("publishLibravatar", \.publishLibravatar), ("inboxTabs", \.inboxTabs),
+            ("tabSortingOverridesProvider", \.tabSortingOverridesProvider),
         ]
         for (key, path) in switches { put(key, path) { .bool($0) } }
         return patch

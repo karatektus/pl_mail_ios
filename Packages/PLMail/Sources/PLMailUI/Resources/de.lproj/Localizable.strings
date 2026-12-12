@@ -973,3 +973,24 @@
 "All of: %@" = "Alle von: %@";
 "Any of: %@" = "Eine von: %@";
 "None of: %@" = "Keine von: %@";
+
+/* Settings → Inboxes and tabs */
+"Inboxes" = "Posteingänge";
+"New inbox" = "Neuer Posteingang";
+"Each inbox shows the mail of the accounts you put in it. Accounts in none of yours are in Other." = "Jeder Posteingang zeigt die Mail der Konten, die du ihm zuordnest. Konten, die in keinem deiner Posteingänge sind, stehen unter Andere.";
+"No accounts" = "Keine Konten";
+"Show tabs" = "Tabs anzeigen";
+"Tabs" = "Tabs";
+"New tab" = "Neuer Tab";
+"A tab you switch off sends its mail to Primary. Mail is sorted again in the background." = "Ein ausgeschalteter Tab schickt seine Mail nach Allgemein. Die Mail wird im Hintergrund neu sortiert.";
+"Sorted by" = "Sortiert nach";
+"Before your mail provider's own sorting" = "Vor der Sortierung deines Mailanbieters";
+"Sorting" = "Sortierung";
+"The assistant is not available to you, so mail is sorted by rules." = "Der Assistent steht dir nicht zur Verfügung, daher wird nach Regeln sortiert.";
+"Rules" = "Regeln";
+"The assistant" = "Der Assistent";
+"Inbox" = "Posteingang";
+"Icon" = "Symbol";
+"Other holds the accounts that are in none of your inboxes." = "Andere enthält die Konten, die in keinem deiner Posteingänge sind.";
+"An account taken out of its last inbox goes to Other." = "Ein Konto, das du aus seinem letzten Posteingang nimmst, kommt zu Andere.";
+"Delete inbox" = "Posteingang löschen";

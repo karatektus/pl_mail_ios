@@ -979,3 +979,24 @@
 "All of: %@" = "All of: %@";
 "Any of: %@" = "Any of: %@";
 "None of: %@" = "None of: %@";
+
+/* Settings → Inboxes and tabs */
+"Inboxes" = "Inboxes";
+"New inbox" = "New inbox";
+"Each inbox shows the mail of the accounts you put in it. Accounts in none of yours are in Other." = "Each inbox shows the mail of the accounts you put in it. Accounts in none of yours are in Other.";
+"No accounts" = "No accounts";
+"Show tabs" = "Show tabs";
+"Tabs" = "Tabs";
+"New tab" = "New tab";
+"A tab you switch off sends its mail to Primary. Mail is sorted again in the background." = "A tab you switch off sends its mail to Primary. Mail is sorted again in the background.";
+"Sorted by" = "Sorted by";
+"Before your mail provider's own sorting" = "Before your mail provider's own sorting";
+"Sorting" = "Sorting";
+"The assistant is not available to you, so mail is sorted by rules." = "The assistant is not available to you, so mail is sorted by rules.";
+"Rules" = "Rules";
+"The assistant" = "The assistant";
+"Inbox" = "Inbox";
+"Icon" = "Icon";
+"Other holds the accounts that are in none of your inboxes." = "Other holds the accounts that are in none of your inboxes.";
+"An account taken out of its last inbox goes to Other." = "An account taken out of its last inbox goes to Other.";
+"Delete inbox" = "Delete inbox";

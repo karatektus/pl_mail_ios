@@ -101,6 +101,13 @@ public struct SettingsView: View {
                         }
 
                         NavigationLink {
+                            InboxesAndTabsView(sync: sync)
+                        } label: {
+                            Label(.ui("Inboxes and tabs"), systemImage: "tray.2")
+                        }
+                        .accessibilityIdentifier("settings-inboxes")
+
+                        NavigationLink {
                             FiltersView(sync: sync)
                         } label: {
                             Label(.ui("Filters"), systemImage: "line.3.horizontal.decrease")
