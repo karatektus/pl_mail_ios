@@ -35,6 +35,8 @@ public struct MailView: View {
     @State private var calendar: CalendarService
     @State private var tasks: TasksService
     @State private var isShowingTasks = false
+    @State private var contacts: ContactBook
+    @State private var isShowingContacts = false
     @State private var selectedFeed: FeedID?
     /// Which slice of the inbox is showing, or nil for the whole of it.
     ///
@@ -158,6 +160,7 @@ public struct MailView: View {
             wrappedValue: CalendarService.make(
                 client: sync.jmapClient, store: store, serverID: connection.host))
         _tasks = State(wrappedValue: TasksService(client: sync.jmapClient))
+        _contacts = State(wrappedValue: ContactBook(client: sync.jmapClient))
         // Re-reads structure once the server agrees: the sidebar and both
         // pickers read the sync service's mailbox list, and nothing local
         // recomputes it after a label is created or destroyed.
@@ -462,6 +465,8 @@ public struct MailView: View {
                 openCalendar: { isShowingCalendar = true },
                 tasks: tasks,
                 openTasks: { isShowingTasks = true },
+                contacts: contacts,
+                openContacts: { isShowingContacts = true },
                 compose: compose,
                 selection: $selectedFeed)
         }
@@ -618,16 +623,20 @@ public struct MailView: View {
                 .navigationDestination(
                     isPresented: Binding(
                         get: {
-                            (isShowingCalendar || isShowingTasks) && layout.isSeparated == false
+                            (isShowingCalendar || isShowingTasks || isShowingContacts)
+                                && layout.isSeparated == false
                         },
                         set: { shown in
                             if shown == false {
                                 isShowingCalendar = false
                                 isShowingTasks = false
+                                isShowingContacts = false
                             }
                         })
                 ) {
-                    if isShowingTasks {
+                    if isShowingContacts {
+                        ContactsView(book: contacts)
+                    } else if isShowingTasks {
                         TasksView(service: tasks)
                     } else {
                         CalendarView(service: calendar)
@@ -1070,7 +1079,7 @@ public struct MailView: View {
                 // Not over Tasks or the calendar either: neither is mail, and
                 // Tasks' add field sits where it would.
                 if isSelectionActive == false, isReadingOnPhone == false,
-                    isShowingTasks == false, isShowingCalendar == false,
+                    isShowingTasks == false, isShowingCalendar == false, isShowingContacts == false,
                     layout.usesFloatingCompose
                 {
                     composeButton
@@ -1174,6 +1183,22 @@ public struct MailView: View {
             // the server on a Raspberry Pi with one PHP worker pool.
             .task(id: sync.accounts.count) { await calendar.probeAvailability() }
             .task(id: sync.accounts.count) { await tasks.probeAvailability() }
+            .task(id: sync.accounts.count) { await contacts.probeAvailability() }
+            .sheet(
+                isPresented: Binding(
+                    get: { isShowingContacts && layout.isSeparated },
+                    set: { isShowingContacts = $0 })
+            ) {
+                NavigationStack {
+                    ContactsView(book: contacts)
+                        .toolbar {
+                            ToolbarItem(placement: .cancellationAction) {
+                                Button(.ui("Done")) { isShowingContacts = false }
+                            }
+                        }
+                }
+                .themedSheet(theme, reduceMotion: reduceMotion)
+            }
             .sheet(
                 isPresented: Binding(
                     get: { isShowingTasks && layout.isSeparated },

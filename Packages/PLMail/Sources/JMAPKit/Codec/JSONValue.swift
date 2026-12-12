@@ -72,6 +72,19 @@ extension JSONValue {
         return value
     }
 
+    public var arrayValue: [JSONValue]? {
+        guard case .array(let value) = self else { return nil }
+        return value
+    }
+
+    public var intValue: Int? {
+        switch self {
+        case .int(let value): value
+        case .double(let value): Int(exactly: value)
+        default: nil
+        }
+    }
+
     public var stringValue: String? {
         guard case .string(let value) = self else { return nil }
         return value

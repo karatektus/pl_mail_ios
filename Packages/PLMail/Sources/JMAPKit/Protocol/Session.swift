@@ -430,6 +430,8 @@ public struct SessionAccount: Hashable, Sendable, Decodable {
         public var calendars: CalendarAccountCapabilities?
         /// Tasks (draft-ietf-jmap-tasks); only its presence is read.
         public var tasks: JSONValue?
+        /// RFC 9610 address books in this account.
+        public var contacts: JSONValue?
         /// Present on a mailbox shared with the user, with what they may do.
         public var sharedMailbox: SharedMailboxRights?
         public var presentation: AccountPresentation?
@@ -438,6 +440,7 @@ public struct SessionAccount: Hashable, Sendable, Decodable {
             case sharedMailbox = "urn:plmail:params:jmap:shared-mailbox"
             case presentation = "urn:plmail:params:jmap:account"
             case tasks = "urn:ietf:params:jmap:tasks"
+            case contacts = "urn:ietf:params:jmap:contacts"
             case mail = "urn:ietf:params:jmap:mail"
             case submission = "urn:ietf:params:jmap:submission"
             case calendars = "urn:ietf:params:jmap:calendars"

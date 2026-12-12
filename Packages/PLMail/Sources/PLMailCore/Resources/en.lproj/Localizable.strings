@@ -215,3 +215,7 @@
 
 /* Templates */
 "Templates could not be loaded." = "Templates could not be loaded.";
+
+/* Contacts */
+"Your contacts could not be loaded." = "Your contacts could not be loaded.";
+"There is no address book to save into." = "There is no address book to save into.";

@@ -780,3 +780,40 @@
 /* Notification settings kept by the server */
 "Inbox tabs" = "Inbox tabs";
 "Kept by your server, so the web and your other devices notify for the same mail." = "Kept by your server, so the web and your other devices notify for the same mail.";
+
+/* Contacts */
+"Add address" = "Add address";
+"Add email" = "Add email";
+"Add phone" = "Add phone";
+"Address book" = "Address book";
+"Birthday" = "Birthday";
+"City" = "City";
+"Company" = "Company";
+"Contacts you add here or on the web appear on every device." = "Contacts you add here or on the web appear on every device.";
+"Contacts" = "Contacts";
+"Country" = "Country";
+"Delete contact" = "Delete contact";
+"Delete this contact?" = "Delete this contact?";
+"Duplicates" = "Duplicates";
+"Edit contact" = "Edit contact";
+"Email" = "Email";
+"First name" = "First name";
+"Home" = "Home";
+"It goes from every device and from the web." = "It goes from every device and from the web.";
+"Job title" = "Job title";
+"Label" = "Label";
+"Last name" = "Last name";
+"Merge" = "Merge";
+"Mobile" = "Mobile";
+"New contact" = "New contact";
+"Nickname" = "Nickname";
+"No contacts" = "No contacts";
+"No duplicates" = "No duplicates";
+"No name" = "No name";
+"Phone" = "Phone";
+"Postcode" = "Postcode";
+"Street" = "Street";
+"Work" = "Work";
+"Writes to this address" = "Writes to this address";
+"%lld possible duplicates" = "%lld possible duplicates";
+"Merged into %@" = "Merged into %@";

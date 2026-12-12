@@ -40,6 +40,8 @@ public struct MailboxSidebarView: View {
     let openCalendar: (() -> Void)?
     let tasks: TasksService?
     let openTasks: (() -> Void)?
+    let contacts: ContactBook?
+    let openContacts: (() -> Void)?
     /// Starts a new message, when the shell wants the compose entry point to
     /// live here — the resident-sidebar layouts, where the mock pins a
     /// full-width Compose button above the mailboxes. Nil on layouts whose
@@ -75,11 +77,15 @@ public struct MailboxSidebarView: View {
         openCalendar: (() -> Void)? = nil,
         tasks: TasksService? = nil,
         openTasks: (() -> Void)? = nil,
+        contacts: ContactBook? = nil,
+        openContacts: (() -> Void)? = nil,
         compose: (() -> Void)? = nil,
         selection: Binding<FeedID?>
     ) {
         self.tasks = tasks
         self.openTasks = openTasks
+        self.contacts = contacts
+        self.openContacts = openContacts
         self.sync = sync
         self.outbox = outbox
         self.labelActions = labelActions
@@ -249,6 +255,7 @@ public struct MailboxSidebarView: View {
             if sync.policies.groupware {
                 calendarRow
                 tasksRow
+                contactsRow
             }
 
             // Only when there is something in it. A permanent Outbox row is
@@ -437,6 +444,26 @@ public struct MailboxSidebarView: View {
                             .foregroundStyle(.primary)
                     } icon: {
                         Image(systemName: "checklist")
+                            .foregroundStyle(.themeAccent)
+                    }
+                }
+                .listRowSeparator(.hidden)
+                .listRowBackground(Color.clear)
+            }
+        }
+    }
+
+    /// Contacts (Android #117), if this server serves address books.
+    @ViewBuilder
+    private var contactsRow: some View {
+        if let openContacts, contacts?.isAvailable == true {
+            Section {
+                Button(action: openContacts) {
+                    Label {
+                        Text(.ui("Contacts"))
+                            .foregroundStyle(.primary)
+                    } icon: {
+                        Image(systemName: "person.crop.circle")
                             .foregroundStyle(.themeAccent)
                     }
                 }

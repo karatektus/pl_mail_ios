@@ -774,3 +774,40 @@
 /* Notification settings kept by the server */
 "Inbox tabs" = "Posteingangs-Tabs";
 "Kept by your server, so the web and your other devices notify for the same mail." = "Auf deinem Server gespeichert, damit das Web und deine anderen Geräte für dieselbe Mail benachrichtigen.";
+
+/* Contacts */
+"Add address" = "Adresse hinzufügen";
+"Add email" = "E-Mail hinzufügen";
+"Add phone" = "Telefon hinzufügen";
+"Address book" = "Adressbuch";
+"Birthday" = "Geburtstag";
+"City" = "Ort";
+"Company" = "Firma";
+"Contacts you add here or on the web appear on every device." = "Kontakte, die du hier oder im Web hinzufügst, erscheinen auf jedem Gerät.";
+"Contacts" = "Kontakte";
+"Country" = "Land";
+"Delete contact" = "Kontakt löschen";
+"Delete this contact?" = "Diesen Kontakt löschen?";
+"Duplicates" = "Duplikate";
+"Edit contact" = "Kontakt bearbeiten";
+"Email" = "E-Mail";
+"First name" = "Vorname";
+"Home" = "Privat";
+"It goes from every device and from the web." = "Er verschwindet von jedem Gerät und aus dem Web.";
+"Job title" = "Position";
+"Label" = "Bezeichnung";
+"Last name" = "Nachname";
+"Merge" = "Zusammenführen";
+"Mobile" = "Mobil";
+"New contact" = "Neuer Kontakt";
+"Nickname" = "Spitzname";
+"No contacts" = "Keine Kontakte";
+"No duplicates" = "Keine Duplikate";
+"No name" = "Kein Name";
+"Phone" = "Telefon";
+"Postcode" = "Postleitzahl";
+"Street" = "Straße";
+"Work" = "Arbeit";
+"Writes to this address" = "Schreibt an diese Adresse";
+"%lld possible duplicates" = "%lld mögliche Duplikate";
+"Merged into %@" = "Zusammengeführt in %@";

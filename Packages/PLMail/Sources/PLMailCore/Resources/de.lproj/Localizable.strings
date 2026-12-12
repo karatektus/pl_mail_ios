@@ -218,3 +218,7 @@
 
 /* Templates */
 "Templates could not be loaded." = "Die Vorlagen konnten nicht geladen werden.";
+
+/* Contacts */
+"Your contacts could not be loaded." = "Deine Kontakte konnten nicht geladen werden.";
+"There is no address book to save into." = "Es gibt kein Adressbuch zum Speichern.";
