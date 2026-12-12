@@ -974,3 +974,8 @@
 
 /* Filters in Settings */
 "Contains (optional)" = "Contains (optional)";
+
+/* Filters in Settings */
+"All of: %@" = "All of: %@";
+"Any of: %@" = "Any of: %@";
+"None of: %@" = "None of: %@";

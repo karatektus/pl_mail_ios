@@ -59,7 +59,7 @@ final class FiltersSmokeTests: XCTestCase {
 
         // A group one level down: any of its conditions.
         app.buttons["filter-add-group:0"].firstMatch.tap()
-        app.buttons["Any of 1 conditions"].firstMatch.tap()
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Any of:")).firstMatch.tap()
         let from = app.textFields["filter-condition-value:1.0"]
         XCTAssertTrue(from.waitForExistence(timeout: 5), "The group page never opened.")
         from.tap()

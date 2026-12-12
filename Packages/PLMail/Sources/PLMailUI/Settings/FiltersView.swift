@@ -698,12 +698,21 @@ enum FilterText {
         }
     }
 
+    /// What a group says, by its conditions: "Any of: From contains shop,
+    /// Subject contains Order". Named rather than counted, so the row says
+    /// something and no plural is needed.
     static func groupSummary(_ node: FilterNode) -> LocalizedStringResource {
-        let count = node.children.count
+        let parts = node.children.map { child -> String in
+            if child.isGroup { return String(localized: groupSummary(child)) }
+            let value = child.value.stringValue ?? child.value.intValue.map(String.init) ?? ""
+            let name = String(localized: conditionName(child.key))
+            return value.isEmpty ? name : "\(name) \(value)"
+        }
+        let list = parts.joined(separator: ", ")
         switch node.op ?? .all {
-        case .all: return .ui("All of \(count) conditions")
-        case .any: return .ui("Any of \(count) conditions")
-        case .none: return .ui("None of \(count) conditions")
+        case .all: return .ui("All of: \(list)")
+        case .any: return .ui("Any of: \(list)")
+        case .none: return .ui("None of: \(list)")
         }
     }
 

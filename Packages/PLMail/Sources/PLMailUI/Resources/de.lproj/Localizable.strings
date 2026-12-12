@@ -968,3 +968,8 @@
 
 /* Filters in Settings */
 "Contains (optional)" = "Enthält (optional)";
+
+/* Filters in Settings */
+"All of: %@" = "Alle von: %@";
+"Any of: %@" = "Eine von: %@";
+"None of: %@" = "Keine von: %@";
