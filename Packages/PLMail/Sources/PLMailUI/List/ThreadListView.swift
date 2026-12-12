@@ -195,6 +195,8 @@ public struct ThreadListView: View {
     /// means the whole inbox; a nil **binding** means this list has no category
     /// surface at all, which is every list that is not the unified inbox and
     /// every list on a server that classifies nothing.
+    /// The list look's tab counts switch (pl_mail#1128).
+    @Environment(\.listLook) private var listLook
     private var categorySelection: Binding<MessageCategory?>?
 
     /// Shows or hides the mailbox column, where this list draws its own header
@@ -847,7 +849,8 @@ public struct ThreadListView: View {
     private var categoryStrip: some View {
         if let categorySelection {
             InboxCategoryPicker(
-                selection: categorySelection, isStrip: true, unreadCounts: categoryCounts,
+                selection: categorySelection, isStrip: true,
+                unreadCounts: (listLook?.tabUnreadCount ?? true) ? categoryCounts : [:],
                 tabs: sync.stripTabs)
         }
     }

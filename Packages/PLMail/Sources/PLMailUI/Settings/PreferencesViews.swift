@@ -310,10 +310,40 @@ struct ReadingSettingsView: View {
                 Toggle(
                     String(localized: .ui("Offer Delete now beside Trash")),
                     isOn: preferences.binding(\.deleteNowButtons))
+                if preferences.capability.messageList.isEmpty == false {
+                    NavigationLink {
+                        MessageListSettingsView(preferences: preferences)
+                    } label: {
+                        Text(.ui("How rows look"))
+                    }
+                    .accessibilityIdentifier("prefs-list-look")
+                }
             } header: {
                 Text(.ui("Lists"))
             } footer: {
                 Text(.ui("Swipe actions are chosen from the list itself and are kept here too."))
+            }
+
+            Section {
+                Toggle(
+                    String(localized: .ui("Fold the original in a forward")),
+                    isOn: preferences.binding(\.forwardQuoteFolded))
+                Picker(
+                    String(localized: .ui("After Send")),
+                    selection: preferences.binding(\.sendFeedback)
+                ) {
+                    ForEach(preferences.capability.sendFeedbacks, id: \.self) { choice in
+                        Text(
+                            choice == "hold"
+                                ? String(localized: .ui("Wait until it is sent"))
+                                : String(localized: .ui("Close at once"))
+                        )
+                        .tag(choice)
+                    }
+                }
+                .accessibilityIdentifier("prefs-send-feedback")
+            } header: {
+                Text(.ui("Writing"))
             }
 
             RefusalFooter(preferences: preferences)

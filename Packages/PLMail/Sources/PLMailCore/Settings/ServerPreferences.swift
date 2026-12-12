@@ -25,6 +25,19 @@ public final class ServerPreferences {
 
     /// Where the reader finds the mark-read delay: seconds, -1 for never.
     public static let markReadKey = "plmail.reading.markReadAfter"
+    /// Where the composer finds the two writing choices (pl_mail#1128).
+    public static let forwardFoldedKey = "plmail.compose.forwardQuoteFolded"
+    public static let holdSendKey = "plmail.compose.holdSend"
+
+    /// Whether a forward opens with its original folded; folded until said.
+    public static func forwardQuoteFolded(defaults: UserDefaults = .standard) -> Bool {
+        defaults.object(forKey: forwardFoldedKey) as? Bool ?? true
+    }
+
+    /// Whether Send waits until the server has the message.
+    public static func holdsSend(defaults: UserDefaults = .standard) -> Bool {
+        defaults.bool(forKey: holdSendKey)
+    }
 
     public init(client: JMAPClient, defaults: UserDefaults = .standard) {
         self.client = client
@@ -83,6 +96,8 @@ public final class ServerPreferences {
         revision += 1
         defaults.set(preferences.newestFirst, forKey: ConversationOrder.storageKey)
         defaults.set(preferences.markReadAfter ?? -1, forKey: Self.markReadKey)
+        defaults.set(preferences.forwardQuoteFolded, forKey: Self.forwardFoldedKey)
+        defaults.set(preferences.sendFeedback == "hold", forKey: Self.holdSendKey)
     }
 
     /// The properties that differ, in the server's spelling.
@@ -116,6 +131,9 @@ public final class ServerPreferences {
         put("assistantInstructions", \.assistantInstructions) { .string($0) }
         put("assistantReplyContext", \.assistantReplyContext) { .string($0) }
         put("assistantTranslateInto", \.assistantTranslateInto, text)
+        put("sendFeedback", \.sendFeedback) { .string($0) }
+        let look = after.messageList.filter { before.messageList[$0.key] != $0.value }
+        if look.isEmpty == false { patch["messageList"] = .object(look) }
         // Only the switches that moved: the server takes any subset.
         let features = after.assistantFeatures.filter {
             before.assistantFeatures[$0.key] != $0.value
@@ -134,6 +152,7 @@ public final class ServerPreferences {
             ("lookUpKeyServers", \.lookUpKeyServers),
             ("publishLibravatar", \.publishLibravatar), ("inboxTabs", \.inboxTabs),
             ("tabSortingOverridesProvider", \.tabSortingOverridesProvider),
+            ("forwardQuoteFolded", \.forwardQuoteFolded),
         ]
         for (key, path) in switches { put(key, path) { .bool($0) } }
         return patch

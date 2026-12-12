@@ -1351,6 +1351,16 @@ public struct MailView: View {
             // recomputing the same three animations from the same two inputs is
             // idempotent, so doing it twice costs a comparison.
             .resolvedMotion(theme.motion, reduced: reduceMotion)
+            // The list's look from Settings (pl_mail#1128), once the server
+            // has said; until then the rows read the theme.
+            .environment(\.listLook, listLook)
+    }
+
+    private var listLook: ListLook? {
+        guard let object = sync.preferences.current?.messageList, object.isEmpty == false else {
+            return nil
+        }
+        return ListLook(object)
     }
 }
 

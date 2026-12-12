@@ -87,4 +87,19 @@ struct ServerPreferencesTests {
                 "assistantTranslateInto": .string("de"),
             ])
     }
+
+    @Test("a changed list key, the forward fold and the send wait patch under their names")
+    func listLook() {
+        var before = Preferences()
+        before.messageList = ["preview": .string("one"), "avatars": .bool(true)]
+        var after = before
+        after.messageList["avatars"] = .bool(false)
+        after.forwardQuoteFolded = false
+        after.sendFeedback = "hold"
+        #expect(
+            ServerPreferences.patch(from: before, to: after) == [
+                "messageList": .object(["avatars": .bool(false)]),
+                "forwardQuoteFolded": .bool(false), "sendFeedback": .string("hold"),
+            ])
+    }
 }

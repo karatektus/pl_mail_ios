@@ -60,6 +60,9 @@ public struct ComposeView: View {
     /// app loses text.
     @State private var mailtoWasTrimmed = false
 
+    /// A forward's original, open when Settings says not to fold it.
+    @State private var isQuoteOpen = ServerPreferences.forwardQuoteFolded() == false
+
     /// Filled in by Shortcuts or Siri, applied once the model exists.
     private let prefill: (recipient: String?, subject: String?)?
 
@@ -744,27 +747,54 @@ public struct ComposeView: View {
     /// invite edits that get thrown away on send.
     @ViewBuilder
     private var quotedSection: some View {
-        if model.quotedHTML != nil {
+        if let html = model.quotedHTML {
             Section {
-                HStack(spacing: 10) {
-                    Image(systemName: "quote.opening")
+                quoteRow
+                // A forward may open with its original showing, as on the web
+                // (pl_mail#1128). Read-only, for the reason above.
+                if model.isForward, isQuoteOpen {
+                    Text(verbatim: ThreadFind.plainText(fromHTML: html))
+                        .font(.footnote)
                         .foregroundStyle(.secondary)
-
-                    Text(.ui("Quoted message included"))
-                        .font(.subheadline)
-
-                    Spacer(minLength: 0)
-
-                    Button(.ui("Remove"), systemImage: "xmark.circle.fill") {
-                        model.removeQuote()
-                    }
-                    .labelStyle(.iconOnly)
-                    .foregroundStyle(.secondary)
-                    .buttonStyle(.plain)
+                        .textSelection(.enabled)
+                        .accessibilityIdentifier("compose-quote-text")
                 }
-                .accessibilityElement(children: .combine)
             }
         }
+    }
+
+    private var quoteRow: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "quote.opening")
+                .foregroundStyle(.secondary)
+
+            Text(.ui("Quoted message included"))
+                .font(.subheadline)
+
+            Spacer(minLength: 0)
+
+            if model.isForward {
+                Button(
+                    isQuoteOpen ? String(localized: .ui("Fold")) : String(localized: .ui("Show")),
+                    systemImage: isQuoteOpen ? "chevron.up" : "chevron.down"
+                ) {
+                    isQuoteOpen.toggle()
+                }
+                .labelStyle(.iconOnly)
+                .foregroundStyle(.secondary)
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("compose-quote-toggle")
+            }
+
+            Button(.ui("Remove"), systemImage: "xmark.circle.fill") {
+                model.removeQuote()
+            }
+            .labelStyle(.iconOnly)
+            .foregroundStyle(.secondary)
+            .buttonStyle(.plain)
+        }
+        // `.contain`, so Show and Remove stay separate buttons.
+        .accessibilityElement(children: .contain)
     }
 
     @ViewBuilder

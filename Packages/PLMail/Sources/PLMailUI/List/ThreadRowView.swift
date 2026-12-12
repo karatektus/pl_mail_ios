@@ -115,6 +115,13 @@ public struct ThreadRowView: View {
 
     private var palette: ThemePalette { theme.palette(for: colorScheme) }
 
+    /// The server's list look (pl_mail#1128), or the theme's older fields.
+    @Environment(\.listLook) private var listLook
+    private var look: ListLook { listLook ?? ListLook(theme: theme) }
+
+    /// The labels as the look draws them: none when hidden.
+    private var shownLabels: [LabelChipModel] { look.labels == "hidden" ? [] : labels }
+
     /// Grows with the text size, because the date inside it does.
     @ScaledMetric(relativeTo: .caption2) private var statusWidth: CGFloat = 44
 
@@ -151,7 +158,7 @@ public struct ThreadRowView: View {
             // Dropped entirely rather than drawn blank when the theme turns
             // avatars off: a 40pt hole where the circle was is a bug, and the
             // text should take the width back.
-            if theme.showsAvatars {
+            if look.avatars {
                 avatar
                     // Optically aligned with the first line of text rather
                     // than its box: the cap height sits a little below the top
@@ -403,7 +410,7 @@ public struct ThreadRowView: View {
     private var senderName: some View {
         Text(participants)
             .font(.subheadline)
-            .fontWeight(theme.unreadEmphasis.weight(isUnread: thread.isUnread))
+            .fontWeight(look.unreadEmphasis.weight(isUnread: thread.isUnread))
             // The read row's sender steps down the ink ladder rather than to
             // `.secondary`, which is a system grey and reads cold against
             // paper. Unread keeps full ink: the weight and the colour say the
@@ -417,7 +424,7 @@ public struct ThreadRowView: View {
     /// the sender beside it. Small and muted says that.
     @ViewBuilder
     private var messageCountBadge: some View {
-        if thread.messageCount > 1 {
+        if look.messageCount, thread.messageCount > 1 {
             Text("\(thread.messageCount)")
                 .font(.caption2)
                 .monospacedDigit()
@@ -432,9 +439,9 @@ public struct ThreadRowView: View {
     /// the subject line shows the same words twice while leaving the line the
     /// eye actually reads unmarked.
     private var subjectLine: some View {
-        Text(subjectText)
+        (Text(subjectText) + inlinePreview)
             .font(.subheadline)
-            .fontWeight(theme.unreadEmphasis.weight(isUnread: thread.isUnread))
+            .fontWeight(look.unreadEmphasis.weight(isUnread: thread.isUnread))
             // One rung apart from the sender's pair, so the two lines of a
             // read row are still ordered by importance instead of flattening
             // into one grey block.
@@ -444,6 +451,15 @@ public struct ThreadRowView: View {
             // no longer shares this line, so wrapping costs nothing.
             .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
             .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// The preview after the subject, on its line, when the look says inline.
+    private var inlinePreview: Text {
+        guard look.previewInline, thread.snippet.isEmpty == false else { return Text(verbatim: "") }
+        return Text(verbatim: "  " + thread.snippet)
+            .font(.footnote)
+            .fontWeight(.regular)
+            .foregroundColor(palette.inkFaint.color)
     }
 
     /// When it arrived, and what state it is in — one narrow strip down the
@@ -462,7 +478,7 @@ public struct ThreadRowView: View {
                 .lineLimit(1)
                 .fixedSize()
 
-            if thread.hasAttachment {
+            if thread.hasAttachment, look.attachments != "hidden" {
                 Image(systemName: "paperclip")
                     .font(.caption2)
                     .foregroundStyle(palette.inkFaint.color)
@@ -482,7 +498,7 @@ public struct ThreadRowView: View {
                     .accessibilityLabel(Text(.ui("Pinned")))
             }
 
-            star
+            if showsStar { star }
 
             // Green rather than the tint, so unread is legible as unread and
             // not confused with the accent-coloured highlight the open row
@@ -525,6 +541,10 @@ public struct ThreadRowView: View {
         }
     }
 
+    /// Whether the star is drawn: always, or only once set when the look
+    /// says "hover" — a touch screen has no hover, so a set star is all of it.
+    private var showsStar: Bool { look.star != "hover" || thread.isFlagged }
+
     /// Amber rather than the system orange, which next to muted avatars is the
     /// most saturated thing on screen and pulls the eye off the subject.
     ///
@@ -562,7 +582,7 @@ public struct ThreadRowView: View {
     /// which is what a preview is for.
     @ViewBuilder
     private var snippetAndBadges: some View {
-        if hasBadges || theme.previewLines > 0 {
+        if hasBadges || look.previewLines > 0 {
             HStack(alignment: .center, spacing: 6) {
                 badges
                 snippetLine
@@ -571,7 +591,7 @@ public struct ThreadRowView: View {
     }
 
     private var hasBadges: Bool {
-        thread.snoozedUntil != nil || labels.isEmpty == false
+        thread.snoozedUntil != nil || shownLabels.isEmpty == false
     }
 
     /// The preview, at whatever depth the theme asks for.
@@ -582,7 +602,7 @@ public struct ThreadRowView: View {
     /// a list row.
     @ViewBuilder
     private var snippetLine: some View {
-        if theme.previewLines > 0 {
+        if look.previewLines > 0 {
             // Only the body half reaches this slot. A subject match belongs on
             // the subject line, and a row with neither falls back to its own
             // stored preview, which is honest rather than blank.
@@ -590,13 +610,13 @@ public struct ThreadRowView: View {
                 Text(highlighted(snippet, in: .footnote))
                     .font(.footnote)
                     .foregroundStyle(palette.inkFaint.color)
-                    .lineLimit(theme.previewLines)
+                    .lineLimit(look.previewLines)
                     .frame(maxWidth: .infinity, alignment: .leading)
             } else if thread.snippet.isEmpty == false {
                 Text(thread.snippet)
                     .font(.footnote)
                     .foregroundStyle(palette.inkFaint.color)
-                    .lineLimit(theme.previewLines)
+                    .lineLimit(look.previewLines)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
@@ -643,7 +663,11 @@ public struct ThreadRowView: View {
                 // user put there themselves. The cluster draws nothing at all
                 // when there are no labels, so it costs a row without them
                 // neither height nor spacing.
-                LabelChipCluster(labels, paneWidth: paneWidth)
+                if look.labels == "dots" {
+                    labelDots
+                } else {
+                    LabelChipCluster(shownLabels, paneWidth: paneWidth)
+                }
 
                 if let snoozedUntil = thread.snoozedUntil {
                     // Tinted rather than grey: a snoozed conversation is not
@@ -662,6 +686,17 @@ public struct ThreadRowView: View {
             // on this line that is allowed to end in an ellipsis.
             .fixedSize(horizontal: true, vertical: false)
             .accessibilityHidden(true)
+        }
+    }
+
+    /// A label as its colour alone, for the "dots" look.
+    private var labelDots: some View {
+        HStack(spacing: 3) {
+            ForEach(Array(shownLabels.prefix(6).enumerated()), id: \.offset) { _, label in
+                Circle()
+                    .fill(LabelTint.color(for: label.color, seed: label.seed))
+                    .frame(width: 7, height: 7)
+            }
         }
     }
 
@@ -688,6 +723,10 @@ public struct ThreadRowView: View {
 
     private var relativeDate: String {
         let date = thread.latestReceivedAt
+
+        if look.date == "full" {
+            return date.formatted(date: .numeric, time: .shortened)
+        }
 
         if Calendar.current.isDateInToday(date) {
             return date.formatted(date: .omitted, time: .shortened)

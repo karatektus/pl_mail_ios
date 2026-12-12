@@ -261,6 +261,13 @@ public final class ComposeModel {
     }
 
     private let kind: Kind
+
+    /// A forward, whose quoted original Settings may ask to open unfolded
+    /// (pl_mail#1128).
+    public var isForward: Bool {
+        if case .forward = kind { return true }
+        return false
+    }
     /// The account the message is written in: its Drafts hold the draft and
     /// its blobs the files. Follows From across accounts (#178).
     private var accountKey: String
@@ -1741,6 +1748,41 @@ public final class ComposeModel {
         // this sheet — waiting here would make an offline send look like a
         // hang, and the message is already safe on disk.
         onQueued()
+
+        // Unless the person chose to wait for the server (pl_mail#1128), as
+        // the web's "hold" does — and only for a message going now: one held
+        // back by Send later has nothing to wait for yet.
+        if waitsUntilSent, sendAfter == nil {
+            await waitForDelivery(of: queued.id)
+            return
+        }
+        status = .sent
+    }
+
+    /// Whether Send waits until the server has the message; from Settings.
+    public var waitsUntilSent = ServerPreferences.holdsSend()
+
+    /// Stays on ``Status/queuing`` until the server has the message — the
+    /// outbox dropped it, or recorded the submission the undo window holds
+    /// (``Outbox/PendingMessage/handover``) — closing; or refused it — taking it back out of the outbox
+    /// and showing why, so it can be changed and sent again. A server slower
+    /// than a minute closes anyway: the outbox carries on, as it would have.
+    private func waitForDelivery(of id: UUID) async {
+        let deadline = Date.now.addingTimeInterval(60)
+        while Date.now < deadline {
+            try? await Task.sleep(for: .milliseconds(500))
+            guard let pending = await outbox.pending().first(where: { $0.id == id }),
+                pending.handover == nil
+            else {
+                status = .sent
+                return
+            }
+            if let failure = pending.lastFailure {
+                await outbox.remove(id)
+                status = .failed(failure)
+                return
+            }
+        }
         status = .sent
     }
 

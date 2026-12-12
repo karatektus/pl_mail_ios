@@ -199,30 +199,6 @@ struct AppearanceView: View {
                 }
             }
 
-            if let settings, settings.isSupported {
-                Section {
-                    Toggle(isOn: avatarBinding) {
-                        Label(.ui("Sender avatars"), systemImage: "person.circle")
-                    }
-
-                    Stepper(value: previewLineBinding, in: 0...2) {
-                        LabeledContent {
-                            Text(preference.theme.previewLines.formatted())
-                        } label: {
-                            Label(.ui("Preview lines"), systemImage: "text.alignleft")
-                        }
-                    }
-                } header: {
-                    Text(.ui("List"))
-                } footer: {
-                    if let failure = settings.saveFailure {
-                        Text(message(for: failure))
-                            .foregroundStyle(
-                                preference.theme.palette(for: colorScheme).danger.color)
-                    }
-                }
-            }
-
             Section {
                 LabeledContent {
                     Circle()
@@ -242,6 +218,15 @@ struct AppearanceView: View {
                     .ui(
                         "Messages are always shown on white, whichever you pick. Mail is written for a light background, and forcing it dark gives you black text on black."
                     ))
+            }
+
+            // A refused save, under everything: the list controls that used
+            // to carry it moved to Settings → Reading and lists (pl_mail#1128).
+            if let failure = settings?.saveFailure {
+                Section {
+                    Text(message(for: failure))
+                        .foregroundStyle(preference.theme.palette(for: colorScheme).danger.color)
+                }
             }
         }
         .navigationTitle(Text(.ui("Appearance")))
@@ -273,36 +258,6 @@ struct AppearanceView: View {
 
             Task {
                 await settings.save(AppearancePatch(theme: choice.wireValue))
-                adoptServerAnswer()
-            }
-        }
-    }
-
-    private var avatarBinding: Binding<Bool> {
-        Binding {
-            preference.theme.showsAvatars
-        } set: { value in
-            guard let settings else { return }
-
-            Task {
-                await settings.save(AppearancePatch(listAvatars: value))
-                adoptServerAnswer()
-            }
-        }
-    }
-
-    private var previewLineBinding: Binding<Int> {
-        Binding {
-            preference.theme.previewLines
-        } set: { value in
-            guard let settings else { return }
-
-            Task {
-                // Sent unclamped on purpose: the server clamps rather than
-                // refusing and reports the value it stored, and adopting that
-                // answer is what keeps this stepper honest. Pre-clamping here
-                // would work today and drift the moment the range changes.
-                await settings.save(AppearancePatch(previewLines: value))
                 adoptServerAnswer()
             }
         }

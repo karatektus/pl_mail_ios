@@ -48,6 +48,12 @@ public struct Preferences: Hashable, Sendable, Decodable {
     public var assistantReplyContext = "message"
     /// Nil: the person's own language.
     public var assistantTranslateInto: String?
+    /// Reading and writing (pl_mail#1128): the list's look, kept as the
+    /// server's object so a key this build does not know survives.
+    public var messageList: [String: JSONValue] = [:]
+    public var forwardQuoteFolded = true
+    /// `optimistic` or `hold`.
+    public var sendFeedback = "optimistic"
 
     public init() {}
 
@@ -59,7 +65,7 @@ public struct Preferences: Hashable, Sendable, Decodable {
         case signPlainMail, blockPartialEncryption, lookUpKeyServers, publishLibravatar
         case inboxTabs, tabSorting, tabSortingOverridesProvider
         case assistantFeatures, assistantAboutMe, assistantInstructions, assistantReplyContext
-        case assistantTranslateInto
+        case assistantTranslateInto, messageList, forwardQuoteFolded, sendFeedback
     }
 
     public init(from decoder: any Decoder) throws {
@@ -107,6 +113,9 @@ public struct Preferences: Hashable, Sendable, Decodable {
         assistantReplyContext = value(.assistantReplyContext, base.assistantReplyContext)
         assistantTranslateInto = try? c.decodeIfPresent(
             String.self, forKey: .assistantTranslateInto)
+        messageList = value(.messageList, base.messageList)
+        forwardQuoteFolded = value(.forwardQuoteFolded, base.forwardQuoteFolded)
+        sendFeedback = value(.sendFeedback, base.sendFeedback)
     }
 }
 
@@ -128,12 +137,15 @@ public struct PreferencesCapability: Hashable, Sendable, Decodable {
     public var translationLanguages: [String] = []
     public var assistantAboutMeMax = 1200
     public var assistantInstructionsMax = 600
+    /// Each list key's choices: strings, or `[true, false]` for a switch.
+    public var messageList: [String: [JSONValue]] = [:]
+    public var sendFeedbacks: [String] = ["optimistic", "hold"]
 
     private enum CodingKeys: String, CodingKey {
         case locales, swipeActions, searchSorts, markReadMaxSeconds, pinDurationMaxDays,
             pinReminderMax, tabSortings, tabSortingAssistant, assistantFeatures,
             assistantReplyContexts, translationLanguages, assistantAboutMeMax,
-            assistantInstructionsMax
+            assistantInstructionsMax, messageList, sendFeedbacks
     }
 
     public init(
@@ -187,6 +199,11 @@ public struct PreferencesCapability: Hashable, Sendable, Decodable {
         assistantInstructionsMax =
             (try? c.decodeIfPresent(Int.self, forKey: .assistantInstructionsMax))
             ?? base.assistantInstructionsMax
+        messageList =
+            (try? c.decodeIfPresent([String: [JSONValue]].self, forKey: .messageList))
+            ?? base.messageList
+        sendFeedbacks =
+            (try? c.decodeIfPresent([String].self, forKey: .sendFeedbacks)) ?? base.sendFeedbacks
     }
 }
 
