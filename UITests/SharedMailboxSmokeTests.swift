@@ -60,6 +60,8 @@ final class SharedMailboxSmokeTests: XCTestCase {
         XCTAssertTrue(support.waitForExistence(timeout: timeout), "No Support mailbox row.")
         attach("sidebar")
         support.tap()
+        // Support is the last section; its folders open below the fold.
+        app.swipeUp()
 
         let inboxes = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Inbox'"))
         let supportInbox = inboxes.element(boundBy: inboxes.count - 1)

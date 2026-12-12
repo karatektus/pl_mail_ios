@@ -811,3 +811,10 @@
 "Writes to this address" = "Schreibt an diese Adresse";
 "%lld possible duplicates" = "%lld mögliche Duplikate";
 "Merged into %@" = "Zusammengeführt in %@";
+
+/* Calendar reminders */
+"Event reminders" = "Termin-Erinnerungen";
+"The reminders set on your events, at the times they ask for." = "Die Erinnerungen deiner Termine, zu den Zeiten, die sie vorgeben.";
+"Today, all day" = "Heute, ganztägig";
+"Today at %@" = "Heute um %@";
+"Tomorrow at %@" = "Morgen um %@";

@@ -182,6 +182,8 @@ public actor CalendarStore {
             // Assigned, not kept: every series read asks for it, and absent
             // means the call was taken out of the event.
             stored.onlineMeetingJSON = event.onlineMeeting.flatMap { try? JSONEncoder().encode($0) }
+            // Assigned too: every series read asks for them, and absent means none.
+            stored.alertsJSON = event.alerts.flatMap { try? JSONEncoder().encode($0) }
             stored.locationName = event.locationName ?? stored.locationName
             stored.status = event.status?.rawValue ?? stored.status
             stored.privacy = event.privacy?.rawValue ?? stored.privacy
@@ -652,6 +654,7 @@ public actor CalendarStore {
         snapshot.onlineMeeting = event.onlineMeetingJSON.flatMap {
             try? JSONDecoder().decode(OnlineMeeting.self, from: $0)
         }
+        snapshot.alerts = EventReminders.triggers(fromJSON: event.alertsJSON)
         snapshot.locationName = event.locationName
         snapshot.status = event.status
         snapshot.privacy = event.privacy

@@ -599,6 +599,30 @@ public final class CalendarService {
         return true
     }
 
+    /// The reminders the next two weeks ask for (Android #120), from the
+    /// cache, after refreshing those two weeks into it when `fetch` is set.
+    /// The visible window is not touched: this writes the cache only.
+    public func upcomingReminders(fetch: Bool, now: Date = .now) async -> [EventReminders.Planned] {
+        let start = today()
+        if fetch, inFlight == nil,
+            let window = CalendarWindow(from: start, to: start.adding(days: 15))
+        {
+            _ = await perform(window)
+        }
+        let horizon = now.addingTimeInterval(EventReminders.horizon + 86_400)
+        var occurrences: [CalendarOccurrenceSnapshot] = []
+        var series: [CalendarEventID: CalendarEventSnapshot] = [:]
+        for key in accountKeys {
+            let rows = ((try? await store.allOccurrences(accountKey: key)) ?? [])
+                .filter { $0.endsAt > now.addingTimeInterval(-86_400) && $0.startsAt < horizon }
+            for id in Set(rows.map(\.seriesID)) where series[id] == nil {
+                series[id] = try? await store.series(id: id, accountKey: key)
+            }
+            occurrences += rows
+        }
+        return EventReminders.plan(occurrences: occurrences, series: series, now: now)
+    }
+
     /// Forgets every indexed event, for sign-out.
     ///
     /// The correctness requirement: entries left behind leak the previous
@@ -683,7 +707,7 @@ public final class CalendarService {
     static let seriesProperties = [
         "id", "uid", "calendarIds", "title", "description", "start", "duration", "timeZone",
         "showWithoutTime", "locations", "status", "privacy", "plmail.org:isRecurring", "kind",
-        "plmail.org:onlineMeeting",
+        "plmail.org:onlineMeeting", "alerts",
         "source",
         "sequence", "created", "updated",
     ]

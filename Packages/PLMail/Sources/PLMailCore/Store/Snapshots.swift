@@ -361,6 +361,8 @@ public struct CalendarEventSnapshot: Hashable, Sendable, Identifiable {
     public var eventDescription: String?
     /// The online meeting card's data, nil without a call (#15).
     public var onlineMeeting: OnlineMeeting?
+    /// The reminders this series asks for (RFC 8984 `alerts`).
+    public var alerts: [EventReminders.Trigger] = []
     /// plMail keeps a place as a label, so there is nothing to geocode.
     public var locationName: String?
     public var status: String?

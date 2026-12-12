@@ -817,3 +817,10 @@
 "Writes to this address" = "Writes to this address";
 "%lld possible duplicates" = "%lld possible duplicates";
 "Merged into %@" = "Merged into %@";
+
+/* Calendar reminders */
+"Event reminders" = "Event reminders";
+"The reminders set on your events, at the times they ask for." = "The reminders set on your events, at the times they ask for.";
+"Today, all day" = "Today, all day";
+"Today at %@" = "Today at %@";
+"Tomorrow at %@" = "Tomorrow at %@";

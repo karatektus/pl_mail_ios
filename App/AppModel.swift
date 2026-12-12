@@ -310,6 +310,7 @@ final class AppModel {
             client: service.jmapClient,
             store: store,
             serverID: connection.host)
+        Task { await scheduleReminders(fetch: true) }
 
         let appearance = AppearanceSettings(client: service.jmapClient)
         appearanceSettings = appearance
@@ -399,6 +400,10 @@ final class AppModel {
             // to have become reachable again.
             outbox?.drain()
 
+            // The calendar has no push: coming back is when an alert set on
+            // the web gets planned here. Throttled inside.
+            Task { await scheduleReminders(fetch: true) }
+
             // Nothing is opened here: the live stream belongs to whichever
             // list is on screen, and opening it before one exists would hold a
             // server worker to show nothing.
@@ -464,6 +469,12 @@ final class AppModel {
         // simply missing.
         MailNotifications.registerCategories()
 
+        NotificationCenter.default.addObserver(
+            forName: EventReminderText.changed, object: nil, queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor in await self?.scheduleReminders(fetch: false) }
+        }
+
         Task { await requestPushIfUseful() }
     }
 
@@ -489,6 +500,10 @@ final class AppModel {
         // Same rule, same reason: the index describes what the pull left in
         // the cache, and reads nothing over the network.
         await indexForSpotlight()
+
+        // The one exception: the calendar has no push, so the reminders for
+        // the next two weeks are refreshed here, a window per wake.
+        await scheduleReminders(fetch: true)
 
         // The other half of a background wake, and the only thing that gets a
         // scheduled message out while nobody is looking at the app. Awaited

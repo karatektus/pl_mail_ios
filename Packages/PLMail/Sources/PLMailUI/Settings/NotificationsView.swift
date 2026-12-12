@@ -47,11 +47,30 @@ struct NotificationsView: View {
             } else {
                 scopesSection
             }
+            remindersSection
         }
         .navigationTitle(Text(.ui("Notifications")))
         .navigationBarTitleDisplayMode(.inline)
         .task { await readAuthorisation() }
         .task { await sync.notificationSettings.refresh() }
+    }
+
+    @State private var remindersOn = EventReminders.isEnabled
+
+    /// Calendar reminders, planned on this device from the events' alerts.
+    private var remindersSection: some View {
+        Section {
+            Toggle(isOn: $remindersOn) {
+                Text(.ui("Event reminders"))
+            }
+            .accessibilityIdentifier("notify-event-reminders")
+            .onChange(of: remindersOn) { _, on in
+                EventReminders.isEnabled = on
+                NotificationCenter.default.post(name: EventReminderText.changed, object: nil)
+            }
+        } footer: {
+            Text(.ui("The reminders set on your events, at the times they ask for."))
+        }
     }
 
     // MARK: - Permission

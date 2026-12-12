@@ -144,6 +144,10 @@ public struct CalendarEvent: Hashable, Sendable, Decodable {
     /// which is not the event's own zone and not the device's.
     public var recurrenceIDTimeZone: String?
 
+    /// RFC 8984 alerts, kept raw: the reminder planner reads the triggers,
+    /// and nothing writes them back from here.
+    public var alerts: JSONValue?
+
     /// The draft's names, which are what the server publishes under
     /// `urn:ietf:params:jmap:calendars`. The Swift names keep plMail's own
     /// vocabulary (`calendarID`, `recurrenceRules`, `seriesID`) because every
@@ -159,7 +163,7 @@ public struct CalendarEvent: Hashable, Sendable, Decodable {
         case onlineMeeting = "plmail.org:onlineMeeting"
         case id, uid, title, description, start, duration, timeZone, showWithoutTime
         case status, privacy, locations, recurrenceOverrides
-        case sequence, created, updated, kind, source
+        case sequence, created, updated, kind, source, alerts
     }
 
     public init(from decoder: any Decoder) throws {
@@ -203,6 +207,7 @@ public struct CalendarEvent: Hashable, Sendable, Decodable {
         recurrenceID = try container.decodeIfPresent(LocalDateTime.self, forKey: .recurrenceID)
         recurrenceIDTimeZone = try container.decodeIfPresent(
             String.self, forKey: .recurrenceIDTimeZone)
+        alerts = try? container.decodeIfPresent(JSONValue.self, forKey: .alerts)
     }
 }
 

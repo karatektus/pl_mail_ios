@@ -41,10 +41,15 @@ final class LabelsByAccountSmokeTests: XCTestCase {
         XCTAssertTrue(accounts.waitForExistence(timeout: timeout), "No accounts section.")
         XCTAssertFalse(app.staticTexts["LABELS"].exists, "The merged label list is still drawn.")
 
-        let account = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'E2E Mailbox'"))
-            .firstMatch
+        // The accounts sit below the groupware rows.
+        app.swipeUp()
+        let account = app.buttons.matching(
+            NSPredicate(format: "label BEGINSWITH 'E2E Mailbox' OR label == 'mailbox@e2e.test'")
+        )
+        .firstMatch
         XCTAssertTrue(account.waitForExistence(timeout: timeout), "No E2E Mailbox account row.")
         account.tap()
+        app.swipeUp()
 
         let label = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'E2E Label'"))
             .firstMatch

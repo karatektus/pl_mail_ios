@@ -570,6 +570,8 @@ public final class StoredCalendarEvent {
     public var eventDescription: String?
     /// `plmail.org:onlineMeeting` as JSON, nil without a call (#15).
     public var onlineMeetingJSON: Data?
+    /// The series' RFC 8984 `alerts`, verbatim; read by ``EventReminders``.
+    public var alertsJSON: Data?
     /// plMail stores a place as a **label**, not coordinates, so there is
     /// nothing to put on a map and nothing to geocode.
     public var locationName: String?

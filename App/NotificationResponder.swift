@@ -33,6 +33,8 @@ extension AppModel {
         let request = response.notification.request
         let info = request.content.userInfo
 
+        if openReminder(info) { return }
+
         guard
             let accountKey = info[MailNotifications.UserInfo.accountKey] as? String,
             let threadID = info[MailNotifications.UserInfo.threadID] as? String
