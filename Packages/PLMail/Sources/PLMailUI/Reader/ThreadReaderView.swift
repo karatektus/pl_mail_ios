@@ -952,7 +952,7 @@ public struct ThreadReaderView: View {
         Task {
             let sent = await actions.react(
                 emoji, emailID: EmailID(message.emailID), accountKey: message.accountKey,
-                accountID: accountID)
+                accountID: accountID, onUndone: { await loader.reload() })
             if sent { await loader.reload() }
         }
     }

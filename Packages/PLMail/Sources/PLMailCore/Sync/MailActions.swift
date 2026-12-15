@@ -1174,8 +1174,14 @@ public final class MailActions {
     ///
     /// - Returns: Whether it went out, so the reader can redraw.
     @discardableResult
+    ///
+    /// The server holds a reaction for a moment before it sends it, and says
+    /// for how long it will still take it back (#19): Undo is offered for
+    /// exactly that long, not the accessibility-adjusted ``undoWindow``, since
+    /// an offer that outlived the server's would fail. `onUndone` redraws.
     public func react(
-        _ emoji: String, emailID: EmailID, accountKey: String, accountID: AccountID
+        _ emoji: String, emailID: EmailID, accountKey: String, accountID: AccountID,
+        onUndone: @escaping @MainActor @Sendable () async -> Void = {}
     ) async -> Bool {
         do {
             var builder = RequestBuilder(session: try await client.session())
@@ -1197,6 +1203,22 @@ public final class MailActions {
                     emailID: emailID.rawValue, accountKey: accountKey)
             }
 
+            if let answer = try? results.result(of: sent), let reaction = answer.emailID,
+                let window = answer.undoWindow, window > 0
+            {
+                offerUndo(
+                    String(localized: "Reaction sent", bundle: .module),
+                    window: .milliseconds(window)
+                ) { [weak self] in
+                    guard let self else { return }
+                    if await unreact(
+                        reaction, on: emailID, accountKey: accountKey, accountID: accountID)
+                    {
+                        await onUndone()
+                    }
+                }
+            }
+
             return true
         } catch {
             logger.error("Reaction failed: \(error, privacy: .public)")
@@ -1209,6 +1231,43 @@ public final class MailActions {
                 failure = description
             } else {
                 failure = String(localized: "The reaction was not sent.", bundle: .module)
+            }
+
+            return false
+        }
+    }
+
+    /// Takes back `reaction`, sent on `emailID`, and reads that email's chips
+    /// again in the same request. Too late is said, since the chip stays.
+    private func unreact(
+        _ reaction: EmailID, on emailID: EmailID, accountKey: String, accountID: AccountID
+    ) async -> Bool {
+        do {
+            var builder = RequestBuilder(session: try await client.session())
+            builder.declare(.mail)
+            let undone = builder.add(EmailUnreact(accountID: accountID, emailID: reaction))
+            let reread = builder.add(
+                EmailGet(
+                    accountID: accountID, ids: .value([emailID]),
+                    properties: ["id", "reactions", "canReact"]))
+            let results = try await client.send(builder)
+
+            if let error = results.failure(of: undone) { throw error }
+
+            if let fresh = try? results.result(of: reread).list.first {
+                try? await store.setReactions(
+                    fresh.reactions ?? [], canReact: fresh.canReact ?? false,
+                    emailID: emailID.rawValue, accountKey: accountKey)
+            }
+
+            return true
+        } catch {
+            logger.error("Taking a reaction back failed: \(error, privacy: .public)")
+
+            if case .methodFailed(.other("cannotUnsend"), _, _) = error as? JMAPError {
+                failure = String(localized: "Too late: the reaction has been sent.", bundle: .module)
+            } else {
+                failure = String(localized: "The reaction could not be taken back.", bundle: .module)
             }
 
             return false
@@ -1292,16 +1351,18 @@ public final class MailActions {
         }
     }
 
+    /// `window` replaces ``undoWindow`` where the server sets the deadline.
     private func offerUndo(
         _ message: String,
         isQueued: Bool = false,
+        window: Duration? = nil,
         _ undo: @escaping @MainActor @Sendable () async -> Void
     ) {
         dismissal?.cancel()
         pending = Undoable(message: message, isQueued: isQueued, undo: undo)
 
         dismissal = Task { [undoWindow] in
-            try? await Task.sleep(for: undoWindow)
+            try? await Task.sleep(for: window ?? undoWindow)
 
             guard Task.isCancelled == false else { return }
 

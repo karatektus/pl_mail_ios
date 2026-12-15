@@ -232,3 +232,6 @@
 /* Reactions (pl_mail#1151) */
 "The reaction was not sent." = "Die Reaktion wurde nicht gesendet.";
 "That is not a single emoji." = "Das ist kein einzelnes Emoji.";
+"Reaction sent" = "Reaktion gesendet";
+"Too late: the reaction has been sent." = "Zu spät: Die Reaktion ist schon gesendet.";
+"The reaction could not be taken back." = "Die Reaktion konnte nicht zurückgenommen werden.";

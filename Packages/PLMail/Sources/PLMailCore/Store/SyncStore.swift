@@ -381,11 +381,11 @@ public actor SyncStore {
 
         if let emailIDs {
             thread.emailIDs = emailIDs
-            thread.messageCount = emailIDs.count
         } else if thread.emailIDs.contains(email.emailID) == false {
             thread.emailIDs.append(email.emailID)
-            thread.messageCount = thread.emailIDs.count
         }
+
+        thread.messageCount = try messageCount(of: thread.emailIDs, accountKey: accountKey)
 
         // Thread-level, so it is applied before the newest-message guard
         // below: a snooze belongs to the conversation, and an older message
@@ -403,6 +403,21 @@ public actor SyncStore {
 
         if let isNew {
             thread.isNew = isNew
+        }
+
+        // A Gmail reaction is a chip under the message it answers, not a
+        // message of its own (pl_mail#1151): it must not become the row's
+        // snippet and sender, nor move the conversation up the list.
+        guard email.reactionTo == nil else { return }
+
+        // A row stored before that rule was summarised from a reaction: give
+        // it up, so the newest real message takes the row back.
+        if let newest = thread.newestEmailID, newest != email.emailID,
+            try existing(
+                StoredEmail.self, uid: StoreKey.object(accountKey: accountKey, id: newest)
+            )?.reactionTo != nil
+        {
+            thread.latestReceivedAt = .distantPast
         }
 
         // The row renders from the newest message, so older ones arriving
@@ -552,7 +567,9 @@ public actor SyncStore {
         for emailID in thread.emailIDs {
             let uid = StoreKey.object(accountKey: accountKey, id: emailID)
 
+            // A reaction's sender has not written in the conversation.
             guard let email = try existing(StoredEmail.self, uid: uid),
+                email.reactionTo == nil,
                 let address = email.fromAddress
             else { continue }
 
@@ -1003,7 +1020,7 @@ public actor SyncStore {
             thread.emailIDs.removeAll(where: emailIDs.contains)
 
             guard thread.emailIDs.isEmpty else {
-                thread.messageCount = thread.emailIDs.count
+                thread.messageCount = try messageCount(of: thread.emailIDs, accountKey: accountKey)
                 continue
             }
 
@@ -1657,6 +1674,17 @@ public actor SyncStore {
         var descriptor = descriptor
         descriptor.fetchLimit = 1
         return try modelContext.fetch(descriptor).first
+    }
+
+    /// The messages a row counts: reactions are left out, as the reader shows
+    /// them as chips rather than messages (pl_mail#1151). An email not stored
+    /// yet counts, since nothing says it is a reaction.
+    private func messageCount(of emailIDs: [String], accountKey: String) throws -> Int {
+        try emailIDs.count { emailID in
+            try existing(
+                StoredEmail.self,
+                uid: StoreKey.object(accountKey: accountKey, id: emailID))?.reactionTo == nil
+        }
     }
 
     private func existing(_ type: StoredAccount.Type, uid: String) throws -> StoredAccount? {
