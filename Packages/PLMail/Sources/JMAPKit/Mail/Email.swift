@@ -55,6 +55,20 @@ public struct Email: Hashable, Sendable, Codable {
     /// (plMail extension, asked for by name); nil for initials.
     public var senderPicture: String?
 
+    /// The emoji, when this email is itself a Gmail reaction (pl_mail#1151);
+    /// nil for any other mail. This and the three below are plMail extensions
+    /// sent only when asked for by name.
+    public var reaction: String?
+    /// The email this reaction is drawn on, when that email is in its
+    /// conversation. The reader then hides this one, as the web does.
+    public var reactionTo: EmailID?
+    /// The reactions to this email, one per emoji, in first-used order.
+    public var reactions: [ReactionChip]?
+    /// Whether to offer reacting here. The server's whole answer — the
+    /// person's setting, the mailbox's send right and Gmail's limits — so the
+    /// app adds no rule of its own.
+    public var canReact: Bool?
+
     public var textBody: [BodyPart]?
     public var htmlBody: [BodyPart]?
     public var attachments: [BodyPart]?
@@ -76,7 +90,33 @@ public struct Email: Hashable, Sendable, Codable {
         case inReplyTo, references, subject
         case from, sender, to, cc, bcc, replyTo
         case hasAttachment, preview, cryptoType, senderPicture, textBody, htmlBody, attachments,
-            bodyValues
+            bodyValues, reaction, reactionTo, reactions, canReact
+    }
+}
+
+/// One emoji under a message (pl_mail#1151): the others who chose it, by
+/// display name, and whether the user did.
+public struct ReactionChip: Hashable, Sendable, Codable {
+    public var emoji: String
+    public var count: Int
+    public var people: [String]
+    public var mine: Bool
+
+    public init(emoji: String, count: Int, people: [String] = [], mine: Bool = false) {
+        self.emoji = emoji
+        self.count = count
+        self.people = people
+        self.mine = mine
+    }
+
+    private enum CodingKeys: String, CodingKey { case emoji, count, people, mine }
+
+    public init(from decoder: any Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        emoji = try c.decode(String.self, forKey: .emoji)
+        count = (try? c.decodeIfPresent(Int.self, forKey: .count)) ?? 0
+        people = (try? c.decodeIfPresent([String].self, forKey: .people)) ?? []
+        mine = (try? c.decodeIfPresent(Bool.self, forKey: .mine)) ?? false
     }
 }
 

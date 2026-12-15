@@ -312,6 +312,16 @@ public actor SyncStore {
         if email.senderPicture != nil || stored.senderPicture != nil {
             stored.senderPicture = email.senderPicture
         }
+        // Reactions arrive together or not at all: `canReact` stands for the
+        // four, which are asked by name and absent from a narrowed fetch.
+        if let canReact = email.canReact {
+            stored.canReact = canReact
+            stored.reaction = email.reaction
+            stored.reactionTo = email.reactionTo?.rawValue
+            stored.reactionsJSON = email.reactions.flatMap {
+                $0.isEmpty ? nil : try? JSONEncoder().encode($0)
+            }
+        }
         if let size = email.size { stored.size = size }
         if let hasAttachment = email.hasAttachment { stored.hasAttachment = hasAttachment }
 
@@ -417,7 +427,9 @@ public actor SyncStore {
         // which is right for the single-message threads that dominate a list.
         thread.participantsSummary = email.fromName ?? email.fromAddress ?? ""
         thread.participantsAddress = email.fromAddress
-        thread.isDraft = email.isDraft
+        // A reaction the user sent is a draft until it has gone out, and a
+        // draft row opens the composer: never on an emoji (pl_mail#1151).
+        thread.isDraft = email.isDraft && email.reactionTo == nil
         thread.newestEmailID = email.emailID
     }
 
@@ -576,8 +588,12 @@ public actor SyncStore {
                 uid: StoreKey.object(accountKey: accountKey, id: emailID))
         }
 
+        // A Gmail reaction is drawn as a chip under the email it reacts to
+        // (pl_mail#1151), not as a message with an emoji for its text. The
+        // server names that email only when it is in this conversation.
         return
             emails
+            .filter { $0.reactionTo == nil }
             .sorted { ($0.receivedAt ?? .distantPast) < ($1.receivedAt ?? .distantPast) }
             .map(snapshot(of:))
     }
@@ -614,7 +630,23 @@ public actor SyncStore {
         snapshot.isPinned = email.isPinned
         snapshot.cryptoType = email.cryptoType
         snapshot.senderPicture = email.senderPicture
+        snapshot.reactions =
+            email.reactionsJSON.flatMap { try? decoder.decode([ReactionChip].self, from: $0) } ?? []
+        snapshot.canReact = email.canReact
         return snapshot
+    }
+
+    /// An email's chips as the server read them back after the user reacted.
+    public func setReactions(
+        _ reactions: [ReactionChip], canReact: Bool, emailID: String, accountKey: String
+    ) throws {
+        let uid = StoreKey.object(accountKey: accountKey, id: emailID)
+
+        guard let email = try existing(StoredEmail.self, uid: uid) else { return }
+
+        email.reactionsJSON = reactions.isEmpty ? nil : try? JSONEncoder().encode(reactions)
+        email.canReact = canReact
+        try modelContext.save()
     }
 
     private func snapshot(of attachment: StoredAttachment) -> AttachmentSnapshot {

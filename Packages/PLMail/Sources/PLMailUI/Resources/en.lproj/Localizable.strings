@@ -1065,3 +1065,11 @@
 
 /* Settings search prompt (pl_mail#1030) */
 "Search settings" = "Search settings";
+
+/* Reactions (pl_mail#1151) */
+"React with any emoji" = "React with any emoji";
+"Pick one from the keyboard" = "Pick one from the keyboard";
+"React" = "React";
+"You" = "You";
+"More…" = "More…";
+"Add a reaction" = "Add a reaction";

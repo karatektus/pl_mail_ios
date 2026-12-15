@@ -1165,6 +1165,56 @@ public final class MailActions {
 
     /// A thrown error, for the rare refusal that arrives as an exception rather
     /// than in `notUpdated` — an unreadable answer, or a revoked credential.
+    /// Reacts to one email with an emoji (pl_mail#1151) and keeps the chips
+    /// the server reads back in the same request.
+    ///
+    /// Not optimistic and not queued: the server builds and sends a reply to
+    /// everybody on the message, so nothing is drawn until it has. A refusal
+    /// is said in the server's words where it sent some.
+    ///
+    /// - Returns: Whether it went out, so the reader can redraw.
+    @discardableResult
+    public func react(
+        _ emoji: String, emailID: EmailID, accountKey: String, accountID: AccountID
+    ) async -> Bool {
+        do {
+            var builder = RequestBuilder(session: try await client.session())
+            builder.declare(.mail)
+            let sent = builder.add(EmailReact(accountID: accountID, emailID: emailID, emoji: emoji))
+            // After the send, in the same request: calls run in order, and
+            // the server stores the reaction before it answers.
+            let reread = builder.add(
+                EmailGet(
+                    accountID: accountID, ids: .value([emailID]),
+                    properties: ["id", "reactions", "canReact"]))
+            let results = try await client.send(builder)
+
+            if let error = results.failure(of: sent) { throw error }
+
+            if let fresh = try? results.result(of: reread).list.first {
+                try? await store.setReactions(
+                    fresh.reactions ?? [], canReact: fresh.canReact ?? false,
+                    emailID: emailID.rawValue, accountKey: accountKey)
+            }
+
+            return true
+        } catch {
+            logger.error("Reaction failed: \(error, privacy: .public)")
+
+            // Not one emoji is the one refusal a person can cause, from the
+            // "More" field; any other is the server's sentence where it sent one.
+            if case .methodFailed(.invalidArguments, _, _) = error as? JMAPError {
+                failure = String(localized: "That is not a single emoji.", bundle: .module)
+            } else if case .methodFailed(_, let description?, _) = error as? JMAPError {
+                failure = description
+            } else {
+                failure = String(localized: "The reaction was not sent.", bundle: .module)
+            }
+
+            return false
+        }
+    }
+
     private static func describe(_ error: any Error) -> String {
         guard let error = error as? JMAPError else { return unreachableMessage }
 

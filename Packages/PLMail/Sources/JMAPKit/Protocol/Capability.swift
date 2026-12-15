@@ -84,12 +84,15 @@ public enum Capability: String, Codable, CaseIterable, Sendable {
     case keys = "urn:plmail:params:jmap:keys"
     /// `TrustedImageSender/*`: whose remote images load (pl_mail#934).
     case remoteImages = "urn:plmail:params:jmap:remoteimages"
+    /// Gmail's emoji reactions (#18, pl_mail#1151): `reaction`, `reactionTo`,
+    /// `reactions` and `canReact` on `Email/get`, and `Email/react`.
+    case reactions = "urn:plmail:params:jmap:reactions"
 
     /// The capabilities a request may declare. Advertised ≠ usable.
     public static let supportedInUsing: Set<Capability> = [
         .core, .mail, .submission, .calendars, .appearance, .tasks, .ietfContacts, .contacts,
         .templates, .inboxTabs, .unifiedInboxes, .notifications, .preferences, .integrations, .ai,
-        .sharedMailbox, .keys, .remoteImages, .rules, .userSettings,
+        .sharedMailbox, .keys, .remoteImages, .rules, .userSettings, .reactions,
     ]
 
     public var isSupportedInUsing: Bool {

@@ -40,6 +40,8 @@ struct MessageView: View {
     let onShowSource: () -> Void
     /// Asks for the keys when an encrypted message cannot be opened yet.
     var onUnlock: () -> Void = {}
+    /// Reacts to this message with an emoji (pl_mail#1151).
+    var onReact: (String) -> Void = { _ in }
 
     /// The open find, or nil when the bar is closed.
     var find: ThreadFindModel?
@@ -107,6 +109,10 @@ struct MessageView: View {
                     .padding(.horizontal, 16)
                     .padding(.top, 12)
                 }
+
+                // Last, under the files, as Gmail and the web draw them.
+                MessageReactionsView(
+                    chips: message.reactions, canReact: message.canReact, onReact: onReact)
             }
         }
         .padding(.vertical, isExpanded ? 12 : 8)

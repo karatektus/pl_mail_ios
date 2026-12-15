@@ -276,6 +276,14 @@ public final class StoredEmail {
     public var cryptoType: String?
     /// The sender's picture, as a path on the server; nil for initials.
     public var senderPicture: String?
+    /// Gmail reactions (pl_mail#1151), as `Email/get` reports them: the emoji
+    /// when this email is itself one, the email it is drawn on (which hides it
+    /// from the reader), its own chips as JSON, and the server's answer to
+    /// "may this person react here".
+    public var reaction: String?
+    public var reactionTo: String?
+    public var reactionsJSON: Data?
+    public var canReact: Bool = false
 
     public var isSeen: Bool = false
     public var isFlagged: Bool = false

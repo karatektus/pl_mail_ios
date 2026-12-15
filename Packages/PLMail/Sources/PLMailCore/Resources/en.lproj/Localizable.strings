@@ -225,3 +225,7 @@
 
 /* Settings catalogue write failure */
 "Couldn't reach your server." = "Couldn't reach your server.";
+
+/* Reactions (pl_mail#1151) */
+"The reaction was not sent." = "The reaction was not sent.";
+"That is not a single emoji." = "That is not a single emoji.";

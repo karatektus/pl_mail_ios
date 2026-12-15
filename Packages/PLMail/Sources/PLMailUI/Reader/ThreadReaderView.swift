@@ -380,6 +380,7 @@ public struct ThreadReaderView: View {
             onCompose: { composing = $0 },
             onShowSource: { sourceMessage = message },
             onUnlock: { isUnlocking = true },
+            onReact: { emoji in react(emoji, to: message) },
             find: isFinding ? find : nil,
             onCurrentMatchPositioned: { fraction in
                 settle(on: message, at: fraction, with: scroller)
@@ -943,6 +944,17 @@ public struct ThreadReaderView: View {
 
     private var isPinned: Bool {
         loader.messages.contains(where: \.isPinned)
+    }
+
+    /// Sends a reaction and redraws from the store, which then holds the
+    /// chips the server read back. A refusal shows as the actions' failure.
+    private func react(_ emoji: String, to message: MessageSnapshot) {
+        Task {
+            let sent = await actions.react(
+                emoji, emailID: EmailID(message.emailID), accountKey: message.accountKey,
+                accountID: accountID)
+            if sent { await loader.reload() }
+        }
     }
 
     private var target: ActionTarget {

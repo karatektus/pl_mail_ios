@@ -126,6 +126,10 @@ public struct MessageSnapshot: Hashable, Sendable, Identifiable {
     public var cryptoType: String?
     /// The sender's picture, as a path on the server.
     public var senderPicture: String?
+    /// The emoji under this message (pl_mail#1151).
+    public var reactions: [ReactionChip] = []
+    /// Whether to offer reacting: the server's answer, nothing added.
+    public var canReact: Bool = false
     /// Where opening an encrypted message stands; nil for ordinary mail.
     public var encryption: MessageEncryption?
     /// The files inside an opened encrypted message, in memory only.

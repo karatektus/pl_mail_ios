@@ -1059,3 +1059,11 @@
 
 /* Settings search prompt (pl_mail#1030) */
 "Search settings" = "Einstellungen durchsuchen";
+
+/* Reactions (pl_mail#1151) */
+"React with any emoji" = "Mit einem beliebigen Emoji reagieren";
+"Pick one from the keyboard" = "Wähl eins auf der Tastatur";
+"React" = "Reagieren";
+"You" = "Du";
+"More…" = "Mehr…";
+"Add a reaction" = "Reaktion hinzufügen";
