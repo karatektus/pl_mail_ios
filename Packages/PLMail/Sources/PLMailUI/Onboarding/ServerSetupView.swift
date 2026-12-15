@@ -67,6 +67,10 @@ public struct ServerSetupView: View {
                         ProgressView()
                     } else {
                         Button(.ui("Connect")) {
+                            // The result (signed-in account, certificate to
+                            // trust, or error) appears at the bottom of the
+                            // form; on a phone the keyboard would cover it.
+                            focus = nil
                             Task { await model.connect() }
                         }
                         .disabled(model.canConnect == false)
