@@ -1,0 +1,234 @@
+/* Mailbox role names. The most-read words in the app: every sidebar row and
+   every list title. */
+
+"Inbox" = "Postvak IN";
+"Sent" = "Verzonden";
+"Drafts" = "Concepten";
+"Spam" = "Spam";
+"Trash" = "Prullenbak";
+"Archive" = "Archief";
+"Snoozed" = "Gesnoozed";
+"Starred" = "Met ster";
+"Important" = "Belangrijk";
+"All mail" = "Alle mail";
+
+/* Failures. These are the strings that show up on the worst day someone has
+   with this app, so they say what happened and, where it is knowable, what to
+   do about it. */
+
+"This account has no Drafts mailbox to send from." = "Dit account heeft geen map Concepten om vanuit te verzenden.";
+"The server wouldn't accept this message." = "De server heeft dit bericht niet geaccepteerd.";
+"Sign in again to send this." = "Log opnieuw in om dit te verzenden.";
+"Waiting for the server." = "Wachten op de server.";
+"Couldn't open this draft." = "Dit concept kon niet worden geopend.";
+"Couldn't save this message. Don't close the composer yet." = "Dit bericht kon niet worden opgeslagen. Sluit het bericht nog niet.";
+"This message has no recipients." = "Dit bericht heeft geen ontvangers.";
+"This account isn't allowed to send." = "Dit account mag niet verzenden.";
+"The server wouldn't send this message." = "De server wilde dit bericht niet verzenden.";
+"That isn't a plMail pairing code." = "Dat is geen koppelcode van plMail.";
+"That code points at an address this app can't reach." = "Die code verwijst naar een adres dat deze app niet kan bereiken.";
+"That code didn't work. They last two minutes and work once — show a new one." = "Die code werkte niet. Een code is twee minuten geldig en werkt één keer: toon een nieuwe.";
+"Can't reach %@. Check you're on the same network as the server." = "%@ is niet bereikbaar. Controleer of je op hetzelfde netwerk zit als de server.";
+"The server wouldn't change that snooze." = "De server wilde die snooze niet wijzigen.";
+"Couldn't reach the server. Nothing was changed." = "De server kon niet worden bereikt. Er is niets gewijzigd.";
+"This account has no Spam mailbox." = "Dit account heeft geen map Spam.";
+"A message has to stay in at least one label, and that was the last one." = "Een bericht moet minstens één label houden, en dat was het laatste.";
+"Your app password was revoked or is no longer valid." = "Je app-wachtwoord is ingetrokken of niet meer geldig.";
+"Can't reach %@." = "%@ is niet bereikbaar.";
+"The server couldn't complete that request." = "De server kon die aanvraag niet voltooien.";
+"Something went wrong talking to %@." = "Er ging iets mis in het contact met %@.";
+"Sign-in is no longer valid." = "De aanmelding is niet meer geldig.";
+"This account didn't sync." = "Dit account is niet gesynchroniseerd.";
+"That pairing code couldn't be read." = "Die koppelcode kon niet worden gelezen.";
+"Couldn't save to the keychain: %@" = "Opslaan in de sleutelhanger is mislukt: %@";
+"That pairing code didn't work." = "Die koppelcode werkte niet.";
+"Something went wrong: %@" = "Er ging iets mis: %@";
+"Enter your server's address." = "Voer het adres van je server in.";
+"That address is missing a hostname." = "In dat adres ontbreekt een hostnaam.";
+"That address couldn't be read." = "Dat adres kon niet worden gelezen.";
+
+/* Sending addresses */
+"Couldn't reach the server. Showing the addresses last synced." = "De server kon niet worden bereikt. Je ziet de adressen van de laatste synchronisatie.";
+"The server wouldn't save that name." = "De server wilde die naam niet opslaan.";
+"Couldn't reach the server. The name wasn't saved." = "De server kon niet worden bereikt. De naam is niet opgeslagen.";
+"This address isn't set up as an alias on the server, so its name comes from the account and can't be changed here." = "Dit adres is op de server niet ingesteld als alias, dus de naam komt van het account en kan hier niet worden gewijzigd.";
+"This account is read-only." = "Dit account is alleen-lezen.";
+/* The preset times, shared by snooze and send-later. */
+
+"Later today" = "Later vandaag";
+"Tomorrow" = "Morgen";
+"Tomorrow evening" = "Morgenavond";
+"This weekend" = "Dit weekend";
+"Next week" = "Volgende week";
+
+/* Search operators, explained one line at a time in the suggestion list. These
+   are the whole reason the suggestions exist: nobody guesses "has:attachment". */
+
+"Mail from a person" = "Mail van een persoon";
+"Mail sent to a person" = "Mail verzonden aan een persoon";
+"Words in the subject line" = "Woorden in de onderwerpregel";
+"Only mail with a file attached" = "Alleen mail met een bijlage";
+"Only mail you haven't read" = "Alleen mail die je nog niet hebt gelezen";
+"Only mail you starred" = "Alleen mail met een ster";
+"One mailbox, such as in:inbox" = "Eén mailbox, zoals in:inbox";
+"Mail since a date, like 2024-01-31" = "Mail vanaf een datum, zoals 2024-01-31";
+"Mail up to a date, like 2024-01-31" = "Mail tot een datum, zoals 2024-01-31";
+
+/* The filter chips over search results. Each one writes its operator into the
+   query, so these words name the same thing the tokens below them do. */
+
+"Unread" = "Ongelezen";
+"Has attachment" = "Heeft bijlage";
+"Past week" = "Afgelopen week";
+"Past month" = "Afgelopen maand";
+"Past year" = "Afgelopen jaar";
+
+/* Creating, renaming and deleting a label. Each refusal names the rule the
+   server applied rather than saying the change failed: "there's already one
+   called that" tells you what to type next, "the server didn't accept that"
+   does not. */
+
+"A label needs a name." = "Een label heeft een naam nodig.";
+"A label name can't contain a slash. Use a parent label to nest it." = "Een labelnaam mag geen schuine streep bevatten. Gebruik een bovenliggend label om het te nesten.";
+"There's already a label with that name here." = "Er is hier al een label met die naam.";
+"Delete the labels nested inside this one first." = "Verwijder eerst de labels die hierin genest zijn.";
+"Built-in labels like Inbox and Sent can't be changed." = "Ingebouwde labels zoals Postvak IN en Verzonden kunnen niet worden gewijzigd.";
+"That label no longer exists." = "Dat label bestaat niet meer.";
+"Your labels changed elsewhere. Try again." = "Je labels zijn ergens anders gewijzigd. Probeer het opnieuw.";
+"The server didn't make that change." = "De server heeft die wijziging niet doorgevoerd.";
+"The server didn't accept that change." = "De server heeft die wijziging niet geaccepteerd.";
+/* Find within an open conversation. The count is the whole point of the bar,
+   so it is a sentence about position rather than a bare fraction. */
+
+"No matches" = "Geen resultaten";
+"%lld of %lld" = "%lld van %lld";
+"Mail copied to a person" = "Mail met een persoon in de cc";
+"One label, by its exact name" = "Eén label, op de exacte naam";
+
+/* Onboarding: the typed address carried user:password@, which would be baked
+   into every request and into the Keychain metadata. */
+"Leave the username and password out of the address — the app password goes in the field below." = "Laat de gebruikersnaam en het wachtwoord weg uit het adres: het app-wachtwoord hoort in het veld eronder.";
+
+/* Labels: refused locally rather than by the server, because the round trip
+   would come back as a bare invalidProperties with nothing naming the rule. */
+"A label can't be nested inside itself." = "Een label kan niet in zichzelf worden genest.";
+
+/* Notifications. These are read aloud by Announce Notifications and shown on a
+   lock screen, which is the one place in the app the user cannot correct a
+   wrong language by looking somewhere else — the Android client shipped a
+   German device reading a German inbox out in English. */
+"Unknown sender" = "Onbekende afzender";
+"(no subject)" = "(geen onderwerp)";
+"Mark as read" = "Markeren als gelezen";
+"Reply" = "Beantwoorden";
+"Send" = "Verzenden";
+"Reply to this message" = "Dit bericht beantwoorden";
+"Your reply hasn't been sent" = "Je antwoord is niet verzonden";
+"It's queued and will go out when the server answers." = "Het staat in de wachtrij en gaat weg zodra de server reageert.";
+"Try again" = "Opnieuw proberen";
+"%lld new messages" = "%lld nieuwe berichten";
+
+/* Drafts. A composer that silently saves and one that silently does not look
+   identical, so every one of these names where the text actually is. */
+"Couldn't reach the server. Showing the draft last synced." = "De server kon niet worden bereikt. Je ziet het concept van de laatste synchronisatie.";
+"The server wouldn't save this draft." = "De server wilde dit concept niet opslaan.";
+"This draft changed somewhere else. Reopen it to see the newest copy." = "Dit concept is ergens anders gewijzigd. Open het opnieuw om de nieuwste versie te zien.";
+"Sign in again to save this." = "Log opnieuw in om dit op te slaan.";
+"Couldn't reach the server. This is still on your phone." = "De server kon niet worden bereikt. Dit staat nog op je telefoon.";
+
+/* Attachments refused at pick time, by name. A message that goes out with the
+   first 25 MB of a video looks to the sender like it worked. */
+"%@ is %@. This server accepts attachments up to %@." = "%1$@ is %2$@. Deze server accepteert bijlagen tot %3$@.";
+"%@ is stored on %@ and can't move to another account. Remove it, or send from %@." = "%@ staat op %@ en kan niet naar een ander account. Verwijder het, of verzend vanaf %@.";
+"Adding %@ would take this message to %@. The limit is %@." = "Met %1$@ wordt dit bericht %2$@. De limiet is %3$@.";
+
+/* The quoted original and the forward header block. Hardcoded English above a
+   German thread is the failure these replace. */
+"On %@, %@ wrote:" = "Op %1$@ schreef %2$@:";
+"---------- Forwarded message ----------" = "---------- Doorgestuurd bericht ----------";
+"From:" = "Van:";
+"Date:" = "Datum:";
+"Subject:" = "Onderwerp:";
+"To:" = "Aan:";
+"Cc:" = "Cc:";
+
+/* The offline action queue. Three sentences, deliberately distinct: the server
+   knows, the server has not been told yet, or the server said no. Collapsing
+   the middle one tells someone on a train that their mail has moved when it
+   has not. */
+"waiting for the server" = "wacht op de server";
+"Put back" = "Terugzetten";
+"That server's certificate no longer matches." = "Het certificaat van die server komt niet meer overeen.";
+"You're offline." = "Je bent offline.";
+"Nothing on %@ answered." = "Niets op %@ reageerde.";
+"Your server won't hold mail this far ahead. This phone will send it." = "Je server bewaart mail niet zo ver vooruit. Deze telefoon verzendt het.";
+
+/* Inbox categories — the Gmail tabs. The exact words the web UI's own tab bar
+   uses (translations/messages.en.yaml, `tabs:`), so the two clients cannot
+   disagree about what a slice of the inbox is called. */
+
+"Primary" = "Primair";
+"Social" = "Sociaal";
+"Promotions" = "Reclame";
+"Updates" = "Updates";
+"Forums" = "Forums";
+
+/* The home-screen and Lock Screen widgets. In this catalogue rather than
+   PLMailUI's because the widget extension links PLMailCore only — PLMailUI
+   reaches for UIApplication.shared, which an app extension may not — and a
+   string it cannot reach is a string that ships in English. */
+
+"Needs a paid developer account" = "Vereist een betaald ontwikkelaarsaccount";
+"Open plMail to sign in" = "Open plMail om in te loggen";
+"unread message" = "ongelezen bericht";
+"unread messages" = "ongelezen berichten";
+"No unread mail" = "Geen ongelezen mail";
+"%lld unread" = "%lld ongelezen";
+"Unread mail" = "Ongelezen mail";
+"How much unread mail is waiting." = "Hoeveel ongelezen mail er wacht.";
+"Today's events" = "Afspraken van vandaag";
+"What is left on your calendar today." = "Wat er vandaag nog in je agenda staat.";
+"Nothing left today" = "Vandaag niets meer";
+"No calendar loaded" = "Geen agenda geladen";
+"This server has no calendar" = "Deze server heeft geen agenda";
+
+/* Draft conflicts. `ifInState` is checked against the account's Email state,
+   so this is only ever shown once the change log has confirmed that this
+   draft itself moved — not merely that mail arrived. */
+
+"This draft changed on another device. Nothing here has been lost." = "Dit concept is op een ander apparaat gewijzigd. Hier is niets verloren gegaan.";
+
+/* Undo bar after pinning (#654). */
+"Pinned" = "Vastgezet";
+"Unpinned" = "Losgemaakt";
+
+/* Shared mailboxes: an action the user's rights do not allow (pl_mail#598). */
+"You can't move or label mail in this shared mailbox." = "Je kunt mail in deze gedeelde mailbox niet verplaatsen of labelen.";
+"You can only read this shared mailbox." = "Je mag deze gedeelde mailbox alleen lezen.";
+
+/* Sending end-to-end encrypted mail (pl_mail#28) */
+"There is no key for %@. Remove them, or switch encryption off for this message." = "Er is geen sleutel voor %@. Verwijder deze ontvangers of schakel versleuteling uit voor dit bericht.";
+"Your keys are locked on this device. Unlock them in Settings, or switch encryption off." = "Je sleutels zijn op dit apparaat vergrendeld. Ontgrendel ze in Instellingen of schakel versleuteling uit.";
+"You have no key for this From address, so nothing can be encrypted from it." = "Je hebt geen sleutel voor dit Van-adres, dus vanaf dit adres kan niets worden versleuteld.";
+"A recipient's key changed while you were writing. Nothing was sent; it will try again." = "De sleutel van een ontvanger is gewijzigd terwijl je schreef. Er is niets verzonden; het wordt opnieuw geprobeerd.";
+"The message couldn't be encrypted. Nothing was sent." = "Het bericht kon niet worden versleuteld. Er is niets verzonden.";
+
+/* Templates */
+"Templates could not be loaded." = "Sjablonen konden niet worden geladen.";
+
+/* Contacts */
+"Your contacts could not be loaded." = "Je contacten konden niet worden geladen.";
+"There is no address book to save into." = "Er is geen adresboek om in op te slaan.";
+
+/* A tab of the user's own whose name is not known yet */
+"Tab" = "Tabblad";
+
+/* Settings catalogue write failure */
+"Couldn't reach your server." = "Je server kon niet worden bereikt.";
+
+/* Reactions (pl_mail#1151) */
+"The reaction was not sent." = "De reactie is niet verzonden.";
+"That is not a single emoji." = "Dat is geen losse emoji.";
+"Reaction sent" = "Reactie verzonden";
+"Too late: the reaction has been sent." = "Te laat: de reactie is al verzonden.";
+"The reaction could not be taken back." = "De reactie kon niet worden teruggenomen.";

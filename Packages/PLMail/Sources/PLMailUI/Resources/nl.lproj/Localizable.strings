@@ -1,0 +1,1075 @@
+/* The development language, kept as a real file rather than relying on the
+   key falling through: it is the list a translator works from, and it is what
+   makes a missing German string obvious in a diff rather than at runtime. */
+
+"Accounts" = "Accounts";
+"Actions for this attachment" = "Acties voor deze bijlage";
+"Address" = "Adres";
+"App password" = "App-wachtwoord";
+"Apply" = "Toepassen";
+"Archive" = "Archief";
+"Attach" = "Bijvoegen";
+"Attachments" = "Bijlagen";
+"Can't reach your server" = "Je server is niet bereikbaar";
+"Cancel" = "Annuleren";
+"Cc / Bcc" = "Cc / Bcc";
+"Certificate pinned" = "Certificaat vastgelegd";
+"Check this is the right mailbox before continuing." = "Controleer of dit de juiste mailbox is voordat je verdergaat.";
+"Choose a list from the sidebar." = "Kies een lijst in de zijbalk.";
+"Collapses this message" = "Klapt dit bericht in";
+"Compare it against the server before trusting it. This app will refuse to connect if it ever changes." = "Vergelijk het met de server voordat je het vertrouwt. Deze app weigert verbinding te maken als het ooit verandert.";
+"Connect" = "Verbinden";
+"Connect to plMail" = "Verbinden met plMail";
+"Connected" = "Verbonden";
+"Couldn't attach that" = "Bijvoegen is mislukt";
+"Couldn't connect" = "Verbinden is mislukt";
+"Couldn't load the source" = "De bron kon niet worden geladen";
+"Couldn't save this attachment." = "Deze bijlage kon niet worden opgeslagen.";
+"Done" = "Klaar";
+"Downloads and opens this attachment" = "Downloadt en opent deze bijlage";
+"Draft" = "Concept";
+"Enter an address first" = "Voer eerst een adres in";
+"Expands this message" = "Klapt dit bericht uit";
+"Filter labels" = "Labels filteren";
+"Forward" = "Doorsturen";
+"From" = "Van";
+"Key fingerprint" = "Vingerafdruk van de sleutel";
+"Label %lld selected" = "Labels voor %lld geselecteerde";
+"Labels" = "Labels";
+"Labels you create in plMail's web UI appear here." = "Labels die je in de webinterface van plMail maakt, verschijnen hier.";
+"Load" = "Laden";
+"Mark as unread" = "Markeren als ongelezen";
+"Message source" = "Bron van het bericht";
+"More" = "Meer";
+"Move to Trash" = "Naar Prullenbak verplaatsen";
+"New message" = "Nieuw bericht";
+"No conversation selected" = "Geen gesprek geselecteerd";
+"No labels yet" = "Nog geen labels";
+"No mail here" = "Hier is geen mail";
+"OK" = "OK";
+"Only the first part is shown. Share to get the whole message." = "Alleen het eerste deel wordt getoond. Deel het bericht om het geheel te krijgen.";
+"Open" = "Openen";
+"Open plMail in a browser" = "Open plMail in een browser";
+"Pick a date and time…" = "Kies een datum en tijd…";
+"Pick a mailbox" = "Kies een mailbox";
+"Pick a message to read it here." = "Kies een bericht om het hier te lezen.";
+"Remote images blocked" = "Externe afbeeldingen geblokkeerd";
+"Remove" = "Verwijderen";
+"Removes the app password from this device and deletes cached mail." = "Verwijdert het app-wachtwoord van dit apparaat en wist de opgeslagen mail.";
+"Reply" = "Beantwoorden";
+"Reply all" = "Allen beantwoorden";
+"Search mail" = "Mail zoeken";
+"Search your mail" = "Zoek in je mail";
+"Send" = "Verzenden";
+"Sending in %lld…" = "Verzenden over %lld…";
+"Server" = "Server";
+"Share" = "Delen";
+"Sign in again" = "Opnieuw inloggen";
+"Sign out" = "Uitloggen";
+"Signed in as" = "Ingelogd als";
+"Snooze" = "Snoozen";
+"Snooze until" = "Snoozen tot";
+"Some accounts didn't sync" = "Sommige accounts zijn niet gesynchroniseerd";
+"The address you use to open plMail in a browser. https is assumed unless you type otherwise." = "Het adres waarmee je plMail in een browser opent. Er wordt https aangenomen, tenzij je iets anders typt.";
+"The server didn't return this message." = "De server heeft dit bericht niet teruggestuurd.";
+"This list covers mail plMail has synced. Older mail arrives as the sync window widens." = "Deze lijst bevat de mail die plMail heeft gesynchroniseerd. Oudere mail komt binnen naarmate de synchronisatieperiode groter wordt.";
+"This mailbox is no longer connected" = "Deze mailbox is niet meer verbonden";
+"This message has no content." = "Dit bericht heeft geen inhoud.";
+"This message has no stored source." = "Van dit bericht is geen bron opgeslagen.";
+"Trash" = "Prullenbak";
+"Trust this certificate" = "Dit certificaat vertrouwen";
+"Try again" = "Opnieuw proberen";
+"Type your server's address above, then try again." = "Typ hierboven het adres van je server en probeer het opnieuw.";
+"Undo" = "Ongedaan maken";
+"Unencrypted connection" = "Onversleutelde verbinding";
+"Unrecognised certificate" = "Onbekend certificaat";
+"Use this server" = "Deze server gebruiken";
+"View source" = "Bron bekijken";
+"Wake now" = "Nu terughalen";
+"Wake up" = "Terughalen op";
+"Where do I get one?" = "Waar krijg ik er een?";
+"%@ · %@" = "%@ · %@";
+"%@ total" = "%@ in totaal";
+"%@. Double tap Undo to reverse." = "%@. Dubbeltik op Ongedaan maken om dit terug te draaien.";
+"Report spam" = "Spam melden";
+"Not spam" = "Geen spam";
+"Scan a pairing code" = "Een koppelcode scannen";
+"In plMail: Settings → App passwords → Pair a device" = "In plMail: Instellingen → App-wachtwoorden → Een apparaat koppelen";
+"Or enter the address and an app password by hand." = "Of voer het adres en een app-wachtwoord met de hand in.";
+"Scan pairing code" = "Koppelcode scannen";
+"Camera unavailable" = "Camera niet beschikbaar";
+"In plMail, open Settings → App passwords and choose Pair a device." = "Open in plMail Instellingen → App-wachtwoorden en kies Een apparaat koppelen.";
+"Outbox" = "Postvak UIT";
+"Nothing waiting" = "Niets in de wacht";
+"Everything you've written has been sent." = "Alles wat je hebt geschreven, is verzonden.";
+"Try now" = "Nu proberen";
+"Sending…" = "Verzenden…";
+"Discard" = "Weggooien";
+"(no subject)" = "(geen onderwerp)";
+"Bold" = "Vet";
+"Italic" = "Cursief";
+"Underline" = "Onderstrepen";
+"Strikethrough" = "Doorhalen";
+"Add link" = "Link toevoegen";
+"Add" = "Toevoegen";
+"The selected text will link here." = "De geselecteerde tekst linkt hiernaartoe.";
+"Quoted message included" = "Geciteerd bericht toegevoegd";
+"Read" = "Gelezen";
+"Unread" = "Ongelezen";
+"Star" = "Ster toevoegen";
+"Unstar" = "Ster verwijderen";
+"Select all" = "Alles selecteren";
+"Deselect all" = "Alles deselecteren";
+"Select" = "Selecteren";
+"Deselect" = "Deselecteren";
+"Subject" = "Onderwerp";
+"To" = "Aan";
+"Cc" = "Cc";
+"Bcc" = "Bcc";
+"That file couldn't be opened." = "Dat bestand kon niet worden geopend.";
+"%@ couldn't be read." = "%@ kon niet worden gelezen.";
+"%@ of %@" = "%@ van %@";
+"Couldn't download this attachment." = "Deze bijlage kon niet worden gedownload.";
+"Show previews" = "Voorbeelden tonen";
+"Show quoted history" = "Geciteerde geschiedenis tonen";
+"Hide quoted history" = "Geciteerde geschiedenis verbergen";
+"%lld earlier messages" = "%lld eerdere berichten";
+"%lld messages" = "%lld berichten";
+"Remove recipient" = "Ontvanger verwijderen";
+"Photo or video" = "Foto of video";
+"File" = "Bestand";
+"That photo couldn't be loaded." = "Die foto kon niet worden geladen.";
+"Actions for this message" = "Acties voor dit bericht";
+"Sending addresses" = "Afzenderadressen";
+"No sending addresses" = "Geen afzenderadressen";
+"The addresses you can send from appear here once your accounts have synced." = "De adressen waarmee je kunt verzenden, verschijnen hier zodra je accounts zijn gesynchroniseerd.";
+"Name" = "Naam";
+"The name recipients see beside your address." = "De naam die ontvangers naast je adres zien.";
+"Signature" = "Handtekening";
+"Save" = "Opslaan";
+"Not saved" = "Niet opgeslagen";
+"Mark all as read" = "Alles markeren als gelezen";
+"Show all labels" = "Alle labels tonen";
+"Hide extra labels" = "Extra labels verbergen";
+"Send later" = "Later verzenden";
+"Send at" = "Verzenden om";
+"Schedule" = "Inplannen";
+"Send now" = "Nu verzenden";
+"Waiting until %@" = "Wacht tot %@";
+"Sent at the first check after this time. Your phone has to be awake for that, so it may be a little later." = "Verzonden bij de eerste controle na dit tijdstip. Je telefoon moet daarvoor wakker zijn, dus het kan iets later worden.";
+"Still catching up" = "Nog aan het bijwerken";
+"Fetching mail from %@. Conversations appear as they arrive." = "Mail ophalen van %@. Gesprekken verschijnen zodra ze binnenkomen.";
+"Nothing synced yet" = "Nog niets gesynchroniseerd";
+"This list shows what is already on this device, and your server hasn't been reached yet." = "Deze lijst toont wat al op dit apparaat staat, en je server is nog niet bereikt.";
+"Check now" = "Nu controleren";
+"Swipe actions" = "Veegacties";
+"Swipe left" = "Naar links vegen";
+"Swipe right" = "Naar rechts vegen";
+"Read or unread" = "Gelezen of ongelezen";
+"Star or unstar" = "Ster toevoegen of verwijderen";
+"Nothing" = "Niets";
+"Everything a swipe does is also in the menu you get by holding a conversation, so an edge set to Nothing takes away the shortcut and not the action." = "Alles wat een veegactie doet, staat ook in het menu dat je krijgt als je een gesprek ingedrukt houdt. Een kant op Niets zetten haalt dus de snelkoppeling weg, niet de actie.";
+
+/* Search. The help text was English-only until the suggestions landed; it is
+   the one place the operators are spelled out in full. The operators
+   themselves stay untranslated — they are syntax the server parses. */
+
+"Any time" = "Altijd";
+"Use from:, to:, cc:, subject:, label:, has:attachment, is:unread, is:starred, in:inbox and before:/after: with a date. Anything else is searched as text, and quoted words are searched as a phrase." = "Gebruik from:, to:, cc:, subject:, label:, has:attachment, is:unread, is:starred, in:inbox en before:/after: met een datum. Al het andere wordt als tekst gezocht, en woorden tussen aanhalingstekens als zinsdeel.";
+"Settings" = "Instellingen";
+"Mail" = "Mail";
+"This device" = "Dit apparaat";
+"Diagnostics" = "Diagnose";
+"Last sync, sync cursors and your server's limits. Worth a look before filing a bug." = "Laatste synchronisatie, synchronisatieposities en de limieten van je server. Handig om te bekijken voordat je een bug meldt.";
+"Sign out of %@?" = "Uitloggen bij %@?";
+"Mail on this device is deleted. Nothing on your server changes, and you can pair again with a new app password." = "De mail op dit apparaat wordt gewist. Op je server verandert niets, en je kunt opnieuw koppelen met een nieuw app-wachtwoord.";
+"Appearance" = "Weergave";
+"Match the system" = "Systeem volgen";
+"Light" = "Licht";
+"Dark" = "Donker";
+"Messages are always shown on white, whichever you pick. Mail is written for a light background, and forcing it dark gives you black text on black." = "Berichten worden altijd op wit getoond, wat je ook kiest. Mail is geschreven voor een lichte achtergrond, en als je die donker forceert, krijg je zwarte tekst op zwart.";
+"Remote images" = "Externe afbeeldingen";
+"Block" = "Blokkeren";
+"Block all again" = "Alles weer blokkeren";
+"Block remote images from every sender?" = "Externe afbeeldingen van alle afzenders blokkeren?";
+"No senders trusted" = "Geen vertrouwde afzenders";
+"Images in mail from these addresses load without asking. Everything else stays blocked until you tap Load." = "Afbeeldingen in mail van deze adressen worden zonder te vragen geladen. Al het andere blijft geblokkeerd tot je op Laden tikt.";
+"Remote images are blocked everywhere. Tap Load on a message to let one sender through, and it appears here." = "Externe afbeeldingen zijn overal geblokkeerd. Tik op Laden bij een bericht om één afzender door te laten; die verschijnt dan hier.";
+"Mailboxes on this server" = "Mailboxen op deze server";
+"One app password covers every mailbox above, so signing out signs out of all of them. To use a different server, sign out and pair again — this app holds one at a time." = "Eén app-wachtwoord geldt voor elke mailbox hierboven, dus uitloggen logt je bij allemaal uit. Wil je een andere server gebruiken, log dan uit en koppel opnieuw: deze app houdt er één tegelijk bij.";
+"Read-only" = "Alleen-lezen";
+"Synced %@" = "Gesynchroniseerd %@";
+"Not synced yet" = "Nog niet gesynchroniseerd";
+"Connection" = "Verbinding";
+"Status" = "Status";
+"Checking…" = "Controleren…";
+"App password rejected" = "App-wachtwoord geweigerd";
+"Last checked" = "Laatst gecontroleerd";
+"Last sync" = "Laatste synchronisatie";
+"Never" = "Nooit";
+"Account id" = "Account-ID";
+"Messages" = "Berichten";
+"Conversations" = "Gesprekken";
+"Server limits" = "Limieten van de server";
+"Largest attachment" = "Grootste bijlage";
+"Largest request" = "Grootste aanvraag";
+"Objects per read" = "Objecten per leesactie";
+"Objects per write" = "Objecten per schrijfactie";
+"Calls per request" = "Aanroepen per aanvraag";
+"Requests at once" = "Gelijktijdige aanvragen";
+"Your server's own numbers, not the app's. A message with a bigger attachment than this is refused before it is sent, and bulk actions are split to fit." = "De eigen getallen van je server, niet die van de app. Een bericht met een grotere bijlage dan dit wordt geweigerd voordat het wordt verzonden, en bulkacties worden opgesplitst zodat ze passen.";
+"Notifications" = "Meldingen";
+"This server can send push notifications" = "Deze server kan pushmeldingen sturen";
+"Environment" = "Omgeving";
+"Topic" = "Topic";
+"No push from this server" = "Geen push van deze server";
+"Sending push notifications to an iPhone needs an Apple developer key on the server. Without one, mail arrives when the app checks — on opening it, and in the background when iOS allows." = "Voor pushmeldingen naar een iPhone is een Apple-ontwikkelaarssleutel op de server nodig. Zonder die sleutel komt mail binnen wanneer de app controleert: bij het openen, en op de achtergrond wanneer iOS dat toestaat.";
+"Copy diagnostics" = "Diagnose kopiëren";
+"Copied" = "Gekopieerd";
+"Everything on this screen as plain text, for pasting into a bug report. It contains your server's address and your mailbox names, and never your app password." = "Alles op dit scherm als platte tekst, om in een bugmelding te plakken. Het bevat het adres van je server en de namen van je mailboxen, en nooit je app-wachtwoord.";
+
+/* Managing labels: the screen behind the sidebar's Edit labels row, and the
+   inline create both pickers now offer. */
+
+"Create a label" = "Een label maken";
+"Edit labels" = "Labels bewerken";
+"New label" = "Nieuw label";
+"Rename label" = "Naam van label wijzigen";
+"Rename" = "Naam wijzigen";
+"Label name" = "Labelnaam";
+"Create" = "Maken";
+"Built in" = "Ingebouwd";
+"Dismiss" = "Sluiten";
+"Delete this label?" = "Dit label verwijderen?";
+"“%@” will be removed from this account. No mail is deleted — the messages keep every other label they carry." = "“%@” wordt van dit account verwijderd. Er wordt geen mail gewist: de berichten houden alle andere labels die ze hebben.";
+"There's already a label with that name here." = "Er is hier al een label met die naam.";
+"Filter or add a label" = "Een label filteren of toevoegen";
+"Create “%@” and apply it" = "“%@” maken en toekennen";
+"Type a name above to make your first one." = "Typ hierboven een naam om je eerste label te maken.";
+
+/* A label across a multi-selection is on all, some or none of it. "Some" is
+   the state the old Apply/Remove buttons could not express. */
+
+"%lld of %lld" = "%lld van %lld";
+"On all selected" = "Op alle geselecteerde";
+"On some selected" = "Op enkele geselecteerde";
+"On none selected" = "Op geen van de geselecteerde";
+
+/* Keys the code was already asking for and neither catalogue defined, so a
+   German reader saw English and nothing reported it. Found by the coverage
+   test rather than by anyone noticing. */
+
+"Delete" = "Verwijderen";
+"Mark as read" = "Markeren als gelezen";
+"Remove star" = "Ster verwijderen";
+"An app password starts with plmail_ and is 64 characters after that." = "Een app-wachtwoord begint met plmail_ en heeft daarna 64 tekens.";
+
+/* Multi-select. "Select all" beside a paged list reads as the whole mailbox
+   and is not, and one write carries a limited number of objects — so a
+   mailbox with more unread than that takes two presses, and says so. */
+
+"Select all loaded" = "Alle geladen selecteren";
+"Not everything fitted" = "Niet alles paste";
+"Your server accepts a limited number of changes per request, so %lld messages are still unread. Press Mark all as read again to continue." = "Je server accepteert een beperkt aantal wijzigingen per aanvraag, dus %lld berichten zijn nog ongelezen. Druk nog een keer op Alles markeren als gelezen om door te gaan.";
+
+/* Find within an open conversation, and the header detail you open when you
+   suspect a message is not from who it says. "To:" carries its colon because
+   the names beside it are drawn separately, so that a search for "to" cannot
+   match the label and put every later hit one out. */
+
+"Find in conversation" = "Zoeken in gesprek";
+"Next match" = "Volgend resultaat";
+"Previous match" = "Vorig resultaat";
+"To:" = "Aan:";
+"Show details" = "Details tonen";
+"Hide details" = "Details verbergen";
+"Date" = "Datum";
+"Nothing can be both read and unread, so this finds nothing." = "Niets kan tegelijk gelezen en ongelezen zijn, dus dit vindt niets.";
+"Show unread only" = "Alleen ongelezen tonen";
+"Not searched, having no matching mailbox: " = "Niet doorzocht, omdat er geen passende mailbox is: ";
+
+/* Onboarding: shown under the address field as soon as it parses to http,
+   before the app password can be sent. */
+"This address is unencrypted. Your app password and your mail will travel in the clear, so only use it on a network you trust." = "Dit adres is onversleuteld. Je app-wachtwoord en je mail gaan leesbaar over de lijn, dus gebruik het alleen op een netwerk dat je vertrouwt.";
+
+"Show or hide the sidebar" = "Zijbalk tonen of verbergen";
+"Go to mailbox %lld" = "Naar mailbox %lld";
+"Next conversation" = "Volgend gesprek";
+"Previous conversation" = "Vorig gesprek";
+"Open conversation" = "Gesprek openen";
+"Clear selection" = "Selectie wissen";
+"Select conversation" = "Gesprek selecteren";
+/* Labels: the nine colours plMail stores as Tailwind tokens, plus the absence
+   of one. The names are here because a swatch with no name is a control that
+   cannot be used by anyone who cannot separate two greens — and because a
+   row of "button" nine times over is not a choice. "No colour" is a third state and
+   deliberately not "Grey", which is a colour the user can actually pick. */
+"Grey" = "Grijs";
+"Red" = "Rood";
+"Orange" = "Oranje";
+"Amber" = "Amber";
+"Green" = "Groen";
+"Teal" = "Blauwgroen";
+"Blue" = "Blauw";
+"Violet" = "Violet";
+"Pink" = "Roze";
+"No colour" = "Geen kleur";
+"Colour" = "Kleur";
+"Without a colour, plMail picks one from the name." = "Zonder kleur kiest plMail er een op basis van de naam.";
+
+/* Labels: nesting. The path is drawn with a spaced slash, but spoken as a
+   phrase — VoiceOver reads "Work / Q1" as "Work slash Q1", which is
+   unparseable by ear once a name contains a slash of its own. */
+"%@, in %@" = "%@, in %@";
+"%lld events" = "%lld afspraken";
+"Nested under" = "Genest onder";
+"None" = "Geen";
+"A label can be nested under another on the same account. Its own name never contains a slash." = "Een label kan genest worden onder een ander label van hetzelfde account. De eigen naam bevat nooit een schuine streep.";
+"Edit" = "Bewerken";
+"Edit label" = "Label bewerken";
+
+/* Labels: the chips on a conversation row. The count stands for chips the row
+   had no width for, and is spelt out when read aloud because "+2" is not. */
+"Label: %@" = "Label: %@";
+"+%lld" = "+%lld";
+"%lld more labels" = "Nog %lld labels";
+"+%lld more" = "+%lld meer";
+"Accent" = "Accentkleur";
+"Agenda" = "Planning";
+"All day" = "Hele dag";
+"Calendar" = "Agenda";
+"Calendars are set up in plMail on the web." = "Agenda’s worden ingesteld in plMail op het web.";
+"Can't reach %@" = "%@ is niet bereikbaar";
+"Cancelled" = "Afgelast";
+"Chosen on your server, so every device you read plMail on matches." = "Gekozen op je server, zodat elk apparaat waarop je plMail leest er hetzelfde uitziet.";
+"Couldn't reach your server, so this is saved on this device only." = "Je server kon niet worden bereikt, dus dit is alleen op dit apparaat opgeslagen.";
+"Day" = "Dag";
+"Delete Draft" = "Concept verwijderen";
+"Dusk" = "Schemering";
+"Event" = "Afspraak";
+"Floating time" = "Zonder tijdzone";
+"In %lld calendars" = "In %lld agenda’s";
+"in %lld calendars" = "in %lld agenda’s";
+"List" = "Lijst";
+"Location" = "Locatie";
+"Month" = "Maand";
+"Next" = "Volgende";
+"Nord" = "Nord";
+"Not an address: %@" = "Geen adres: %@";
+"Notes" = "Notities";
+"Nothing in this period" = "Niets in deze periode";
+"Nothing on this day" = "Niets op deze dag";
+"Preview lines" = "Voorbeeldregels";
+"Previous" = "Vorige";
+"Repeats" = "Wordt herhaald";
+"Save Draft" = "Concept opslaan";
+"Saved to Drafts" = "Opgeslagen in Concepten";
+"Saving…" = "Opslaan…";
+"Sender avatars" = "Afzenderafbeeldingen";
+"Set on your server" = "Ingesteld op je server";
+"Solar" = "Solar";
+"The server refused this request" = "De server heeft deze aanvraag geweigerd";
+"Theme" = "Thema";
+"There may be more beyond this range" = "Buiten deze periode kan er meer zijn";
+"This app can't draw that theme yet, so it uses the system appearance. Your choice is left alone — it won't be overwritten." = "Deze app kan dat thema nog niet tekenen, dus gebruikt hij de systeemweergave. Je keuze blijft staan en wordt niet overschreven.";
+"This meeting reached plMail more than once." = "Deze afspraak is meer dan eens bij plMail binnengekomen.";
+"This message hasn't been sent" = "Dit bericht is niet verzonden";
+"This range is outside what the server keeps" = "Deze periode valt buiten wat de server bewaart";
+"This server does not have a calendar" = "Deze server heeft geen agenda";
+"Time zone" = "Tijdzone";
+"Today" = "Vandaag";
+"Unknown calendar" = "Onbekende agenda";
+"Untitled" = "Naamloos";
+"Use from:, to:, subject:, has:attachment, is:unread, is:starred, in:inbox and before:/after: with a date. Anything else is searched as text, and quoted words are searched as a phrase." = "Gebruik from:, to:, subject:, has:attachment, is:unread, is:starred, in:inbox en before:/after: met een datum. Al het andere wordt als tekst gezocht, en woorden tussen aanhalingstekens als zinsdeel.";
+"View" = "Weergave";
+"Week" = "Week";
+"When" = "Wanneer";
+"Your appearance changed somewhere else. These are the new settings." = "Je weergave is ergens anders gewijzigd. Dit zijn de nieuwe instellingen.";
+"Your server doesn't offer themes, so this is a choice for this device." = "Je server biedt geen thema’s aan, dus dit is een keuze voor dit apparaat.";
+"Your server wouldn't accept that." = "Je server heeft dat niet geaccepteerd.";
+
+/* The offline banner. Three different sentences, because each sends the reader
+   somewhere different — the device, the server, or one account. The count is
+   the changes this device is still holding, said plainly because a row that
+   has already moved looks identical whether it was sent or is still waiting. */
+"Retry" = "Opnieuw";
+"%lld changes waiting to send" = "%lld wijzigingen wachten op verzending";
+"Ask my server" = "Mijn server vragen";
+"Cancel send" = "Verzenden annuleren";
+"Couldn't call that back" = "Terughalen is mislukt";
+"Couldn't change the sending address" = "Het afzenderadres kon niet worden gewijzigd";
+"Keep it on this device" = "Op dit apparaat houden";
+
+/* The ⌘ menu bar (doc 05, P2) and P6's second window. Menu titles are exactly
+   the strings that ship untranslated — Android shipped that bug — so they go
+   through the package catalogue like everything else. */
+"Message" = "Bericht";
+"New window" = "Nieuw venster";
+"Open in new window" = "Openen in nieuw venster";
+"That had already gone out. It couldn't be called back." = "Dat was al verzonden. Het kon niet worden teruggehaald.";
+"This phone sends this at %@" = "Deze telefoon verzendt dit om %@";
+"Your server can rank suggestions by who you actually write to. That means sending what you type here to your server as you type it — it already holds these addresses, harvested from your own mail, but not what you type or when." = "Je server kan suggesties rangschikken op wie je echt schrijft. Daarvoor gaat wat je hier typt al typend naar je server. Die heeft deze adressen al, verzameld uit je eigen mail, maar niet wat je typt of wanneer.";
+"Your server has no record of that send. It's back on this phone." = "Je server weet niets van die verzending. Het staat weer op deze telefoon.";
+"Your server holds this and sends it on time. If it won't — too far ahead, or you're offline — this phone sends it at the first check after." = "Je server bewaart dit en verzendt het op tijd. Lukt dat niet (te ver vooruit, of je bent offline), dan verzendt deze telefoon het bij de eerste controle daarna.";
+"Your server sends this at %@" = "Je server verzendt dit om %@";
+
+/* Wave 4C: `mailto:` links from outside the app. The dialog exists because a
+   link must never silently replace a message somebody is part way through
+   writing — see ComposeView. */
+"Keep Writing" = "Verder schrijven";
+"Open this link in a new message?" = "Deze link openen in een nieuw bericht?";
+"Save Draft and Continue" = "Concept opslaan en doorgaan";
+"Some of that link was too long to use" = "Een deel van die link was te lang om te gebruiken";
+"That link writes to %@." = "Die link schrijft naar %@.";
+"The composer has as much of it as it could take." = "Het bericht bevat er zoveel van als erin paste.";
+
+/* The event editor (doc 03 §2.5, §2.6). The two ordering sentences are
+   deliberately different: "after" means something different on each side of the
+   all-day toggle, and telling somebody an all-day event must end after it
+   starts describes a rule that does not exist. The delete wording says there is
+   no bin, because a calendar has none — a destroy here is a real delete, unlike
+   mail where it means Trash. Each disabled control folds its reason into the
+   accessibility label, which is why the "%@" variants exist. */
+"New event" = "Nieuwe afspraak";
+"Edit event" = "Afspraak bewerken";
+"Title" = "Titel";
+"Left blank, this is saved as Untitled" = "Als je dit leeg laat, wordt het opgeslagen als Naamloos";
+"All-day" = "Hele dag";
+"Starts" = "Begint";
+"Ends" = "Eindigt";
+"Repeat" = "Herhalen";
+"Every day" = "Elke dag";
+"Every week" = "Elke week";
+"Every month" = "Elke maand";
+"Every year" = "Elk jaar";
+"How often this repeats is left exactly as it is when you save." = "Hoe vaak dit wordt herhaald, blijft precies zoals het is wanneer je opslaat.";
+"Edit, %@" = "Bewerken, %@";
+"Delete event" = "Afspraak verwijderen";
+"Delete event, %@" = "Afspraak verwijderen, %@";
+"New event, %@" = "Nieuwe afspraak, %@";
+"Save, %@" = "Opslaan, %@";
+"Deleting an event removes it for everyone it is shared with." = "Een afspraak verwijderen haalt hem weg voor iedereen met wie hij gedeeld is.";
+"This deletes this event on the server. There is no bin to get it back from." = "Hiermee verwijder je deze afspraak op de server. Er is geen prullenbak om hem uit terug te halen.";
+"This deletes every occurrence of this repeating event. There is no bin to get it back from." = "Hiermee verwijder je elke herhaling van deze terugkerende afspraak. Er is geen prullenbak om hem uit terug te halen.";
+"An event must end after it starts." = "Een afspraak moet eindigen nadat hij begint.";
+"The end date can't be before the start date." = "De einddatum kan niet vóór de begindatum liggen.";
+"Choose a calendar you can add events to." = "Kies een agenda waaraan je afspraken kunt toevoegen.";
+"You can't add events to any calendar here" = "Je kunt hier aan geen enkele agenda afspraken toevoegen";
+"You can't change events in this calendar" = "Je kunt afspraken in deze agenda niet wijzigen";
+"You can't delete events in this calendar" = "Je kunt afspraken in deze agenda niet verwijderen";
+"This calendar doesn't accept changes" = "Deze agenda accepteert geen wijzigingen";
+"This wasn't saved" = "Dit is niet opgeslagen";
+"This wasn't deleted" = "Dit is niet verwijderd";
+
+// Settings: signatures, notifications, accounts, diagnostics and the push log.
+"A mailbox added on your server later is announced without being switched on here." = "Een mailbox die later op je server wordt toegevoegd, wordt gemeld zonder dat die hier wordt ingeschakeld.";
+"Added below what you write, in this app and in the web interface. Leaving it empty means this address signs with nothing, even when the account itself has a signature." = "Wordt toegevoegd onder wat je schrijft, in deze app en in de webinterface. Laat je het leeg, dan ondertekent dit adres met niets, ook als het account zelf een handtekening heeft.";
+"Announce mail from" = "Mail melden van";
+"Answered" = "Beantwoord";
+"Check" = "Controle";
+"Checked at" = "Gecontroleerd om";
+"Clear" = "Wissen";
+"Default" = "Standaard";
+"Furthest ahead a send can be scheduled" = "Hoe ver vooruit een verzending kan worden ingepland";
+"Issue a new app password in the web interface, then sign out and pair again. Signing out is the only thing that deletes the mail already downloaded." = "Maak een nieuw app-wachtwoord aan in de webinterface, log dan uit en koppel opnieuw. Alleen uitloggen wist de mail die al is gedownload.";
+"Labels appear here once your mail has synced." = "Labels verschijnen hier zodra je mail is gesynchroniseerd.";
+"Listed by their full path, so two labels with the same name are told apart. A label made later starts off, except your inbox." = "Getoond met hun volledige pad, zodat twee labels met dezelfde naam uit elkaar te houden zijn. Een label dat later wordt gemaakt, staat eerst uit, behalve je Postvak IN.";
+"Live updates" = "Live-updates";
+"Needs attention" = "Heeft aandacht nodig";
+"No answer" = "Geen antwoord";
+"No push subscription" = "Geen pushabonnement";
+"Nothing has arrived yet." = "Er is nog niets binnengekomen.";
+"Notifications are turned off for plMail" = "Meldingen staan uit voor plMail";
+"Notifications off" = "Meldingen uit";
+"Off" = "Uit";
+"Off, by default" = "Uit, standaard";
+"On" = "Aan";
+"On, by default" = "Aan, standaard";
+"Only which mailboxes changed, never what was in them. The newest is at the top and the oldest are dropped." = "Alleen welke mailboxen zijn gewijzigd, nooit wat erin stond. De nieuwste staat bovenaan en de oudste vervallen.";
+"Open iOS notification settings" = "Meldingsinstellingen van iOS openen";
+"Push log" = "Pushlogboek";
+"Received" = "Ontvangen";
+"Registration" = "Registratie";
+"Remove signature" = "Handtekening verwijderen";
+"Replace" = "Vervangen";
+"Replace this signature?" = "Deze handtekening vervangen?";
+"Replace with plain text" = "Vervangen door platte tekst";
+"Result" = "Resultaat";
+"Round trip" = "Retourtijd";
+"Sends the smallest request there is and times the reply. It reads no mail and changes nothing, and nothing on this screen contacts your server until you press it." = "Stuurt de kleinst mogelijke aanvraag en meet hoe lang het antwoord duurt. Er wordt geen mail gelezen en niets gewijzigd, en niets op dit scherm maakt contact met je server tot je hierop drukt.";
+"Signed out" = "Uitgelogd";
+"Sounds, banners and the lock screen are iOS's settings, not this app's. Everything below decides only which mail is worth telling you about." = "Geluiden, banners en het toegangsscherm zijn instellingen van iOS, niet van deze app. Alles hieronder bepaalt alleen over welke mail je een melding krijgt.";
+"Still synced, never announced" = "Wel gesynchroniseerd, nooit gemeld";
+"The formatting, links and images in it are removed. What you write here replaces it everywhere, including in the web interface." = "De opmaak, links en afbeeldingen erin worden verwijderd. Wat je hier schrijft, vervangt de handtekening overal, ook in de webinterface.";
+"These are the mailboxes plMail collects for you. Connecting or disconnecting one is done on the server, not here. The first one is where a new message and a new label start." = "Dit zijn de mailboxen die plMail voor je ophaalt. Een mailbox verbinden of loskoppelen doe je op de server, niet hier. In de eerste beginnen een nieuw bericht en een nieuw label.";
+"This signature was written with formatting, so it can't be edited here without losing it. Change it in the web interface, or replace it with plain text." = "Deze handtekening is met opmaak geschreven, dus die kan hier niet worden bewerkt zonder de opmaak te verliezen. Wijzig hem in de webinterface, of vervang hem door platte tekst.";
+"Use the default" = "Standaard gebruiken";
+"While app is open" = "Terwijl de app open is";
+"Your app password was rejected. Mail on this device is untouched." = "Je app-wachtwoord is geweigerd. De mail op dit apparaat is niet aangeraakt.";
+"Your server keeps its own record of what it sent. Comparing it with this list line by line is what tells you which half went missing." = "Je server houdt zelf bij wat hij heeft verstuurd. Door dat regel voor regel met deze lijst te vergelijken, zie je welke helft ontbrak.";
+"%lld messages on this device" = "%lld berichten op dit apparaat";
+"%lld messages on this device, back to %@" = "%lld berichten op dit apparaat, vanaf %@";
+"%@ at %@" = "%@ om %@";
+
+/* Inbox categories and the New marker. The category names themselves live in
+   PLMailCore beside the mailbox roles — they are list titles as well as
+   captions, and one word translated in two catalogues drifts. */
+
+"Categories" = "Categorieën";
+"All mail" = "Alle mail";
+"New" = "Nieuw";
+
+// Calendar on iPad: the rail, the standing inspector, the year view and search.
+"Calendars" = "Agenda’s";
+"Choose an event to see it here." = "Kies een afspraak om die hier te zien.";
+"Copy title" = "Titel kopiëren";
+"Hidden" = "Verborgen";
+"Hiding a calendar here changes nothing on the server." = "Een agenda hier verbergen verandert niets op de server.";
+"Next event" = "Volgende afspraak";
+"No event selected" = "Geen afspraak geselecteerd";
+"Nothing found in these dates" = "Niets gevonden in deze periode";
+"Previous event" = "Vorige afspraak";
+"Search only covers the dates you have loaded." = "Er wordt alleen gezocht in de datums die je hebt geladen.";
+"Search these dates" = "Deze datums doorzoeken";
+"Shown" = "Getoond";
+"Year" = "Jaar";
+
+/* Arriving at the calendar from outside the app: a Spotlight result, a
+   Shortcut, a restored window. The index is written at one moment and tapped at
+   another, so a result can name a meeting that has since been cancelled — and
+   an indexed event that lands nowhere is worse than one that was never
+   indexed. */
+
+"That event isn't here any more" = "Die afspraak is er niet meer";
+"It may have been deleted since it was last synced." = "Misschien is hij verwijderd sinds de laatste synchronisatie.";
+
+// Recolouring a built-in label, and the draft-conflict question.
+"Built-in labels can't be renamed or moved, but their colour is yours to choose." = "Ingebouwde labels kunnen niet van naam veranderen of worden verplaatst, maar de kleur mag je zelf kiezen.";
+"This draft changed somewhere else" = "Dit concept is ergens anders gewijzigd";
+"Another device saved a newer version. Nothing you have typed has been touched — keep it and it replaces theirs, or close the composer to leave theirs alone." = "Een ander apparaat heeft een nieuwere versie opgeslagen. Niets van wat je hebt getypt, is aangeraakt: houd je het, dan vervangt het die versie; sluit je het bericht, dan blijft die versie staan.";
+"Keep what I've written" = "Houden wat ik heb geschreven";
+"Close without saving" = "Sluiten zonder opslaan";
+
+"Loading…" = "Laden…";
+
+"Downloading %lld messages for offline" = "%lld berichten downloaden voor offline gebruik";
+
+/* The header row inside the list card: how many conversations the feed holds. */
+"%lld conversations" = "%lld gesprekken";
+
+/* Spoken for the sidebar's unread capsule, which is drawn as a bare number. */
+"%lld unread" = "%lld ongelezen";
+
+/* Spoken for the sidebar's outlined tally — Drafts, Outbox — where the count is
+   of items rather than of new mail. */
+"%lld in total" = "%lld in totaal";
+
+"Clear search" = "Zoekopdracht wissen";
+
+"Dock the calendar" = "Agenda vastzetten aan de zijkant";
+
+/* The calendar docked beside the mail. "Happening soon" heads the band above
+   the day, and it names events the app extracted from a message rather than
+   ones somebody typed in — so the word is about a thing arriving, not about a
+   meeting. "Open the full calendar" is the expand mark: the column shows one
+   day and cannot change range or mode, and this is the way to the screen that
+   can. */
+"Happening soon" = "Binnenkort";
+"Open the full calendar" = "Volledige agenda openen";
+"Back to mail" = "Terug naar mail";
+"Close the calendar" = "Agenda sluiten";
+
+/* The header. The dot is what the web UI's header dot is: whether the change
+   stream is open, so an edit made in a browser lands here without anybody
+   pressing anything. "Not live" is not a warning — the app still syncs when it
+   checks — so the sentence says what still happens rather than what does not.
+   The sidebar button collapses the named column to its icon rail and back; it
+   never hides it, so both labels name a width rather than an on/off. */
+"Live — changes arrive as they happen" = "Live: wijzigingen komen direct binnen";
+"Not live — mail arrives when the app checks" = "Niet live: mail komt binnen wanneer de app controleert";
+"Collapse the sidebar to icons" = "Zijbalk inklappen tot pictogrammen";
+"Show mailbox names" = "Mailboxnamen tonen";
+
+/* Pins: a conversation held at the top of its lists (#654). */
+"Pin" = "Vastzetten";
+"Unpin" = "Losmaken";
+"Pinned" = "Vastgezet";
+"Pin anyway?" = "Toch vastzetten?";
+"You already have %lld pinned. Pins keep a conversation at the top of every list it is in." = "Je hebt er al %lld vastgezet. Een vastgezet gesprek blijft bovenaan in elke lijst waar het in staat.";
+
+/* Reader: folded middle of a long conversation (#11) and conversation order (#976). */
+"Shows the folded messages" = "Toont de ingeklapte berichten";
+"Oldest first" = "Oudste eerst";
+"Newest first" = "Nieuwste eerst";
+"Conversation order" = "Volgorde in gesprekken";
+
+/* Composer: the size images are sent at (#3). */
+"Image size" = "Afbeeldingsgrootte";
+"Original" = "Origineel";
+"Large (2048 px)" = "Groot (2048 px)";
+"Medium (1280 px)" = "Gemiddeld (1280 px)";
+"Small (800 px)" = "Klein (800 px)";
+
+/* Sidebar: the automatic unified inbox holding the accounts in no other inbox (pl_mail#265). */
+"Other" = "Overig";
+
+/* Sidebar, labels by account (#6). */
+"Shared with other accounts" = "Gedeeld met andere accounts";
+"Rename for this account…" = "Naam wijzigen voor dit account…";
+"Rename for this account" = "Naam wijzigen voor dit account";
+"Only this account's label changes. A name another label already has joins that label." = "Alleen het label van dit account verandert. Een naam die een ander label al heeft, voegt het bij dat label.";
+
+/* Tasks (#10). */
+"Tasks" = "Taken";
+"My Day" = "Mijn dag";
+"Couldn't save the task" = "De taak kon niet worden opgeslagen";
+"Mark as not done" = "Markeren als niet voltooid";
+"Mark as done" = "Markeren als voltooid";
+"Reminder" = "Herinnering";
+"Nothing due today." = "Niets voor vandaag.";
+"No tasks in this list." = "Geen taken in deze lijst.";
+"Add a task for today" = "Taak voor vandaag toevoegen";
+"Add a task" = "Taak toevoegen";
+"Overdue" = "Te laat";
+"Due date" = "Vervaldatum";
+"Due" = "Vervaldatum";
+"Add a step" = "Stap toevoegen";
+"Steps" = "Stappen";
+"Delete task" = "Taak verwijderen";
+"Task" = "Taak";
+
+/* Tasks: the section of finished tasks (#10). */
+"Completed" = "Voltooid";
+
+/* Calendar: the online meeting card in event details (#15). */
+"Meeting ID" = "Vergader-ID";
+"Passcode" = "Toegangscode";
+"Conference ID" = "Conferentie-ID";
+"Online meeting" = "Onlinevergadering";
+"Full invitation text" = "Volledige tekst van de uitnodiging";
+"Join with %@" = "Deelnemen via %@";
+"Join meeting" = "Deelnemen aan vergadering";
+"Dial in, %@" = "Inbellen, %@";
+"Copy %@" = "%@ kopiëren";
+
+/* Sidebar: mailboxes shared with the user (pl_mail#598). */
+"Shared mailboxes" = "Gedeelde mailboxen";
+"Shared by %@" = "Gedeeld door %@";
+"Read only" = "Alleen-lezen";
+
+/* From picker: an address of a shared mailbox and how mail from it goes out (pl_mail#598). %@ is the address as shown. */
+"%@ · on behalf" = "%@ · namens";
+"%@ · send as" = "%@ · verzenden als";
+
+/* Identity settings: the signature comes from the organisation's policy (pl_mail#598). */
+"Your organisation sets this signature." = "Je organisatie bepaalt deze handtekening.";
+
+/* A shared mailbox was taken away from the user (pl_mail#598). %@ is the mailbox name(s). */
+"No longer shared with you" = "Niet meer met je gedeeld";
+"%@ was removed from your mailboxes. Drafts you wrote there stay in the mailbox." = "%@ is uit je mailboxen verwijderd. Concepten die je daar hebt geschreven, blijven in de mailbox.";
+
+/* Reader opened from a one-email row (conversation view off, pl_mail#615): shows the rest. %lld is how many emails the conversation has. */
+"Show the whole conversation (%lld)" = "Het hele gesprek tonen (%lld)";
+
+/* The header row inside the list card when the lists show single emails (pl_mail#615): how many emails the feed holds. */
+"%lld emails" = "%lld e-mails";
+
+/* End-to-end encryption, reader and settings (pl_mail#28) */
+"Unlock" = "Ontgrendelen";
+"Decrypting…" = "Ontsleutelen…";
+"End-to-end encrypted · Signature verified" = "End-to-end versleuteld · Handtekening geverifieerd";
+"End-to-end encrypted · Signed with an unknown key" = "End-to-end versleuteld · Ondertekend met een onbekende sleutel";
+"End-to-end encrypted · Signature doesn't match" = "End-to-end versleuteld · Handtekening klopt niet";
+"End-to-end encrypted" = "End-to-end versleuteld";
+"Encrypted to a key you don't have" = "Versleuteld voor een sleutel die je niet hebt";
+"This message couldn't be decrypted" = "Dit bericht kon niet worden ontsleuteld";
+"plMail has no key for this sender yet, so it can't tell who signed it." = "plMail heeft nog geen sleutel voor deze afzender, dus kan niet zien wie het heeft ondertekend.";
+"The message may have been changed after it was signed." = "Het bericht is misschien gewijzigd nadat het werd ondertekend.";
+"Unlock your keys on this device to read it." = "Ontgrendel je sleutels op dit apparaat om het te lezen.";
+"Set up end-to-end encryption in plMail on the web to read it." = "Stel end-to-end-versleuteling in bij plMail op het web om het te lezen.";
+"None of your keys opens this message." = "Geen van je sleutels opent dit bericht.";
+"It may have been changed on the way." = "Het is misschien onderweg gewijzigd.";
+"That doesn't open your keys. Try again." = "Dat opent je sleutels niet. Probeer het opnieuw.";
+"Unlock your keys" = "Je sleutels ontgrendelen";
+"Encryption passphrase" = "Wachtwoordzin voor versleuteling";
+"plMail password" = "plMail-wachtwoord";
+"The passphrase you chose when you set up encryption. Your keys stay on this device; the passphrase is not kept." = "De wachtwoordzin die je koos toen je versleuteling instelde. Je sleutels blijven op dit apparaat; de wachtwoordzin wordt niet bewaard.";
+"The password you sign in to plMail with on the web. Your keys stay on this device; the password is not kept." = "Het wachtwoord waarmee je op het web inlogt bij plMail. Je sleutels blijven op dit apparaat; het wachtwoord wordt niet bewaard.";
+"Unlock keys…" = "Sleutels ontgrendelen…";
+"Remove keys from this device" = "Sleutels van dit apparaat verwijderen";
+"Retired: opens older mail" = "Buiten gebruik: opent oudere mail";
+"Keys" = "Sleutels";
+"End-to-end encryption" = "End-to-end-versleuteling";
+"Remove keys from this device?" = "Sleutels van dit apparaat verwijderen?";
+"Remove keys" = "Sleutels verwijderen";
+"Encrypted mail can't be read here until you unlock again. Your keys stay safe on the server." = "Versleutelde mail kan hier niet worden gelezen tot je opnieuw ontgrendelt. Je sleutels blijven veilig op de server.";
+"Not offered by this server" = "Niet aangeboden door deze server";
+"Not set up" = "Niet ingesteld";
+"Locked" = "Vergrendeld";
+"Unlocked" = "Ontgrendeld";
+"Sign in to plMail on the web once: it makes your keys. Then unlock them here." = "Log één keer in bij plMail op het web: dan worden je sleutels gemaakt. Ontgrendel ze daarna hier.";
+"Your keys are on the server, sealed with your password. Unlock them once to read and send encrypted mail on this device." = "Je sleutels staan op de server, beveiligd met je wachtwoord. Ontgrendel ze één keer om op dit apparaat versleutelde mail te lezen en te verzenden.";
+"Encrypted mail opens on this device. The keys are kept in its Keychain and never leave it." = "Versleutelde mail opent op dit apparaat. De sleutels staan in de sleutelhanger van het apparaat en verlaten die nooit.";
+"Mail only you and the people you write to can read." = "Mail die alleen jij en de mensen aan wie je schrijft, kunnen lezen.";
+"Encrypted message" = "Versleuteld bericht";
+
+/* Composer encryption lock and panel (#7, pl_mail#703) */
+"Encrypted" = "Versleuteld";
+"Not encrypted" = "Niet versleuteld";
+"This message" = "Dit bericht";
+"Auto" = "Automatisch";
+"Encryption for these addresses" = "Versleuteling voor deze adressen";
+"Kept for future mail too. Auto encrypts whenever plMail has a key." = "Ook bewaard voor toekomstige mail. Met Automatisch wordt versleuteld zodra plMail een sleutel heeft.";
+"Encryption" = "Versleuteling";
+"Couldn't save that" = "Dat kon niet worden opgeslagen";
+"Encryption for %@" = "Versleuteling voor %@";
+"Looking for a key…" = "Sleutel zoeken…";
+"No key for this address, so it can't be encrypted." = "Geen sleutel voor dit adres, dus dit kan niet worden versleuteld.";
+"The server didn't keep that choice. Try again." = "De server heeft die keuze niet bewaard. Probeer het opnieuw.";
+"No key for %@. Remove them, or switch encryption off." = "Geen sleutel voor %@. Verwijder deze ontvangers of schakel versleuteling uit.";
+"Can't send this unencrypted, and there's no key for %@." = "Dit kan niet onversleuteld worden verzonden, en er is geen sleutel voor %@.";
+"End-to-end encrypted and signed." = "End-to-end versleuteld en ondertekend.";
+"Goes unencrypted: no key for %@." = "Gaat onversleuteld: geen sleutel voor %@.";
+
+/* Files inside an encrypted message */
+"Opens the decrypted file" = "Opent het ontsleutelde bestand";
+
+/* Templates */
+"Every account" = "Elk account";
+"File under" = "Opbergen onder";
+"From your organisation" = "Van je organisatie";
+"Insert a variable" = "Een variabele invoegen";
+"Insert one from Attach in the composer. Variables are filled in for each message." = "Voeg er een in via Bijvoegen in het berichtvenster. Variabelen worden per bericht ingevuld.";
+"New template" = "Nieuw sjabloon";
+"No templates yet. Write one here and keep it with Save as template." = "Nog geen sjablonen. Schrijf er hier een en bewaar het met Opslaan als sjabloon.";
+"Recipient's address" = "Adres van de ontvanger";
+"Recipient's first name" = "Voornaam van de ontvanger";
+"Recipient's name" = "Naam van de ontvanger";
+"Save as template" = "Opslaan als sjabloon";
+"Send anyway" = "Toch verzenden";
+"Send with fields not filled in?" = "Verzenden met velden die niet zijn ingevuld?";
+"Template" = "Sjabloon";
+"Templates could not be loaded." = "Sjablonen konden niet worden geladen.";
+"Templates" = "Sjablonen";
+"That template could not be inserted." = "Dat sjabloon kon niet worden ingevoegd.";
+"The name is for you; it is never sent. The subject fills an empty subject line." = "De naam is voor jezelf en wordt nooit verzonden. Het onderwerp vult een lege onderwerpregel.";
+"Today's date" = "Datum van vandaag";
+"Written by an administrator. You can insert them, not change them." = "Geschreven door een beheerder. Je kunt ze invoegen, maar niet wijzigen.";
+"Your address" = "Je adres";
+"Your name" = "Je naam";
+"Yours" = "Van jou";
+"For %@" = "Voor %@";
+"Kept as “%@”." = "Bewaard als “%@”.";
+"These still read as placeholders: %@." = "Deze zien er nog uit als plaatshouders: %@.";
+
+/* Settings on the web */
+"Assistant" = "Assistent";
+"Calendars and contacts" = "Agenda’s en contacten";
+"Filters" = "Filters";
+"Inboxes and tabs" = "Postvakken en tabbladen";
+"Integrations" = "Integraties";
+"Language and region" = "Taal en regio";
+"Mail accounts" = "Mailaccounts";
+"On the web" = "Op het web";
+"Opens plMail on the web" = "Opent plMail op het web";
+"Profile and security" = "Profiel en beveiliging";
+"Reading and writing" = "Lezen en schrijven";
+"Search" = "Zoeken";
+"These settings open in plMail on the web; they apply here too." = "Deze instellingen openen in plMail op het web; ze gelden ook hier.";
+
+/* Notification settings kept by the server */
+"Inbox tabs" = "Tabbladen in Postvak IN";
+"Kept by your server, so the web and your other devices notify for the same mail." = "Bewaard door je server, zodat het web en je andere apparaten een melding geven voor dezelfde mail.";
+
+/* Contacts */
+"Add address" = "Adres toevoegen";
+"Add email" = "E-mailadres toevoegen";
+"Add phone" = "Telefoonnummer toevoegen";
+"Address book" = "Adresboek";
+"Birthday" = "Verjaardag";
+"City" = "Plaats";
+"Company" = "Bedrijf";
+"Contacts you add here or on the web appear on every device." = "Contacten die je hier of op het web toevoegt, verschijnen op elk apparaat.";
+"Contacts" = "Contacten";
+"Country" = "Land";
+"Delete contact" = "Contact verwijderen";
+"Delete this contact?" = "Dit contact verwijderen?";
+"Duplicates" = "Dubbele contacten";
+"Edit contact" = "Contact bewerken";
+"Email" = "E-mail";
+"First name" = "Voornaam";
+"Home" = "Thuis";
+"It goes from every device and from the web." = "Het verdwijnt van elk apparaat en van het web.";
+"Job title" = "Functie";
+"Label" = "Label";
+"Last name" = "Achternaam";
+"Merge" = "Samenvoegen";
+"Mobile" = "Mobiel";
+"New contact" = "Nieuw contact";
+"Nickname" = "Bijnaam";
+"No contacts" = "Geen contacten";
+"No duplicates" = "Geen dubbele contacten";
+"No name" = "Geen naam";
+"Phone" = "Telefoon";
+"Postcode" = "Postcode";
+"Street" = "Straat";
+"Work" = "Werk";
+"Writes to this address" = "Schrijft naar dit adres";
+"%lld possible duplicates" = "%lld mogelijke dubbele contacten";
+"Merged into %@" = "Samengevoegd met %@";
+
+/* Calendar reminders */
+"Event reminders" = "Herinneringen voor afspraken";
+"The reminders set on your events, at the times they ask for." = "De herinneringen die bij je afspraken zijn ingesteld, op de tijden die ze aangeven.";
+"Today, all day" = "Vandaag, hele dag";
+"Today at %@" = "Vandaag om %@";
+"Tomorrow at %@" = "Morgen om %@";
+
+/* Settings kept on the server */
+"A long list of pins stops standing out; the reminder suggests tidying up." = "Een lange lijst vastgezette gesprekken valt niet meer op; de herinnering stelt voor om op te ruimen.";
+"Announce my key in every mail (Autocrypt)" = "Mijn sleutel in elke mail meesturen (Autocrypt)";
+"Attach my public key" = "Mijn openbare sleutel bijvoegen";
+"Best match first" = "Beste resultaat eerst";
+"Encrypted mail" = "Versleutelde mail";
+"Encryption when sending" = "Versleuteling bij verzenden";
+"Everywhere" = "Overal";
+"Group mail into conversations" = "Mail groeperen in gesprekken";
+"Hide the subject of encrypted mail" = "Het onderwerp van versleutelde mail verbergen";
+"Inbox tabs for each account" = "Tabbladen in Postvak IN per account";
+"Keep pinned" = "Vastgezet houden";
+"Kept on your server: a change here shows on the web and in your other apps." = "Bewaard op je server: een wijziging hier is te zien op het web en in je andere apps.";
+"Labels under their account" = "Labels onder hun account";
+"Language on the web" = "Taal op het web";
+"Lists" = "Lijsten";
+"Look up recipients' keys on key servers" = "Sleutels van ontvangers opzoeken op sleutelservers";
+"Offer Delete now beside Trash" = "Definitief verwijderen tonen naast Prullenbak";
+"Other mail apps can then show your profile picture next to your mail." = "Andere mailapps kunnen dan je profielfoto naast je mail tonen.";
+"Password and sign-in" = "Wachtwoord en inloggen";
+"Pin or unpin" = "Vastzetten of losmaken";
+"Pinned conversations" = "Vastgezette gesprekken";
+"Profile" = "Profiel";
+"Publish my picture via Libravatar" = "Mijn foto publiceren via Libravatar";
+"Reading and lists" = "Lezen en lijsten";
+"Reading" = "Lezen";
+"Refuse to send when not every recipient can decrypt" = "Weigeren te verzenden als niet elke ontvanger kan ontsleutelen";
+"Remind me at this many pins" = "Herinner me bij dit aantal vastgezette gesprekken";
+"Search results" = "Zoekresultaten";
+"Server default" = "Standaard van de server";
+"Show folders among labels" = "Mappen tussen labels tonen";
+"Sidebar" = "Zijbalk";
+"Sign mail that is not encrypted" = "Mail ondertekenen die niet versleuteld is";
+"Stay pinned when moved" = "Vastgezet blijven bij verplaatsen";
+"Swipe actions are chosen from the list itself and are kept here too." = "Veegacties kies je in de lijst zelf, en ze worden ook hier bewaard.";
+"The time zone dates are shown in on the web and in reminders sent by mail. This app follows your device's language." = "De tijdzone waarin datums op het web en in herinneringen per mail worden getoond. Deze app volgt de taal van je apparaat.";
+"Until unpinned" = "Tot losmaken";
+"Used when mail is sent from the web; this app follows them where it offers the same." = "Gebruikt wanneer mail vanaf het web wordt verzonden; deze app volgt ze waar hij hetzelfde biedt.";
+"What your organisation's signatures fill in for you." = "Wat de handtekeningen van je organisatie voor je invullen.";
+"When opened" = "Bij openen";
+"%lld days" = "%lld dagen";
+"After %lld seconds" = "Na %lld seconden";
+"This device's (%@)" = "Die van dit apparaat (%@)";
+
+/* Filters in Settings */
+"A label" = "Een label";
+"A tab of your own" = "Een eigen tabblad";
+"Action" = "Actie";
+"Add action" = "Actie toevoegen";
+"Add condition" = "Voorwaarde toevoegen";
+"All of these" = "Al deze";
+"Any of these" = "Een van deze";
+"Anywhere contains" = "Ergens bevat";
+"Apply label" = "Label toekennen";
+"Apply to existing mail" = "Toepassen op bestaande mail";
+"Applying to existing mail stopped with an error." = "Het toepassen op bestaande mail is gestopt met een fout.";
+"Attachment name contains" = "Naam van bijlage bevat";
+"Body contains" = "Berichttekst bevat";
+"Cc contains" = "Cc bevat";
+"Choose" = "Kiezen";
+"contains" = "bevat";
+"Delete filter" = "Filter verwijderen";
+"Delete this filter?" = "Dit filter verwijderen?";
+"Does not have label" = "Heeft label niet";
+"Filters are not available" = "Filters zijn niet beschikbaar";
+"Filters further down are not tried for mail this one caught." = "Filters verder naar beneden worden niet geprobeerd voor mail die door dit filter is opgevangen.";
+"Forums" = "Forums";
+"From address is" = "Afzenderadres is";
+"From contains" = "Van bevat";
+"From domain is" = "Afzenderdomein is";
+"Has an attachment" = "Heeft een bijlage";
+"Has label" = "Heeft label";
+"Mail it already acted on stays as it is." = "Mail waarop het al iets heeft gedaan, blijft zoals hij is.";
+"Mailing list is" = "Mailinglijst is";
+"Mark as spam" = "Markeren als spam";
+"Match" = "Voldoen aan";
+"Move to" = "Verplaatsen naar";
+"New filter" = "Nieuw filter";
+"No conditions: every message." = "Geen voorwaarden: elk bericht.";
+"Not applied to existing mail yet." = "Nog niet toegepast op bestaande mail.";
+"Primary" = "Primair";
+"Promotions" = "Reclame";
+"Remove label" = "Label verwijderen";
+"Runs on" = "Geldt voor";
+"Save attachments to a connection" = "Bijlagen opslaan in een koppeling";
+"Show in tab" = "Tonen in tabblad";
+"Social" = "Sociaal";
+"Stop here when it matches" = "Hier stoppen als het overeenkomt";
+"Subject contains" = "Onderwerp bevat";
+"Tab" = "Tabblad";
+"Then" = "Dan";
+"This server does not offer filters to apps yet." = "Deze server biedt nog geen filters aan apps aan.";
+"To contains" = "Aan bevat";
+"Unknown action" = "Onbekende actie";
+"Updates" = "Updates";
+"Waiting to apply to existing mail." = "Wacht op toepassen op bestaande mail.";
+"When mail" = "Als mail";
+"Applied to existing mail: %lld messages." = "Toegepast op bestaande mail: %lld berichten.";
+"Applying to existing mail: %lld" = "Toepassen op bestaande mail: %lld";
+"These conditions were written on the web and are kept as they are. Change them there." = "Deze voorwaarden zijn op het web geschreven en blijven zoals ze zijn. Wijzig ze daar.";
+"New mail is checked against each filter from the top. Drag to change the order." = "Nieuwe mail wordt van boven af aan elk filter getoetst. Sleep om de volgorde te wijzigen.";
+
+/* Filters in Settings */
+"Condition" = "Voorwaarde";
+"name@example.com" = "naam@example.com";
+"example.com" = "example.com";
+"list.example.com" = "list.example.com";
+"Text" = "Tekst";
+
+/* Filters in Settings */
+"*.example.com" = "*.example.com";
+"A connection you cannot use here" = "Een koppeling die je hier niet kunt gebruiken";
+"A tab that no longer exists" = "Een tabblad dat niet meer bestaat";
+"Add group" = "Groep toevoegen";
+"Bcc contains" = "Bcc bevat";
+"Flag" = "Markering";
+"Folder (optional)" = "Map (optioneel)";
+"Group" = "Groep";
+"Has header" = "Heeft header";
+"Header matches" = "Header komt overeen met";
+"Header name, e.g. X-Priority" = "Naam van de header, bijv. X-Priority";
+"invoice-*@example.com" = "factuur-*@example.com";
+"Is not" = "Is niet";
+"Is" = "Is";
+"Kilobytes" = "Kilobytes";
+"Larger than" = "Groter dan";
+"Mail matches" = "Mail komt overeen met";
+"None of these" = "Geen van deze";
+"Order * shipped" = "Bestelling * verzonden";
+"Received after" = "Ontvangen na";
+"Received before" = "Ontvangen vóór";
+"Run on this mailbox's mail, for everyone who reads it." = "Uitgevoerd op de mail van deze mailbox, voor iedereen die hem leest.";
+"Smaller than" = "Kleiner dan";
+"Starred" = "Met ster";
+"Subject matches" = "Onderwerp komt overeen met";
+"Value, * for any text" = "Waarde, * voor willekeurige tekst";
+"Yes" = "Ja";
+"All of %lld conditions" = "Alle %lld voorwaarden";
+"Any of %lld conditions" = "Een van %lld voorwaarden";
+"None of %lld conditions" = "Geen van %lld voorwaarden";
+"Condition %@" = "Voorwaarde %@";
+"Flag %@" = "Markering %@";
+"Would catch %lld messages." = "Zou %lld berichten opvangen.";
+"Would catch more than %lld messages." = "Zou meer dan %lld berichten opvangen.";
+"From address matches" = "Afzenderadres komt overeen met";
+"From domain matches" = "Afzenderdomein komt overeen met";
+
+/* Filters in Settings */
+"Contains (optional)" = "Bevat (optioneel)";
+
+/* Filters in Settings */
+"All of: %@" = "Al deze: %@";
+"Any of: %@" = "Een van deze: %@";
+"None of: %@" = "Geen van deze: %@";
+
+/* Settings → Inboxes and tabs */
+"Inboxes" = "Postvakken";
+"New inbox" = "Nieuw postvak";
+"Each inbox shows the mail of the accounts you put in it. Accounts in none of yours are in Other." = "Elk postvak toont de mail van de accounts die je erin zet. Accounts die in geen van je postvakken staan, vind je onder Overig.";
+"No accounts" = "Geen accounts";
+"Show tabs" = "Tabbladen tonen";
+"Tabs" = "Tabbladen";
+"New tab" = "Nieuw tabblad";
+"A tab you switch off sends its mail to Primary. Mail is sorted again in the background." = "Een tabblad dat je uitschakelt, stuurt zijn mail naar Primair. Mail wordt op de achtergrond opnieuw gesorteerd.";
+"Sorted by" = "Gesorteerd op";
+"Before your mail provider's own sorting" = "Vóór de eigen sortering van je mailprovider";
+"Sorting" = "Sorteren";
+"The assistant is not available to you, so mail is sorted by rules." = "De assistent is niet voor je beschikbaar, dus mail wordt gesorteerd met regels.";
+"Rules" = "Regels";
+"The assistant" = "De assistent";
+"Inbox" = "Postvak IN";
+"Icon" = "Pictogram";
+"Other holds the accounts that are in none of your inboxes." = "Overig bevat de accounts die in geen van je postvakken staan.";
+"An account taken out of its last inbox goes to Other." = "Een account dat uit zijn laatste postvak wordt gehaald, gaat naar Overig.";
+"Delete inbox" = "Postvak verwijderen";
+
+/* Settings → Assistant */
+"Search by meaning" = "Zoeken op betekenis";
+"Sorting into tabs" = "Sorteren in tabbladen";
+"Writing help" = "Hulp bij schrijven";
+"Conversation summaries" = "Samenvattingen van gesprekken";
+"Help with contacts" = "Hulp bij contacten";
+"Translation" = "Vertaling";
+"Switched off by your administrator" = "Uitgeschakeld door je beheerder";
+"Features" = "Functies";
+"Writing help reads" = "Hulp bij schrijven leest";
+"My language" = "Mijn taal";
+"Translate into" = "Vertalen naar";
+"About you" = "Over jou";
+"What the assistant should know about you when it helps you write." = "Wat de assistent over je moet weten als hij je helpt met schrijven.";
+"Your instructions" = "Je instructies";
+"How the assistant should write for you." = "Hoe de assistent voor je moet schrijven.";
+"%lld of %lld characters. %@" = "%lld van %lld tekens. %@";
+"Nothing but what I write" = "Alleen wat ik schrijf";
+"The message I answer" = "Het bericht dat ik beantwoord";
+"The whole conversation" = "Het hele gesprek";
+
+/* Settings → Message list and writing */
+"How rows look" = "Hoe rijen eruitzien";
+"Fold the original in a forward" = "Het origineel inklappen bij doorsturen";
+"After Send" = "Na verzenden";
+"Wait until it is sent" = "Wachten tot het is verzonden";
+"Close at once" = "Meteen sluiten";
+"Writing" = "Schrijven";
+"This app's rows have no room for these; they apply in the browser." = "De rijen van deze app hebben hier geen ruimte voor; ze gelden in de browser.";
+"Preview" = "Voorbeeld";
+"Unread mail" = "Ongelezen mail";
+"Number of messages" = "Aantal berichten";
+"Unread counts on tabs" = "Aantal ongelezen op tabbladen";
+"Sender" = "Afzender";
+"Mark conversations you answered" = "Beantwoorde gesprekken markeren";
+"Account colour" = "Accountkleur";
+"Layout" = "Indeling";
+"After the subject" = "Na het onderwerp";
+"One line" = "Eén regel";
+"Two lines" = "Twee regels";
+"File names" = "Bestandsnamen";
+"Beside the preview" = "Naast het voorbeeld";
+"On their own line" = "Op een eigen regel";
+"As dots" = "Als stipjes";
+"Short" = "Kort";
+"Full" = "Volledig";
+"Only when set" = "Alleen als ingesteld";
+"Always" = "Altijd";
+"Subtle" = "Subtiel";
+"Standard" = "Standaard";
+"Strong" = "Sterk";
+"Everyone in the conversation" = "Iedereen in het gesprek";
+"Who wrote last" = "Wie het laatst schreef";
+"Wide" = "Breed";
+"Fit" = "Passend";
+"Stacked" = "Gestapeld";
+"Fold" = "Inklappen";
+"Show" = "Tonen";
+
+/* Settings catalogue (pl_mail#1030) */
+"Server %@" = "Server %@";
+
+/* Settings search prompt (pl_mail#1030) */
+"Search settings" = "Instellingen zoeken";
+
+/* Reactions (pl_mail#1151) */
+"React with any emoji" = "Reageer met een emoji naar keuze";
+"Pick one from the keyboard" = "Kies er een op het toetsenbord";
+"React" = "Reageren";
+"You" = "Jij";
+"More…" = "Meer…";
+"Add a reaction" = "Reactie toevoegen";

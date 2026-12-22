@@ -189,6 +189,24 @@ struct LocalizationTests {
         #expect(de["Deselect all"] == "Auswahl aufheben")
     }
 
+    /// Dutch follows the Android client's terms (pl_mail_android#260), so the
+    /// two apps on one person's phones name a mailbox the same way.
+    @Test("UI strings have Dutch, and are actually in Dutch")
+    func uiStringsAreDutch() throws {
+        let en = try uiKeys(language: "en")
+        let nl = try uiTable(language: "nl")
+
+        #expect(
+            en.subtracting(nl.keys).isEmpty,
+            "Missing Dutch: \(en.subtracting(nl.keys).sorted().joined(separator: ", "))")
+        #expect(
+            Set(nl.keys).subtracting(en).isEmpty,
+            "Missing English: \(Set(nl.keys).subtracting(en).sorted().joined(separator: ", "))")
+        #expect(nl["Subject"] == "Onderwerp")
+        #expect(nl["Outbox"] == "Postvak UIT")
+        #expect(nl["Reply all"] == "Allen beantwoorden")
+    }
+
     private var uiResources: URL {
         URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent()

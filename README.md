@@ -34,7 +34,7 @@ It talks to plMail directly over **JMAP** — no scraping, no bridge, no account
 
 **The theme is yours, and it is the server's.** Light, dark, Nord, Dusk, Solar and the rest are chosen once in plMail and served to every client over `Appearance/get` — so the app you read on your phone matches the one in your browser, down to the accent, the density and the corner radius. Nothing here hardcodes a palette. The one place the theme stops is the message itself, which stays on white because mail is written for a light background.
 
-**iPad and German** are not afterthoughts: sidebar, list and reader side by side on a tablet — collapsing to an icon rail when the width runs out — a real back stack on a phone, and the whole interface in either language.
+**iPad, German and Dutch** are not afterthoughts: sidebar, list and reader side by side on a tablet — collapsing to an icon rail when the width runs out — a real back stack on a phone, and the whole interface in any of the three languages.
 
 **It works at large text sizes.** At the accessibility sizes the rows restack rather than truncating — a name you can read on two lines beats one you can't on one — and the reply bar drops to icons rather than hyphenating "Re-ply" inside a pill.
 
@@ -108,7 +108,7 @@ Open `plMail.xcodeproj`, pick a simulator, and press Run. Simulator builds need 
 
 - **No push notifications while the app is closed.** Open, it *is* live: the app holds plMail's JMAP event stream, so a message read in a browser turns up here without anybody pressing anything, and the dot beside the mark in the header says whether that connection is up. Closed is the gap — new mail then arrives when the app next checks, on opening and periodically in the background. The client side is built ([docs/PUSH.md](docs/PUSH.md)); what's missing is an APNs key, which needs a paid Apple developer account, and a sender on the plMail side.
 - **The widget needs a paid account too.** It runs in its own process and reads the app's numbers through an App Group, which a free Apple ID cannot grant. It says so rather than showing a zero it can't justify.
-- **A few error messages are English-only** even with the app in German. The interface is translated; some failure messages from the networking layer aren't yet.
+- **A few error messages are English-only** even with the app in German or Dutch. The interface is translated; some failure messages from the networking layer aren't yet.
 - **The attachment picker is lightly tested** against unusual document providers, though the photo library and local files both work.
 - **No RSVP.** The calendar draws invitations but cannot answer them: `participants` and `myParticipation` are not in the JMAP vocabulary plMail exposes, so Yes / Maybe / No would be three buttons that do nothing. Answering an invitation is a trip to the web UI until the server publishes it — see [docs/parity/03-calendar.md](docs/parity/03-calendar.md) for exactly what it would take.
 

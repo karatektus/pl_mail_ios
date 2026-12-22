@@ -181,7 +181,7 @@ scale use `@ScaledMetric(relativeTo: .caption2)`.
 **Localisation: never `Text("literal")`.** Always `Text(.ui("…"))`, where
 `Localization.ui(_:)` binds `bundle: .atURL(Bundle.module.bundleURL)` — SwiftUI
 would otherwise resolve against `Bundle.main` and silently fall through to
-English. Every new key goes in **both** `en.lproj` and `de.lproj` of the owning
+English. Every new key goes in `en.lproj`, `de.lproj` **and** `nl.lproj` of the owning
 module, or `CatalogueCoverageTests` fails.
 
 ---
