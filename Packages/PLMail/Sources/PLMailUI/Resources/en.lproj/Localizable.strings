@@ -1175,3 +1175,30 @@
 /* Attachments from the list (#43) */
 "Show attachments" = "Show attachments";
 "The attachments could not be loaded." = "The attachments could not be loaded.";
+
+/* Connected services (#38) */
+"“%@”" = "“%@”";
+"Clear the search" = "Clear the search";
+"Search people" = "Search people";
+"Search your photos" = "Search your photos";
+"Search %@" = "Search %@";
+"All photos" = "All photos";
+"Albums" = "Albums";
+"People" = "People";
+"Nothing found for “%@”." = "Nothing found for “%@”.";
+"There is nothing here." = "There is nothing here.";
+"Attach %lld" = "Attach %lld";
+"%lld of %lld attached" = "%lld of %lld attached";
+"Video" = "Video";
+"Go to a month" = "Go to a month";
+"Save to %@" = "Save to %@";
+"Save to %@…" = "Save to %@…";
+"Saved to %@." = "Saved to %@.";
+"Used last" = "Used last";
+"No tag" = "No tag";
+"No album" = "No album";
+"Save to the default place" = "Save to the default place";
+"Save here" = "Save here";
+"There are no folders in here." = "There are no folders in here.";
+"From %@" = "From %@";
+"Back" = "Back";

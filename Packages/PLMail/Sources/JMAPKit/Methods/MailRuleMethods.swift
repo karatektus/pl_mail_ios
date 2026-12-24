@@ -239,24 +239,3 @@ public struct InboxTabGet: JMAPMethod {
         arguments = Arguments(accountId: accountId)
     }
 }
-
-/// A connected service (`Integration/get`), as far as filters need it.
-public struct IntegrationInfo: Hashable, Sendable, Decodable, Identifiable {
-    public var id: String
-    public var name: String
-    public var providerName: String?
-    public var canUpload: Bool
-}
-
-public struct IntegrationGet: JMAPMethod {
-    public static let name = "Integration/get"
-    public static let capability = Capability.integrations
-
-    public struct Result: Decodable, Sendable {
-        public var list: [IntegrationInfo]
-    }
-
-    public var arguments = TemplateGet.Arguments()
-
-    public init() {}
-}

@@ -245,3 +245,9 @@
 "Nothing here" = "Nichts hier";
 "Mail" = "Mail";
 "An inbox, a folder or a label of your choice." = "Ein Posteingang, ein Ordner oder ein Label deiner Wahl.";
+
+/* Connected services (#38) */
+"The service did not take the file." = "Der Dienst hat die Datei nicht angenommen.";
+"%@ is too large to attach." = "%@ ist zu groß zum Anhängen.";
+"%@ could not be fetched." = "%@ konnte nicht geholt werden.";
+"Couldn't reach the server." = "Der Server ist nicht erreichbar.";

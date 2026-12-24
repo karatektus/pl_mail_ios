@@ -1,8 +1,21 @@
 #if os(iOS)
 
+import JMAPKit
 import PLMailCore
 import SwiftUI
 import UniformTypeIdentifiers
+
+/// "Save to…", once for each connected service that takes the file (#38).
+struct SaveToButtons: View {
+    let targets: [IntegrationInfo]
+    let onChoose: (IntegrationInfo) -> Void
+
+    var body: some View {
+        ForEach(targets) { target in
+            Button(.ui("Save to \(target.name)…"), systemImage: "cloud") { onChoose(target) }
+        }
+    }
+}
 
 /// A message's attachments, as a grid of typed tiles.
 ///
@@ -40,6 +53,14 @@ struct AttachmentsSection: View {
     /// saving until the tap.
     @State private var exportedAttachment: AttachmentSnapshot?
 
+    /// The attachment somebody is choosing a place on a service for (#38).
+    @State private var saving: SaveToSheet.Request?
+    /// Where the last one was saved to. Said here because the sheet that did
+    /// it is gone by then.
+    @State private var savedTo: String?
+
+    @Environment(\.connections) private var connections
+    @Environment(\.theme) private var theme
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     /// The tile's picture. Scaled so the square grows with the text beside it
     /// rather than staying a fixed box that the caption overflows.
@@ -68,6 +89,23 @@ struct AttachmentsSection: View {
                 Text(errorMessage)
                     .font(.caption)
                     .foregroundStyle(.orange)
+            } else if let savedTo {
+                Text(.ui("Saved to \(savedTo)."))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .task { await connections?.refreshIfOld() }
+        .sheet(item: $saving) { request in
+            if let connections {
+                SaveToSheet(
+                    request: request, accountID: downloadContext.accountID,
+                    connections: connections
+                ) {
+                    errorMessage = nil
+                    savedTo = request.target.name
+                }
+                .environment(\.theme, theme)
             }
         }
         // Keyed on the blob ids so a sync that replaces the message's
@@ -102,9 +140,15 @@ struct AttachmentsSection: View {
                 attachment: attachment,
                 blobs: blobs,
                 downloadContext: downloadContext,
-                onPreview: onPreview
+                onPreview: onPreview,
+                saveTargets: saveTargets(for: attachment),
+                onSaveTo: { saving = .init(attachment: attachment, target: $0) }
             )
         }
+    }
+
+    private func saveTargets(for attachment: AttachmentSnapshot) -> [IntegrationInfo] {
+        connections?.targets(forType: attachment.type) ?? []
     }
 
     private var grid: some View {
@@ -160,6 +204,11 @@ struct AttachmentsSection: View {
         // looking at it, and Save must not depend on finding it.
         .accessibilityAction(named: Text(.ui("Open"))) { open(attachment) }
         .accessibilityAction(named: Text(.ui("Save"))) { save(attachment) }
+        .accessibilityActions {
+            SaveToButtons(targets: saveTargets(for: attachment)) {
+                saving = .init(attachment: attachment, target: $0)
+            }
+        }
         .overlay(alignment: .topTrailing) { menu(attachment) }
     }
 
@@ -215,6 +264,9 @@ struct AttachmentsSection: View {
         Menu {
             Button(.ui("Open"), systemImage: "eye") { open(attachment) }
             Button(.ui("Save"), systemImage: "square.and.arrow.down") { save(attachment) }
+            SaveToButtons(targets: saveTargets(for: attachment)) {
+                saving = .init(attachment: attachment, target: $0)
+            }
         } label: {
             Image(systemName: "ellipsis.circle.fill")
                 .font(.body)

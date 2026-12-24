@@ -1169,3 +1169,30 @@
 /* Attachments from the list (#43) */
 "Show attachments" = "Anhänge anzeigen";
 "The attachments could not be loaded." = "Die Anhänge konnten nicht geladen werden.";
+
+/* Connected services (#38) */
+"“%@”" = "„%@“";
+"Clear the search" = "Suche leeren";
+"Search people" = "Personen suchen";
+"Search your photos" = "Deine Fotos durchsuchen";
+"Search %@" = "%@ durchsuchen";
+"All photos" = "Alle Fotos";
+"Albums" = "Alben";
+"People" = "Personen";
+"Nothing found for “%@”." = "Nichts gefunden für „%@“.";
+"There is nothing here." = "Hier ist nichts.";
+"Attach %lld" = "%lld anhängen";
+"%lld of %lld attached" = "%1$lld von %2$lld angehängt";
+"Video" = "Video";
+"Go to a month" = "Zu einem Monat gehen";
+"Save to %@" = "In %@ speichern";
+"Save to %@…" = "In %@ speichern …";
+"Saved to %@." = "In %@ gespeichert.";
+"Used last" = "Zuletzt verwendet";
+"No tag" = "Kein Tag";
+"No album" = "Kein Album";
+"Save to the default place" = "Am Standardort speichern";
+"Save here" = "Hier speichern";
+"There are no folders in here." = "Hier gibt es keine Ordner.";
+"From %@" = "Aus %@";
+"Back" = "Zurück";

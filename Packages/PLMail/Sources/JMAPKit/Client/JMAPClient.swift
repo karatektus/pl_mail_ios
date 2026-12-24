@@ -56,7 +56,13 @@ public actor JMAPClient {
     }
 
     /// Sends one batch of method calls.
-    public func send(_ builder: RequestBuilder) async throws -> MethodResults {
+    ///
+    /// `patience` is for a call the server answers only once another service
+    /// has: how many seconds of silence to allow, instead of the transport's
+    /// own half minute.
+    public func send(
+        _ builder: RequestBuilder, patience: TimeInterval? = nil
+    ) async throws -> MethodResults {
         guard builder.isEmpty == false else {
             throw JMAPError.malformedResponse("Refusing to send a request with no method calls.")
         }
@@ -78,6 +84,7 @@ public actor JMAPClient {
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         request.setValue(credential.authorizationHeader, forHTTPHeaderField: "Authorization")
+        if let patience { request.timeoutInterval = patience }
 
         let prepared = request
         let (data, response) = try await withPermit {

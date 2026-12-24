@@ -1192,6 +1192,7 @@ public struct MailView: View {
             // initialiser argument.
             .environment(\.mailLayout, layout)
             .environment(\.senderPictures, sync.senderPictures)
+            .environment(\.connections, sync.connections)
             .shortcuts {
                 // Every one of these has a visible equivalent: the sidebar rows,
                 // the sidebar toggle in the split view's own chrome, the search

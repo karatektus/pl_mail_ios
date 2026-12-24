@@ -242,3 +242,9 @@
 "Nothing here" = "Nothing here";
 "Mail" = "Mail";
 "An inbox, a folder or a label of your choice." = "An inbox, a folder or a label of your choice.";
+
+/* Connected services (#38) */
+"The service did not take the file." = "The service did not take the file.";
+"%@ is too large to attach." = "%@ is too large to attach.";
+"%@ could not be fetched." = "%@ could not be fetched.";
+"Couldn't reach the server." = "Couldn't reach the server.";

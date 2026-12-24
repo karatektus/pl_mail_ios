@@ -44,6 +44,11 @@ public struct ComposeView: View {
     @State private var isPickingSendTime = false
     @State private var isShowingEncryption = false
     @State private var attachmentError: String?
+    /// The connected service files are being chosen from (#38).
+    @State private var pickingFrom: IntegrationInfo?
+    /// Why files chosen there were not attached, until its sheet is gone: an
+    /// alert asked for while a sheet is closing is never shown.
+    @State private var leftOut: [String] = []
     @State private var isConfirmingClose = false
     /// The recipient fragment the privacy question was raised over, so saying
     /// yes fills the list rather than needing another keystroke.
@@ -149,6 +154,13 @@ public struct ComposeView: View {
 
                         Button(.ui("File"), systemImage: "folder") { isPickingFiles = true }
 
+                        ForEach(model.connections.sources) { source in
+                            Button(
+                                .ui("From \(source.name)"),
+                                systemImage: source.isMediaLibrary ? "photo.stack" : "cloud"
+                            ) { pickingFrom = source }
+                        }
+
                         if model.offersTemplates {
                             Divider()
                             Button(.ui("Template"), systemImage: "doc.text") {
@@ -188,6 +200,15 @@ public struct ComposeView: View {
                 allowsMultipleSelection: true
             ) { result in
                 attach(result)
+            }
+            .sheet(item: $pickingFrom, onDismiss: tellWhatWasLeftOut) { source in
+                ConnectionPickerSheet(
+                    source: source, connections: model.connections,
+                    accountID: model.accountIDOfComposer
+                ) { fetched in
+                    leftOut = fetched.failures + model.attach(fetched: fetched.files)
+                }
+                .environment(\.theme, theme)
             }
             .photosPicker(
                 isPresented: $isPickingPhotos,
@@ -372,6 +393,7 @@ public struct ComposeView: View {
                 }
 
                 await model.load()
+                Task { await model.connections.refresh() }
                 answering = await model.answeredThreadID()
 
                 // Whoever is copied in is seen before Send, not found out from
@@ -567,6 +589,12 @@ public struct ComposeView: View {
 
     /// Reads each picked file inside its security scope, which is the only
     /// window in which the URL resolves.
+    private func tellWhatWasLeftOut() {
+        guard leftOut.isEmpty == false else { return }
+        attachmentError = leftOut.joined(separator: "\n")
+        leftOut = []
+    }
+
     private func attach(_ result: Result<[URL], any Error>) {
         guard case .success(let urls) = result else {
             attachmentError = String(localized: .ui("That file couldn't be opened."))

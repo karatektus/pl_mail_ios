@@ -240,6 +240,8 @@ public final class MailSyncService {
     public let encryption: EncryptionService
     /// Sender pictures, fetched with this account's credentials.
     public let senderPictures: SenderPictures
+    /// The connected services attachments can be saved to (#38).
+    public let connections: Connections
     /// Whose remote images load, kept in step with the web.
     public let trustedSenders: TrustedSenders
     /// The notification switches the server keeps (pl_mail#369).
@@ -286,6 +288,7 @@ public final class MailSyncService {
         self.store = store
         encryption = EncryptionService(client: client, server: connection.host)
         senderPictures = SenderPictures(client: client)
+        connections = Connections(client: client)
         trustedSenders = TrustedSenders(client: client)
         notificationSettings = ServerNotificationSettings(client: client)
         preferences = ServerPreferences(client: client)

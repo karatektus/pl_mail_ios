@@ -516,11 +516,13 @@ public final class ComposeModel {
     var isSignaturePinned = false
     /// Open recipient markers from inserted templates, waiting for To.
     var openMarkers: [TemplateInsertion.OpenMarker] = []
-    var accountIDOfComposer: AccountID { accountID }
+    public var accountIDOfComposer: AccountID { accountID }
     /// Set once the Session is read; nil while the server offers no templates.
     var templatesCapability: TemplatesCapability?
     /// Help with writing, where the server's assistant offers it (#25).
     public internal(set) var writingHelp: WritingHelp?
+    /// The connected services files can be attached from (#38).
+    public let connections: Connections
     var rewrite: Rewrite?
     var accountIDValue: String { accountID.rawValue }
 
@@ -624,6 +626,7 @@ public final class ComposeModel {
         openedInID = accountID
         self.accountID = accountID
         self.client = client
+        connections = Connections(client: client)
         self.store = store
         self.outbox = outbox
         self.preference = preference
@@ -877,6 +880,29 @@ public final class ComposeModel {
         attachment.size = data.count
         // A different file: uploaded again at the next save.
         attachment.blobID = nil
+    }
+
+    /// Adds files the server took from a connection (#38). They are uploads of
+    /// this account already, so nothing passes through the phone.
+    ///
+    /// - Parameter files: What ``Connections/fetch(_:from:into:progress:)``
+    ///   brought.
+    /// - Returns: Why some were left out, a sentence for each.
+    public func attach(fetched files: [IntegrationFetch.File]) -> [String] {
+        var refusals: [String] = []
+        for file in files {
+            if let refusal = limits.refusal(
+                forFileNamed: file.name, size: file.size, currentTotal: attachmentsSize)
+            {
+                refusals.append(refusal.message)
+                continue
+            }
+            attachments.append(
+                PendingAttachment(
+                    name: file.name, type: file.type, size: file.size, blobID: file.blobId))
+            noteEdited()
+        }
+        return refusals
     }
 
     public func removeAttachment(_ id: PendingAttachment.ID) {

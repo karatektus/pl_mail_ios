@@ -1,5 +1,6 @@
 #if os(iOS)
 
+import JMAPKit
 import PLMailCore
 import SwiftUI
 import UniformTypeIdentifiers
@@ -15,6 +16,9 @@ struct AttachmentRow: View {
     let blobs: BlobCache
     let downloadContext: DownloadContext
     let onPreview: (URL) -> Void
+    /// The connected services that take this file; the section shows the sheet.
+    var saveTargets: [IntegrationInfo] = []
+    var onSaveTo: (IntegrationInfo) -> Void = { _ in }
 
     @State private var isDownloading = false
     @State private var errorMessage: String?
@@ -50,6 +54,9 @@ struct AttachmentRow: View {
                 // finding it.
                 .accessibilityAction(named: Text(.ui("Open"))) { open() }
                 .accessibilityAction(named: Text(.ui("Save"))) { save() }
+                .accessibilityActions {
+                    SaveToButtons(targets: saveTargets, onChoose: onSaveTo)
+                }
 
                 menu
             }
@@ -114,6 +121,7 @@ struct AttachmentRow: View {
         Menu {
             Button(.ui("Open"), systemImage: "eye", action: open)
             Button(.ui("Save"), systemImage: "square.and.arrow.down", action: save)
+            SaveToButtons(targets: saveTargets, onChoose: onSaveTo)
         } label: {
             Image(systemName: "ellipsis.circle")
                 .font(.title3)

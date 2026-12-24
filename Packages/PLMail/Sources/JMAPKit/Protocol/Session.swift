@@ -166,6 +166,9 @@ extension Session {
         /// What the assistant may do for the user (#25); absent on a server
         /// without one.
         public var ai: AICapability?
+        /// Connected services (pl_mail#936); absent on a server without them,
+        /// and for a person who may not use them.
+        public var integrations: IntegrationsCapability?
 
         private enum CodingKeys: String, CodingKey {
             case keys = "urn:plmail:params:jmap:keys"
@@ -179,6 +182,7 @@ extension Session {
             case unifiedInboxes = "urn:plmail:params:jmap:unifiedinboxes"
             case inboxTabs = "urn:plmail:params:jmap:inboxtabs"
             case ai = "urn:plmail:params:jmap:ai"
+            case integrations = "urn:plmail:params:jmap:integrations"
             case pins = "urn:plmail:params:jmap:pins"
             case listView = "urn:plmail:params:jmap:listview"
             case core = "urn:ietf:params:jmap:core"
