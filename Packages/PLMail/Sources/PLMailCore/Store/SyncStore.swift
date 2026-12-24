@@ -334,6 +334,8 @@ public actor SyncStore {
         if let replyTo = email.replyTo { stored.replyToJSON = try? JSONEncoder().encode(replyTo) }
         if let replyAllCc = email.replyAllCc {
             stored.replyAllCcJSON = try? JSONEncoder().encode(replyAllCc)
+            // Asked for together, so a missing identity here is an answer.
+            stored.replyFromJSON = email.replyFrom.flatMap { try? JSONEncoder().encode($0) }
         }
         if let size = email.size { stored.size = size }
         if let hasAttachment = email.hasAttachment { stored.hasAttachment = hasAttachment }
@@ -798,6 +800,9 @@ public actor SyncStore {
         snapshot.canReact = email.canReact
         snapshot.replyTo =
             email.replyToJSON.flatMap { try? decoder.decode([EmailAddress].self, from: $0) } ?? []
+        snapshot.replyFrom = email.replyFromJSON.flatMap {
+            try? decoder.decode(Identity.self, from: $0)
+        }
         snapshot.replyAllCc = email.replyAllCcJSON.flatMap {
             try? decoder.decode([EmailAddress].self, from: $0)
         }
@@ -835,7 +840,7 @@ public actor SyncStore {
         try modelContext.delete(
             model: StoredIdentity.self, where: #Predicate { $0.accountKey == accountKey })
 
-        for identity in identities {
+        for (position, identity) in identities.enumerated() {
             guard let email = identity.email else { continue }
 
             let stored = StoredIdentity(
@@ -844,6 +849,7 @@ public actor SyncStore {
                 identityID: identity.id.rawValue,
                 email: email
             )
+            stored.position = position
             stored.name = identity.name
             stored.textSignature = identity.textSignature
             // Stored verbatim, empty string included: `Identity/get` reports
@@ -875,7 +881,8 @@ public actor SyncStore {
     public func identities(accountKey: String) throws -> [IdentitySnapshot] {
         try modelContext.fetch(
             FetchDescriptor<StoredIdentity>(
-                predicate: #Predicate { $0.accountKey == accountKey })
+                predicate: #Predicate { $0.accountKey == accountKey },
+                sortBy: [SortDescriptor(\.position)])
         )
         .map {
             IdentitySnapshot(

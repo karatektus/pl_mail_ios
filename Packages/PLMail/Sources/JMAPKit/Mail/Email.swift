@@ -71,6 +71,10 @@ public struct Email: Hashable, Sendable, Codable {
     /// Whom Reply all copies in (pl_mail#1251), the server's whole answer:
     /// empty when it would add nobody, nil from a server that does not say.
     public var replyAllCc: [EmailAddress]?
+    /// Who answers this mail: the identity it was sent to, or for a draft the
+    /// one it is written from. The only place a catch-all address is named,
+    /// since `Identity/get` cannot list them. Nil stays on the primary.
+    public var replyFrom: Identity?
 
     public var textBody: [BodyPart]?
     public var htmlBody: [BodyPart]?
@@ -93,7 +97,8 @@ public struct Email: Hashable, Sendable, Codable {
         case inReplyTo, references, subject
         case from, sender, to, cc, bcc, replyTo
         case hasAttachment, preview, cryptoType, senderPicture, textBody, htmlBody, attachments,
-            bodyValues, reaction, reactionTo, reactions, canReact, replyAllCc
+            bodyValues, reaction, reactionTo, reactions, canReact, replyAllCc,
+            replyFrom
     }
 }
 

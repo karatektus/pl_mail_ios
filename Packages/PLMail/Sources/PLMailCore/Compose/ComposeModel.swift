@@ -262,6 +262,98 @@ public final class ComposeModel {
         selectedIdentity = identity
         applySignature(of: identity)
         scheduleKeyLookup(after: .zero)
+
+        // From is part of the draft: a change of nothing else still has to
+        // reach it, or it reopens on the address it was moved off.
+        if isLoaded, previous != nil {
+            hasUnsavedChanges = true
+            scheduleAutosave()
+        }
+    }
+
+    // MARK: - Typed addresses
+
+    /// A domain at which any address belongs to an account.
+    public struct CatchAllDomain: Hashable, Identifiable, Sendable {
+        public var accountKey: String
+        public var domain: String
+
+        public var id: String { "\(accountKey)#\(domain)" }
+    }
+
+    /// Where From may offer to type an address, in the picker's own order.
+    public private(set) var catchAllDomains: [CatchAllDomain] = []
+
+    /// Identities no list names, offered in this composer only: a typed
+    /// catch-all address, or the one a mail came in for.
+    private var unlisted: [SendingIdentity] = []
+
+    /// Sends as `local` at a catch-all domain. The rest of the identity is the
+    /// account's first: the address belongs to it and has no name of its own.
+    ///
+    /// - Returns: false when nothing usable was typed.
+    @discardableResult
+    public func selectTypedAddress(_ local: String, at domain: CatchAllDomain) -> Bool {
+        let part = Self.localPart(of: local)
+
+        guard part.isEmpty == false,
+            let base = identities.first(where: { $0.accountKey == domain.accountKey })
+        else { return false }
+
+        let address = "\(part)@\(domain.domain)"
+        var typed = base
+        typed.identity = IdentitySnapshot(
+            id: Self.identityID(forAddress: address), name: base.identity.name, email: address,
+            textSignature: base.identity.textSignature, htmlSignature: base.identity.htmlSignature,
+            replyTextSignature: base.identity.replyTextSignature,
+            replyHtmlSignature: base.identity.replyHtmlSignature)
+
+        offer(typed)
+        selectIdentity(typed)
+
+        return true
+    }
+
+    /// What was typed before the `@`: a whole address pasted in counts too.
+    static func localPart(of typed: String) -> String {
+        let trimmed = typed.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        let part = trimmed.prefix { $0 != "@" }
+
+        return part.contains(where: \.isWhitespace) ? "" : String(part)
+    }
+
+    /// The server's id for an address no identity lists: `addr-` and its
+    /// unpadded base64url.
+    static func identityID(forAddress address: String) -> IdentityID {
+        let encoded = Data(address.lowercased().utf8).base64EncodedString()
+            .replacingOccurrences(of: "+", with: "-")
+            .replacingOccurrences(of: "/", with: "_")
+            .replacingOccurrences(of: "=", with: "")
+
+        return IdentityID(rawValue: "addr-\(encoded)")
+    }
+
+    /// Puts an unlisted identity into the picker, after its account's own:
+    /// the first of an account is what the composer falls back to, and an
+    /// address that exists for one message must not become that.
+    private func offer(_ identity: SendingIdentity) {
+        if unlisted.contains(where: { $0.id == identity.id }) == false {
+            unlisted.append(identity)
+        }
+        identities = including(unlisted, in: identities)
+    }
+
+    private func including(
+        _ extras: [SendingIdentity], in listed: [SendingIdentity]
+    ) -> [SendingIdentity] {
+        var list = listed
+
+        for extra in extras where list.contains(where: { $0.id == extra.id }) == false {
+            let last = list.lastIndex { $0.accountKey == extra.accountKey }
+            list.insert(extra, at: last.map { $0 + 1 } ?? list.endIndex)
+        }
+
+        return list
     }
 
     private let kind: Kind
@@ -704,13 +796,15 @@ public final class ComposeModel {
         await loadDraftIfNeeded()
 
         identities = await loadIdentities()
-        selectIdentity(selectedIdentity ?? preferredIdentity)
+        await offerAnsweringIdentity()
+        selectIdentity(selectedIdentity ?? answering ?? preferredIdentity)
         suggestions = (try? await store.knownAddresses(accountKey: accountKey)) ?? []
         applyOwnAddressExclusions()
 
         if let session = try? await client.session() {
             limits = AttachmentLimits(session: session, accountID: accountID)
             templatesCapability = session.capabilities.templates
+            readSendingCapabilities(of: session)
         }
 
         // A composer that opened is not a composer that was written in. One
@@ -764,7 +858,71 @@ public final class ComposeModel {
             }
         }
 
-        return found
+        return including(unlisted, in: found)
+    }
+
+    /// Who this message is written from by the server's word: the address the
+    /// mail being answered came in for, or the one a draft is already on.
+    private var namedSender: Identity?
+    /// The name and address a draft carries, for a server that names no
+    /// identity for it.
+    private var draftSender: EmailAddress?
+
+    /// ``namedSender`` as a row of the picker, added to it when no list has it.
+    private var answering: SendingIdentity? {
+        let own = identities.filter { $0.accountKey == accountKey }
+
+        if let namedSender {
+            return own.first { $0.identity.id == namedSender.id }
+        }
+
+        guard let draftSender else { return nil }
+
+        let sameAddress = own.filter {
+            $0.identity.email.caseInsensitiveCompare(draftSender.email) == .orderedSame
+        }
+
+        return sameAddress.first { $0.identity.name == draftSender.name } ?? sameAddress.first
+    }
+
+    private func offerAnsweringIdentity() async {
+        guard let namedSender, let snapshot = IdentitySnapshot(namedSender),
+            answering == nil,
+            let account = try? await store.accounts().first(where: { $0.accountKey == accountKey }),
+            account.maySend
+        else { return }
+
+        offer(
+            SendingIdentity(
+                identity: snapshot, accountKey: accountKey, accountID: accountID,
+                accountName: account.name, sharedSendMode: account.sharedSendMode))
+    }
+
+    /// Which accounts take a typed address, and which a draft's identity.
+    private func readSendingCapabilities(of session: Session) {
+        var domains: [CatchAllDomain] = []
+
+        for identity in identities {
+            let listed =
+                session.accounts[identity.accountID]?.accountCapabilities.mail?.catchAllDomains
+                ?? []
+
+            for domain in listed {
+                let entry = CatchAllDomain(accountKey: identity.accountKey, domain: domain)
+                if domains.contains(entry) == false { domains.append(entry) }
+            }
+        }
+
+        catchAllDomains = domains
+    }
+
+    /// The identity to write into the draft, where the server takes one.
+    private func draftIdentityID(in session: Session) -> IdentityID? {
+        guard let selectedIdentity, selectedIdentity.accountKey == accountKey,
+            session.accounts[accountID]?.accountCapabilities.mail?.draftIdentity == true
+        else { return nil }
+
+        return selectedIdentity.identity.id
     }
 
     /// What to send as when nothing has been chosen: the composer's own
@@ -802,8 +960,11 @@ public final class ComposeModel {
             guard refreshed.isEmpty == false else { return }
 
             identities = refreshed
+            // The app following the server, not the user choosing.
+            let wasUnsaved = hasUnsavedChanges
             selectIdentity(
                 identities.first { $0.id == selectedIdentity?.id } ?? preferredIdentity)
+            hasUnsavedChanges = wasUnsaved
             applyOwnAddressExclusions()
         } catch {
             logger.error("Could not refresh identities: \(error, privacy: .public)")
@@ -1018,6 +1179,8 @@ public final class ComposeModel {
             to: email.to ?? [], cc: email.cc ?? [], bcc: email.bcc ?? [])
 
         subject = email.subject ?? ""
+        namedSender = email.replyFrom
+        draftSender = email.from?.first
 
         if let inReplyTo = email.inReplyTo, inReplyTo.isEmpty == false {
             threading = (inReplyTo: inReplyTo, references: email.references ?? [])
@@ -1048,6 +1211,8 @@ public final class ComposeModel {
     private func applyPartial(_ draft: MessageSnapshot) {
         setRecipients(to: draft.to, cc: draft.cc)
         subject = draft.subject ?? ""
+        namedSender = draft.replyFrom
+        draftSender = draft.fromAddress.map { EmailAddress(name: draft.fromName, email: $0) }
         applyBody(html: draft.htmlBody, text: draft.textBody ?? draft.preview)
 
         // Deliberately left unknown. See ``savedAttachmentBlobs``.
@@ -1140,6 +1305,8 @@ public final class ComposeModel {
             break
 
         case .reply(let message, let all):
+            namedSender = message.replyFrom
+
             // No own addresses on purpose: identities are not loaded yet. See
             // ``applyOwnAddressExclusions()``.
             let recipients = ReplyDrafting.recipients(answering: message, all: all, own: [])
@@ -1158,6 +1325,7 @@ public final class ComposeModel {
             }
 
         case .forward(let message):
+            namedSender = message.replyFrom
             subject = ReplyDrafting.forwardSubject(message.subject)
             quotedHTML = Self.forwardQuote(message)
 
@@ -1190,6 +1358,10 @@ public final class ComposeModel {
     private func prefill(from message: Outbox.PendingMessage) {
         setRecipients(to: message.to, cc: message.cc, bcc: message.bcc)
         subject = message.subject
+        var sender = Identity(id: message.identityID)
+        sender.name = message.from?.name
+        sender.email = message.from?.email
+        namedSender = sender
         applyBody(html: message.html, text: message.body)
         encryptionMode = message.encrypts ? .on : .auto
 
@@ -1365,6 +1537,7 @@ public final class ComposeModel {
     private func write(isRetry: Bool = false) async throws {
         try await uploadNewAttachments()
 
+        let session = try await client.session()
         let content = DraftContent(
             to: RecipientParsing.addresses(in: to),
             cc: RecipientParsing.addresses(in: cc),
@@ -1374,10 +1547,11 @@ public final class ComposeModel {
             html: outgoingHTML,
             inReplyTo: threading?.inReplyTo,
             references: threading?.references,
-            attachments: attachmentWrite()
+            attachments: attachmentWrite(),
+            identityID: draftIdentityID(in: session)
         )
 
-        var builder = RequestBuilder(session: try await client.session())
+        var builder = RequestBuilder(session: session)
 
         guard let draftID else {
             guard let drafts = try await store.mailbox(role: .drafts, accountKey: accountKey)

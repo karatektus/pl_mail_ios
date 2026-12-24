@@ -134,6 +134,9 @@ public struct MessageSnapshot: Hashable, Sendable, Identifiable {
     public var replyTo: [EmailAddress] = []
     /// Whom Reply all copies in, by the server; nil where it did not say.
     public var replyAllCc: [EmailAddress]?
+    /// The identity that answers this mail, by the server; nil for the
+    /// primary one.
+    public var replyFrom: Identity?
     /// Where opening an encrypted message stands; nil for ordinary mail.
     public var encryption: MessageEncryption?
     /// The files inside an opened encrypted message, in memory only.
@@ -217,6 +220,31 @@ public struct IdentitySnapshot: Hashable, Sendable, Identifiable {
     /// What a reply signs with, where that differs or is known at all.
     public var replyTextSignature: String? = nil
     public var replyHtmlSignature: String? = nil
+
+    public init(
+        id: IdentityID, name: String? = nil, email: String, textSignature: String? = nil,
+        htmlSignature: String? = nil, replyTextSignature: String? = nil,
+        replyHtmlSignature: String? = nil
+    ) {
+        self.id = id
+        self.name = name
+        self.email = email
+        self.textSignature = textSignature
+        self.htmlSignature = htmlSignature
+        self.replyTextSignature = replyTextSignature
+        self.replyHtmlSignature = replyHtmlSignature
+    }
+
+    /// The identity as the server sent it; nil without an address.
+    public init?(_ identity: Identity) {
+        guard let email = identity.email else { return nil }
+
+        self.init(
+            id: identity.id, name: identity.name, email: email,
+            textSignature: identity.textSignature, htmlSignature: identity.htmlSignature,
+            replyTextSignature: identity.replyTextSignature,
+            replyHtmlSignature: identity.replyHtmlSignature)
+    }
 
     /// Whether this identity has a signature with anything in it.
     ///

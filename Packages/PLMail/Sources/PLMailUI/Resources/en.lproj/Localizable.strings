@@ -1075,3 +1075,8 @@
 "Add a reaction" = "Add a reaction";
 "Holds a draft" = "Holds a draft";
 "The draft couldn't be deleted" = "The draft couldn't be deleted";
+"Another address at %@" = "Another address at %@";
+"Another address" = "Another address";
+"Name before the @" = "Name before the @";
+"Use" = "Use";
+"Mail to any address at %@ reaches this account." = "Mail to any address at %@ reaches this account.";

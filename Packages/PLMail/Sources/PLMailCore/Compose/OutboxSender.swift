@@ -666,6 +666,10 @@ public final class OutboxSender {
                     blobID: blob.blobID, type: attachment.type, name: attachment.name))
         }
 
+        let session = try await client.session()
+        let takesIdentity =
+            session.accounts[message.accountID]?.accountCapabilities.mail?.draftIdentity == true
+
         let content = DraftContent(
             to: message.to,
             cc: message.cc,
@@ -679,10 +683,13 @@ public final class OutboxSender {
             // moment the composer's list is definitive. Every part the message
             // still names is in it, including the ones that were never
             // downloaded.
-            attachments: .whole(files)
+            attachments: .whole(files),
+            // The submission names it as well; the draft needs it for the case
+            // where the send is called back and written on.
+            identityID: takesIdentity ? message.identityID : nil
         )
 
-        var builder = RequestBuilder(session: try await client.session())
+        var builder = RequestBuilder(session: session)
 
         // Continuing an existing draft rewrites it; a new message creates one
         // and refers to it by creation id in the same round trip. The single

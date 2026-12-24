@@ -558,6 +558,12 @@ public struct SessionAccount: Hashable, Sendable, Decodable {
         public var maxSizeAttachmentsPerEmail: Int?
         public var emailQuerySortOptions: [String]?
         public var mayCreateTopLevelMailbox: Bool?
+        /// Domains at which any address belongs to this account
+        /// (pl_mail#1173); From offers to type one.
+        public var catchAllDomains: [String]?
+        /// Whether a draft may say which identity it is written from. A server
+        /// without it refuses the whole save for naming the property.
+        public var draftIdentity: Bool?
     }
 }
 

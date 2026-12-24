@@ -303,6 +303,8 @@ public final class StoredEmail {
     /// has been asked, which is not the same as adding nobody.
     public var replyToJSON: Data?
     public var replyAllCcJSON: Data?
+    /// Who answers this mail, as the identity the server named.
+    public var replyFromJSON: Data?
 
     public var isSeen: Bool = false
     public var isFlagged: Bool = false
@@ -440,6 +442,9 @@ public final class StoredIdentity {
     public var uid: String = ""
     public var accountKey: String = ""
     public var identityID: String = ""
+    /// Where the server listed it: the primary first, the one a composer opens
+    /// on. A fetch without an order may answer in any.
+    public var position: Int = 0
     public var name: String?
     public var email: String = ""
     /// The plain-text signature, as the server holds it. Stored because the

@@ -30,6 +30,9 @@ public struct ComposeView: View {
     @State private var isConfirmingOpenFields = false
     @State private var pendingSend: (() -> Void)?
     @State private var showsMoreRecipients = false
+    /// The catch-all domain an address is being typed at.
+    @State private var typingAddressAt: ComposeModel.CatchAllDomain?
+    @State private var typedLocalPart = ""
     @State private var isPickingFiles = false
     @State private var pickedPhotos: [PhotosPickerItem] = []
     @State private var isPickingPhotos = false
@@ -584,30 +587,8 @@ public struct ComposeView: View {
         Section {
             // Always shown, even with one identity: sending as the wrong
             // alias is invisible until someone replies to the wrong place.
-            if model.identities.count > 1 {
-                Picker(.ui("From"), selection: identitySelection) {
-                    ForEach(model.identities) { identity in
-                        // The account name only where it disambiguates. On the
-                        // common single-account setup it is noise; across
-                        // accounts it is the difference between two identical
-                        // display names fronting two different mailboxes.
-                        // On one line: a menu picker shows only a row's first
-                        // text, so a subtitle saying "on behalf" never showed.
-                        if identity.sharedSendMode != nil {
-                            Text(subtitle(of: identity)).tag(Optional(identity))
-                        } else if spansAccounts {
-                            VStack(alignment: .leading, spacing: 1) {
-                                Text(identity.displayName)
-                                Text(identity.accountName)
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                            }
-                            .tag(Optional(identity))
-                        } else {
-                            Text(identity.displayName).tag(Optional(identity))
-                        }
-                    }
-                }
+            if model.identities.count > 1 || model.catchAllDomains.isEmpty == false {
+                senderMenu
             } else if let identity = model.selectedIdentity {
                 LabeledContent(.ui("From"), value: subtitle(of: identity))
             }
@@ -651,6 +632,69 @@ public struct ComposeView: View {
                 .accessibilityElement(children: .combine)
             }
         }
+    }
+
+    /// Every address and name, then a way to type one where the account has a
+    /// catch-all domain (#21).
+    ///
+    /// A `Menu` around a picker rather than the picker alone, which has no
+    /// room for a row that is an action instead of a choice.
+    private var senderMenu: some View {
+        LabeledContent(.ui("From")) {
+            Menu {
+                Picker(.ui("From"), selection: identitySelection) {
+                    // On one line: a menu shows only a row's first text, so a
+                    // subtitle saying "on behalf" never showed. The account
+                    // stands in the row only where there is more than one.
+                    ForEach(model.identities) { identity in
+                        Text(rowTitle(of: identity)).tag(Optional(identity))
+                    }
+                }
+                .pickerStyle(.inline)
+                .labelsHidden()
+
+                ForEach(model.catchAllDomains) { domain in
+                    Button(.ui("Another address at \(domain.domain)"), systemImage: "at") {
+                        typedLocalPart = ""
+                        typingAddressAt = domain
+                    }
+                }
+            } label: {
+                HStack(spacing: 4) {
+                    Text(model.selectedIdentity.map(subtitle(of:)) ?? "")
+                        .lineLimit(1)
+                    Image(systemName: "chevron.up.chevron.down")
+                        .imageScale(.small)
+                        .accessibilityHidden(true)
+                }
+                .foregroundStyle(.secondary)
+            }
+            .accessibilityLabel(Text(.ui("From")))
+            .accessibilityValue(model.selectedIdentity.map(subtitle(of:)) ?? "")
+            .accessibilityIdentifier("compose-from")
+        }
+        .alert(
+            .ui("Another address"),
+            isPresented: Binding(
+                get: { typingAddressAt != nil },
+                set: { if $0 == false { typingAddressAt = nil } }),
+            presenting: typingAddressAt
+        ) { domain in
+            TextField(.ui("Name before the @"), text: $typedLocalPart)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .keyboardType(.emailAddress)
+            Button(.ui("Use")) { model.selectTypedAddress(typedLocalPart, at: domain) }
+            Button(.ui("Cancel"), role: .cancel) {}
+        } message: { domain in
+            Text(.ui("Mail to any address at \(domain.domain) reaches this account."))
+        }
+    }
+
+    private func rowTitle(of identity: ComposeModel.SendingIdentity) -> String {
+        guard identity.sharedSendMode == nil, spansAccounts else { return subtitle(of: identity) }
+
+        return "\(identity.displayName) · \(identity.accountName)"
     }
 
     /// A binding that routes through ``ComposeModel/selectIdentity(_:)``.

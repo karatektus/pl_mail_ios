@@ -33,6 +33,14 @@ struct TestServer {
         return try XCTUnwrap(responses.first?[1] as? [String: Any])
     }
 
+    /// The Session object: which accounts there are and what they can do.
+    func session() throws -> [String: Any] {
+        var request = URLRequest(url: try XCTUnwrap(URL(string: "\(server)/jmap/session")))
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        return try XCTUnwrap(
+            JSONSerialization.jsonObject(with: try fetch(request)) as? [String: Any])
+    }
+
     /// Sets server-kept preferences (pl_mail#1119).
     func preferences(_ patch: [String: Any]) throws {
         try call(

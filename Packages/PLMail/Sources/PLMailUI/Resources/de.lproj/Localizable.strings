@@ -1069,3 +1069,8 @@
 "Add a reaction" = "Reaktion hinzufügen";
 "Holds a draft" = "Enthält einen Entwurf";
 "The draft couldn't be deleted" = "Der Entwurf konnte nicht gelöscht werden";
+"Another address at %@" = "Andere Adresse bei %@";
+"Another address" = "Andere Adresse";
+"Name before the @" = "Teil vor dem @";
+"Use" = "Verwenden";
+"Mail to any address at %@ reaches this account." = "Post an jede Adresse bei %@ kommt in diesem Konto an.";

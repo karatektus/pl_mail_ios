@@ -165,7 +165,7 @@ extension EmailGet {
         "subject", "from", "to", "cc", "bcc", "messageId", "inReplyTo", "references",
         "hasAttachment", "size", "textBody", "htmlBody", "attachments", "bodyValues", "cryptoType",
         "senderPicture", "reaction", "reactionTo", "reactions", "canReact",
-        "replyTo", "replyAllCc",
+        "replyTo", "replyAllCc", "replyFrom",
     ]
 }
 
