@@ -1371,6 +1371,8 @@ public final class MailActions {
                 accountKey: target.accountKey,
                 emailState: nil
             )
+            try await store.reconcileStarred(
+                threadIDs: [target.threadID], accountKey: target.accountKey)
         } catch {
             logger.error("Could not refetch after undo: \(error, privacy: .public)")
         }

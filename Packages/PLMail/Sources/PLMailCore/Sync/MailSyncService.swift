@@ -1431,6 +1431,19 @@ public final class MailSyncService {
         }
 
         switch feed {
+        case .unified(.flagged):
+            // Starred is a flag, so there is no mailbox to ask for (#28). The
+            // bin is left out as on the web: mail thrown away is dealt with,
+            // whatever star it still wears.
+            let bin = try? await store.mailbox(role: .trash, accountKey: account.accountKey)
+
+            filter =
+                if let bin {
+                    .and([.hasKeyword(.flagged), .not([.inMailbox(bin)])])
+                } else {
+                    .hasKeyword(.flagged)
+                }
+
         case .unified(let role):
             guard
                 let mailboxID = try? await store.mailbox(

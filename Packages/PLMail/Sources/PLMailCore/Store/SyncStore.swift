@@ -561,6 +561,8 @@ public actor SyncStore {
         var senderAddress: String?
         var isReaction: Bool
         var isDraft: Bool
+        var isStarred: Bool
+        var isUnread: Bool
     }
 
     /// Writes the parts of a row that only the whole conversation can answer:
@@ -592,6 +594,16 @@ public actor SyncStore {
         // message it does not know.
         if isWhole || written.contains(where: \.isDraft) {
             thread.hasDraft = written.contains(where: \.isDraft)
+        }
+
+        // The same for the star and the unread mark, which any message gives
+        // the whole conversation: a page stores only the newest one, and a
+        // star on an older one was drawn as none (#28).
+        if isWhole || known.contains(where: \.isStarred) {
+            thread.isFlagged = known.contains(where: \.isStarred)
+        }
+        if isWhole || known.contains(where: \.isUnread) {
+            thread.isUnread = known.contains(where: \.isUnread)
         }
 
         guard let first = written.first else { return }
@@ -631,7 +643,9 @@ public actor SyncStore {
                 isDraft: try member.keywords?.contains(.draft) == true
                     && isBinned(
                         member.mailboxIDs?.elements.map(\.rawValue) ?? [], accountKey: accountKey)
-                        == false
+                        == false,
+                isStarred: member.keywords?.contains(.flagged) == true,
+                isUnread: member.keywords?.contains(.seen) == false
             )
         }
 
@@ -645,7 +659,9 @@ public actor SyncStore {
                 senderAddress: email.fromAddress,
                 isReaction: email.reactionTo != nil,
                 isDraft: try email.isDraft
-                    && isBinned(email.mailboxIDs, accountKey: accountKey) == false)
+                    && isBinned(email.mailboxIDs, accountKey: accountKey) == false,
+                isStarred: email.isFlagged,
+                isUnread: email.isSeen == false)
         }
     }
 
@@ -1047,6 +1063,28 @@ public actor SyncStore {
         }
 
         try modelContext.save()
+        try reconcileStarred(threadIDs: Array(threads), accountKey: accountKey)
+    }
+
+    /// Puts conversations into the Starred list or takes them out (#28), at
+    /// the moment of the tap rather than with the next sync.
+    ///
+    /// By the projection's own rules, so only into a list that has been opened
+    /// and paged that far: a lone row in one that was not would claim to be all
+    /// there is.
+    public func reconcileStarred(threadIDs: [String], accountKey: String) throws {
+        let starred = FeedID.unified(.flagged)
+        let cursor = try cursor(feedID: starred.rawValue, accountKey: accountKey)
+        let changes = try threadProjections(threadIDs: threadIDs, accountKey: accountKey)
+            .flatMap {
+                FeedProjection.changes(
+                    threadID: $0.threadID, accountKey: accountKey, mailboxIDs: $0.mailboxIDs,
+                    sortDate: $0.sortDate, newestEmailID: $0.newestEmailID,
+                    feeds: [(starred, cursor)], mailboxes: [], pendingTargets: [],
+                    isStarred: $0.isStarred)
+            }
+
+        try applyProjection(changes)
     }
 
     /// Records a label having been applied to or taken off messages.
@@ -1482,6 +1520,10 @@ public actor SyncStore {
         threadIDs: [String], accountKey: String
     ) throws -> [ThreadProjection] {
         var projections: [ThreadProjection] = []
+        let bin = try mailbox(role: .trash, accountKey: accountKey)?.rawValue
+        let isStarred = { (email: StoredEmail) in
+            email.isFlagged && email.mailboxIDs.contains { $0 == bin } == false
+        }
 
         for threadID in threadIDs {
             let uid = StoreKey.object(accountKey: accountKey, id: threadID)
@@ -1503,20 +1545,28 @@ public actor SyncStore {
                             mailboxIDs: Set(email.mailboxIDs),
                             sortDate: email.receivedAt ?? .distantPast,
                             newestEmailID: emailID,
-                            category: MessageCategory(wire: thread.category)
+                            category: MessageCategory(wire: thread.category),
+                            isStarred: isStarred(email)
                         ))
                 }
                 continue
             }
 
             var mailboxIDs: Set<String> = []
+            // The row knows of a star on a message this device never stored.
+            var hasStar = false
+            var isWhole = true
 
             for emailID in thread.emailIDs {
                 let emailUID = StoreKey.object(accountKey: accountKey, id: emailID)
 
-                guard let email = try existing(StoredEmail.self, uid: emailUID) else { continue }
+                guard let email = try existing(StoredEmail.self, uid: emailUID) else {
+                    isWhole = false
+                    continue
+                }
 
                 mailboxIDs.formUnion(email.mailboxIDs)
+                hasStar = hasStar || isStarred(email)
             }
 
             projections.append(
@@ -1525,7 +1575,8 @@ public actor SyncStore {
                     mailboxIDs: mailboxIDs,
                     sortDate: thread.latestReceivedAt,
                     newestEmailID: thread.newestEmailID ?? thread.emailIDs.last ?? threadID,
-                    category: MessageCategory(wire: thread.category)
+                    category: MessageCategory(wire: thread.category),
+                    isStarred: hasStar || (isWhole == false && thread.isFlagged)
                 ))
         }
 
@@ -1977,14 +2028,19 @@ public struct ThreadProjection: Hashable, Sendable {
     /// saw. Carried here so the projection can reconcile the category feeds
     /// without a second read per list — the whole reason this type exists.
     public var category: MessageCategory?
+    /// Whether any message wears a star outside the bin, which is what the
+    /// server's own Starred query asks (#28).
+    public var isStarred: Bool
 
     public init(
         threadID: String,
         mailboxIDs: Set<String>,
         sortDate: Date,
         newestEmailID: String,
-        category: MessageCategory? = nil
+        category: MessageCategory? = nil,
+        isStarred: Bool = false
     ) {
+        self.isStarred = isStarred
         self.threadID = threadID
         self.mailboxIDs = mailboxIDs
         self.sortDate = sortDate

@@ -899,7 +899,10 @@ public struct MailboxSidebarView: View {
     /// draws. Computing the order twice is how ⌘3 ends up meaning Drafts on a
     /// keyboard and Sent on screen for an account whose Archive is hidden.
     static func unifiedRoles(in mailboxes: [MailboxSnapshot]) -> [MailboxRole] {
-        let present = Set(mailboxes.compactMap(\.role))
+        var present = Set(mailboxes.compactMap(\.role))
+        // Starred is a flag with no mailbox behind it (#28), so nothing the
+        // server lists says so. It stands wherever there is mail at all.
+        if present.contains(.inbox) { present.insert(.flagged) }
 
         return [.inbox, .flagged, .snoozed, .drafts, .sent, .archive, .junk, .trash]
             .filter(present.contains)

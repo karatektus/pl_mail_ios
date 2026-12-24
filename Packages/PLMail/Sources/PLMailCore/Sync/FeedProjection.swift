@@ -63,6 +63,7 @@ public enum FeedProjection {
     ///     conversation belongs to no tab at all, which is what the server's own
     ///     inbox query does. Folding it into Primary would put mail on the
     ///     phone's Primary tab that the browser's does not have.
+    ///   - isStarred: Whether it wears a star outside the bin.
     /// - Returns: Whether the conversation belongs in `feed`, or nil when the
     ///   question does not apply — which the caller must treat as "leave alone"
     ///   rather than as "remove".
@@ -71,7 +72,8 @@ public enum FeedProjection {
         mailboxIDs: Set<String>,
         accountKey: String,
         mailboxes: [MailboxSnapshot],
-        category: MessageCategory? = nil
+        category: MessageCategory? = nil,
+        isStarred: Bool = false
     ) -> Bool? {
         switch feed {
         // A unified inbox is the Inbox of its accounts; the projection only
@@ -91,6 +93,10 @@ public enum FeedProjection {
             // Rows here answer a question, not a state. A conversation that
             // gains a label does not thereby match a search for "invoice".
             return nil
+
+        // No mailbox stands behind Starred (#28), so none is asked for.
+        case .unified(.flagged):
+            return isStarred
 
         case .unified(let role):
             guard
@@ -175,7 +181,8 @@ public enum FeedProjection {
         feeds: [(feed: FeedID, cursor: FeedCursorSnapshot)],
         mailboxes: [MailboxSnapshot],
         pendingTargets: Set<String>,
-        category: MessageCategory? = nil
+        category: MessageCategory? = nil,
+        isStarred: Bool = false
     ) -> [FeedProjectionChange] {
         guard pendingTargets.contains("\(accountKey)#\(threadID)") == false else { return [] }
 
@@ -185,7 +192,7 @@ public enum FeedProjection {
             guard
                 let belongs = belongs(
                     in: entry.feed, mailboxIDs: mailboxIDs, accountKey: accountKey,
-                    mailboxes: mailboxes, category: category)
+                    mailboxes: mailboxes, category: category, isStarred: isStarred)
             else { continue }
 
             if belongs {

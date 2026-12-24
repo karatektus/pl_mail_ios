@@ -219,7 +219,8 @@ public actor DeltaSync {
                     feeds: feeds,
                     mailboxes: mailboxes,
                     pendingTargets: pendingTargets,
-                    category: projection.category
+                    category: projection.category,
+                    isStarred: projection.isStarred
                 )
             }
 
