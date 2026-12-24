@@ -132,6 +132,11 @@ final class AppModel {
             // previous test left behind would otherwise go out, or sit in
             // the sidebar, during whichever test launches next.
             Outbox.removeAll()
+            // What somebody folded, sorted or answered: the sidebar's More
+            // left open by one test hid nothing in the next.
+            if let bundle = Bundle.main.bundleIdentifier {
+                UserDefaults.standard.removePersistentDomain(forName: bundle)
+            }
 
             let container = container
             let semaphore = DispatchSemaphore(value: 0)

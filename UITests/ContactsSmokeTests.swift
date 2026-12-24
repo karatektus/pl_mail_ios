@@ -3,25 +3,21 @@ import XCTest
 /// Contacts against a real server (Android #117): the sidebar opens the
 /// user's address books, a new contact is written there, opens on its own
 /// page, and is deleted again.
-///
-/// Needs "Grace Hopper" among the seeded user's contacts (account `local`).
-final class ContactsSmokeTests: XCTestCase {
-    private var app: XCUIApplication!
-    private let timeout: TimeInterval = 30
-
-    private var server: String? { ProcessInfo.processInfo.environment["PLMAIL_TEST_SERVER"] }
-    private var token: String? { ProcessInfo.processInfo.environment["PLMAIL_TEST_TOKEN"] }
-
-    override func setUpWithError() throws {
-        continueAfterFailure = false
-        try XCTSkipIf(
-            server == nil || token == nil,
-            "Set PLMAIL_TEST_SERVER and PLMAIL_TEST_TOKEN to run the contacts test.")
-
-        app = XCUIApplication()
-        app.launchArguments += ["-plmail.resetForUITests", "YES"]
-        app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_GB"]
-        app.launch()
+final class ContactsSmokeTests: ServerTestCase {
+    override func prepareServer(_ api: TestServer) throws {
+        try api.replace(
+            "ContactCard", titled: { ($0["name"] as? [String: Any])?["full"] as? String },
+            "Grace Hopper", using: "urn:ietf:params:jmap:contacts",
+            with: [
+                "@type": "Card", "version": "1.0", "addressBookIds": ["plmail": true],
+                "name": [
+                    "full": "Grace Hopper", "isOrdered": true,
+                    "components": [
+                        ["kind": "given", "value": "Grace"],
+                        ["kind": "surname", "value": "Hopper"],
+                    ],
+                ],
+            ])
     }
 
     func testAContactIsListedWrittenOpenedAndDeleted() throws {
@@ -71,30 +67,5 @@ final class ContactsSmokeTests: XCTestCase {
         confirm.tap()
         XCTAssertTrue(
             created.waitForNonExistence(timeout: timeout), "The deleted contact is still listed.")
-    }
-
-    private func attach(_ name: String) {
-        let shot = XCTAttachment(screenshot: app.screenshot())
-        shot.name = name
-        shot.lifetime = .keepAlways
-        add(shot)
-    }
-
-    private func signIn() throws {
-        let address = app.textFields.element(boundBy: 0)
-        XCTAssertTrue(address.waitForExistence(timeout: timeout), "Onboarding never appeared.")
-        address.tap()
-        address.typeText(try XCTUnwrap(server))
-
-        let secret = app.secureTextFields.element(boundBy: 0)
-        let field = secret.exists ? secret : app.textFields.element(boundBy: 1)
-        field.tap()
-        field.typeText(try XCTUnwrap(token))
-
-        app.buttons["Connect"].tap()
-
-        let use = app.buttons["Use this server"]
-        XCTAssertTrue(use.waitForExistence(timeout: timeout), "The server was never verified.")
-        use.tap()
     }
 }
