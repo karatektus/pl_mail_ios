@@ -28,7 +28,7 @@ public struct ListRow {
     public var snippet: String { email?.preview ?? thread.snippet }
     /// End-to-end encrypted: subject and preview are not the server's to show.
     public var isEncrypted: Bool {
-        (email.map(\.cryptoType) ?? thread.cryptoType) == "pgp_encrypted"
+        MessageSnapshot.isEncrypted(email.map(\.cryptoType) ?? thread.cryptoType)
     }
     /// The sender's picture path, when the server has one.
     public var senderPicture: String? { email.map(\.senderPicture) ?? thread.senderPicture }

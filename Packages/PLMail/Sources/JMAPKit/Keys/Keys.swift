@@ -11,6 +11,8 @@ public struct KeysCapability: Hashable, Sendable, Decodable {
         public var userKey: String
         public var addressKeyToken: String
         public var pairingTransfer: String
+        /// Older servers have no S/MIME and do not name this.
+        public var smimeKey: String?
     }
 
     public var kdf: KDF
@@ -27,7 +29,7 @@ public struct KeysCapability: Hashable, Sendable, Decodable {
             (try? c.decode(Purposes.self, forKey: .purposes))
             ?? Purposes(
                 userKey: "plmail/user-key", addressKeyToken: "plmail/address-key-token",
-                pairingTransfer: "plmail/pairing-transfer")
+                pairingTransfer: "plmail/pairing-transfer", smimeKey: "plmail/smime-key")
     }
 }
 
@@ -62,11 +64,32 @@ public struct Keyring: Hashable, Sendable, Decodable {
         public var addresses: [Address]
     }
 
+    /// One of the person's own S/MIME certificates, with its private key
+    /// wrapped directly under the user key.
+    public struct SMIMECertificate: Hashable, Sendable, Decodable {
+        public var id: Int
+        public var userKeyId: Int
+        public var fingerprint: String
+        /// PEM, like the chain.
+        public var certificate: String
+        public var chain: String?
+        public var privateKey: String
+        public var addresses: [String]
+        public var subject: String?
+        public var issuer: String?
+        public var notBefore: String?
+        public var notAfter: String?
+        /// `active`, or `retired`: still opens old mail, never used for new.
+        public var status: String
+    }
+
     /// `password` or `passphrase`: which secret the keyring hangs off.
     public var root: String
     public var rootKdf: RootKDF?
     public var userKeys: [UserKey]
     public var addressKeys: [AddressKey]
+    /// Nil from a server without S/MIME.
+    public var smimeCertificates: [SMIMECertificate]?
 }
 
 public struct KeyringGet: JMAPMethod {
@@ -115,16 +138,33 @@ public struct ContactKeyLookup: JMAPMethod {
             }
         }
 
+        /// The current, unexpired S/MIME certificate for an address.
+        public struct Certificate: Hashable, Sendable, Decodable {
+            public var fingerprint: String
+            /// PEM.
+            public var certificate: String
+
+            public init(fingerprint: String, certificate: String) {
+                self.fingerprint = fingerprint
+                self.certificate = certificate
+            }
+        }
+
         public var email: String
         public var own: Bool
         public var key: Key?
+        public var smime: Certificate?
         /// `auto`, `always` or `never`: the stored default for this address.
         public var encrypt: String
 
-        public init(email: String, own: Bool = false, key: Key? = nil, encrypt: String = "auto") {
+        public init(
+            email: String, own: Bool = false, key: Key? = nil, smime: Certificate? = nil,
+            encrypt: String = "auto"
+        ) {
             self.email = email
             self.own = own
             self.key = key
+            self.smime = smime
             self.encrypt = encrypt
         }
     }
@@ -132,6 +172,14 @@ public struct ContactKeyLookup: JMAPMethod {
     public struct Sender: Hashable, Sendable, Decodable {
         public var email: String
         public var fingerprint: String?
+        /// The fingerprint of the S/MIME certificate for the From address.
+        public var smime: String?
+
+        public init(email: String, fingerprint: String? = nil, smime: String? = nil) {
+            self.email = email
+            self.fingerprint = fingerprint
+            self.smime = smime
+        }
     }
 
     public struct Result: Decodable, Sendable {
@@ -167,5 +215,39 @@ public struct RecipientPolicySet: JMAPMethod {
 
     public init(email: String, encrypt: String) {
         arguments = Arguments(email: email, encrypt: encrypt)
+    }
+}
+
+/// Asks what the S/MIME signature found inside an encrypted message means
+/// (`ContactKey/smimeSigner`): the server has the trust store and knows the
+/// sender's certificate on record, and never sees the signature itself.
+public struct SMIMESignerCheck: JMAPMethod {
+    public static let name = "ContactKey/smimeSigner"
+    public static let capability = Capability.keys
+
+    public struct Arguments: Encodable, Sendable {
+        public var accountId: String
+        public var emailId: String
+        public var certificate: String
+        public var chain: String
+    }
+
+    public struct Result: Decodable, Sendable {
+        /// `valid`, `untrusted`, `key_changed` or `invalid`.
+        public var state: String
+        public var signer: String?
+    }
+
+    public var arguments: Arguments
+
+    /// - Parameters:
+    ///   - accountID: The message's account.
+    ///   - emailID: The encrypted message the signature was found in.
+    ///   - certificate: The signer's, as PEM.
+    ///   - chain: The other certificates the signature carried, as PEM.
+    public init(accountID: AccountID, emailID: EmailID, certificate: String, chain: String) {
+        arguments = Arguments(
+            accountId: accountID.rawValue, emailId: emailID.rawValue, certificate: certificate,
+            chain: chain)
     }
 }

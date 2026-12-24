@@ -3,6 +3,7 @@ import JMAPKit
 import OSLog
 import Observation
 import PGPKit
+import SMIMEKit
 
 /// Gets queued mail out once the server can be reached.
 ///
@@ -833,33 +834,9 @@ public final class OutboxSender {
             byAddress[recipient.email.lowercased()] = recipient
         }
 
-        let missing = wanted.filter { byAddress[$0]?.key == nil }
-        if missing.isEmpty == false { throw SealFailure.missing(missing) }
-
-        guard
-            let signer =
-                answer.sender?.fingerprint.flatMap({ named in
-                    encryption.addressKeys.first {
-                        $0.fingerprint.caseInsensitiveCompare(named) == .orderedSame
-                    }
-                }) ?? encryption.signingKey(for: from)
-        else { throw SealFailure.noOwnKey }
-
-        var publicKeys: [PublicKey] = []
-        var fingerprints: [String] = []
-        for address in wanted {
-            guard let key = byAddress[address]?.key else { continue }
-            guard let parsed = try? PublicKey(armored: key.publicKey) else {
-                throw SealFailure.unusable
-            }
-            if fingerprints.contains(key.fingerprint.lowercased()) == false {
-                publicKeys.append(parsed)
-                fingerprints.append(key.fingerprint.lowercased())
-            }
-        }
-        if fingerprints.contains(signer.fingerprint.lowercased()) == false {
-            fingerprints.append(signer.fingerprint.lowercased())
-        }
+        let seal = try Self.chooseSeal(
+            wanted.map { byAddress[$0] }, addresses: wanted, sender: answer.sender, from: from,
+            hasBcc: message.bcc.isEmpty == false, encryption: encryption)
 
         var files: [OutgoingMail.File] = []
         for attachment in message.attachments {
@@ -891,11 +868,15 @@ public final class OutboxSender {
         content.inReplyTo = (message.inReplyTo ?? []).map(Self.bracketed)
         content.references = (message.references ?? []).map(Self.bracketed)
 
-        let signingKey = signer.key
         let sealed: Data
         do {
             sealed = try await Task.detached(priority: .userInitiated) {
-                try OutgoingMail.seal(content, to: publicKeys, signer: signingKey)
+                switch seal.keys {
+                case .openPGP(let recipients, let signer):
+                    try OutgoingMail.seal(content, to: recipients, signer: signer)
+                case .smime(let recipients, let signer):
+                    try OutgoingMail.seal(content, to: recipients, signer: signer)
+                }
             }.value
         } catch {
             throw SealFailure.unusable
@@ -913,8 +894,8 @@ public final class OutboxSender {
         let imported = importing.add(
             EmailImport(
                 accountID: message.accountID, blobID: blob.blobID, mailboxID: drafts,
-                keywords: ["$draft", "$seen"], fingerprints: fingerprints,
-                signer: signer.fingerprint.lowercased()))
+                keywords: ["$draft", "$seen"], fingerprints: seal.fingerprints,
+                signer: seal.signer))
         let result = try await client.send(importing).result(of: imported)
         if let refusal = result.notCreated?[EmailImport.creationID] {
             // `forbidden` names the fingerprints: a key changed since the lookup.
@@ -939,6 +920,70 @@ public final class OutboxSender {
         return try accept(
             results.failure(of: submit), try results.result(of: submit), emailID: emailID.rawValue,
             hold: hold)
+    }
+
+    /// What a message is encrypted and signed with, and how the import names
+    /// it: lower-case fingerprints, the signer's own among them.
+    private struct Seal: Sendable {
+        enum Keys: Sendable {
+            case openPGP([PublicKey], signer: SecretKey)
+            case smime([Certificate], signer: SMIMEIdentity)
+        }
+
+        var keys: Keys
+        var fingerprints: [String]
+        var signer: String
+    }
+
+    /// Chosen again here, from the keys the server will check the import
+    /// against, and not taken from the composer: they may have changed while
+    /// the message was written or waited in the queue.
+    private static func chooseSeal(
+        _ infos: [ContactKeyLookup.Recipient?], addresses: [String],
+        sender: ContactKeyLookup.Sender?, from: String, hasBcc: Bool,
+        encryption: EncryptionService
+    ) throws(SealFailure) -> Seal {
+        let scheme = EncryptionScheme.choose(infos, sender: sender, hasBcc: hasBcc)
+        if scheme == .smime {
+            guard
+                let signer = encryption.signingCertificate(named: sender?.smime, for: from)
+            else { throw .noOwnKey }
+            let certificates = infos.compactMap { $0?.smime }
+            let parsed = certificates.compactMap { Certificate.all(pem: $0.certificate).first }
+            guard parsed.count == certificates.count else { throw .unusable }
+            return Seal(
+                keys: .smime(parsed, signer: signer.identity),
+                fingerprints: unique(certificates.map(\.fingerprint) + [signer.fingerprint]),
+                signer: signer.fingerprint.lowercased())
+        }
+
+        let missing = zip(addresses, infos).filter { $1?.key == nil }.map(\.0)
+        guard missing.isEmpty else { throw .missing(missing) }
+        guard
+            let signer =
+                sender?.fingerprint.flatMap({ named in
+                    encryption.addressKeys.first {
+                        $0.fingerprint.caseInsensitiveCompare(named) == .orderedSame
+                    }
+                }) ?? encryption.signingKey(for: from)
+        else { throw .noOwnKey }
+        var publicKeys: [PublicKey] = []
+        var seen: Set<String> = []
+        for key in infos.compactMap({ $0?.key })
+        where seen.insert(key.fingerprint.lowercased()).inserted {
+            guard let parsed = try? PublicKey(armored: key.publicKey) else { throw .unusable }
+            publicKeys.append(parsed)
+        }
+        return Seal(
+            keys: .openPGP(publicKeys, signer: signer.key),
+            fingerprints: unique(
+                infos.compactMap { $0?.key?.fingerprint } + [signer.fingerprint]),
+            signer: signer.fingerprint.lowercased())
+    }
+
+    private static func unique(_ fingerprints: [String]) -> [String] {
+        var seen: Set<String> = []
+        return fingerprints.map { $0.lowercased() }.filter { seen.insert($0).inserted }
     }
 
     private static func bracketed(_ id: String) -> String {

@@ -141,7 +141,11 @@ public final class ThreadLoader {
     private func openEncrypted() async {
         guard let encryption, messages.contains(where: { $0.isEncrypted }) else { return }
         if encryption.state == .unknown { await encryption.refresh() }
-        let waiting = messages.filter { $0.isEncrypted && $0.encryption == .opening }
+        // An unchecked signature is one the server could not be asked about.
+        let waiting = messages.filter {
+            $0.isEncrypted
+                && ($0.encryption == .opening || $0.encryption == .opened(.unchecked))
+        }
         guard waiting.isEmpty == false else {
             messages = messages.map(overlaid)
             return

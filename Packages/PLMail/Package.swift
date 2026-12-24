@@ -32,9 +32,12 @@ let package = Package(
         // else: the end-to-end encryption plMail's web does with openpgp.js,
         // for the app. Its own target so its suite runs on the host.
         .target(name: "PGPKit"),
+        // S/MIME the same way: certificates and CMS on Security, CryptoKit
+        // and CommonCrypto. iOS has no public CMS of its own.
+        .target(name: "SMIMEKit"),
         .target(
             name: "PLMailCore",
-            dependencies: ["JMAPKit", "PGPKit"],
+            dependencies: ["JMAPKit", "PGPKit", "SMIMEKit"],
             resources: [.process("Resources")]
         ),
         .target(
@@ -66,6 +69,11 @@ let package = Package(
         .testTarget(
             name: "PGPKitTests",
             dependencies: ["PGPKit"],
+            resources: [.copy("Fixtures")]
+        ),
+        .testTarget(
+            name: "SMIMEKitTests",
+            dependencies: ["SMIMEKit"],
             resources: [.copy("Fixtures")]
         ),
     ],

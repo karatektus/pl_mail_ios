@@ -66,6 +66,41 @@ class ServerTestCase: XCTestCase {
         return wanted
     }
 
+    /// Settings, from the list signing in ends at, and in them one page.
+    func openSettings(area: String, page: String) {
+        let back = app.buttons["BackButton"]
+        if back.waitForExistence(timeout: 5) { back.tap() }
+        app.buttons["Settings"].firstMatch.tap()
+        let areaRow = app.buttons["catalogue-area-\(area)"]
+        XCTAssertTrue(areaRow.waitForExistence(timeout: timeout), "No area \(area).")
+        for _ in 0..<4 where areaRow.isHittable == false { app.swipeUp() }
+        areaRow.tap()
+        let pageRow = app.buttons["catalogue-page-\(page)"]
+        XCTAssertTrue(pageRow.waitForExistence(timeout: timeout), "No page \(page).")
+        pageRow.tap()
+    }
+
+    /// Opens the keys on this phone, and leaves Settings again.
+    func unlockKeys(with password: String) {
+        openSettings(area: "account", page: "encryption")
+        app.buttons["End-to-end encryption"].firstMatch.tap()
+        let unlockKeys = app.buttons["Unlock keys…"]
+        XCTAssertTrue(
+            unlockKeys.waitForExistence(timeout: timeout), "The keys do not show as locked.")
+        unlockKeys.tap()
+        let secret = app.secureTextFields["unlock-secret"]
+        XCTAssertTrue(secret.waitForExistence(timeout: timeout), "No password field.")
+        secret.typeText(password + "\n")
+        XCTAssertTrue(
+            app.staticTexts["Unlocked"].waitForExistence(timeout: timeout),
+            "The keys did not open.")
+        attach("settings-unlocked")
+        for _ in 0..<3 { app.navigationBars.buttons.element(boundBy: 0).tap() }
+        app.buttons["Done"].firstMatch.tap()
+        // Settings was opened from the sidebar; its first row is the inbox.
+        app.cells.firstMatch.tap()
+    }
+
     func attach(_ name: String) {
         let shot = XCTAttachment(screenshot: app.screenshot())
         shot.name = name

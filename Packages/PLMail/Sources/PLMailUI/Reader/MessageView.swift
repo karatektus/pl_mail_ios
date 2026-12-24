@@ -95,7 +95,8 @@ struct MessageView: View {
                 }
 
                 if let encryption = message.encryption {
-                    EncryptionNotice(state: encryption, onUnlock: onUnlock)
+                    EncryptionNotice(
+                        state: encryption, isSMIME: message.isSMIME, onUnlock: onUnlock)
                 }
 
                 if let translation {
@@ -625,6 +626,7 @@ extension MessageSnapshot {
 /// signed, or why it is not open.
 struct EncryptionNotice: View {
     let state: MessageEncryption
+    let isSMIME: Bool
     let onUnlock: () -> Void
 
     @Environment(\.theme) private var theme
@@ -663,7 +665,8 @@ struct EncryptionNotice: View {
 
     private var symbol: String {
         switch state {
-        case .opened(.invalid), .failed: "exclamationmark.lock"
+        case .opened(.invalid), .opened(.keyChanged), .failed, .unsupportedCipher:
+            "exclamationmark.lock"
         case .opened: "lock.fill"
         default: "lock"
         }
@@ -672,7 +675,7 @@ struct EncryptionNotice: View {
     private var tint: Color {
         switch state {
         case .opened(.verified): .green
-        case .opened(.invalid), .failed: .orange
+        case .opened(.invalid), .opened(.keyChanged), .failed, .unsupportedCipher: .orange
         default: .secondary
         }
     }
@@ -683,10 +686,16 @@ struct EncryptionNotice: View {
         case .opened(.verified): .ui("End-to-end encrypted · Signature verified")
         case .opened(.unknownKey): .ui("End-to-end encrypted · Signed with an unknown key")
         case .opened(.invalid): .ui("End-to-end encrypted · Signature doesn't match")
-        case .opened(.none): .ui("End-to-end encrypted")
+        case .opened(.untrusted): .ui("End-to-end encrypted · Signer not confirmed")
+        case .opened(.keyChanged): .ui("End-to-end encrypted · Signed with a different certificate")
+        case .opened(.unchecked): .ui("End-to-end encrypted · Signature not checked yet")
+        case .opened(.none):
+            isSMIME ? .ui("End-to-end encrypted with S/MIME") : .ui("End-to-end encrypted")
         case .locked: .ui("End-to-end encrypted")
         case .notSetUp: .ui("End-to-end encrypted")
         case .noKey: .ui("Encrypted to a key you don't have")
+        case .noCertificate: .ui("Encrypted with S/MIME")
+        case .unsupportedCipher: .ui("Encrypted with a cipher plMail can't open")
         case .failed: .ui("This message couldn't be decrypted")
         }
     }
@@ -697,9 +706,24 @@ struct EncryptionNotice: View {
             .ui("plMail has no key for this sender yet, so it can't tell who signed it.")
         case .opened(.invalid):
             .ui("The message may have been changed after it was signed.")
+        case .opened(.untrusted):
+            .ui("The message is unchanged, but nothing confirms who signed it.")
+        case .opened(.keyChanged):
+            .ui("It isn't the certificate plMail knows for this sender.")
+        case .opened(.unchecked):
+            .ui("Your server couldn't be asked who signed it. Open the message again later.")
         case .locked: .ui("Unlock your keys on this device to read it.")
         case .notSetUp: .ui("Set up end-to-end encryption in plMail on the web to read it.")
-        case .noKey: .ui("None of your keys opens this message.")
+        case .noKey:
+            isSMIME
+                ? .ui("None of your certificates opens this message.")
+                : .ui("None of your keys opens this message.")
+        case .noCertificate:
+            .ui(
+                "You have no certificate that opens it. Import one in plMail on the web, in Settings → Encryption."
+            )
+        case .unsupportedCipher:
+            .ui("Ask the sender to use AES, which every current mail program can.")
         case .failed: .ui("It may have been changed on the way.")
         default: nil
         }

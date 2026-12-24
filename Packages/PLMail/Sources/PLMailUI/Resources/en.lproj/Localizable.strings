@@ -731,6 +731,26 @@
 "No key for %@. Remove them, or switch encryption off." = "No key for %@. Remove them, or switch encryption off.";
 "Can't send this unencrypted, and there's no key for %@." = "Can't send this unencrypted, and there's no key for %@.";
 "End-to-end encrypted and signed." = "End-to-end encrypted and signed.";
+"End-to-end encrypted and signed, with S/MIME." = "End-to-end encrypted and signed, with S/MIME.";
+"Your From address has no key to sign with. Choose another, or switch encryption off." = "Your From address has no key to sign with. Choose another, or switch encryption off.";
+"S/MIME certificates" = "S/MIME certificates";
+"Issued by %@" = "Issued by %@";
+"Valid until %@" = "Valid until %@";
+"Expired: opens older mail" = "Expired: opens older mail";
+"None yet. Import one in plMail on the web, in Settings → Encryption." = "None yet. Import one in plMail on the web, in Settings → Encryption.";
+"Import, export and remove them in plMail on the web." = "Import, export and remove them in plMail on the web.";
+"End-to-end encrypted with S/MIME" = "End-to-end encrypted with S/MIME";
+"End-to-end encrypted · Signer not confirmed" = "End-to-end encrypted · Signer not confirmed";
+"End-to-end encrypted · Signed with a different certificate" = "End-to-end encrypted · Signed with a different certificate";
+"End-to-end encrypted · Signature not checked yet" = "End-to-end encrypted · Signature not checked yet";
+"Encrypted with S/MIME" = "Encrypted with S/MIME";
+"Encrypted with a cipher plMail can't open" = "Encrypted with a cipher plMail can't open";
+"The message is unchanged, but nothing confirms who signed it." = "The message is unchanged, but nothing confirms who signed it.";
+"It isn't the certificate plMail knows for this sender." = "It isn't the certificate plMail knows for this sender.";
+"Your server couldn't be asked who signed it. Open the message again later." = "Your server couldn't be asked who signed it. Open the message again later.";
+"None of your certificates opens this message." = "None of your certificates opens this message.";
+"You have no certificate that opens it. Import one in plMail on the web, in Settings → Encryption." = "You have no certificate that opens it. Import one in plMail on the web, in Settings → Encryption.";
+"Ask the sender to use AES, which every current mail program can." = "Ask the sender to use AES, which every current mail program can.";
 "Goes unencrypted: no key for %@." = "Goes unencrypted: no key for %@.";
 
 /* Files inside an encrypted message */

@@ -1,6 +1,7 @@
 import Foundation
 import JMAPKit
 import PGPKit
+import SMIMEKit
 import Testing
 
 @testable import PLMailCore
@@ -137,6 +138,87 @@ struct EncryptedMailTests {
         if let directory = ProcessInfo.processInfo.environment["PGP_EXPORT_DIR"] {
             try sealed.write(
                 to: URL(fileURLWithPath: directory).appending(path: "sealed-by-app.eml"))
+        }
+    }
+
+    // MARK: - S/MIME
+
+    /// The certificates SMIMEKit is tested with.
+    private func smimeFixture(_ name: String) throws -> Data {
+        try Fixture.data("../../SMIMEKitTests/Fixtures/\(name)")
+    }
+
+    private func identity() throws -> SMIMEIdentity {
+        try SMIMEIdentity(
+            certificate: String(decoding: try smimeFixture("own.pem"), as: UTF8.self), chain: "",
+            pkcs8: [UInt8](try smimeFixture("own.pkcs8")))
+    }
+
+    private func enveloped(_ name: String) throws -> Data {
+        let body = try smimeFixture("\(name).der").base64EncodedString(
+            options: .lineLength76Characters)
+        return Data(
+            """
+            Subject: ...
+            Content-Type: application/pkcs7-mime; smime-type=enveloped-data; name="smime.p7m"
+            Content-Transfer-Encoding: base64
+
+            \(body)
+            """.utf8)
+    }
+
+    @Test("S/MIME from another mail program opens, unsigned")
+    func smimeOpens() throws {
+        let opened = try EncryptedMail.open(
+            try enveloped("streamed"), keys: [], signers: [], identities: [try identity()])
+        #expect(opened.text?.contains("The plan is in the cellar.") == true)
+        #expect(opened.signature == .none)
+    }
+
+    @Test("Why S/MIME does not open: no certificate, not this one, a cipher too strange")
+    func smimeFailures() throws {
+        let raw = try enveloped("aes256")
+        #expect(throws: EncryptedMail.Failure.noCertificate) {
+            try EncryptedMail.open(raw, keys: [], signers: [])
+        }
+        let own = try identity()
+        let other = try enveloped("other")
+        #expect(throws: EncryptedMail.Failure.noKey) {
+            try EncryptedMail.open(other, keys: [], signers: [], identities: [own])
+        }
+        let camellia = try enveloped("camellia")
+        #expect(throws: EncryptedMail.Failure.unsupportedCipher) {
+            try EncryptedMail.open(camellia, keys: [], signers: [], identities: [own])
+        }
+    }
+
+    @Test("What the app seals with S/MIME opens: subject, bodies, files, signature")
+    func smimeRoundTrip() throws {
+        let own = try identity()
+        let contact = try #require(
+            Certificate.all(
+                pem: String(decoding: try smimeFixture("contact.pem"), as: UTF8.self)
+            ).first)
+        var content = OutgoingMail.Content(
+            from: .init(email: "mailbox@e2e.test"), messageID: "<1@e2e.test>")
+        content.to = [.init(email: "sender@e2e.test")]
+        content.subject = "Pläne"
+        content.text = "Hello\n"
+        content.html = "<p>Hello</p>"
+        content.files = [.init(name: "a.txt", type: "text/plain", data: Data("abc".utf8))]
+        let raw = try OutgoingMail.seal(content, to: [contact], signer: own)
+        #expect(String(decoding: raw, as: UTF8.self).contains("Pläne") == false)
+
+        let opened = try EncryptedMail.open(raw, keys: [], signers: [], identities: [own])
+        #expect(opened.subject == "Pläne")
+        #expect(opened.text == "Hello\r\n")
+        #expect(opened.html == "<p>Hello</p>")
+        #expect(opened.attachments.map(\.name) == ["a.txt"])
+        #expect(opened.signature == .unchecked)
+        #expect(opened.signer?.certificate == own.certificate)
+        if let path = ProcessInfo.processInfo.environment["PLMAIL_SMIME_OUT"] {
+            // For another mail program to open: see Tools/smime-vectors.
+            try raw.write(to: URL(filePath: path))
         }
     }
 }

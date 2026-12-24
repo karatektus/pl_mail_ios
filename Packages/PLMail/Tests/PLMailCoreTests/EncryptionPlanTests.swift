@@ -71,4 +71,55 @@ struct EncryptionPlanTests {
             EncryptionPlan.decide(mode: .auto, emails: ["a@x"], infos: known, offered: false)
                 .encrypt == false)
     }
+
+    // MARK: - S/MIME
+
+    private let certificate = ContactKeyLookup.Recipient.Certificate(
+        fingerprint: "CC", certificate: "")
+
+    private func sender(key: Bool = true, certificate: Bool = true) -> ContactKeyLookup.Sender {
+        .init(email: "me@x", fingerprint: key ? "AA" : nil, smime: certificate ? "CC" : nil)
+    }
+
+    /// `a@x` has both, `b@x` a certificate only.
+    private var mixed: [String: ContactKeyLookup.Recipient] {
+        [
+            "a@x": .init(email: "a@x", key: key, smime: certificate),
+            "b@x": .init(email: "b@x", smime: certificate),
+        ]
+    }
+
+    @Test("OpenPGP when everyone has a key, else S/MIME when everyone has a certificate")
+    func scheme() {
+        let one = EncryptionPlan.decide(
+            mode: .auto, emails: ["a@x"], infos: mixed, sender: sender(), offered: true)
+        #expect(one.encrypt && one.scheme == .openPGP)
+        let two = EncryptionPlan.decide(
+            mode: .auto, emails: ["a@x", "b@x"], infos: mixed, sender: sender(), offered: true)
+        #expect(two.encrypt && two.scheme == .smime)
+        let ownCertificateOnly = EncryptionPlan.decide(
+            mode: .auto, emails: ["a@x"], infos: mixed, sender: sender(key: false), offered: true)
+        #expect(ownCertificateOnly.encrypt && ownCertificateOnly.scheme == .smime)
+    }
+
+    @Test("No S/MIME with a Bcc, or without a certificate of one's own")
+    func noSMIME() {
+        let bcc = EncryptionPlan.decide(
+            mode: .auto, emails: ["a@x", "b@x"], infos: mixed, sender: sender(), hasBcc: true,
+            offered: true)
+        #expect(bcc.encrypt == false)
+        #expect(bcc.partial == ["b@x"])
+        let without = EncryptionPlan.decide(
+            mode: .on, emails: ["a@x", "b@x"], infos: mixed, sender: sender(certificate: false),
+            offered: true)
+        #expect(without.blocked == .missing(["b@x"]))
+    }
+
+    @Test("A From address with nothing to sign with is what blocks, not the recipients")
+    func noOwnKey() {
+        let plan = EncryptionPlan.decide(
+            mode: .on, emails: ["a@x"], infos: mixed,
+            sender: sender(key: false, certificate: false), offered: true)
+        #expect(plan.blocked == .noOwnKey)
+    }
 }

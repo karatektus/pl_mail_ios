@@ -1,5 +1,6 @@
 import Foundation
 import PGPKit
+import SMIMEKit
 
 /// Builds an end-to-end encrypted message on the device: the inner MIME
 /// entity, signed and encrypted with OpenPGP, inside a PGP/MIME message
@@ -73,6 +74,47 @@ public enum OutgoingMail {
             Array(inner.utf8), to: recipients + [signer.publicKey], signedBy: signer,
             hideRecipients: content.bcc.isEmpty == false, date: content.date)
         return Data(envelope(content, armored: armored).utf8)
+    }
+
+    /// The same with S/MIME, as the web's `assets/crypto/smime.js` does it:
+    /// signed inside, then an envelope for `recipients` and the signer.
+    public static func seal(
+        _ content: Content, to recipients: [Certificate], signer: SMIMEIdentity
+    ) throws -> Data {
+        // The line break before a delimiter is the delimiter's, so it must
+        // not be among the signed bytes.
+        var inner = entity(content)
+        if inner.hasSuffix(crlf) { inner.removeLast() }
+        let signature = try CMSSignature.sign(Array(inner.utf8), as: signer, date: content.date)
+        let boundary = newBoundary()
+        let signed = [
+            "Content-Type: multipart/signed; protocol=\"application/pkcs7-signature\";\(crlf) micalg=sha-256; boundary=\"\(boundary)\"",
+            "",
+            "This is a cryptographically signed message in MIME format.",
+            "",
+            "--\(boundary)",
+            inner,
+            "--\(boundary)",
+            "Content-Type: application/pkcs7-signature; name=\"smime.p7s\"",
+            "Content-Transfer-Encoding: base64",
+            "Content-Disposition: attachment; filename=\"smime.p7s\"",
+            "",
+            base64Lines(Data(signature)),
+            "--\(boundary)--",
+            "",
+        ].joined(separator: crlf)
+        let envelope = try CMSEnvelope.seal(
+            Array(signed.utf8), to: recipients + [signer.certificate])
+        let lines =
+            outerHeaders(content) + [
+                "Content-Type: application/pkcs7-mime; smime-type=enveloped-data;\(crlf) name=\"smime.p7m\"",
+                "Content-Transfer-Encoding: base64",
+                "Content-Disposition: attachment; filename=\"smime.p7m\"",
+                "",
+                base64Lines(Data(envelope)),
+                "",
+            ]
+        return Data(lines.joined(separator: crlf).utf8)
     }
 
     /// A Message-ID on the sender's domain.
@@ -152,8 +194,7 @@ public enum OutgoingMail {
     private static func multipart(
         _ subtype: String, _ parts: [String], extra: String? = nil
     ) -> String {
-        let boundary =
-            "----=_plmail_\(UUID().uuidString.replacingOccurrences(of: "-", with: "").lowercased())"
+        let boundary = newBoundary()
         var lines = [
             "Content-Type: multipart/\(subtype); boundary=\"\(boundary)\"\(extra.map { "; \($0)" } ?? "")",
             "",
@@ -198,9 +239,13 @@ public enum OutgoingMail {
 
     // MARK: - The envelope
 
-    private static func envelope(_ content: Content, armored: String) -> String {
-        let boundary =
-            "----=_plmail_\(UUID().uuidString.replacingOccurrences(of: "-", with: "").lowercased())"
+    private static func newBoundary() -> String {
+        "----=_plmail_\(UUID().uuidString.replacingOccurrences(of: "-", with: "").lowercased())"
+    }
+
+    /// What plMail files the draft by: addresses, date and threading, and a
+    /// subject that gives nothing away.
+    private static func outerHeaders(_ content: Content) -> [String] {
         var lines = ["From: \(address(content.from))"]
         if let to = addressList(content.to.map(address)) { lines.append("To: \(to)") }
         if let cc = addressList(content.cc.map(address)) { lines.append("Cc: \(cc)") }
@@ -217,27 +262,33 @@ public enum OutgoingMail {
         if content.references.isEmpty == false {
             lines.append("References: \(folded(content.references, " "))")
         }
-        lines += [
-            "MIME-Version: 1.0",
-            "Content-Type: multipart/encrypted; protocol=\"application/pgp-encrypted\";\(crlf) boundary=\"\(boundary)\"",
-            "",
-            "This is an OpenPGP/MIME encrypted message (RFC 4880 and 3156)",
-            "--\(boundary)",
-            "Content-Type: application/pgp-encrypted",
-            "Content-Description: PGP/MIME version identification",
-            "",
-            "Version: 1",
-            "",
-            "--\(boundary)",
-            "Content-Type: application/octet-stream; name=\"encrypted.asc\"",
-            "Content-Description: OpenPGP encrypted message",
-            "Content-Disposition: inline; filename=\"encrypted.asc\"",
-            "",
-            normalised(armored).trimmingCharacters(in: .whitespacesAndNewlines),
-            "",
-            "--\(boundary)--",
-            "",
-        ]
+        lines.append("MIME-Version: 1.0")
+        return lines
+    }
+
+    private static func envelope(_ content: Content, armored: String) -> String {
+        let boundary = newBoundary()
+        let lines =
+            outerHeaders(content) + [
+                "Content-Type: multipart/encrypted; protocol=\"application/pgp-encrypted\";\(crlf) boundary=\"\(boundary)\"",
+                "",
+                "This is an OpenPGP/MIME encrypted message (RFC 4880 and 3156)",
+                "--\(boundary)",
+                "Content-Type: application/pgp-encrypted",
+                "Content-Description: PGP/MIME version identification",
+                "",
+                "Version: 1",
+                "",
+                "--\(boundary)",
+                "Content-Type: application/octet-stream; name=\"encrypted.asc\"",
+                "Content-Description: OpenPGP encrypted message",
+                "Content-Disposition: inline; filename=\"encrypted.asc\"",
+                "",
+                normalised(armored).trimmingCharacters(in: .whitespacesAndNewlines),
+                "",
+                "--\(boundary)--",
+                "",
+            ]
         return lines.joined(separator: crlf)
     }
 

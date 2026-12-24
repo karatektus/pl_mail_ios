@@ -490,6 +490,8 @@ public final class ComposeModel {
     let encryption: EncryptionService?
     /// What plMail knows about each recipient's key and stored rule.
     public internal(set) var recipientKeys: [String: ContactKeyLookup.Recipient] = [:]
+    /// What the From address signs with, as of the last lookup.
+    var senderKeys: ContactKeyLookup.Sender?
     /// The lock: automatic, or switched on or off for this message.
     public var encryptionMode: EncryptionMode = .auto
     var keyLookupTask: Task<Void, Never>?

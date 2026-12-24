@@ -2,6 +2,7 @@ import Foundation
 import JMAPKit
 import Observation
 import PGPKit
+import SMIMEKit
 import os
 
 /// End-to-end encryption on this device (pl_mail#28): the keyring from the
@@ -34,8 +35,38 @@ public final class EncryptionService {
         public var key: SecretKey
     }
 
+    /// One of the person's S/MIME certificates, with its key opened.
+    public struct OwnCertificate: Sendable {
+        public var fingerprint: String
+        public var addresses: [String]
+        public var issuer: String?
+        public var notBefore: Date?
+        public var notAfter: Date?
+        public var isActive: Bool
+        var identity: SMIMEIdentity
+
+        public func isExpired(at date: Date = .now) -> Bool {
+            notAfter.map { $0 <= date } ?? false
+        }
+
+        /// Whether it may sign mail from `address`: every certificate opens
+        /// old mail, only a current one is used for new.
+        func serves(_ address: String, at date: Date = .now) -> Bool {
+            isActive && isExpired(at: date) == false && (notBefore.map { $0 <= date } ?? true)
+                && addresses.contains { $0.caseInsensitiveCompare(address) == .orderedSame }
+        }
+    }
+
+    /// What the user keys open.
+    private struct Opened: Sendable {
+        var addressKeys: [AddressKey]
+        var certificates: [OwnCertificate]
+        var isEmpty: Bool { addressKeys.isEmpty && certificates.isEmpty }
+    }
+
     public private(set) var state: State = .unknown
     public private(set) var addressKeys: [AddressKey] = []
+    public private(set) var certificates: [OwnCertificate] = []
 
     private let client: JMAPClient
     private let server: String
@@ -84,9 +115,10 @@ public final class EncryptionService {
                 state = .notSetUp
                 return
             }
-            addressKeys = await Self.open(
-                keyring, userKeys: vault.userKeys(server: server), capability: capability)
-            state = addressKeys.isEmpty ? .locked(root: keyring.root) : .unlocked
+            take(
+                await Self.open(
+                    keyring, userKeys: vault.userKeys(server: server), capability: capability),
+                root: keyring.root)
         } catch {
             logger.error("Keyring/get failed: \(error, privacy: .public)")
         }
@@ -116,10 +148,29 @@ public final class EncryptionService {
         }.value
         guard opened.isEmpty == false else { return false }
         vault.store(opened, server: server)
-        addressKeys = await Self.open(keyring, userKeys: opened, capability: capability)
         failures = [:]
-        state = addressKeys.isEmpty ? .locked(root: keyring.root) : .unlocked
+        take(
+            await Self.open(keyring, userKeys: opened, capability: capability), root: keyring.root)
         return true
+    }
+
+    private func take(_ opened: Opened, root: String) {
+        if certificates.map(\.fingerprint) != opened.certificates.map(\.fingerprint) {
+            // One imported since may open what the others did not.
+            failures = [:]
+        }
+        addressKeys = opened.addressKeys
+        certificates = opened.certificates
+        state = opened.isEmpty ? .locked(root: root) : .unlocked
+    }
+
+    /// The certificate the server names for the From address, else a current
+    /// one of that address. The named one is not judged again: the server
+    /// knows which addresses an account sends as, and refuses any other.
+    func signingCertificate(named fingerprint: String?, for address: String) -> OwnCertificate? {
+        certificates.first {
+            $0.fingerprint.caseInsensitiveCompare(fingerprint ?? "") == .orderedSame
+        } ?? certificates.first { $0.serves(address) }
     }
 
     // MARK: - Opening mail
@@ -143,6 +194,11 @@ public final class EncryptionService {
     /// Opens a message: its raw form from the server, decrypted with every
     /// key on the device, the signature checked against the sender's key.
     public func open(_ message: MessageSnapshot, accountID: AccountID) async {
+        if let mail = opened[message.id], mail.signature == .unchecked {
+            // Opened while the server could not say who signed it.
+            await judge(mail, of: message, accountID: accountID)
+            return
+        }
         guard opened[message.id] == nil, failures[message.id] == nil, state == .unlocked,
             let blobID = message.blobID
         else { return }
@@ -154,16 +210,24 @@ public final class EncryptionService {
             do {
                 let raw = try await client.download(
                     blobID: BlobID(blobID), accountID: accountID, type: "message/rfc822")
-                let signers = await self.signers(for: message.fromAddress, accountID: accountID)
+                let signers =
+                    message.isSMIME
+                    ? [] : await self.signers(for: message.fromAddress, accountID: accountID)
                 let keys = self.decryptionKeys
+                let identities = self.certificates.map(\.identity)
                 let result = await Task.detached(priority: .userInitiated) {
                     Result { () throws(EncryptedMail.Failure) in
-                        try EncryptedMail.open(raw, keys: keys, signers: signers)
+                        try EncryptedMail.open(
+                            raw, keys: keys, signers: signers, identities: identities)
                     }
                 }.value
                 switch result {
-                case .success(let mail): self.opened[message.id] = mail
+                case .success(let mail):
+                    self.opened[message.id] = mail
+                    await self.judge(mail, of: message, accountID: accountID)
                 case .failure(.noKey): self.failures[message.id] = .noKey
+                case .failure(.noCertificate): self.failures[message.id] = .noCertificate
+                case .failure(.unsupportedCipher): self.failures[message.id] = .unsupportedCipher
                 case .failure: self.failures[message.id] = .failed
                 }
             } catch {
@@ -175,6 +239,32 @@ public final class EncryptionService {
         opening[message.id] = task
         await task.value
         opening[message.id] = nil
+    }
+
+    /// Asks the server what an intact S/MIME signature means. Without an
+    /// answer it stays unchecked, and the next opening asks again.
+    private func judge(
+        _ mail: OpenedMail, of message: MessageSnapshot, accountID: AccountID
+    ) async {
+        guard let signer = mail.signer, let certificate = signer.certificate else { return }
+        do {
+            var builder = RequestBuilder(session: try await client.session())
+            let call = builder.add(
+                SMIMESignerCheck(
+                    accountID: accountID, emailID: EmailID(message.emailID),
+                    certificate: certificate.pem, chain: signer.chain.map(\.pem).joined()))
+            let answer = try await client.send(builder).result(of: call)
+            opened[message.id]?.signature =
+                switch answer.state {
+                case "valid": .verified
+                case "untrusted": .untrusted
+                case "key_changed": .keyChanged
+                case "invalid": .invalid
+                default: .unchecked
+                }
+        } catch {
+            logger.error("ContactKey/smimeSigner failed: \(error, privacy: .public)")
+        }
     }
 
     /// The keys a signature may be checked against: the user's own and the
@@ -206,6 +296,7 @@ public final class EncryptionService {
     public func forget() {
         vault.forget(server: server)
         addressKeys = []
+        certificates = []
         opened = [:]
         failures = [:]
         if let keyring { state = .locked(root: keyring.root) }
@@ -213,10 +304,11 @@ public final class EncryptionService {
 
     private static func open(
         _ keyring: Keyring, userKeys: [Int: [UInt8]], capability: KeysCapability
-    ) async -> [AddressKey] {
+    ) async -> Opened {
         let purpose = capability.purposes.addressKeyToken
+        let certificatePurpose = capability.purposes.smimeKey
         return await Task.detached(priority: .userInitiated) {
-            keyring.addressKeys.compactMap { entry -> AddressKey? in
+            let addressKeys = keyring.addressKeys.compactMap { entry -> AddressKey? in
                 guard let userKey = userKeys[entry.userKeyId],
                     let token = try? KeyWrapping.open(entry.token, with: userKey, purpose: purpose),
                     var key = try? SecretKey(armored: entry.privateKey),
@@ -226,6 +318,22 @@ public final class EncryptionService {
                     fingerprint: entry.fingerprint.uppercased(), addresses: entry.addresses,
                     isActive: entry.status == "active", key: key)
             }
+            let certificates = (keyring.smimeCertificates ?? []).compactMap {
+                entry -> OwnCertificate? in
+                guard let certificatePurpose, let userKey = userKeys[entry.userKeyId],
+                    let pkcs8 = try? KeyWrapping.open(
+                        entry.privateKey, with: userKey, purpose: certificatePurpose),
+                    let identity = try? SMIMEIdentity(
+                        certificate: entry.certificate, chain: entry.chain ?? "", pkcs8: pkcs8)
+                else { return nil }
+                return OwnCertificate(
+                    fingerprint: entry.fingerprint, addresses: entry.addresses,
+                    issuer: entry.issuer,
+                    notBefore: entry.notBefore.flatMap { try? Date($0, strategy: .iso8601) },
+                    notAfter: entry.notAfter.flatMap { try? Date($0, strategy: .iso8601) },
+                    isActive: entry.status == "active", identity: identity)
+            }
+            return Opened(addressKeys: addressKeys, certificates: certificates)
         }.value
     }
 }

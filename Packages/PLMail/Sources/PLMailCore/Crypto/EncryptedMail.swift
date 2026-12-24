@@ -1,5 +1,6 @@
 import Foundation
 import PGPKit
+import SMIMEKit
 
 /// An encrypted message, opened on the device. Held in memory only: the
 /// point of end-to-end encryption is that the plaintext is nowhere else.
@@ -12,6 +13,12 @@ public struct OpenedMail: Sendable, Equatable {
         case unknownKey
         /// Signed, and the signature does not hold: changed on the way.
         case invalid
+        /// S/MIME: intact, and nobody vouches for the certificate.
+        case untrusted
+        /// S/MIME: not the certificate plMail has on record for the sender.
+        case keyChanged
+        /// S/MIME: intact, and the server has not said yet what it means.
+        case unchecked
     }
 
     public struct Attachment: Sendable, Hashable, Identifiable {
@@ -29,6 +36,9 @@ public struct OpenedMail: Sendable, Equatable {
     public var text: String?
     public var attachments: [Attachment]
     public var signature: Signature
+    /// Whose certificate made an intact S/MIME signature: what the server is
+    /// asked about.
+    var signer: CMSSignature?
 
     public static func == (lhs: OpenedMail, rhs: OpenedMail) -> Bool {
         lhs.subject == rhs.subject && lhs.html == rhs.html && lhs.text == rhs.text
@@ -46,14 +56,21 @@ public enum EncryptedMail {
         /// It opens, but was changed on the way.
         case damaged
         case unsupported(String)
+        /// S/MIME, and the person has no certificate on this device.
+        case noCertificate
+        /// S/MIME under a cipher this app does not know.
+        case unsupportedCipher
     }
 
-    /// Opens a whole RFC 5322 message: PGP/MIME (RFC 3156) or an inline PGP
-    /// block in the text.
+    /// Opens a whole RFC 5322 message: PGP/MIME (RFC 3156), an inline PGP
+    /// block in the text, or S/MIME (RFC 8551).
     public static func open(
-        _ raw: Data, keys: [SecretKey], signers: [PublicKey]
+        _ raw: Data, keys: [SecretKey], signers: [PublicKey], identities: [SMIMEIdentity] = []
     ) throws(Failure) -> OpenedMail {
         let outer = MIMEEntity(raw)
+        if let envelope = outer.leaves.first(where: \.isCMS) {
+            return try openSMIME([UInt8](envelope.body), with: identities)
+        }
         guard let ciphertext = ciphertext(in: outer) else { throw .notEncrypted }
         let decrypted: DecryptedMessage
         do {
@@ -78,6 +95,48 @@ public enum EncryptedMail {
                 attachments: [], signature: signature)
         }
         return read(MIMEEntity(Data(decrypted.data)), signature: signature)
+    }
+
+    private static func openSMIME(
+        _ envelope: [UInt8], with identities: [SMIMEIdentity]
+    ) throws(Failure) -> OpenedMail {
+        guard identities.isEmpty == false else { throw .noCertificate }
+        let clear: Data
+        do {
+            clear = Data(try CMSEnvelope.open(envelope, with: identities))
+        } catch .noKey {
+            throw .noKey
+        } catch .unsupported {
+            throw .unsupportedCipher
+        } catch {
+            throw .damaged
+        }
+
+        let inner = MIMEEntity(clear)
+        var content = clear
+        var signature: CMSSignature?
+        if inner.mediaType == "multipart/signed", let boundary = inner.parameters["boundary"],
+            let signed = MIMEEntity.firstPart(of: clear, boundary: boundary),
+            let part = inner.parts.first(where: \.isCMSSignature)
+        {
+            content = signed
+            // One that cannot be read vouches for nothing.
+            signature =
+                (try? CMSSignature.check([UInt8](part.body), over: [UInt8](signed)))
+                ?? CMSSignature(isIntact: false, chain: [])
+        } else if inner.isCMS {
+            // Signed around the content rather than beside it.
+            guard let checked = try? CMSSignature.check([UInt8](inner.body)),
+                let signed = checked.content
+            else { throw .damaged }
+            content = Data(signed)
+            signature = checked
+        }
+        var mail = read(
+            MIMEEntity(content),
+            signature: signature.map { $0.isIntact ? .unchecked : .invalid } ?? .none)
+        if signature?.isIntact == true { mail.signer = signature }
+        return mail
     }
 
     private static func ciphertext(in entity: MIMEEntity) -> (bytes: [UInt8], isMIME: Bool)? {
@@ -124,7 +183,7 @@ public enum EncryptedMail {
                 html = leaf.text
             } else if isAttachment == false, leaf.mediaType == "text/plain", text == nil {
                 text = leaf.text
-            } else if leaf.mediaType == "application/pgp-signature" {
+            } else if leaf.mediaType == "application/pgp-signature" || leaf.isCMSSignature {
                 continue
             } else {
                 attachments.append(
@@ -140,6 +199,17 @@ public enum EncryptedMail {
     }
 }
 
+extension MIMEEntity {
+    /// A CMS structure: an S/MIME envelope, or a signature around its content.
+    fileprivate var isCMS: Bool {
+        mediaType == "application/pkcs7-mime" || mediaType == "application/x-pkcs7-mime"
+    }
+
+    fileprivate var isCMSSignature: Bool {
+        mediaType == "application/pkcs7-signature" || mediaType == "application/x-pkcs7-signature"
+    }
+}
+
 /// Where opening one encrypted message stands, for the reader.
 public enum MessageEncryption: Sendable, Hashable {
     case opening
@@ -151,6 +221,10 @@ public enum MessageEncryption: Sendable, Hashable {
     case notSetUp
     /// None of the user's keys opens it.
     case noKey
+    /// S/MIME, and the person has no certificate: the web imports one.
+    case noCertificate
+    /// S/MIME under a cipher this app does not know.
+    case unsupportedCipher
     /// It does not open: changed on the way, or not readable.
     case failed
 }

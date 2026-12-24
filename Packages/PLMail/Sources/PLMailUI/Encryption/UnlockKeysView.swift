@@ -151,6 +151,8 @@ struct EncryptionSettingsView: View {
                     Text(.ui("Keys"))
                 }
             }
+
+            if encryption.state == .unlocked { certificates }
         }
         .navigationTitle(Text(.ui("End-to-end encryption")))
         .task { await encryption.refresh() }
@@ -168,6 +170,47 @@ struct EncryptionSettingsView: View {
                 .ui(
                     "Encrypted mail can't be read here until you unlock again. Your keys stay safe on the server."
                 ))
+        }
+    }
+
+    /// Listed only: a certificate is imported, exported and removed in the
+    /// web app.
+    private var certificates: some View {
+        Section {
+            ForEach(encryption.certificates, id: \.fingerprint) { certificate in
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(certificate.addresses.joined(separator: ", "))
+                    if let issuer = certificate.issuer, issuer.isEmpty == false {
+                        Text(.ui("Issued by \(issuer)"))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    if certificate.isExpired() {
+                        Text(.ui("Expired: opens older mail"))
+                            .font(.caption)
+                            .foregroundStyle(.orange)
+                    } else if certificate.isActive == false {
+                        Text(.ui("Retired: opens older mail"))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    } else if let until = certificate.notAfter {
+                        Text(
+                            .ui(
+                                "Valid until \(until.formatted(.dateTime.day().month(.wide).year()))"
+                            )
+                        )
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    }
+                }
+                .accessibilityElement(children: .combine)
+            }
+        } header: {
+            Text(.ui("S/MIME certificates"))
+        } footer: {
+            encryption.certificates.isEmpty
+                ? Text(.ui("None yet. Import one in plMail on the web, in Settings → Encryption."))
+                : Text(.ui("Import, export and remove them in plMail on the web."))
         }
     }
 

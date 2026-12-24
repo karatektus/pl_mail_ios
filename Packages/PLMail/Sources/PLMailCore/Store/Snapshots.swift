@@ -157,7 +157,14 @@ public struct MessageSnapshot: Hashable, Sendable, Identifiable {
     }
 
     /// End-to-end encrypted with OpenPGP: the body is opened on the device.
-    public var isEncrypted: Bool { cryptoType == "pgp_encrypted" }
+    public var isEncrypted: Bool { Self.isEncrypted(cryptoType) }
+
+    public var isSMIME: Bool { cryptoType?.hasPrefix("smime") == true }
+
+    /// Whether a `cryptoType` is one whose text the server cannot read.
+    public static func isEncrypted(_ cryptoType: String?) -> Bool {
+        ["pgp_encrypted", "pgp_inline_encrypted", "smime_encrypted"].contains(cryptoType)
+    }
 
     /// Always the server's sanitised HTML. Render on a permanently light
     /// background regardless of theme.

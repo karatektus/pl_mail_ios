@@ -725,6 +725,26 @@
 "No key for %@. Remove them, or switch encryption off." = "Kein Schlüssel für %@. Entferne die Adressen oder schalte die Verschlüsselung aus.";
 "Can't send this unencrypted, and there's no key for %@." = "Das kann nicht unverschlüsselt gehen, und für %@ gibt es keinen Schlüssel.";
 "End-to-end encrypted and signed." = "Ende-zu-Ende-verschlüsselt und signiert.";
+"End-to-end encrypted and signed, with S/MIME." = "Ende-zu-Ende-verschlüsselt und signiert, mit S/MIME.";
+"Your From address has no key to sign with. Choose another, or switch encryption off." = "Deine Absenderadresse hat keinen Schlüssel zum Signieren. Wähle eine andere oder schalte die Verschlüsselung aus.";
+"S/MIME certificates" = "S/MIME-Zertifikate";
+"Issued by %@" = "Ausgestellt von %@";
+"Valid until %@" = "Gültig bis %@";
+"Expired: opens older mail" = "Abgelaufen: öffnet ältere Mails";
+"None yet. Import one in plMail on the web, in Settings → Encryption." = "Noch keine. Importiere eins in plMail im Web, unter Einstellungen → Verschlüsselung.";
+"Import, export and remove them in plMail on the web." = "Importieren, exportieren und entfernen kannst du sie in plMail im Web.";
+"End-to-end encrypted with S/MIME" = "Ende-zu-Ende-verschlüsselt mit S/MIME";
+"End-to-end encrypted · Signer not confirmed" = "Ende-zu-Ende-verschlüsselt · Absender der Signatur nicht bestätigt";
+"End-to-end encrypted · Signed with a different certificate" = "Ende-zu-Ende-verschlüsselt · Mit einem anderen Zertifikat signiert";
+"End-to-end encrypted · Signature not checked yet" = "Ende-zu-Ende-verschlüsselt · Signatur noch nicht geprüft";
+"Encrypted with S/MIME" = "Mit S/MIME verschlüsselt";
+"Encrypted with a cipher plMail can't open" = "Mit einem Verfahren verschlüsselt, das plMail nicht öffnen kann";
+"The message is unchanged, but nothing confirms who signed it." = "Die Nachricht ist unverändert, aber nichts bestätigt, wer sie signiert hat.";
+"It isn't the certificate plMail knows for this sender." = "Es ist nicht das Zertifikat, das plMail für diesen Absender kennt.";
+"Your server couldn't be asked who signed it. Open the message again later." = "Dein Server konnte nicht gefragt werden, wer sie signiert hat. Öffne die Nachricht später noch einmal.";
+"None of your certificates opens this message." = "Keins deiner Zertifikate öffnet diese Nachricht.";
+"You have no certificate that opens it. Import one in plMail on the web, in Settings → Encryption." = "Du hast kein Zertifikat, das sie öffnet. Importiere eins in plMail im Web, unter Einstellungen → Verschlüsselung.";
+"Ask the sender to use AES, which every current mail program can." = "Bitte den Absender, AES zu verwenden. Das kann jedes aktuelle Mailprogramm.";
 "Goes unencrypted: no key for %@." = "Geht unverschlüsselt: kein Schlüssel für %@.";
 
 /* Files inside an encrypted message */
