@@ -907,6 +907,37 @@ public final class ComposeModel {
         return refusals
     }
 
+    /// Adds what another app shared (#41), with the limit asked before the
+    /// file is read: it may be a film.
+    ///
+    /// - Parameter share: Files in the app group, read here and not kept.
+    /// - Returns: Why some were left out, a sentence for each.
+    public func attach(shared share: MailtoRequest.Share) -> [String] {
+        var refusals = share.unreadable.map(Self.unreadable)
+        for file in share.files {
+            let size = (try? file.url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0
+            if let refusal = limits.refusal(
+                forFileNamed: file.name, size: size, currentTotal: attachmentsSize)
+            {
+                refusals.append(refusal.message)
+            } else if let data = try? Data(contentsOf: file.url) {
+                if attach(name: file.name, type: file.type, data: data) == false,
+                    let attachmentRefusal
+                {
+                    refusals.append(attachmentRefusal)
+                    clearAttachmentRefusal()
+                }
+            } else {
+                refusals.append(Self.unreadable(file.name))
+            }
+        }
+        return refusals
+    }
+
+    private static func unreadable(_ name: String) -> String {
+        String(localized: "\(name) couldn't be read.", bundle: .module)
+    }
+
     public func removeAttachment(_ id: PendingAttachment.ID) {
         attachments.removeAll { $0.id == id }
         noteEdited()
@@ -1446,7 +1477,8 @@ public final class ComposeModel {
         let wasEdited = hasEditedRecipients
         let wasUnsaved = hasUnsavedChanges
 
-        wasFilledFromLink = true
+        // Shared on purpose, unlike a link that may have been a slip.
+        wasFilledFromLink = mailto.share == nil
 
         if mailto.to.isEmpty == false { to = MailtoRequest.field(from: mailto.to) }
         if mailto.cc.isEmpty == false { cc = MailtoRequest.field(from: mailto.cc) }

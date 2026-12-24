@@ -251,3 +251,13 @@
 "%@ is too large to attach." = "%@ ist zu groß zum Anhängen.";
 "%@ could not be fetched." = "%@ konnte nicht geholt werden.";
 "Couldn't reach the server." = "Der Server ist nicht erreichbar.";
+
+/* The share sheet (#41) */
+"%@ couldn't be read." = "%@ konnte nicht gelesen werden.";
+"Taking over what you share…" = "Geteiltes wird übernommen …";
+"Kept in plMail" = "In plMail aufgehoben";
+"Open plMail to write the message." = "Öffne plMail, um die Nachricht zu schreiben.";
+"Couldn't share that" = "Das ließ sich nicht teilen";
+"plMail couldn't read anything in it." = "plMail konnte nichts davon lesen.";
+"Files need a build of plMail signed with a paid Apple developer account. Text and links work." = "Für Dateien muss plMail mit einem bezahlten Apple-Entwicklerkonto signiert sein. Text und Links gehen.";
+"Done" = "Fertig";

@@ -429,6 +429,9 @@
    ein Link eine halb geschriebene Nachricht überschreibt — siehe ComposeView. */
 "Keep Writing" = "Weiterschreiben";
 "Open this link in a new message?" = "Diesen Link in einer neuen Nachricht öffnen?";
+"Start a new message with what you shared?" = "Eine neue Nachricht mit dem Geteilten beginnen?";
+"Otherwise it waits until you are done with this one." = "Sonst wartet es, bis du mit dieser hier fertig bist.";
+"Connect to your server first. What you shared then opens in a new message." = "Verbinde dich zuerst mit deinem Server. Was du geteilt hast, öffnet sich dann in einer neuen Nachricht.";
 "Save Draft and Continue" = "Entwurf sichern und fortfahren";
 "Some of that link was too long to use" = "Ein Teil des Links war zu lang";
 "That link writes to %@." = "Der Link schreibt an %@.";

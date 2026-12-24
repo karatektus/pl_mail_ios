@@ -134,6 +134,7 @@ final class AppModel {
             // the sidebar, during whichever test launches next.
             Outbox.removeAll()
             SharedMailStore.forgetEverything()
+            ShareIntake.shared.forgetEverything()
             // What somebody folded, sorted or answered: the sidebar's More
             // left open by one test hid nothing in the next.
             if let bundle = Bundle.main.bundleIdentifier {
@@ -242,6 +243,7 @@ final class AppModel {
 
         // And the mail on the home screen.
         SharedMailStore.forgetEverything()
+        ShareIntake.shared.forgetEverything()
         WidgetCenter.shared.reloadAllTimelines()
 
         // System search belonged to that credential too. An item left behind

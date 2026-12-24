@@ -53,6 +53,7 @@ public struct ServerSetupView: View {
         NavigationStack {
             ScrollViewReader { reader in
                 Form {
+                    if ShareIntake.shared.isWaiting { sharedSection }
                     pairingSection
                     serverSection
                     credentialSection
@@ -113,6 +114,17 @@ public struct ServerSetupView: View {
     }
 
     // MARK: - Sections
+
+    private var sharedSection: some View {
+        Section {
+            Label(
+                .ui("Connect to your server first. What you shared then opens in a new message."),
+                systemImage: "square.and.arrow.up"
+            )
+            .font(.footnote)
+            .accessibilityIdentifier("share-waiting")
+        }
+    }
 
     /// The way in that does not involve retyping 71 characters of hex from one
     /// screen onto another. Offered first, and prominently, because it is the

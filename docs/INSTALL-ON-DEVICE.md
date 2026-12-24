@@ -62,7 +62,8 @@ Bundle Identifier to something of yours:
 de.plmail.paul
 ```
 
-Do the same for the **PLMailWidget** target (`de.plmail.paul.Widget`).
+Do the same for the **PLMailWidget** target (`de.plmail.paul.Widget`) and the
+**PLMailShare** target (`de.plmail.paul.Share`).
 
 ## 4. Turn on Developer Mode on the device
 

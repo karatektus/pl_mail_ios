@@ -73,6 +73,9 @@ public struct ComposeView: View {
     /// app loses text.
     @State private var mailtoWasTrimmed = false
 
+    /// What the share sheet brought, until it is safe elsewhere.
+    @State private var share: MailtoRequest.Share?
+
     /// A forward's original, open when Settings says not to fold it.
     @State private var isQuoteOpen = ServerPreferences.forwardQuoteFolded() == false
 
@@ -353,7 +356,10 @@ public struct ComposeView: View {
             // to tap outside. A question raised by something *outside* the app
             // has to show both answers.
             .alert(
-                Text(.ui("Open this link in a new message?")),
+                Text(
+                    arrivingMailto?.share == nil
+                        ? .ui("Open this link in a new message?")
+                        : .ui("Start a new message with what you shared?")),
                 isPresented: Binding(
                     get: { arrivingMailto != nil },
                     set: { if $0 == false { arrivingMailto = nil } }),
@@ -366,9 +372,16 @@ public struct ComposeView: View {
                     Task { await model.saveAndClose() }
                 }
 
-                Button(.ui("Keep Writing"), role: .cancel) { arrivingMailto = nil }
+                Button(.ui("Keep Writing"), role: .cancel) {
+                    if let share = mailto.share { ShareIntake.shared.postpone(share.id) }
+                    arrivingMailto = nil
+                }
             } message: { mailto in
-                Text(.ui("That link writes to \(Self.naming(mailto.to))."))
+                if mailto.share == nil {
+                    Text(.ui("That link writes to \(Self.naming(mailto.to))."))
+                } else {
+                    Text(.ui("Otherwise it waits until you are done with this one."))
+                }
             }
             .alert(
                 Text(.ui("Some of that link was too long to use")),
@@ -393,6 +406,8 @@ public struct ComposeView: View {
                 }
 
                 await model.load()
+                // Now, when the server's limits are known.
+                attachShared()
                 Task { await model.connections.refresh() }
                 answering = await model.answeredThreadID()
 
@@ -417,6 +432,7 @@ public struct ComposeView: View {
                 // Nothing to lose: an empty composer takes the link outright.
                 guard model.isEmpty == false else {
                     apply(mailto)
+                    attachShared()
 
                     return
                 }
@@ -430,6 +446,15 @@ public struct ComposeView: View {
             }
             .onChange(of: model.bcc.isEmpty) { _, isEmpty in
                 if isEmpty == false { showsMoreRecipients = true }
+            }
+            // The server has the text and the files: a second offer, after the
+            // app was ended here, would only make a second draft.
+            .onChange(of: model.draftID) { _, draft in
+                if draft != nil { finishShare() }
+            }
+            .onDisappear {
+                finishShare()
+                ShareIntake.shared.composerClosed()
             }
             .onChange(of: model.status) { _, status in
                 if status == .sent || status == .closed {
@@ -554,6 +579,19 @@ public struct ComposeView: View {
 
         if mailto.needsMoreRecipients { showsMoreRecipients = true }
         if mailto.wasTrimmed { mailtoWasTrimmed = true }
+        share = mailto.share
+    }
+
+    private func attachShared() {
+        guard let share else { return }
+        leftOut = model.attach(shared: share)
+        tellWhatWasLeftOut()
+    }
+
+    private func finishShare() {
+        guard let share else { return }
+        ShareIntake.shared.finish(share.id)
+        self.share = nil
     }
 
     /// Re-asks for a composer on a link that arrived while this one was open.

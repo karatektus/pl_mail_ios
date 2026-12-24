@@ -49,6 +49,7 @@ struct RootView: View {
     /// forgetting is invisible — the app looks fine to whoever wrote it and
     /// makes somebody else ill.
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         Group {
@@ -207,6 +208,19 @@ struct RootView: View {
                 return
             }
 
+            // Something shared from another app (#41). It is in the app group
+            // and offered below, unless this build has none and the link
+            // carries the text itself.
+            if ShareLink.matches(url) {
+                if let request = ShareLink.request(from: url) {
+                    open(request)
+                } else {
+                    offerShares()
+                }
+
+                return
+            }
+
             // Only while signed out. A pairing link arriving at a device that
             // already has a mailbox would otherwise silently replace it.
             guard model.connection == nil else { return }
@@ -216,7 +230,15 @@ struct RootView: View {
         // The moment a held link becomes openable: onboarding finished, or the
         // re-authentication sheet went away.
         .onChange(of: canCompose) { _, can in
-            if can { releaseDeferredMailto() }
+            if can {
+                releaseDeferredMailto()
+                offerShares()
+            }
+        }
+        // The extension may have had no way to open the app, and the app may
+        // have been ended with a shared message half written.
+        .onChange(of: scenePhase, initial: true) { _, phase in
+            if phase == .active { offerShares() }
         }
     }
 
@@ -235,6 +257,16 @@ struct RootView: View {
     /// Whether there is a mailbox on screen to open a composer over.
     private var canCompose: Bool {
         model.connection != nil && model.needsReauthentication == false
+    }
+
+    /// After a beat, as with ``releaseDeferredMailto()``.
+    private func offerShares() {
+        guard canCompose else { return }
+
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(400))
+            if canCompose { ShareIntake.shared.offerNext() }
+        }
     }
 
     /// Sends a parsed link to the shell, or holds it until there is a shell.

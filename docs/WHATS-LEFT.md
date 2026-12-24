@@ -50,14 +50,12 @@ come free. Note the client previously declared an invented `…:apns` URN in
 `unknownCapability`; that is fixed, and a test now scans the package to assert
 every declared capability is declarable.
 
-**The widget's data, and a share extension.** Both need an App Group, and the
-build resolves to the deliberately empty `plMail-free.entitlements`. Do not build
-a share extension before that: in the Simulator a group container resolves
-*without* the entitlement, so it would look like it worked here and silently drop
-every file on a device. First step when a paid team exists: create
-`App/Config/Signing.xcconfig` with a `DEVELOPMENT_TEAM`, switch both entitlement
-variables to the paid files, confirm `SharedMailStore.isShared` is true **on a
-device**, and only then add the target.
+**The widget's data, and files from the share sheet.** Both are built and need an
+App Group, which the default `plMail-free.entitlements` leaves out: the widget
+says so, and the share extension takes text and links only. First step when a paid
+team exists: create `App/Config/Signing.xcconfig` with a `DEVELOPMENT_TEAM`,
+switch both entitlement variables to the paid files, and check on a **device**
+that the widget shows mail and that a shared photo reaches the composer.
 
 **The app has no icon.** `App/Assets.xcassets/AppIcon.appiconset` exists and is
 empty; it was added only because `xcodebuild` fails without it.

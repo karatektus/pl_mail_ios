@@ -93,7 +93,7 @@ struct WidgetLocalizationTests {
     /// asks for the key `%lld unread` and nothing else will be consulted.
     @Test(
         "every .core literal is a key in both catalogues",
-        arguments: ["Widget", "Packages/PLMail/Sources/PLMailCore"])
+        arguments: ["Widget", "Share", "Packages/PLMail/Sources/PLMailCore"])
     func literalsAreDefined(directory: String) throws {
         let english = try Self.catalogue(language: "en")
         let german = try Self.catalogue(language: "de")

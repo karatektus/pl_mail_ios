@@ -422,6 +422,9 @@
    writing — see ComposeView. */
 "Keep Writing" = "Keep Writing";
 "Open this link in a new message?" = "Open this link in a new message?";
+"Start a new message with what you shared?" = "Start a new message with what you shared?";
+"Otherwise it waits until you are done with this one." = "Otherwise it waits until you are done with this one.";
+"Connect to your server first. What you shared then opens in a new message." = "Connect to your server first. What you shared then opens in a new message.";
 "Save Draft and Continue" = "Save Draft and Continue";
 "Some of that link was too long to use" = "Some of that link was too long to use";
 "That link writes to %@." = "That link writes to %@.";

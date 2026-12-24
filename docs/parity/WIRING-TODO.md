@@ -466,38 +466,15 @@ and it is one channel too many.
    refuse to re-point the sheet at `.new` while one is open, and let the composer
    decide.
 
-**Share Extension: not built, deliberately, and this is the blocker.** The default
-build resolves `CODE_SIGN_ENTITLEMENTS = App/plMail-free.entitlements`, which is
-empty on purpose — `App/Config/Signing.xcconfig` does not exist in a fresh clone and
-`Signing.xcconfig.dist` defaults both the app and the widget to the free files. So
-**the App Group `group.de.plmail` is declared in `plMail.entitlements` but is not in
-the binary anyone is building**, and a personal team cannot put it there: requesting
-App Groups fails signing outright. A Share Extension's only route into the app is
-that group container, so an extension added today would hand over nothing.
+**Share Extension: built (#41), and untested on a device.** `Share/` copies what was
+shared into the App Group and opens the app. The default build signs without the group,
+so there it passes text and links in a `plmail://share` link and says that it cannot take
+files. With a paid team, set both lines in `Signing.xcconfig` to the paid files and share a
+photo on a **device**.
 
-Worse, it would *look* fine. In the Simulator `UserDefaults(suiteName:)` and the
-group container resolve without the entitlement, so a share would appear to work on
-the machine it was written on and silently drop every file on a device — which is
-the failure `SharedMailStore.isShared` exists to make visible. A text-only
-workaround (`NSExtensionContext.open(_:)` with a synthesised `mailto:`) would cover
-text and URLs while silently refusing files, and files are the point of share
-intake.
-
-**First step when there is a paid team**, in order:
-
-1. Copy `App/Config/Signing.xcconfig.dist` to `Signing.xcconfig`, fill in
-   `DEVELOPMENT_TEAM`, and switch `PLMAIL_ENTITLEMENTS` and
-   `PLMAIL_WIDGET_ENTITLEMENTS` to the paid files.
-2. Confirm on a **device**, not the Simulator, that `SharedMailStore.isShared` is
-   true. Until that is true nothing else on this list is testable.
-3. Only then add the `com.apple.share-services` target to `project.pbxproj`, with
-   `group.de.plmail` in its own entitlements, an `NSExtensionActivationRule`, and
-   every constraint from the `SharedAttachments.kt` note in
-   [02-compose-send.md](02-compose-send.md) — copy the bytes inside the grant, never
-   use a supplied name as a path component, refuse by name rather than truncating.
-4. `com.apple.developer.mail-app` — being the system's *default* mail app — is a
+`com.apple.developer.mail-app` — being the system's *default* mail app — is a
    separate, Apple-approved request. The `mailto` URL type shipped in this wave makes
-   plMail offerable without it.
+plMail offerable without it.
 
 ---
 
