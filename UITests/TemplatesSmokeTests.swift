@@ -134,16 +134,6 @@ final class TemplatesSmokeTests: XCTestCase {
         return condition()
     }
 
-    private func allowContactsIfAsked() {
-        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-        let share = springboard.buttons.matching(
-            NSPredicate(
-                format:
-                    "label BEGINSWITH 'Share All' OR label BEGINSWITH 'Alle' OR label == 'Allow'")
-        ).firstMatch
-        if share.waitForExistence(timeout: 2) { share.tap() }
-    }
-
     private func attach(_ name: String) {
         let shot = XCTAttachment(screenshot: app.screenshot())
         shot.name = name

@@ -30,6 +30,17 @@ public final class ServerPreferences {
     public static let holdSendKey = "plmail.compose.holdSend"
     /// Where the reader finds which of the two answers comes first.
     public static let replyAllFirstKey = "plmail.reading.replyAllFirst"
+    /// Where the composer finds how long a send is held for Undo.
+    public static let undoSendKey = "plmail.compose.undoSendSeconds"
+
+    /// How long the server holds a send so it can be called back (#26), as
+    /// the person set it; nil when they switched it off. Ten seconds until the
+    /// server has said, which is its own default.
+    public static func undoSendHold(defaults: UserDefaults = .standard) -> Int? {
+        let seconds = defaults.object(forKey: undoSendKey) as? Int ?? Preferences().undoSendSeconds
+
+        return seconds > 0 ? seconds : nil
+    }
 
     /// Whether a forward opens with its original folded; folded until said.
     public static func forwardQuoteFolded(defaults: UserDefaults = .standard) -> Bool {
@@ -101,6 +112,7 @@ public final class ServerPreferences {
         defaults.set(preferences.forwardQuoteFolded, forKey: Self.forwardFoldedKey)
         defaults.set(preferences.sendFeedback == "hold", forKey: Self.holdSendKey)
         defaults.set(preferences.replyAllByDefault, forKey: Self.replyAllFirstKey)
+        defaults.set(preferences.undoSendSeconds, forKey: Self.undoSendKey)
     }
 
     /// The properties that differ, in the server's spelling.
@@ -129,6 +141,7 @@ public final class ServerPreferences {
         put("searchSort", \.searchSort) { .string($0) }
         put("pinDurationDays", \.pinDurationDays, number)
         put("pinReminderAt", \.pinReminderAt) { .int($0) }
+        put("undoSendSeconds", \.undoSendSeconds) { .int($0) }
         put("tabSorting", \.tabSorting) { .string($0) }
         put("assistantAboutMe", \.assistantAboutMe) { .string($0) }
         put("assistantInstructions", \.assistantInstructions) { .string($0) }

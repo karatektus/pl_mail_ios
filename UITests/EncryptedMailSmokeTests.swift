@@ -171,18 +171,6 @@ final class EncryptedMailSmokeTests: XCTestCase {
         attach("sent")
     }
 
-    /// The composer's address-book suggestions ask for Contacts once; the
-    /// system sheet would sit over everything this test taps.
-    private func allowContactsIfAsked() {
-        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-        let share = springboard.buttons.matching(
-            NSPredicate(
-                format:
-                    "label BEGINSWITH 'Share All' OR label BEGINSWITH 'Alle' OR label == 'Allow'")
-        ).firstMatch
-        if share.waitForExistence(timeout: 2) { share.tap() }
-    }
-
     private func attach(_ name: String) {
         let shot = XCTAttachment(screenshot: app.screenshot())
         shot.name = name

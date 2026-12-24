@@ -914,6 +914,18 @@ public final class MailActions {
         await pending.undo()
     }
 
+    /// Offers to call a held send back, for as long as the server allows.
+    public func offerRecall(
+        window: Duration, _ undo: @escaping @MainActor @Sendable () async -> Void
+    ) {
+        offerUndo(String(localized: "Sending…", bundle: .module), window: window, undo)
+    }
+
+    /// Says that something did not work, where a refused action says it.
+    public func report(_ message: String) {
+        failure = message
+    }
+
     public func dismissUndo() {
         pending = nil
         dismissal?.cancel()
@@ -1265,9 +1277,11 @@ public final class MailActions {
             logger.error("Taking a reaction back failed: \(error, privacy: .public)")
 
             if case .methodFailed(.other("cannotUnsend"), _, _) = error as? JMAPError {
-                failure = String(localized: "Too late: the reaction has been sent.", bundle: .module)
+                failure = String(
+                    localized: "Too late: the reaction has been sent.", bundle: .module)
             } else {
-                failure = String(localized: "The reaction could not be taken back.", bundle: .module)
+                failure = String(
+                    localized: "The reaction could not be taken back.", bundle: .module)
             }
 
             return false

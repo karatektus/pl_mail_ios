@@ -323,7 +323,7 @@ struct SendHandoverTests {
         let transport = Self.transport { _ in HandoverFixtures.acceptedJSON }
 
         var message = Self.message(sendAfter: nil)
-        message.undoGraceSeconds = ComposeModel.undoGrace
+        message.undoGraceSeconds = 10
 
         try await outbox.enqueue(message)
         await Self.drain(try await Self.sender(outbox, transport))
@@ -334,10 +334,55 @@ struct SendHandoverTests {
             .flatMap { ($0["envelope"] as? [String: Any])?["mailFrom"] as? [String: Any] }
             .flatMap { $0["parameters"] as? [String: Any] }
 
-        #expect(parameters?["HOLDFOR"] as? String == String(ComposeModel.undoGrace))
+        #expect(parameters?["HOLDFOR"] as? String == String(10))
         // The row survives the send, because a cancel needs something to point
         // at. Before this, the composer closed and there was no undo at all.
         #expect(try #require(await outbox.pending().first).handover?.submissionID == "99")
+    }
+
+    @Test("Undo is offered for two seconds less than the hold, and opens the draft again")
+    func recall() async throws {
+        let outbox = Self.outbox()
+        let transport = Self.transport { body in
+            body.contains("undoStatus")
+                ? HandoverFixtures.cancelledJSON : HandoverFixtures.acceptedJSON
+        }
+
+        var message = Self.message(sendAfter: nil)
+        message.undoGraceSeconds = 30
+
+        try await outbox.enqueue(message)
+        let sender = try await Self.sender(outbox, transport)
+        await Self.drain(sender)
+
+        let held = try #require(sender.recallable)
+        #expect(held.window == .seconds(28))
+
+        let answer = await sender.recall(held.id)
+        #expect(answer.outcome == .cancelled)
+        #expect(answer.reopening?.kind == .editDraft(emailID: "99"))
+        #expect(await outbox.pending().isEmpty)
+    }
+
+    @Test("With undo switched off nothing is held and nothing offered")
+    func undoOff() async throws {
+        let suite = "undo-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        #expect(ServerPreferences.undoSendHold(defaults: defaults) == 10)
+        defaults.set(30, forKey: ServerPreferences.undoSendKey)
+        #expect(ServerPreferences.undoSendHold(defaults: defaults) == 30)
+        defaults.set(0, forKey: ServerPreferences.undoSendKey)
+        #expect(ServerPreferences.undoSendHold(defaults: defaults) == nil)
+
+        let outbox = Self.outbox()
+        let transport = Self.transport { _ in HandoverFixtures.acceptedJSON }
+        try await outbox.enqueue(Self.message(sendAfter: nil))
+        let sender = try await Self.sender(outbox, transport)
+        await Self.drain(sender)
+
+        #expect(sender.recallable == nil)
     }
 
     /// A cancel of a submission the server accepted is a real server operation.

@@ -26,6 +26,10 @@ public final class ComposeModel {
         /// composer that opened with an empty body and filled in a moment
         /// later would look like it had lost the text.
         case editDraft(emailID: String)
+        /// A send called back while the server held it, written on from what
+        /// the outbox kept. For an encrypted message only: its draft on the
+        /// server is ciphertext this composer cannot read back.
+        case recalled(Outbox.PendingMessage)
     }
 
     public enum Status: Equatable, Sendable {
@@ -334,9 +338,10 @@ public final class ComposeModel {
     /// is `undoStatus: "canceled"`, which the server documents as reliable for
     /// exactly the held case.
     ///
-    /// Five seconds is long enough to catch the "wait, wrong person" moment and
-    /// short enough that nobody wonders whether it went.
-    public static let undoGrace = 5
+    /// The person's own choice, kept by the server and the same on the web
+    /// (#26); nil when they switched undo off, and then nothing is held.
+    var undoHold: Int? { ServerPreferences.undoSendHold(defaults: defaults) }
+    private let defaults: UserDefaults
 
     // MARK: - Autosave state
 
@@ -409,9 +414,11 @@ public final class ComposeModel {
         preference: ServerSuggestionPreference = ServerSuggestionPreference(),
         order: AccountOrder = .shared,
         encryption: EncryptionService? = nil,
+        defaults: UserDefaults = .standard,
         onQueued: @escaping @MainActor () -> Void = {}
     ) {
         self.encryption = encryption
+        self.defaults = defaults
         self.order = order
         self.kind = kind
         self.accountKey = accountKey
@@ -706,9 +713,10 @@ public final class ComposeModel {
             templatesCapability = session.capabilities.templates
         }
 
-        // A composer that opened is not a composer that was written in.
+        // A composer that opened is not a composer that was written in. One
+        // holding a message called back is: nothing else has its text.
         isLoaded = true
-        hasUnsavedChanges = false
+        if case .recalled = kind { hasUnsavedChanges = true } else { hasUnsavedChanges = false }
 
         // Fetching is cheap and the list is small, but a stale identity list
         // means sending from an alias that no longer exists.
@@ -823,6 +831,15 @@ public final class ComposeModel {
         setRecipients(to: recipients.to, cc: recipients.cc)
     }
 
+    /// Whether the text was written before this composer opened, and so
+    /// carries whatever it was signed with.
+    private var isContinuing: Bool {
+        switch kind {
+        case .editDraft, .recalled: true
+        default: false
+        }
+    }
+
     /// The draft being continued, if this composer opened on one.
     private var editingEmailID: String? {
         guard case .editDraft(let emailID) = kind else { return nil }
@@ -932,7 +949,7 @@ public final class ComposeModel {
     /// Idempotent, so the several places that settle the identity — the first
     /// load, the refresh, a From swap — can all call it without counting.
     private func applySignature(of identity: SendingIdentity?) {
-        guard editingEmailID == nil, isSignaturePinned == false else { return }
+        guard isContinuing == false, isSignaturePinned == false else { return }
 
         let block = Self.signatureBlock(identity?.textSignature)
 
@@ -1149,10 +1166,30 @@ public final class ComposeModel {
         case .editDraft:
             // Nothing to guess: `load()` reads the real thing.
             break
+
+        case .recalled(let message):
+            prefill(from: message)
         }
 
         hasEditedRecipients = false
         hasUnsavedChanges = false
+    }
+
+    private func prefill(from message: Outbox.PendingMessage) {
+        setRecipients(to: message.to, cc: message.cc, bcc: message.bcc)
+        subject = message.subject
+        applyBody(html: message.html, text: message.body)
+        encryptionMode = message.encrypts ? .on : .auto
+
+        if let inReplyTo = message.inReplyTo {
+            threading = (inReplyTo: inReplyTo, references: message.references ?? [])
+        }
+
+        attachments = message.attachments.map {
+            PendingAttachment(
+                name: $0.name, type: $0.type, size: $0.data.count,
+                data: $0.blobID == nil ? $0.data : nil, blobID: $0.blobID.map { BlobID($0) })
+        }
     }
 
     /// The quoted original, in the convention every mail client understands.
@@ -1630,9 +1667,9 @@ public final class ComposeModel {
 
     /// Sends the message, with a few seconds' grace to change your mind.
     ///
-    /// Closes at once. The recall window is a ``undoGrace``-second `HOLDFOR` on
-    /// the submission itself, offered from the Outbox rather than from a
-    /// composer kept open to run a countdown — so the mail leaves on time if
+    /// Closes at once. The recall window is an ``undoHold``-second `HOLDFOR` on
+    /// the submission itself, offered over the mail list and in the Outbox rather than
+    /// from a composer kept open to run a countdown — so the mail leaves on time if
     /// the app is killed, and the undo cancels something that actually exists.
     public func send() {
         guard canSend, let identity = selectedIdentity else { return }
@@ -1642,7 +1679,7 @@ public final class ComposeModel {
         autosaveTask?.cancel()
 
         status = .queuing
-        sendTask = Task { await deliver(identity: identity, undoGrace: Self.undoGrace) }
+        sendTask = Task { await deliver(identity: identity, undoGrace: undoHold) }
     }
 
     /// Queues the message to go out no earlier than `date`.
@@ -1814,6 +1851,7 @@ extension ComposeModel.Kind: Identifiable {
         case .reply(let message, let all): "reply-\(all)-\(message.id)"
         case .forward(let message): "forward-\(message.id)"
         case .editDraft(let emailID): "draft-\(emailID)"
+        case .recalled(let message): "recalled-\(message.id)"
         }
     }
 }

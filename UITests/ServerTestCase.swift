@@ -73,3 +73,17 @@ class ServerTestCase: XCTestCase {
         add(shot)
     }
 }
+
+extension XCTestCase {
+    /// The composer's address-book suggestions ask for Contacts once; the
+    /// system sheet would sit over everything this test taps.
+    func allowContactsIfAsked() {
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let share = springboard.buttons.matching(
+            NSPredicate(
+                format:
+                    "label BEGINSWITH 'Share All' OR label BEGINSWITH 'Alle' OR label == 'Allow'")
+        ).firstMatch
+        if share.waitForExistence(timeout: 2) { share.tap() }
+    }
+}

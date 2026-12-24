@@ -87,6 +87,8 @@ public struct MailView: View {
     @State private var isShowingLabelManager = false
     @State private var isSelectionActive = false
     @State private var composing: ComposeModel.Kind?
+    /// A send that was called back, open in the composer again.
+    @State private var recalled: OutboxSender.Recalled?
     /// What an intent asked us to fill in, consumed when the composer opens.
     @State private var prefilled: (recipient: String?, subject: String?)?
     @State private var searchText = ""
@@ -402,6 +404,26 @@ public struct MailView: View {
     /// not be right about all of them at once. See ``MailLayout``.
     private var layout: MailLayout {
         MailLayout.resolve(width: containerWidth, isCompactSizeClass: sizeClass == .compact)
+    }
+
+    /// Undo over the mail while the server holds a send (#26).
+    private func offerRecall() {
+        guard let held = outbox.recallable else { return }
+
+        actions.offerRecall(window: held.window) {
+            let answer = await outbox.recall(held.id)
+
+            switch answer.outcome {
+            case .cancelled:
+                recalled = answer.reopening
+            case .failed(let reason):
+                actions.report(reason)
+            case .alreadySent, .notFound:
+                actions.report(
+                    String(
+                        localized: .ui("That had already gone out. It couldn't be called back.")))
+            }
+        }
     }
 
     private var isUndoBarShowing: Bool {
@@ -1325,6 +1347,16 @@ public struct MailView: View {
                     .presentationSizing(.page)
                 }
             }
+            .sheet(item: $recalled) { message in
+                ComposeView(
+                    kind: message.kind, accountKey: message.accountKey,
+                    accountID: message.accountID, client: sync.jmapClient, store: store,
+                    outbox: outbox
+                )
+                .themedSheet(theme, reduceMotion: reduceMotion)
+                .presentationSizing(.page)
+            }
+            .onChange(of: outbox.recallable?.id) { _, _ in offerRecall() }
             .onChange(of: composing) { _, kind in
                 // Consumed when the sheet closes, so opening the composer by hand
                 // afterwards does not resurrect a dictated recipient.

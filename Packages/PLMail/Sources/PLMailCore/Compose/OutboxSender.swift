@@ -192,6 +192,7 @@ public final class OutboxSender {
                         message.id,
                         Outbox.PendingMessage.Handover(
                             submissionID: accepted.emailID, sendAt: sendAt))
+                    offerRecall(of: message)
                 } else {
                     await queue.remove(message.id)
                 }
@@ -384,6 +385,75 @@ public final class OutboxSender {
                 logger.error("Could not reconcile submissions: \(error, privacy: .public)")
             }
         }
+    }
+
+    // MARK: - Undo
+
+    /// A send the server has just taken and is holding, for as long as Undo
+    /// may be offered.
+    public struct Recallable: Identifiable, Sendable {
+        public var id: UUID
+        public var window: Duration
+    }
+
+    /// The newest send that can still be called back. The shell shows Undo
+    /// for it over the mail.
+    public private(set) var recallable: Recallable?
+
+    /// How much earlier than the release Undo stops being offered (#26): a
+    /// tap in the last moment would race the server's worker. The web's number.
+    static let recallMargin = 2
+
+    private func offerRecall(of message: Outbox.PendingMessage) {
+        guard let hold = message.undoGraceSeconds, hold > Self.recallMargin else { return }
+
+        recallable = Recallable(id: message.id, window: .seconds(hold - Self.recallMargin))
+    }
+
+    /// Calls a held send back, and says how to write on with it.
+    ///
+    /// The draft it became is where the text is, so the composer opens on
+    /// that. An encrypted one is ciphertext there: the composer gets what the
+    /// outbox kept, and the sealed copy goes to Trash.
+    public func recall(_ id: UUID) async -> (outcome: CancelOutcome, reopening: Recalled?) {
+        let message = await queue.pending().first { $0.id == id }
+        let outcome = await cancel(id)
+
+        guard outcome == .cancelled, let message, let handover = message.handover else {
+            return (outcome, nil)
+        }
+
+        guard message.encrypts else {
+            return (
+                outcome,
+                Recalled(
+                    kind: .editDraft(emailID: handover.submissionID),
+                    accountKey: message.accountKey, accountID: message.accountID)
+            )
+        }
+
+        if var builder = try? RequestBuilder(session: await client.session()) {
+            builder.add(
+                EmailSet.trash(
+                    ids: [EmailID(handover.submissionID)], accountID: message.accountID))
+            _ = try? await client.send(builder)
+        }
+
+        return (
+            outcome,
+            Recalled(
+                kind: .recalled(message), accountKey: message.accountKey,
+                accountID: message.accountID)
+        )
+    }
+
+    /// A message to open the composer on again.
+    public struct Recalled: Identifiable, Sendable {
+        public var kind: ComposeModel.Kind
+        public var accountKey: String
+        public var accountID: AccountID
+
+        public var id: String { "\(accountKey)#\(kind.id)" }
     }
 
     // MARK: - Cancelling
