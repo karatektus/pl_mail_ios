@@ -34,6 +34,8 @@ struct EventEditorView: View {
     @State private var isWorking = false
     @State private var isConfirmingDelete = false
     @State private var failure: WriteFailure?
+    /// For the picker's list only: it puts no calendar back on the screen.
+    @State private var showsHidden = false
 
     @Environment(\.dismiss) private var dismiss
     /// The zone both directions of every picker binding use. Same zone in and
@@ -55,7 +57,7 @@ struct EventEditorView: View {
         let detail: String?
     }
 
-    /// A new event at `start`, on the first calendar that accepts one.
+    /// A new event at `start`, on the calendar new events go to.
     /// - Parameters:
     ///   - service: the calendar stack this editor writes through.
     ///   - start: the wall clock the new event is proposed at.
@@ -77,8 +79,7 @@ struct EventEditorView: View {
 
         var state = EventFormState(
             creatingAt: start,
-            calendarID: service.writableCalendars.first { $0.isDefault }?.calendarID
-                ?? service.writableCalendars.first?.calendarID
+            calendarID: service.writableCalendars.forNewEvent?.calendarID
         )
         if let title { state.title = title }
 
@@ -205,11 +206,25 @@ struct EventEditorView: View {
             // the server cannot express. Only calendars whose `myRights` accept
             // new items are listed.
             Picker(selection: $form.calendarID) {
-                ForEach(pickableCalendars) { calendar in
+                // Without a row of its own an empty choice is a blank value,
+                // and nothing says that one is missing.
+                if form.calendarID == nil, pickableCalendars.isEmpty == false {
+                    Text(.ui("Choose a calendar")).tag(CalendarID?.none)
+                }
+
+                ForEach(listedCalendars) { calendar in
                     Text(calendar.name).tag(Optional(calendar.calendarID))
                 }
             } label: {
                 Text(.ui("Calendar"))
+            }
+            .accessibilityIdentifier("event-calendar")
+
+            if showsHidden || listedCalendars.count < pickableCalendars.count {
+                Toggle(isOn: $showsHidden) {
+                    Text(.ui("Show hidden calendars"))
+                }
+                .accessibilityIdentifier("event-show-hidden")
             }
 
             if pickableCalendars.isEmpty {
@@ -393,6 +408,12 @@ struct EventEditorView: View {
         }
 
         return list
+    }
+
+    /// ``pickableCalendars`` without the hidden ones, until they are asked for.
+    private var listedCalendars: [CalendarSnapshot] {
+        pickableCalendars.offered(
+            showingHidden: showsHidden, keeping: [editing?.calendarID, form.calendarID])
     }
 
     // MARK: - Writing

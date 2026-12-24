@@ -1096,3 +1096,6 @@
 "Its own list" = "Its own list";
 "Add an address…" = "Add an address…";
 "%@ is not an address." = "%@ is not an address.";
+"Choose a calendar" = "Choose a calendar";
+"Show hidden calendars" = "Show hidden calendars";
+"New contacts are only saved to synced address books, and none of yours takes them. Connect one on the web, or change this under Settings → Contacts." = "New contacts are only saved to synced address books, and none of yours takes them. Connect one on the web, or change this under Settings → Contacts.";

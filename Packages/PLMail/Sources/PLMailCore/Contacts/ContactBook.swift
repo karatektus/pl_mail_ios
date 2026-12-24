@@ -37,10 +37,30 @@ public final class ContactBook {
         self.client = client
     }
 
+    /// The id the server gives plMail's own book, the one no sync stands
+    /// behind.
+    nonisolated static let localBook = "plmail"
+
     /// The book a new contact goes into: the default of the user's own.
-    public var defaultBook: Book? {
-        books.first { $0.addressBook.isDefault && $0.addressBook.myRights.mayWrite }
-            ?? books.first { $0.addressBook.myRights.mayWrite }
+    public var defaultBook: Book? { Self.destination(in: books) }
+
+    /// Whether new contacts have nowhere to go until an address book that
+    /// takes them is connected.
+    public var needsSyncedBook: Bool {
+        defaultBook == nil && books.contains { $0.addressBook.id == Self.localBook }
+    }
+
+    /// The default, or any other book that takes contacts.
+    ///
+    /// plMail's own counts only while it is the default. Told to save to
+    /// synced address books alone (pl_mail#912), the server gives that to
+    /// another book, or to none, and refuses new contacts in this one, whose
+    /// `mayWrite` stays true because the contacts already there can be edited.
+    nonisolated static func destination(in books: [Book]) -> Book? {
+        let writable = books.filter(\.addressBook.myRights.mayWrite)
+
+        return writable.first(where: \.addressBook.isDefault)
+            ?? writable.first { $0.addressBook.id != localBook }
     }
 
     public func mayWrite(_ card: ContactCard) -> Bool {

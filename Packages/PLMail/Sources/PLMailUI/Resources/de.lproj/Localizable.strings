@@ -1090,3 +1090,6 @@
 "Its own list" = "Eigene Liste";
 "Add an address…" = "Adresse hinzufügen…";
 "%@ is not an address." = "%@ ist keine Adresse.";
+"Choose a calendar" = "Kalender wählen";
+"Show hidden calendars" = "Ausgeblendete Kalender anzeigen";
+"New contacts are only saved to synced address books, and none of yours takes them. Connect one on the web, or change this under Settings → Contacts." = "Neue Kontakte werden nur in synchronisierten Adressbüchern gespeichert, und keines deiner Adressbücher nimmt sie an. Verbinde eines im Web oder ändere das unter Einstellungen → Kontakte.";

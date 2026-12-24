@@ -81,7 +81,9 @@ public struct ContactsView: View {
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Button(.ui("New contact"), systemImage: "plus") { isCreating = true }
-                    .disabled(book.defaultBook == nil)
+                    // Open where a book has to be connected first: the form
+                    // says so, which a dimmed button could not.
+                    .disabled(book.defaultBook == nil && book.needsSyncedBook == false)
                     .accessibilityIdentifier("contacts-new")
             }
         }
@@ -304,8 +306,28 @@ struct ContactEditorView: View {
     @State private var isSaving = false
     @State private var failure: String?
 
+    /// Whether a new contact has no book to go in.
+    private var needsBook: Bool { card == nil && book.needsSyncedBook }
+
     var body: some View {
         Form {
+            if needsBook {
+                Section {
+                    Label {
+                        Text(
+                            .ui(
+                                "New contacts are only saved to synced address books, and none of yours takes them. Connect one on the web, or change this under Settings → Contacts."
+                            ))
+                    } icon: {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                            .foregroundStyle(.orange)
+                    }
+                    .font(.footnote)
+                    .accessibilityElement(children: .combine)
+                    .accessibilityIdentifier("contact-needs-book")
+                }
+            }
+
             Section {
                 TextField(String(localized: .ui("First name")), text: $draft.givenName)
                     .textContentType(.givenName).accessibilityIdentifier("contact-given")
@@ -393,7 +415,7 @@ struct ContactEditorView: View {
             ToolbarItem(placement: .cancellationAction) { Button(.ui("Cancel")) { dismiss() } }
             ToolbarItem(placement: .confirmationAction) {
                 Button(.ui("Save")) { Task { await save() } }
-                    .disabled(draft.isEmpty || isSaving)
+                    .disabled(draft.isEmpty || isSaving || needsBook)
                     .accessibilityIdentifier("contact-save")
             }
         }
