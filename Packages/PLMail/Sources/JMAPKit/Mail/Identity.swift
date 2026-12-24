@@ -12,6 +12,12 @@ public struct Identity: Hashable, Sendable, Codable {
     public var bcc: [EmailAddress]?
     public var textSignature: String?
     public var htmlSignature: String?
+    /// What a reply from this identity signs with (pl_mail#695); the same as
+    /// the two above unless the account has a signature for replies of its
+    /// own. Empty is "replies sign with nothing"; nil is a server that does
+    /// not know the difference.
+    public var replyTextSignature: String?
+    public var replyHtmlSignature: String?
     public var mayDelete: Bool?
 
     public init(id: IdentityID) {

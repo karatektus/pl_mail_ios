@@ -949,9 +949,11 @@ public final class ComposeModel {
     /// Idempotent, so the several places that settle the identity — the first
     /// load, the refresh, a From swap — can all call it without counting.
     private func applySignature(of identity: SendingIdentity?) {
-        guard isContinuing == false, isSignaturePinned == false else { return }
+        // A forward goes unsigned, as on the web: it carries somebody else's
+        // words, not the user's.
+        guard isContinuing == false, isForward == false, isSignaturePinned == false else { return }
 
-        let block = Self.signatureBlock(identity?.textSignature)
+        let block = Self.signatureBlock(signature(of: identity))
 
         guard block != appendedSignature else { return }
 
@@ -965,6 +967,16 @@ public final class ComposeModel {
         // cleared, so a signature arriving late cannot swallow a sentence
         // somebody typed while the identity list was loading.
         hasUnsavedChanges = wasUnsaved
+    }
+
+    /// What this message is signed with: a reply with the identity's reply
+    /// signature, which may be a shorter one or deliberately none (#22).
+    private func signature(of identity: SendingIdentity?) -> String? {
+        guard let identity = identity?.identity else { return nil }
+
+        if case .reply = kind, let own = identity.replyTextSignature { return own }
+
+        return identity.textSignature
     }
 
     /// The block a signature is written as, or nil when there is nothing to

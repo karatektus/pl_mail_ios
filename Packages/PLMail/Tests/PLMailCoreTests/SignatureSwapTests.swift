@@ -86,7 +86,7 @@ struct SignatureSwapInComposerTests {
 
     /// Two identities that sign differently, in one account, already in the
     /// store — the state a composer opens into.
-    private static func model() async throws -> ComposeModel {
+    private static func model(_ kind: ComposeModel.Kind = .new) async throws -> ComposeModel {
         let store = SyncStore(modelContainer: MailStack.makeContainer(inMemory: true))
         let session = try JSONDecoder().decode(Session.self, from: Data(sessionJSON.utf8))
 
@@ -101,11 +101,13 @@ struct SignatureSwapInComposerTests {
         home.name = "Ada"
         home.email = "ada@home.example"
         home.textSignature = "— Ada"
+        work.replyTextSignature = "Ada"
+        home.replyTextSignature = ""
 
         try await store.replaceIdentities([work, home], accountKey: "nas.local/1")
 
         return ComposeModel(
-            kind: .new,
+            kind: kind,
             accountKey: "nas.local/1",
             accountID: AccountID("1"),
             client: JMAPClient(
@@ -131,6 +133,35 @@ struct SignatureSwapInComposerTests {
         let signature = try #require(model.selectedIdentity?.textSignature)
 
         #expect(Self.text(model).hasSuffix("-- \n" + signature))
+    }
+
+    private static let original = MessageSnapshot(
+        emailID: "e1", accountKey: "nas.local/1", fromName: "Bo", fromAddress: "bo@example.org",
+        to: [], cc: [], references: [], preview: "", isSeen: true, isFlagged: false,
+        isDraft: false, hasBody: true, attachments: [], inlineParts: [])
+
+    @Test("A reply signs with the reply signature, and a From change swaps in the other's")
+    func replySigns() async throws {
+        let model = try await Self.model(.reply(to: Self.original, all: false))
+
+        await model.load()
+        let work = try #require(model.identities.first { $0.identity.id.rawValue == "10" })
+        let home = try #require(model.identities.first { $0.identity.id.rawValue == "11" })
+
+        model.selectIdentity(work)
+        #expect(Self.text(model) == "\n\n-- \nAda")
+
+        model.selectIdentity(home)
+        #expect(Self.text(model).isEmpty, "an empty reply signature signs with nothing")
+    }
+
+    @Test("A forward goes unsigned")
+    func forwardUnsigned() async throws {
+        let model = try await Self.model(.forward(Self.original))
+
+        await model.load()
+
+        #expect(Self.text(model).isEmpty)
     }
 
     /// **The failure this replaces.** Before, `hasSignature` applied a signature

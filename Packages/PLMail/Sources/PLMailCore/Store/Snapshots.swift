@@ -214,6 +214,9 @@ public struct IdentitySnapshot: Hashable, Sendable, Identifiable {
     /// caller deciding whether to append a signature wants
     /// ``hasStoredSignature``, which distinguishes them.
     public var htmlSignature: String?
+    /// What a reply signs with, where that differs or is known at all.
+    public var replyTextSignature: String? = nil
+    public var replyHtmlSignature: String? = nil
 
     /// Whether this identity has a signature with anything in it.
     ///

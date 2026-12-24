@@ -852,6 +852,8 @@ public actor SyncStore {
             // offer to "inherit the account's" on an address that has already
             // said it does not.
             stored.htmlSignature = identity.htmlSignature
+            stored.replyTextSignature = identity.replyTextSignature
+            stored.replyHtmlSignature = identity.replyHtmlSignature
             modelContext.insert(stored)
         }
 
@@ -878,7 +880,9 @@ public actor SyncStore {
         .map {
             IdentitySnapshot(
                 id: IdentityID(rawValue: $0.identityID), name: $0.name, email: $0.email,
-                textSignature: $0.textSignature, htmlSignature: $0.htmlSignature)
+                textSignature: $0.textSignature, htmlSignature: $0.htmlSignature,
+                replyTextSignature: $0.replyTextSignature,
+                replyHtmlSignature: $0.replyHtmlSignature)
         }
     }
 

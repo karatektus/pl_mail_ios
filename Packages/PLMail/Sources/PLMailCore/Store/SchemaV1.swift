@@ -460,6 +460,9 @@ public final class StoredIdentity {
     /// own signature is different from having said nothing; nil is only ever
     /// "this row predates the column" and re-syncs away.
     public var htmlSignature: String?
+    /// What a reply signs with instead, where the server says so.
+    public var replyTextSignature: String?
+    public var replyHtmlSignature: String?
 
     public init(uid: String, accountKey: String, identityID: String, email: String) {
         self.uid = uid
