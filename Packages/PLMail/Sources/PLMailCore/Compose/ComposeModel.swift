@@ -469,6 +469,7 @@ public final class ComposeModel {
     /// The account the composer was opened in, whose conversation is being
     /// answered whatever From says by now.
     public let openedIn: String
+    let openedInID: AccountID
     private var accountID: AccountID
     /// Set while a From change moves the message to another account.
     public private(set) var isMovingAccount = false
@@ -518,6 +519,9 @@ public final class ComposeModel {
     var accountIDOfComposer: AccountID { accountID }
     /// Set once the Session is read; nil while the server offers no templates.
     var templatesCapability: TemplatesCapability?
+    /// Help with writing, where the server's assistant offers it (#25).
+    public internal(set) var writingHelp: WritingHelp?
+    var rewrite: Rewrite?
     var accountIDValue: String { accountID.rawValue }
 
     /// How long the server holds a send before releasing it, so it can still be
@@ -617,6 +621,7 @@ public final class ComposeModel {
         self.kind = kind
         self.accountKey = accountKey
         openedIn = accountKey
+        openedInID = accountID
         self.accountID = accountID
         self.client = client
         self.store = store
@@ -908,6 +913,7 @@ public final class ComposeModel {
         if let session = try? await client.session() {
             limits = AttachmentLimits(session: session, accountID: accountID)
             templatesCapability = session.capabilities.templates
+            readWritingHelp(session.capabilities.ai?.writing)
             readSendingCapabilities(of: session)
         }
 
@@ -1325,6 +1331,18 @@ public final class ComposeModel {
         default: return nil
         }
         return try? await store.threadID(emailID: emailID, accountKey: openedIn)
+    }
+
+    /// The message being answered: a reply's own, and for a draft gone back to
+    /// the last one in its conversation that was sent.
+    func answeredEmailID() async -> String? {
+        if case .reply(let message, _) = kind { return message.emailID }
+        guard let threadID = await answeredThreadID(),
+            let messages = try? await store.messages(threadID: threadID, accountKey: openedIn)
+        else { return nil }
+        let sent = messages.filter { $0.isDraft == false && $0.receivedAt != nil }
+        return sent.max { ($0.receivedAt ?? .distantPast) < ($1.receivedAt ?? .distantPast) }?
+            .emailID
     }
 
     /// The cached snapshot: everything except the blind copies and the files.

@@ -77,6 +77,7 @@ public struct ThreadReaderView: View {
     @State private var assignFailed = false
     /// Which of a shared mailbox's people wrote what, by email id.
     @State private var writers: [String: EmailWriters] = [:]
+    @State private var assistant: ReaderAssistant
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage(ServerPreferences.replyAllFirstKey) private var replyAllFirst = false
     @State private var find = ThreadFindModel()
@@ -143,6 +144,10 @@ public struct ThreadReaderView: View {
         _focusedEmailID = State(initialValue: focusedEmailID)
         downloadContext = DownloadContext(
             accountID: accountID, client: client, credential: credential)
+        _assistant = State(
+            wrappedValue: ReaderAssistant(
+                assistant: Assistant(client: client), threadID: threadID, accountID: accountID,
+                language: MessageTranslation.appLanguage))
         _loader = State(
             wrappedValue: ThreadLoader(
                 threadID: threadID,
@@ -187,6 +192,45 @@ public struct ThreadReaderView: View {
             // already said stays.
             if found.isEmpty == false { writers = found }
         }
+        // Again with every message that comes or goes: a summary the server
+        // has kept says whether the conversation has moved on since.
+        .task(id: summarisable) {
+            guard summarisable > 0 else { return }
+            await assistant.open(messages: summarisable)
+        }
+        .onDisappear { assistant.leave() }
+    }
+
+    /// The server summarises messages, and an unfinished reply is not one.
+    private var summarisable: Int {
+        loader.messages.count { $0.isDraft == false }
+    }
+
+    @ViewBuilder
+    private var summary: some View {
+        if assistant.offersSummary(ofMessages: summarisable) {
+            ConversationSummaryView(
+                summary: assistant.summary, isReadingAll: assistant.isReadingAll,
+                onSummarise: { assistant.summarise(all: $0) },
+                onStop: { assistant.stopSummary() }
+            )
+            .padding(.top, 10)
+        }
+    }
+
+    /// Not for the user's own drafts, and not for encrypted mail, whose words
+    /// the server does not hand to a model.
+    private func translation(of message: MessageSnapshot) -> MessageTranslation? {
+        guard assistant.capability?.translation != nil, message.isDraft == false,
+            message.isEncrypted == false, message.encryption == nil
+        else { return nil }
+
+        let id = message.emailID
+        return MessageTranslation(
+            answer: assistant.translation(of: id), isShown: assistant.isTranslated(id),
+            target: MessageTranslation.name(of: assistant.targetLanguage),
+            onOriginal: { assistant.showOriginal(id) },
+            onTranslate: { assistant.translate(id) })
     }
 
     private var account: AccountSnapshot? {
@@ -453,6 +497,7 @@ public struct ThreadReaderView: View {
             writtenBy: writersLine(
                 writers[message.emailID], people: account?.people ?? [],
                 isDraft: message.isDraft),
+            translation: translation(of: message),
             find: isFinding ? find : nil,
             onCurrentMatchPositioned: { fraction in
                 settle(on: message, at: fraction, with: scroller)
@@ -498,6 +543,7 @@ public struct ThreadReaderView: View {
             VStack(alignment: .leading, spacing: 0) {
                 subjectLine
                 teamLines
+                summary
             }
             .padding(.horizontal, 16)
             .padding(.top, 8)

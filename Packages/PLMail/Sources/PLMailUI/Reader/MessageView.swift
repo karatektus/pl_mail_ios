@@ -49,6 +49,8 @@ struct MessageView: View {
     var offersReplyAll = false
     /// Which of a shared mailbox's people wrote it, as a sentence.
     var writtenBy: String?
+    /// The message in the reader's own language, where that is offered.
+    var translation: MessageTranslation?
     @AppStorage(ServerPreferences.replyAllFirstKey) private var replyAllFirst = false
 
     /// The open find, or nil when the bar is closed.
@@ -96,23 +98,18 @@ struct MessageView: View {
                     EncryptionNotice(state: encryption, onUnlock: onUnlock)
                 }
 
-                if wasRemoteContentBlocked && isRemoteContentAllowed == false {
-                    remoteContentNotice
+                if let translation {
+                    TranslationSwitch(translation: translation)
+                        .padding(.horizontal, 16)
+                        .padding(.top, 8)
                 }
 
-                if message.isEncrypted == false || message.hasDecryptedBody {
-                    body(for: message)
-                }
-
-                // Hidden while a find is live: the body is forced open for the
-                // search, so the toggle would be a control with nothing to
-                // toggle.
-                if trimmed.quoted != nil, find?.hasQuery != true {
-                    quotedHistoryToggle
-                }
-
-                if renderStyle(for: message).isTransformed || prefersOriginalColors {
-                    originalColorsToggle
+                if let translation, isTranslated {
+                    TranslationView(translation: translation)
+                        .padding(.horizontal, 16)
+                        .padding(.top, 8)
+                } else {
+                    original
                 }
 
                 if message.attachments.isEmpty == false {
@@ -134,6 +131,35 @@ struct MessageView: View {
             }
         }
         .padding(.vertical, isExpanded ? 12 : 8)
+    }
+
+    /// Not while a find is live: it counts the matches in what was sent, and
+    /// would lead to words that are not on screen.
+    private var isTranslated: Bool {
+        translation?.isShown == true && find?.hasQuery != true
+    }
+
+    /// The message as it was sent, and what belongs to seeing it that way.
+    @ViewBuilder
+    private var original: some View {
+        if wasRemoteContentBlocked && isRemoteContentAllowed == false {
+            remoteContentNotice
+        }
+
+        if message.isEncrypted == false || message.hasDecryptedBody {
+            body(for: message)
+        }
+
+        // Hidden while a find is live: the body is forced open for the
+        // search, so the toggle would be a control with nothing to
+        // toggle.
+        if trimmed.quoted != nil, find?.hasQuery != true {
+            quotedHistoryToggle
+        }
+
+        if renderStyle(for: message).isTransformed || prefersOriginalColors {
+            originalColorsToggle
+        }
     }
 
     // MARK: - Draft

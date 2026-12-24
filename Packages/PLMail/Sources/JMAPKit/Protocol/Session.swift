@@ -163,6 +163,9 @@ extension Session {
         /// Inbox tabs as the user arranged them (pl_mail#1124); only its
         /// presence is read.
         public var inboxTabs: JSONValue?
+        /// What the assistant may do for the user (#25); absent on a server
+        /// without one.
+        public var ai: AICapability?
 
         private enum CodingKeys: String, CodingKey {
             case keys = "urn:plmail:params:jmap:keys"
@@ -175,6 +178,7 @@ extension Session {
             case policies = "urn:plmail:params:jmap:policies"
             case unifiedInboxes = "urn:plmail:params:jmap:unifiedinboxes"
             case inboxTabs = "urn:plmail:params:jmap:inboxtabs"
+            case ai = "urn:plmail:params:jmap:ai"
             case pins = "urn:plmail:params:jmap:pins"
             case listView = "urn:plmail:params:jmap:listview"
             case core = "urn:ietf:params:jmap:core"

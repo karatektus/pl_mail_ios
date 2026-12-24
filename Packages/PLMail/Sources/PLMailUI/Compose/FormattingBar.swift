@@ -13,6 +13,8 @@ import SwiftUI
 struct FormattingBar: View {
     @Binding var text: AttributedString
     @Binding var selection: AttributedTextSelection
+    /// Opens the help with writing; nil where none is offered.
+    var onHelp: (() -> Void)?
 
     @State private var isAddingLink = false
     @State private var linkText = ""
@@ -38,6 +40,17 @@ struct FormattingBar: View {
             .disabled(RichTextEditor.hasSelection(in: text, selection: selection) == false)
 
             Spacer(minLength: 0)
+
+            if let onHelp {
+                Button(action: onHelp) {
+                    AssistantLabel(title: .ui("Help me write"))
+                        .font(.footnote)
+                        .lineLimit(1)
+                        .frame(minHeight: 30)
+                        .contentShape(.rect)
+                }
+                .accessibilityIdentifier("compose-help")
+            }
         }
         .buttonStyle(.plain)
         .font(.body)

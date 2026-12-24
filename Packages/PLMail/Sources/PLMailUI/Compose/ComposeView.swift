@@ -27,6 +27,7 @@ public struct ComposeView: View {
 
     @State private var bodySelection = AttributedTextSelection()
     @State private var isPickingTemplate = false
+    @State private var isGettingHelp = false
     @State private var isConfirmingOpenFields = false
     @State private var pendingSend: (() -> Void)?
     @State private var showsMoreRecipients = false
@@ -201,6 +202,17 @@ public struct ComposeView: View {
                 guard items.isEmpty == false else { return }
 
                 Task { await attach(items) }
+            }
+            .sheet(isPresented: $isGettingHelp) {
+                if let help = model.writingHelp {
+                    WritingHelpSheet(help: help) {
+                        // Offsets into the words that were there: none of them
+                        // means anything in the ones that take their place.
+                        bodySelection = AttributedTextSelection()
+                        model.acceptWritingHelp()
+                    }
+                    .environment(\.theme, theme)
+                }
             }
             .sheet(isPresented: $isPickingTemplate) {
                 TemplatePickerView(model: model) { insertion in
@@ -408,6 +420,20 @@ public struct ComposeView: View {
         // somebody has written has to go through the same question Cancel
         // asks, or the gesture becomes the way drafts are lost.
         .interactiveDismissDisabled(model.isSending || model.needsCloseConfirmation)
+    }
+
+    private var rewriteNotice: some View {
+        HStack(spacing: 8) {
+            Text(.ui("Your text was replaced."))
+            Spacer(minLength: 8)
+            Button(.ui("Undo")) { model.undoRewrite() }
+                .fontWeight(.medium)
+                .accessibilityIdentifier("compose-undo-rewrite")
+        }
+        .font(.footnote)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .background(.bar)
     }
 
     // MARK: - Send
@@ -845,8 +871,12 @@ public struct ComposeView: View {
             // is attached — which is every iPad with a Magic Keyboard, and
             // exactly the setup where someone is most likely to be writing
             // something worth formatting.
-            FormattingBar(text: $model.body, selection: $bodySelection)
-                .listRowInsets(.init(top: 4, leading: 12, bottom: 4, trailing: 12))
+            FormattingBar(
+                text: $model.body, selection: $bodySelection,
+                onHelp: model.offersWritingHelp && model.isSending == false
+                    ? { isGettingHelp = true } : nil
+            )
+            .listRowInsets(.init(top: 4, leading: 12, bottom: 4, trailing: 12))
         }
     }
 
@@ -1011,7 +1041,9 @@ public struct ComposeView: View {
             .background(.bar)
 
         case .editing:
-            saveIndicator
+            // Above the keyboard: under the text it would be behind it, and
+            // somebody whose words have just gone looks where they were.
+            if model.canUndoRewrite { rewriteNotice } else { saveIndicator }
 
         case .sent, .closed:
             EmptyView()
