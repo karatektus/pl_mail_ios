@@ -5,7 +5,7 @@
 "Inbox" = "Posteingang";
 "Sent" = "Gesendet";
 "Drafts" = "Entwürfe";
-"Spam" = "Werbung";
+"Spam" = "Spam";
 "Trash" = "Papierkorb";
 "Archive" = "Archiv";
 "Snoozed" = "Zurückgestellt";
@@ -32,7 +32,7 @@
 "Can't reach %@. Check you're on the same network as the server." = "%@ ist nicht erreichbar. Prüfe, ob du im selben Netzwerk wie der Server bist.";
 "The server wouldn't change that snooze." = "Der Server hat die Zurückstellung nicht geändert.";
 "Couldn't reach the server. Nothing was changed." = "Server nicht erreichbar. Es wurde nichts geändert.";
-"This account has no Spam mailbox." = "Dieses Konto hat kein Werbung-Postfach.";
+"This account has no Spam mailbox." = "Dieses Konto hat keinen Spam-Ordner.";
 "A message has to stay in at least one label, and that was the last one." = "Eine Nachricht muss in mindestens einem Label bleiben, und das war das letzte.";
 "Your app password was revoked or is no longer valid." = "Dein App-Passwort wurde widerrufen oder ist nicht mehr gültig.";
 "Can't reach %@." = "%@ ist nicht erreichbar.";
@@ -187,8 +187,6 @@
 "unread messages" = "ungelesene Nachrichten";
 "No unread mail" = "Keine ungelesene Post";
 "%lld unread" = "%lld ungelesen";
-"Unread mail" = "Ungelesene Post";
-"How much unread mail is waiting." = "Wie viel ungelesene Post wartet.";
 "Today's events" = "Heutige Termine";
 "What is left on your calendar today." = "Was heute noch im Kalender steht.";
 "Nothing left today" = "Heute nichts mehr";
@@ -236,3 +234,14 @@
 "Too late: the reaction has been sent." = "Zu spät: Die Reaktion ist schon gesendet.";
 "The reaction could not be taken back." = "Die Reaktion konnte nicht zurückgenommen werden.";
 "Sending…" = "Wird gesendet …";
+
+/* The mail widget (#29) */
+"Inbox tabs" = "Tabs im Posteingang";
+"Whole inboxes" = "Ganze Posteingänge";
+"Folders and labels" = "Ordner und Labels";
+"Other" = "Andere";
+"New message" = "Neue Nachricht";
+"Open plMail once to load this list" = "Öffne plMail einmal, um diese Liste zu laden";
+"Nothing here" = "Nichts hier";
+"Mail" = "Mail";
+"An inbox, a folder or a label of your choice." = "Ein Posteingang, ein Ordner oder ein Label deiner Wahl.";

@@ -51,6 +51,9 @@ public struct MailView: View {
     /// unreachable and mail predating the classifier would vanish from the
     /// phone while still sitting in the browser's inbox.
     @State private var inboxCategory: MessageCategory?
+    /// The tab a widget's heading asked for (#29), until the change of list it
+    /// comes with has been through: that one takes the tab away.
+    @State private var requestedTab: MessageCategory?
     @State private var selectedThread: ThreadRef?
     @State private var openListOrder = OpenListOrder()
     /// Three columns by default on iPad. Left to the system on iPhone, where
@@ -250,6 +253,33 @@ public struct MailView: View {
 
         case .thread(let accountKey, let threadID):
             open(accountKey: accountKey, threadID: threadID)
+
+        case .list(let feed):
+            open(feed)
+        }
+    }
+
+    /// Puts one list on screen, a tab of an inbox included.
+    private func open(_ feed: FeedID) {
+        let list: FeedID
+        switch feed {
+        case .category:
+            // With several inboxes there is no plain one to stand on.
+            list =
+                sync.showsUnifiedInboxes
+                ? sync.unifiedInboxes.first.map { .unifiedInbox($0.id) } ?? .unified(.inbox)
+                : .unified(.inbox)
+        case .inboxCategory(let inbox, _): list = .unifiedInbox(inbox)
+        default: list = feed
+        }
+
+        searchText = ""
+        selectedThread = nil
+        if selectedFeed == list {
+            inboxCategory = feed.category
+        } else {
+            requestedTab = feed.category
+            selectedFeed = list
         }
     }
 
@@ -1298,7 +1328,8 @@ public struct MailView: View {
                 // Leaving the inbox drops the narrowing with it. Keeping it would
                 // put the user back on Promotions the next time they pressed
                 // Inbox — a filter they set once and cannot see from Sent.
-                inboxCategory = nil
+                inboxCategory = requestedTab
+                requestedTab = nil
             }
             // Keyed on the *effective* feed, not the selected mailbox: picking a
             // category changes which list is on screen, and a task that ignored

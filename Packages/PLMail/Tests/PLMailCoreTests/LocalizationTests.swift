@@ -44,7 +44,7 @@ struct LocalizationTests {
         arguments: [
             ("Waiting for the server.", "Warte auf den Server."),
             ("Sign-in is no longer valid.", "Die Anmeldung ist nicht mehr gültig."),
-            ("This account has no Spam mailbox.", "Dieses Konto hat kein Werbung-Postfach."),
+            ("This account has no Spam mailbox.", "Dieses Konto hat keinen Spam-Ordner."),
             ("That isn't a plMail pairing code.", "Das ist kein plMail-Kopplungscode."),
             (
                 "Couldn't reach the server. Nothing was changed.",
@@ -75,7 +75,7 @@ struct LocalizationTests {
     @Test("Mailbox roles resolve in German")
     func rolesInGerman() throws {
         #expect(String(localized: "Inbox", bundle: try germanBundle) == "Posteingang")
-        #expect(String(localized: "Spam", bundle: try germanBundle) == "Werbung")
+        #expect(String(localized: "Spam", bundle: try germanBundle) == "Spam")
     }
 
     /// The bug this app actually shipped: `String(localized:)` without

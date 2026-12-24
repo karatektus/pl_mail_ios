@@ -629,6 +629,14 @@ public final class MailSyncService {
             // screen again and look like the gesture had been undone.
             await drainQueuedActions()
             _ = await delta.pull(accounts: accounts)
+            // Only for a widget: its heading says these counts, and with none
+            // on the home screen nobody is looking.
+            if SharedMailStore.shownFeeds().isEmpty == false {
+                for account in accounts { await syncMailboxes(for: account) }
+                mailboxes = (try? await allMailboxes()) ?? mailboxes
+                await loadShownLists()
+            }
+            await publishSharedState()
             // Before announcing: the switches are the web's, and may have
             // changed there since the last pass.
             await notificationSettings.refresh()
@@ -950,7 +958,7 @@ public final class MailSyncService {
             accounts = try await store.accounts()
             mailboxes = try await allMailboxes()
             hasCategories = try await store.hasCategorisedThreads()
-            publishSharedState()
+            await publishSharedState()
         } catch {
             logger.error("Could not read the cache: \(error, privacy: .public)")
         }
@@ -960,8 +968,10 @@ public final class MailSyncService {
     ///
     /// Written on every cache load rather than on a timer, so it is refreshed
     /// by exactly the things that change it — a sync, a foreground, a delta
-    /// pull — and never by anything else.
-    private func publishSharedState() {
+    /// pull — and never by anything else. The app calls it as it leaves the
+    /// screen too, which is when what was read and archived in it starts to
+    /// matter on the home screen.
+    public func publishSharedState() async {
         // Unread across every inbox, which is what the app's own badge means
         // and therefore what a widget saying "unread" has to agree with.
         let unread =
@@ -976,6 +986,67 @@ public final class MailSyncService {
 
         SharedMailStore.write(
             SharedMailState(unreadCount: unread, totalCount: total, updatedAt: .now))
+
+        var lists = await widgetLists()
+        for index in lists.indices {
+            lists[index].rows =
+                (try? await store.listHead(
+                    feedID: lists[index].id, limit: SharedMailStore.rowsPerList)) ?? nil
+        }
+        let changed = SharedMailStore.readLists()?.lists != lists
+        SharedMailStore.write(SharedMailLists(lists: lists))
+        // The system draws a widget again only so often: not for nothing.
+        if changed { onSharedStateChanged?() }
+    }
+
+    /// Called when what the widgets draw has changed. The app's, because
+    /// telling them is WidgetKit's business.
+    public var onSharedStateChanged: (() -> Void)?
+
+    private func widgetLists() async -> [SharedMailList] {
+        guard accounts.isEmpty == false else { return [] }
+
+        let tabs = hasCategories && showsTabs ? stripTabs : []
+        return WidgetListSource(
+            accounts: accounts, mailboxes: mailboxes,
+            inboxes: showsUnifiedInboxes
+                ? unifiedInboxes.map { ($0, accountKeys(ofInbox: $0.id)) } : [],
+            mainInboxAccountKeys: mainInboxAccountKeys, tabs: tabs,
+            unreadByTab: (try? await store.unreadByTab(
+                tabs, accountKeys: accounts.map(\.accountKey))) ?? [:]
+        ).lists()
+    }
+
+    /// The strip's numbers: unread conversations under each tab of the inbox
+    /// `feed` is, or is a tab of.
+    public func unreadByTab(around feed: FeedID) async -> [MessageCategory: Int] {
+        let keys =
+            switch feed {
+            case .unifiedInbox(let id), .inboxCategory(let id, _): accountKeys(ofInbox: id)
+            default: mainInboxAccountKeys
+            }
+        let counts = try? await store.unreadByTab(stripTabs, accountKeys: Array(keys))
+        return (counts ?? [:]).mapValues { $0.values.reduce(0, +) }
+    }
+
+    /// For a widget set to another list while the app was away: coming back
+    /// to one that is still running syncs nothing by itself.
+    public func refreshWidgets() async {
+        guard accounts.isEmpty == false else { return }
+
+        await loadShownLists()
+        await publishSharedState()
+    }
+
+    /// Loads the lists widgets show that nobody has opened in the app: with
+    /// no page of theirs in the store there is nothing to hand over, and
+    /// nothing for a sync to keep right.
+    private func loadShownLists() async {
+        for feed in SharedMailStore.shownFeeds() {
+            guard (try? await store.isPaged(feedID: feed.rawValue)) == false else { continue }
+
+            await merge(for: feed).loadMore()
+        }
     }
 
     /// After conversation view or labels by account changed in Settings: the
@@ -1070,6 +1141,9 @@ public final class MailSyncService {
         // the server classifies nothing and hide the control until the next
         // launch.
         hasCategories = (try? await store.hasCategorisedThreads()) ?? hasCategories
+
+        await loadShownLists()
+        await publishSharedState()
     }
 
     // MARK: - Whole-list actions

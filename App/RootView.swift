@@ -199,6 +199,14 @@ struct RootView: View {
                 return
             }
 
+            // A tap on a widget. Handed on at once: the shell looks for it
+            // when it appears, so a cold launch finds it waiting.
+            if let link = WidgetLink(url: url) {
+                IntentRouter.shared.request(link.request)
+
+                return
+            }
+
             // Only while signed out. A pairing link arriving at a device that
             // already has a mailbox would otherwise silently replace it.
             guard model.connection == nil else { return }

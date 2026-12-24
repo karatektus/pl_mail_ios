@@ -1645,6 +1645,80 @@ public actor SyncStore {
         }
     }
 
+    /// The first rows of a list as a widget draws them (#29), or nil for a
+    /// list nothing has paged yet: that one has not been seen to be empty.
+    public func listHead(feedID: String, limit: Int) throws -> [SharedMailRow]? {
+        guard try isPaged(feedID: feedID) else { return nil }
+
+        var head = FetchDescriptor<StoredFeedEntry>(
+            predicate: #Predicate { $0.feedID == feedID },
+            sortBy: [SortDescriptor(\.sortDate, order: .reverse)])
+        head.fetchLimit = limit
+
+        return try modelContext.fetch(head).compactMap { entry in
+            let key = entry.accountKey
+            let thread = try existing(
+                StoredThread.self, uid: StoreKey.object(accountKey: key, id: entry.threadID))
+            // One row per email while the lists show single emails (#615).
+            let email =
+                listsEmails
+                ? try existing(
+                    StoredEmail.self, uid: StoreKey.object(accountKey: key, id: entry.emailID))
+                : nil
+            guard listsEmails ? email != nil : thread != nil else { return nil }
+
+            return SharedMailRow(
+                accountKey: entry.accountKey, threadID: entry.threadID, emailID: entry.emailID,
+                sender: email.map { $0.fromName ?? $0.fromAddress ?? "" }
+                    ?? thread?.participantsSummary ?? "",
+                subject: (email.map(\.subject) ?? thread?.subject) ?? "",
+                snippet: email?.preview ?? thread?.snippet ?? "",
+                receivedAt: entry.sortDate,
+                isUnread: email.map { $0.isSeen == false } ?? thread?.isUnread ?? false)
+        }
+    }
+
+    /// Whether any account has loaded a page of this list.
+    public func isPaged(feedID: String) throws -> Bool {
+        try modelContext.fetchCount(
+            FetchDescriptor<StoredFeedCursor>(predicate: #Predicate { $0.feedID == feedID })) > 0
+    }
+
+    /// Unread conversations by tab, for each account, since several inboxes
+    /// each need their own accounts' share. From what this device holds: the
+    /// server counts mailboxes, not tabs.
+    public func unreadByTab(
+        _ tabs: [MessageCategory], accountKeys: [String]
+    ) throws -> [MessageCategory: [String: Int]] {
+        var counts: [MessageCategory: [String: Int]] = [:]
+        for key in accountKeys {
+            let threads = try modelContext.fetch(
+                FetchDescriptor<StoredThread>(
+                    predicate: #Predicate {
+                        $0.isUnread && $0.accountKey == key && $0.category != nil
+                    }))
+            guard threads.isEmpty == false else { continue }
+
+            // A tab is a part of the inbox, and a conversation keeps its
+            // category in the bin: counted by the category alone, Primary
+            // said more unread than the whole inbox had.
+            let inbox = try mailbox(role: .inbox, accountKey: key)?.rawValue
+            let unread = try modelContext.fetch(
+                FetchDescriptor<StoredEmail>(
+                    predicate: #Predicate { $0.isSeen == false && $0.accountKey == key }))
+            let listed = Set(
+                unread.filter { inbox.map($0.mailboxIDs.contains) ?? true }.map(\.threadID))
+
+            for thread in threads where listed.contains(thread.threadID) {
+                guard let tab = tabs.first(where: { $0.rawValue == thread.category }) else {
+                    continue
+                }
+                counts[tab, default: [:]][key, default: 0] += 1
+            }
+        }
+        return counts
+    }
+
     // MARK: - Feed projection
 
     /// Every list this account has actually paged, with how deep.
@@ -1815,37 +1889,6 @@ public actor SyncStore {
         descriptor.fetchLimit = 1
 
         return try modelContext.fetchCount(descriptor) > 0
-    }
-
-    /// How many unread conversations this device holds under each category.
-    ///
-    /// **What this device holds**, and the tab says so by being a count rather
-    /// than a claim about the server. There is no server-side figure to ask
-    /// for: `Mailbox/get` counts a mailbox, and a category is not one — the
-    /// classifier writes it onto the conversation. So the number is exactly
-    /// what the list beneath the strip would show if you tapped the tab, which
-    /// is the one definition that can never disagree with what is on screen.
-    ///
-    /// A `fetchCount` per category — four small indexed counts — rather than
-    /// fetching the rows and grouping them in Swift. This runs whenever the
-    /// feed changes, and on a sixty-thousand-message mailbox the difference
-    /// between counting and materialising is the difference between a query
-    /// and a stall.
-    public func unreadCountsByCategory(
-        _ categories: [MessageCategory] = MessageCategory.allCases
-    ) throws -> [MessageCategory: Int] {
-        var counts: [MessageCategory: Int] = [:]
-
-        for category in categories {
-            let raw = category.rawValue
-            let descriptor = FetchDescriptor<StoredThread>(
-                predicate: #Predicate { $0.isUnread && $0.category == raw })
-            let count = try modelContext.fetchCount(descriptor)
-
-            if count > 0 { counts[category] = count }
-        }
-
-        return counts
     }
 
     /// Applies a whole batch of projection decisions in one transaction.

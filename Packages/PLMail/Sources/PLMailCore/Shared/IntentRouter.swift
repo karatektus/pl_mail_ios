@@ -28,6 +28,8 @@ public final class IntentRouter {
         /// against the cache is what lets that fail as "not here any more"
         /// rather than as a stale object.
         case thread(accountKey: String, threadID: String)
+        /// Open one list: a tap on a widget's heading (#29).
+        case list(FeedID)
     }
 
     /// The most recent request, cleared once acted on. Not a queue: two

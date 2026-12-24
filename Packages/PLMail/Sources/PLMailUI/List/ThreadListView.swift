@@ -1804,7 +1804,7 @@ public struct ThreadListView: View {
             return
         }
 
-        categoryCounts = (try? await sync.store.unreadCountsByCategory(sync.stripTabs)) ?? [:]
+        categoryCounts = await sync.unreadByTab(around: feed)
     }
 
     private func loadChips() async {

@@ -184,8 +184,6 @@
 "unread messages" = "unread messages";
 "No unread mail" = "No unread mail";
 "%lld unread" = "%lld unread";
-"Unread mail" = "Unread mail";
-"How much unread mail is waiting." = "How much unread mail is waiting.";
 "Today's events" = "Today's events";
 "What is left on your calendar today." = "What is left on your calendar today.";
 "Nothing left today" = "Nothing left today";
@@ -233,3 +231,14 @@
 "Too late: the reaction has been sent." = "Too late: the reaction has been sent.";
 "The reaction could not be taken back." = "The reaction could not be taken back.";
 "Sending…" = "Sending…";
+
+/* The mail widget (#29) */
+"Inbox tabs" = "Inbox tabs";
+"Whole inboxes" = "Whole inboxes";
+"Folders and labels" = "Folders and labels";
+"Other" = "Other";
+"New message" = "New message";
+"Open plMail once to load this list" = "Open plMail once to load this list";
+"Nothing here" = "Nothing here";
+"Mail" = "Mail";
+"An inbox, a folder or a label of your choice." = "An inbox, a folder or a label of your choice.";

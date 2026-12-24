@@ -870,9 +870,7 @@ public struct MailboxSidebarView: View {
     }
 
     static func title(of inbox: UnifiedInbox) -> String {
-        if let name = inbox.name, name.isEmpty == false { return name }
-        return inbox.isOther
-            ? String(localized: .ui("Other")) : MailboxRole.inbox.displayName
+        inbox.displayName
     }
 
     /// The web's Font Awesome names, mapped to the nearest SF Symbol; anything

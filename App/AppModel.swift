@@ -6,6 +6,7 @@ import PLMailUI
 import SwiftData
 import SwiftUI
 import UIKit
+import WidgetKit
 
 /// Owns what outlives any one screen: the connection, the store, and the
 /// decision about when the app is allowed to hold a live connection open.
@@ -132,6 +133,7 @@ final class AppModel {
             // previous test left behind would otherwise go out, or sit in
             // the sidebar, during whichever test launches next.
             Outbox.removeAll()
+            SharedMailStore.forgetEverything()
             // What somebody folded, sorted or answered: the sidebar's More
             // left open by one test hid nothing in the next.
             if let bundle = Bundle.main.bundleIdentifier {
@@ -238,6 +240,10 @@ final class AppModel {
         // next person to sign in must unlock their own.
         KeychainVault().forgetAll()
 
+        // And the mail on the home screen.
+        SharedMailStore.forgetEverything()
+        WidgetCenter.shared.reloadAllTimelines()
+
         // System search belonged to that credential too. An item left behind
         // is the previous account's subject and sender sitting in Spotlight
         // for whoever holds the device next, with no app left to explain it.
@@ -293,6 +299,9 @@ final class AppModel {
         // made an expired app password delete the offline mailbox.
         service.onReauthenticationNeeded = { [weak self] in
             self?.needsReauthentication = true
+        }
+        service.onSharedStateChanged = {
+            WidgetCenter.shared.reloadTimelines(ofKind: SharedMailStore.widgetKind)
         }
         sync = service
 
@@ -424,12 +433,14 @@ final class AppModel {
             // opening one before that would hold a server worker to show
             // nothing.
             await sync?.resumeLiveUpdates()
+            await sync?.refreshWidgets()
 
         case .inactive, .background:
             // Torn down immediately. The worker this holds is not the app's to
             // keep while it is not being looked at, and the server's pool is
             // small enough that one idle client is a real cost.
             await sync?.endLiveUpdates()
+            await sync?.publishSharedState()
 
             // Mail held for a time is the one thing that makes an earlier
             // wake-up worth asking for. The system decides whether to grant
