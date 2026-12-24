@@ -298,6 +298,11 @@ public final class StoredEmail {
     public var reactionTo: String?
     public var reactionsJSON: Data?
     public var canReact: Bool = false
+    /// Where a reply goes when the sender named an address for it, and whom
+    /// Reply all copies in. The latter is nil until a server that answers it
+    /// has been asked, which is not the same as adding nobody.
+    public var replyToJSON: Data?
+    public var replyAllCcJSON: Data?
 
     public var isSeen: Bool = false
     public var isFlagged: Bool = false

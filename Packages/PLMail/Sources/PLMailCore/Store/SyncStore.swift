@@ -331,6 +331,10 @@ public actor SyncStore {
                 $0.isEmpty ? nil : try? JSONEncoder().encode($0)
             }
         }
+        if let replyTo = email.replyTo { stored.replyToJSON = try? JSONEncoder().encode(replyTo) }
+        if let replyAllCc = email.replyAllCc {
+            stored.replyAllCcJSON = try? JSONEncoder().encode(replyAllCc)
+        }
         if let size = email.size { stored.size = size }
         if let hasAttachment = email.hasAttachment { stored.hasAttachment = hasAttachment }
 
@@ -792,6 +796,11 @@ public actor SyncStore {
         snapshot.reactions =
             email.reactionsJSON.flatMap { try? decoder.decode([ReactionChip].self, from: $0) } ?? []
         snapshot.canReact = email.canReact
+        snapshot.replyTo =
+            email.replyToJSON.flatMap { try? decoder.decode([EmailAddress].self, from: $0) } ?? []
+        snapshot.replyAllCc = email.replyAllCcJSON.flatMap {
+            try? decoder.decode([EmailAddress].self, from: $0)
+        }
         return snapshot
     }
 

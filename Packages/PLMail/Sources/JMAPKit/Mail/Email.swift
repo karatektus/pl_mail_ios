@@ -68,6 +68,9 @@ public struct Email: Hashable, Sendable, Codable {
     /// person's setting, the mailbox's send right and Gmail's limits — so the
     /// app adds no rule of its own.
     public var canReact: Bool?
+    /// Whom Reply all copies in (pl_mail#1251), the server's whole answer:
+    /// empty when it would add nobody, nil from a server that does not say.
+    public var replyAllCc: [EmailAddress]?
 
     public var textBody: [BodyPart]?
     public var htmlBody: [BodyPart]?
@@ -90,7 +93,7 @@ public struct Email: Hashable, Sendable, Codable {
         case inReplyTo, references, subject
         case from, sender, to, cc, bcc, replyTo
         case hasAttachment, preview, cryptoType, senderPicture, textBody, htmlBody, attachments,
-            bodyValues, reaction, reactionTo, reactions, canReact
+            bodyValues, reaction, reactionTo, reactions, canReact, replyAllCc
     }
 }
 

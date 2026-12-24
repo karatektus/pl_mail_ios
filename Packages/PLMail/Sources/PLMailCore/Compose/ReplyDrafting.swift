@@ -157,6 +157,39 @@ public enum ReplyDrafting {
         return (to, cc)
     }
 
+    /// Who a reply to `message` goes to.
+    ///
+    /// `Reply-To` where there is one, else the sender; and for mail the
+    /// account sent itself, the people it was sent to, since answering one's
+    /// own message means writing to them again.
+    ///
+    /// Whom Reply all adds is the server's to say (``MessageSnapshot/replyAllCc``):
+    /// it knows the catch-all addresses a mail came in for, which no identity
+    /// list names. The rule in ``replyRecipients(answering:originalTo:originalCc:all:own:)``
+    /// stands in for a server that does not say.
+    public static func recipients(
+        answering message: MessageSnapshot, all: Bool, own: Set<String>
+    ) -> (to: [EmailAddress], cc: [EmailAddress]) {
+        let sender = message.fromAddress.map { EmailAddress(name: message.fromName, email: $0) }
+        let isOwn = sender.map { own.contains($0.email.lowercased()) } ?? false
+        var answering = message.replyTo.isEmpty ? [sender].compactMap(\.self) : message.replyTo
+
+        if isOwn, message.to.isEmpty == false { answering = message.to }
+
+        let worked = replyRecipients(
+            answering: answering,
+            originalTo: message.to,
+            originalCc: message.cc,
+            all: all,
+            own: own)
+
+        guard all, let named = message.replyAllCc else { return worked }
+
+        let inTo = Set(worked.to.map { $0.email.lowercased() })
+
+        return (worked.to, named.filter { inTo.contains($0.email.lowercased()) == false })
+    }
+
     // MARK: - Forwarding
 
     /// The block that introduces a forwarded message.

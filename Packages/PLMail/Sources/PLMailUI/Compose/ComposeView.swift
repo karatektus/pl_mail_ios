@@ -345,6 +345,12 @@ public struct ComposeView: View {
                 }
 
                 await model.load()
+
+                // Whoever is copied in is seen before Send, not found out from
+                // the answers: a reply to everybody, or a draft with a Cc.
+                if model.cc.isEmpty == false || model.bcc.isEmpty == false {
+                    showsMoreRecipients = true
+                }
             }
             // A link tapped while this composer is already on screen. The shell
             // re-uses the sheet rather than replacing it, so `.task` above does

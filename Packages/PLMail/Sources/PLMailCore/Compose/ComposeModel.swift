@@ -807,26 +807,20 @@ public final class ComposeModel {
         Set(identities.map { $0.identity.email.lowercased() })
     }
 
-    /// Re-runs reply-all now that the identity list is known.
+    /// Works out the recipients again now that the identity list is known.
     ///
     /// The identities are not loaded when ``prefill()`` runs, so the first pass
     /// cannot exclude them. Without this second pass, replying-all to a thread
     /// you are on Ccs you on your own reply — a copy of everything you write,
     /// in your own inbox, forever.
     private func applyOwnAddressExclusions() {
-        guard case .reply(let message, let all) = kind, all, hasEditedRecipients == false else {
+        guard case .reply(let message, let all) = kind, hasEditedRecipients == false else {
             return
         }
 
-        let recipients = ReplyDrafting.replyRecipients(
-            answering: RecipientParsing.addresses(in: to),
-            originalTo: message.to,
-            originalCc: message.cc,
-            all: true,
-            own: ownAddresses
-        )
+        let recipients = ReplyDrafting.recipients(answering: message, all: all, own: ownAddresses)
 
-        setRecipients(cc: recipients.cc)
+        setRecipients(to: recipients.to, cc: recipients.cc)
     }
 
     /// The draft being continued, if this composer opened on one.
@@ -1117,18 +1111,9 @@ public final class ComposeModel {
             break
 
         case .reply(let message, let all):
-            let answering = message.fromAddress.map {
-                [EmailAddress(name: message.fromName, email: $0)]
-            }
-            let recipients = ReplyDrafting.replyRecipients(
-                answering: answering ?? [],
-                originalTo: message.to,
-                originalCc: message.cc,
-                all: all,
-                // Empty here on purpose: identities are not loaded yet. See
-                // ``applyOwnAddressExclusions()``.
-                own: []
-            )
+            // No own addresses on purpose: identities are not loaded yet. See
+            // ``applyOwnAddressExclusions()``.
+            let recipients = ReplyDrafting.recipients(answering: message, all: all, own: [])
 
             setRecipients(to: recipients.to, cc: recipients.cc)
 

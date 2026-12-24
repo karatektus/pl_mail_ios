@@ -74,6 +74,7 @@ public struct ThreadReaderView: View {
     @State private var isUnlocking = false
     @State private var isPickingSnoozeDate = false
     @State private var discardFailed = false
+    @AppStorage(ServerPreferences.replyAllFirstKey) private var replyAllFirst = false
     @State private var find = ThreadFindModel()
     @State private var isFinding = false
     @Environment(\.dismiss) private var dismiss
@@ -390,6 +391,7 @@ public struct ThreadReaderView: View {
             onUnlock: { isUnlocking = true },
             onReact: { emoji in react(emoji, to: message) },
             onDiscardDraft: { discardDraft(message) },
+            offersReplyAll: offersReplyAll(message),
             find: isFinding ? find : nil,
             onCurrentMatchPositioned: { fraction in
                 settle(on: message, at: fraction, with: scroller)
@@ -560,30 +562,22 @@ public struct ThreadReaderView: View {
             let isRow = layout.isSeparated
 
             HStack(spacing: 8) {
-                Button {
-                    composing = .reply(to: newest, all: false)
-                } label: {
-                    Label(.ui("Reply"), systemImage: "arrowshape.turn.up.left")
-                        .iconOnly(when: compactActions)
-                        .font(.subheadline.weight(.semibold))
-                        // Not assumed white: a pale user accent wants black on
-                        // it, which is what `accentInk` is derived to answer.
-                        .foregroundStyle(palette.accentInk.color)
-                        .padding(.horizontal, isRow ? 16 : 0)
-                        .frame(maxWidth: isRow ? nil : .infinity, minHeight: isRow ? 34 : 44)
-                        .background(
-                            palette.accent.color,
-                            in: .rect(cornerRadius: isRow ? 8 : 22, style: .continuous))
-                }
+                // Reply all only where it adds someone: on a message with one
+                // recipient it does the same thing as Reply. Which of the two
+                // is the large one is the person's setting (#20).
+                let offersAll = offersReplyAll(newest)
+                let allFirst = offersAll && replyAllFirst
 
-                // Only when there is someone else to include. On a message
-                // with one recipient it does the same thing as Reply, and
-                // an affordance that duplicates its neighbour is noise.
-                if hasOtherRecipients(newest) {
+                primaryReply(newest, all: allFirst, isRow: isRow)
+
+                if offersAll {
                     secondaryAction(
-                        .ui("Reply all"), systemImage: "arrowshape.turn.up.left.2", isRow: isRow
+                        allFirst ? .ui("Reply") : .ui("Reply all"),
+                        systemImage: allFirst
+                            ? "arrowshape.turn.up.left" : "arrowshape.turn.up.left.2",
+                        isRow: isRow
                     ) {
-                        composing = .reply(to: newest, all: true)
+                        composing = .reply(to: newest, all: allFirst == false)
                     }
                 }
 
@@ -637,16 +631,31 @@ public struct ThreadReaderView: View {
         }
     }
 
-    /// Whether replying to everyone would reach anyone the plain reply misses.
-    private func hasOtherRecipients(_ message: MessageSnapshot) -> Bool {
-        let sender = message.fromAddress ?? ""
-        let mine = Set(loader.ownAddresses.map { $0.lowercased() })
+    /// The one filled button of the bar.
+    private func primaryReply(_ message: MessageSnapshot, all: Bool, isRow: Bool) -> some View {
+        Button {
+            composing = .reply(to: message, all: all)
+        } label: {
+            Label(
+                all ? .ui("Reply all") : .ui("Reply"),
+                systemImage: all ? "arrowshape.turn.up.left.2" : "arrowshape.turn.up.left"
+            )
+            .iconOnly(when: compactActions)
+            .font(.subheadline.weight(.semibold))
+            // Not assumed white: a pale user accent wants black on it, which
+            // is what `accentInk` is derived to answer.
+            .foregroundStyle(palette.accentInk.color)
+            .padding(.horizontal, isRow ? 16 : 0)
+            .frame(maxWidth: isRow ? nil : .infinity, minHeight: isRow ? 34 : 44)
+            .background(
+                palette.accent.color,
+                in: .rect(cornerRadius: isRow ? 8 : 22, style: .continuous))
+        }
+    }
 
-        return (message.to + message.cc)
-            .map { $0.email.lowercased() }
-            .contains {
-                $0 != sender.lowercased() && mine.contains($0) == false
-            }
+    /// Whether replying to everyone would reach anyone the plain reply misses.
+    private func offersReplyAll(_ message: MessageSnapshot) -> Bool {
+        message.offersReplyAll(own: loader.ownAddresses)
     }
 
     /// The actions a thread affords, in the order Gmail puts them.
@@ -726,8 +735,10 @@ public struct ThreadReaderView: View {
                 Section {
                     Button(.ui("Reply")) { composing = .reply(to: newest, all: false) }
                         .keyboardShortcut("r", modifiers: [])
-                    Button(.ui("Reply all")) { composing = .reply(to: newest, all: true) }
-                        .keyboardShortcut("a", modifiers: [])
+                    if offersReplyAll(newest) {
+                        Button(.ui("Reply all")) { composing = .reply(to: newest, all: true) }
+                            .keyboardShortcut("a", modifiers: [])
+                    }
                     Button(.ui("Forward")) { composing = .forward(newest) }
                         .keyboardShortcut("f", modifiers: [])
                 }
@@ -887,7 +898,7 @@ public struct ThreadReaderView: View {
             // The same test the reply bar uses to decide whether to draw Reply
             // all at all: on a message with one recipient it does what Reply
             // does, and an item that duplicates its neighbour is noise.
-            if hasOtherRecipients(newest) {
+            if offersReplyAll(newest) {
                 replyAll = { composing = .reply(to: newest, all: true) }
             }
         }

@@ -54,6 +54,8 @@ public struct Preferences: Hashable, Sendable, Decodable {
     public var forwardQuoteFolded = true
     /// `optimistic` or `hold`.
     public var sendFeedback = "optimistic"
+    /// Whether Reply all stands before Reply where both are offered.
+    public var replyAllByDefault = false
 
     public init() {}
 
@@ -66,6 +68,7 @@ public struct Preferences: Hashable, Sendable, Decodable {
         case inboxTabs, tabSorting, tabSortingOverridesProvider
         case assistantFeatures, assistantAboutMe, assistantInstructions, assistantReplyContext
         case assistantTranslateInto, messageList, forwardQuoteFolded, sendFeedback
+        case replyAllByDefault
     }
 
     public init(from decoder: any Decoder) throws {
@@ -116,6 +119,7 @@ public struct Preferences: Hashable, Sendable, Decodable {
         messageList = value(.messageList, base.messageList)
         forwardQuoteFolded = value(.forwardQuoteFolded, base.forwardQuoteFolded)
         sendFeedback = value(.sendFeedback, base.sendFeedback)
+        replyAllByDefault = value(.replyAllByDefault, base.replyAllByDefault)
     }
 }
 

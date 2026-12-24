@@ -130,6 +130,10 @@ public struct MessageSnapshot: Hashable, Sendable, Identifiable {
     public var reactions: [ReactionChip] = []
     /// Whether to offer reacting: the server's answer, nothing added.
     public var canReact: Bool = false
+    /// The original's `Reply-To`; empty when it has none.
+    public var replyTo: [EmailAddress] = []
+    /// Whom Reply all copies in, by the server; nil where it did not say.
+    public var replyAllCc: [EmailAddress]?
     /// Where opening an encrypted message stands; nil for ordinary mail.
     public var encryption: MessageEncryption?
     /// The files inside an opened encrypted message, in memory only.
@@ -165,6 +169,17 @@ public struct MessageSnapshot: Hashable, Sendable, Identifiable {
     public var displayName: String {
         if let fromName, fromName.isEmpty == false { return fromName }
         return fromAddress ?? "(unknown sender)"
+    }
+
+    /// Whether Reply all would reach anybody Reply does not.
+    ///
+    /// The server's answer where there is one. Without it, exactly what the
+    /// composer would fill in, so the button never opens a plain reply.
+    public func offersReplyAll(own: some Sequence<String>) -> Bool {
+        let filled = ReplyDrafting.recipients(
+            answering: self, all: true, own: Set(own.map { $0.lowercased() }))
+
+        return filled.cc.isEmpty == false
     }
 }
 

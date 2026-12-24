@@ -125,6 +125,48 @@ struct ReplyDraftingTests {
         #expect(result.cc.isEmpty)
     }
 
+    private func message(
+        from: EmailAddress, to: [EmailAddress], cc: [EmailAddress] = []
+    ) -> MessageSnapshot {
+        MessageSnapshot(
+            emailID: "e1", accountKey: "nas/1", fromName: from.name, fromAddress: from.email,
+            to: to, cc: cc, references: [], preview: "", isSeen: true, isFlagged: false,
+            isDraft: false, hasBody: true, attachments: [], inlineParts: [])
+    }
+
+    @Test("The server's answer decides whether Reply all is offered and whom it copies in")
+    func serverNamesTheCc() {
+        // Sent to two of the reader's own addresses, one of them at a
+        // catch-all domain no identity names (pl_mail#1139).
+        var mail = message(from: ada, to: [me, alias])
+        #expect(mail.offersReplyAll(own: ["me@example.org"]))
+
+        mail.replyAllCc = []
+        #expect(mail.offersReplyAll(own: ["me@example.org"]) == false)
+
+        mail.replyAllCc = [bob]
+        #expect(mail.offersReplyAll(own: []))
+        #expect(ReplyDrafting.recipients(answering: mail, all: true, own: []).cc == [bob])
+        #expect(ReplyDrafting.recipients(answering: mail, all: false, own: []).cc.isEmpty)
+    }
+
+    @Test("A reply goes to Reply-To where the original names one")
+    func replyTo() {
+        var mail = message(from: ada, to: [me])
+        mail.replyTo = [bob]
+
+        #expect(ReplyDrafting.recipients(answering: mail, all: false, own: []).to == [bob])
+    }
+
+    @Test("Answering one's own mail writes to the people it went to")
+    func ownMail() {
+        let mail = message(from: me, to: [ada], cc: [bob])
+        let answer = ReplyDrafting.recipients(answering: mail, all: true, own: ["me@example.org"])
+
+        #expect(answer.to == [ada])
+        #expect(answer.cc == [bob])
+    }
+
     // MARK: - Forwarding
 
     @Test("The forward header block names the original and escapes it")

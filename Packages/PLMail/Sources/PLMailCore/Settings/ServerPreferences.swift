@@ -28,6 +28,8 @@ public final class ServerPreferences {
     /// Where the composer finds the two writing choices (pl_mail#1128).
     public static let forwardFoldedKey = "plmail.compose.forwardQuoteFolded"
     public static let holdSendKey = "plmail.compose.holdSend"
+    /// Where the reader finds which of the two answers comes first.
+    public static let replyAllFirstKey = "plmail.reading.replyAllFirst"
 
     /// Whether a forward opens with its original folded; folded until said.
     public static func forwardQuoteFolded(defaults: UserDefaults = .standard) -> Bool {
@@ -98,6 +100,7 @@ public final class ServerPreferences {
         defaults.set(preferences.markReadAfter ?? -1, forKey: Self.markReadKey)
         defaults.set(preferences.forwardQuoteFolded, forKey: Self.forwardFoldedKey)
         defaults.set(preferences.sendFeedback == "hold", forKey: Self.holdSendKey)
+        defaults.set(preferences.replyAllByDefault, forKey: Self.replyAllFirstKey)
     }
 
     /// The properties that differ, in the server's spelling.
@@ -153,6 +156,7 @@ public final class ServerPreferences {
             ("publishLibravatar", \.publishLibravatar), ("inboxTabs", \.inboxTabs),
             ("tabSortingOverridesProvider", \.tabSortingOverridesProvider),
             ("forwardQuoteFolded", \.forwardQuoteFolded),
+            ("replyAllByDefault", \.replyAllByDefault),
         ]
         for (key, path) in switches { put(key, path) { .bool($0) } }
         return patch

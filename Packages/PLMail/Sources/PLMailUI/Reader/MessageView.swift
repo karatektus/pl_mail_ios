@@ -44,6 +44,10 @@ struct MessageView: View {
     var onReact: (String) -> Void = { _ in }
     /// Throws this message away, when it is a draft.
     var onDiscardDraft: () -> Void = {}
+    /// Whether Reply all would add anybody; the thread knows whose addresses
+    /// are the reader's own.
+    var offersReplyAll = false
+    @AppStorage(ServerPreferences.replyAllFirstKey) private var replyAllFirst = false
 
     /// The open find, or nil when the bar is closed.
     var find: ThreadFindModel?
@@ -250,14 +254,12 @@ struct MessageView: View {
                     .ui("Delete"), systemImage: "trash", role: .destructive,
                     action: onDiscardDraft)
             } else {
-                Button(.ui("Reply"), systemImage: "arrowshape.turn.up.left") {
-                    onCompose(.reply(to: message, all: false))
-                }
-
-                if hasOtherRecipients {
-                    Button(.ui("Reply all"), systemImage: "arrowshape.turn.up.left.2") {
-                        onCompose(.reply(to: message, all: true))
-                    }
+                if offersReplyAll, replyAllFirst {
+                    replyAllButton
+                    replyButton
+                } else {
+                    replyButton
+                    if offersReplyAll { replyAllButton }
                 }
 
                 Button(.ui("Forward"), systemImage: "arrowshape.turn.up.right") {
@@ -288,9 +290,16 @@ struct MessageView: View {
         .accessibilityLabel(Text(.ui("Actions for this message")))
     }
 
-    /// Whether replying to everyone would reach anybody new.
-    private var hasOtherRecipients: Bool {
-        message.to.count + message.cc.count > 1
+    private var replyButton: some View {
+        Button(.ui("Reply"), systemImage: "arrowshape.turn.up.left") {
+            onCompose(.reply(to: message, all: false))
+        }
+    }
+
+    private var replyAllButton: some View {
+        Button(.ui("Reply all"), systemImage: "arrowshape.turn.up.left.2") {
+            onCompose(.reply(to: message, all: true))
+        }
     }
 
     /// Who this went to, and the way into the full detail.
