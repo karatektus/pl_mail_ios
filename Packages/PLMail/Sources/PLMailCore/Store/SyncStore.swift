@@ -182,6 +182,10 @@ public actor SyncStore {
     ///     full email-id list per thread. Fetched in the same round trip via a
     ///     chained back-reference, so the message count on a row is correct
     ///     without an extra request.
+    ///   - members: Every message of those threads with
+    ///     ``EmailGet/memberProperties``, where the caller fetched them. Read
+    ///     for the row's summary and not stored: a cached message missing its
+    ///     preview would be drawn as an empty one.
     ///   - accountKey: Which account these belong to.
     ///   - emailState: The state token to resume `Email/changes` from, if the
     ///     caller has one.
@@ -189,9 +193,12 @@ public actor SyncStore {
     public func upsert(
         emails: [Email],
         threads: [MailThread],
+        members: [Email] = [],
         accountKey: String,
         emailState: StateToken?
     ) throws {
+        let membersByID = Dictionary(
+            members.map { ($0.id.rawValue, $0) }, uniquingKeysWith: { first, _ in first })
         var threadEmailIDs: [String: [String]] = [:]
         var snoozedUntil: [String: Date] = [:]
         var category: [String: MessageCategory] = [:]
@@ -236,6 +243,7 @@ public actor SyncStore {
         // move between emails, so it is recomputed over the whole thread.
         for threadID in touchedThreads {
             try recomputePinned(threadID: threadID, accountKey: accountKey)
+            try summarise(threadID: threadID, accountKey: accountKey, members: membersByID)
         }
 
         if let emailState, let account = try account(accountKey) {
@@ -427,7 +435,6 @@ public actor SyncStore {
         guard incoming >= thread.latestReceivedAt else { return }
 
         thread.latestReceivedAt = incoming
-        thread.subject = email.subject
         thread.snippet = email.preview
         thread.hasAttachment = email.hasAttachment
         thread.cryptoType = email.cryptoType
@@ -435,12 +442,9 @@ public actor SyncStore {
         thread.isFlagged = email.isFlagged
         thread.isUnread = email.isSeen == false
 
-        // Participants should be everyone who has written, oldest first — the
-        // web UI is deliberate about that, because using the newest sender
-        // made every thread you had answered look like it came from you.
-        // Until the reader fetches whole threads, this is the newest sender,
-        // which is right for the single-message threads that dominate a list.
-        thread.participantsSummary = email.fromName ?? email.fromAddress ?? ""
+        // Who took part and how it started are the whole conversation's to
+        // say, not the newest message's: see `summarise`.
+        thread.latestSender = email.fromName ?? email.fromAddress
         thread.participantsAddress = email.fromAddress
         // A reaction the user sent is a draft until it has gone out, and a
         // draft row opens the composer: never on an emoji (pl_mail#1151).
@@ -542,48 +546,91 @@ public actor SyncStore {
         thread.isUnread = emails.contains { $0.isSeen == false }
     }
 
-    /// Every message in a thread, oldest first, as values.
-    /// Recomputes a thread's participant summary from every message of it the
-    /// store actually holds.
+    /// What a row says about its conversation as a whole.
+    private struct ConversationFact {
+        var receivedAt: Date
+        var subject: String?
+        var senderName: String?
+        var senderAddress: String?
+        var isReaction: Bool
+    }
+
+    /// Writes the parts of a row that only the whole conversation can answer:
+    /// the subject it started with, and everyone who wrote, oldest first.
     ///
-    /// The list sync only ever sees the newest message per thread — that is
-    /// what `collapseThreads` returns — so the row is initially summarised by
-    /// its newest sender, which makes every conversation you have answered look
-    /// like it came from you. The web UI shows participants oldest-first, and
-    /// the reader is the first moment this client has the whole thread.
-    ///
-    /// So it corrects on read rather than guessing on write: open a
-    /// conversation once and its row is right from then on. That is a
-    /// deliberate trade against fetching every sender up front, which would
-    /// cost an `Email/get` per thread on a list nobody may scroll.
-    public func refreshParticipants(threadID: String, accountKey: String) throws {
+    /// A page stores one message per conversation, so the cache alone would
+    /// name every conversation after its newest reply. `members` fills the
+    /// gap where the caller fetched them; without them the cached messages
+    /// answer, and only as far as they reach — a partial answer never replaces
+    /// a fuller one already on the row.
+    private func summarise(
+        threadID: String, accountKey: String, members: [String: Email] = [:]
+    ) throws {
         let uid = StoreKey.object(accountKey: accountKey, id: threadID)
 
         guard let thread = try existing(StoredThread.self, uid: uid) else { return }
 
+        let known = try thread.emailIDs.compactMap { emailID in
+            try fact(emailID: emailID, accountKey: accountKey, member: members[emailID])
+        }
+        let isWhole = known.count == thread.emailIDs.count
+
+        // A reaction's sender has not written in the conversation.
+        let written =
+            known.filter { $0.isReaction == false }.sorted { $0.receivedAt < $1.receivedAt }
+
+        guard let first = written.first else { return }
+        guard isWhole || first.receivedAt <= thread.startedAt else { return }
+
+        thread.subject = first.subject ?? written.last?.subject
+        thread.startedAt = first.receivedAt
+
         var names: [String] = []
         var seen: Set<String> = []
 
-        for emailID in thread.emailIDs {
-            let uid = StoreKey.object(accountKey: accountKey, id: emailID)
-
-            // A reaction's sender has not written in the conversation.
-            guard let email = try existing(StoredEmail.self, uid: uid),
-                email.reactionTo == nil,
-                let address = email.fromAddress
-            else { continue }
-
+        for message in written {
             // Keyed on the address so one person who has changed how their
             // client spells their name is still one participant.
-            guard seen.insert(address.lowercased()).inserted else { continue }
+            guard let address = message.senderAddress,
+                seen.insert(address.lowercased()).inserted
+            else { continue }
 
-            names.append(email.fromName ?? address)
+            names.append(message.senderName ?? address)
         }
 
-        guard names.isEmpty == false else { return }
+        if names.isEmpty == false { thread.participantsSummary = names.joined(separator: ", ") }
+    }
 
-        thread.participantsSummary = names.joined(separator: ", ")
+    /// One message's share of the summary: the server's word where it was just
+    /// asked, the cache's otherwise, nil when neither has the message.
+    private func fact(
+        emailID: String, accountKey: String, member: Email?
+    ) throws -> ConversationFact? {
+        if let member {
+            return ConversationFact(
+                receivedAt: member.receivedAt?.date ?? .distantPast,
+                subject: member.subject,
+                senderName: member.from?.first?.name,
+                senderAddress: member.from?.first?.email,
+                isReaction: member.reactionTo != nil)
+        }
 
+        let uid = StoreKey.object(accountKey: accountKey, id: emailID)
+
+        return try existing(StoredEmail.self, uid: uid).map { email in
+            ConversationFact(
+                receivedAt: email.receivedAt ?? .distantPast,
+                subject: email.subject,
+                senderName: email.fromName,
+                senderAddress: email.fromAddress,
+                isReaction: email.reactionTo != nil)
+        }
+    }
+
+    /// Summarises a conversation again from what the store holds, once the
+    /// reader has fetched all of it.
+    public func refreshSummary(threadID: String, accountKey: String) throws {
+        try summarise(threadID: threadID, accountKey: accountKey)
         try modelContext.save()
     }
 
@@ -594,6 +641,7 @@ public actor SyncStore {
         return try existing(StoredEmail.self, uid: uid).map(snapshot(of:))
     }
 
+    /// Every message in a thread, oldest first, as values.
     public func messages(threadID: String, accountKey: String) throws -> [MessageSnapshot] {
         let uid = StoreKey.object(accountKey: accountKey, id: threadID)
 

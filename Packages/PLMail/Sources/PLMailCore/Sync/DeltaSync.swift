@@ -152,12 +152,23 @@ public actor DeltaSync {
                 )
             )
 
+            // Every message of those conversations, reduced to what a row says
+            // about all of them. Same round trip, one more back-reference.
+            let members = builder.add(
+                EmailGet(
+                    accountID: account.accountID,
+                    ids: .reference(threads.reference(path: "/list/*/emailIds")),
+                    properties: EmailGet.memberProperties
+                )
+            )
+
             let results = try await client.send(builder)
             let threadList = try results.result(of: threads).list
 
             try await store.upsert(
                 emails: try results.result(of: get).list,
                 threads: threadList,
+                members: (try? results.result(of: members).list) ?? [],
                 accountKey: account.accountKey,
                 emailState: nil
             )

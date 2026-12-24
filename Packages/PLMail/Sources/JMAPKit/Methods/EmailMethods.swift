@@ -136,6 +136,17 @@ public struct EmailGet: JMAPMethod {
 }
 
 extension EmailGet {
+    /// What a row has to know about *every* message of a conversation, not only
+    /// about the one the list draws: who wrote, how it started, and whether a
+    /// draft is waiting in it.
+    ///
+    /// Bodies and previews are left out on purpose. A page of fifty chatty
+    /// conversations names several hundred messages, and this rides along with
+    /// a request that was going out anyway.
+    public static let memberProperties = [
+        "id", "mailboxIds", "keywords", "receivedAt", "subject", "from", "reactionTo",
+    ]
+
     /// Enough to draw a list row, and no more — bodies are fetched only when a
     /// thread is opened, so that list sync never faults a 400KB HTML string
     /// into memory.

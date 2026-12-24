@@ -115,7 +115,7 @@ struct ReactionsTests {
             emails: [target, reaction],
             threads: [MailThread(id: ThreadID("t1"), emailIDs: [EmailID("e1"), EmailID("e2")])],
             accountKey: "srv/1", emailState: nil)
-        try await store.refreshParticipants(threadID: "t1", accountKey: "srv/1")
+        try await store.refreshSummary(threadID: "t1", accountKey: "srv/1")
 
         let rows = try ModelContext(container).fetch(FetchDescriptor<StoredThread>())
         #expect(rows.count == 1)

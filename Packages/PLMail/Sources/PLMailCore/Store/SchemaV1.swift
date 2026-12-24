@@ -175,8 +175,19 @@ public final class StoredThread {
     // these on write is cheap; deriving them on read for fifty rows at 120fps
     // is not.
     public var latestReceivedAt: Date = Date.distantPast
+    /// The subject the conversation **started** with. The newest message's
+    /// would rename the row to "Re: …" the moment somebody answered.
     public var subject: String?
+    /// When the message ``subject`` came from arrived. Later writes that know
+    /// only part of the conversation are measured against it, so that a page
+    /// holding just the newest reply cannot undo what a fuller one said.
+    public var startedAt: Date = Date.distantFuture
+    /// Everyone who has written, oldest first, one name per address.
     public var participantsSummary: String = ""
+    /// The newest writer's name, which is whose avatar the row draws. The
+    /// summary above starts with the *oldest*, so its initials would be
+    /// somebody else's.
+    public var latestSender: String?
     /// The newest sender's address, kept beside the display name because the
     /// list draws an avatar whose colour is hashed from it. Hashing the display
     /// name instead would recolour the same person whenever they changed how

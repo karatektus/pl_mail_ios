@@ -44,6 +44,10 @@ public struct AccountPager: Sendable {
         public var rows: [FeedRow]
         public var emails: [Email]
         public var threads: [MailThread]
+        /// Every message of ``threads``, with ``EmailGet/memberProperties``
+        /// only. Empty when the server refused that one call: the page is
+        /// still a page, its rows just know less.
+        public var members: [Email] = []
         public var emailState: StateToken?
         public var cursor: FeedCursorSnapshot
     }
@@ -89,6 +93,16 @@ public struct AccountPager: Sendable {
             )
         )
 
+        // Every message of those conversations, reduced to what a row says
+        // about all of them. Same round trip, one more back-reference.
+        let members = builder.add(
+            EmailGet(
+                accountID: accountID,
+                ids: .reference(threads.reference(path: "/list/*/emailIds")),
+                properties: EmailGet.memberProperties
+            )
+        )
+
         let results = try await client.send(builder)
 
         let queryResult = try results.result(of: query)
@@ -100,8 +114,11 @@ public struct AccountPager: Sendable {
         // rather than database-id order.
         let ordered = reorder(emails, toMatch: queryResult.ids)
 
-        return page(
+        var page = page(
             from: ordered, threads: threadList, state: queryResult.queryState, after: cursor)
+        page.members = (try? results.result(of: members).list) ?? []
+
+        return page
     }
 
     /// The pinned conversations of this list, newest first.
@@ -142,6 +159,16 @@ public struct AccountPager: Sendable {
             )
         )
 
+        // Every message of those conversations, reduced to what a row says
+        // about all of them. Same round trip, one more back-reference.
+        let members = builder.add(
+            EmailGet(
+                accountID: accountID,
+                ids: .reference(threads.reference(path: "/list/*/emailIds")),
+                properties: EmailGet.memberProperties
+            )
+        )
+
         let results = try await client.send(builder)
         let queryResult = try results.result(of: query)
         let emails = reorder(try results.result(of: get).list, toMatch: queryResult.ids)
@@ -154,6 +181,7 @@ public struct AccountPager: Sendable {
 
         return Page(
             rows: rows, emails: emails, threads: try results.result(of: threads).list,
+            members: (try? results.result(of: members).list) ?? [],
             emailState: nil, cursor: FeedCursorSnapshot())
     }
 

@@ -123,6 +123,7 @@ public actor UnifiedFeed {
                 try await store.upsert(
                     emails: page.emails,
                     threads: page.threads,
+                    members: page.members,
                     accountKey: key,
                     emailState: page.emailState
                 )
@@ -165,7 +166,8 @@ public actor UnifiedFeed {
                 do {
                     let pinned = try await source.pager.pinnedPage(using: client)
                     try await store.upsert(
-                        emails: pinned.emails, threads: pinned.threads, accountKey: key,
+                        emails: pinned.emails, threads: pinned.threads, members: pinned.members,
+                        accountKey: key,
                         emailState: nil)
                     try await store.mergeFeedRows(
                         pinned.rows, feedID: feedID.rawValue, accountKey: key)
@@ -266,6 +268,7 @@ public actor UnifiedFeed {
                 try? await store.upsert(
                     emails: page.emails,
                     threads: page.threads,
+                    members: page.members,
                     accountKey: key,
                     emailState: page.emailState
                 )

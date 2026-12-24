@@ -314,7 +314,7 @@ public struct ThreadRowView: View {
     @ViewBuilder
     private var avatar: some View {
         let circle = SenderAvatar(
-            name: thread.participantsSummary,
+            name: thread.latestSender,
             address: thread.participantsAddress,
             isSelected: isSelected,
             picture: thread.senderPicture

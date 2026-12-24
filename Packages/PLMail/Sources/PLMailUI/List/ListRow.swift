@@ -36,6 +36,12 @@ public struct ListRow {
         guard let email else { return thread.participantsSummary }
         return email.fromName ?? email.fromAddress ?? ""
     }
+    /// Whose avatar the row draws, so its initials and its colour are one
+    /// person's.
+    public var latestSender: String {
+        guard email == nil else { return participantsSummary }
+        return thread.latestSender ?? thread.participantsSummary
+    }
     public var participantsAddress: String? {
         email.map(\.fromAddress) ?? thread.participantsAddress
     }
