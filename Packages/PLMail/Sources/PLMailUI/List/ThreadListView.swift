@@ -244,6 +244,9 @@ public struct ThreadListView: View {
     /// The conversation whose labels are being edited. A target rather than a
     /// Bool, so the sheet cannot outlive the row that opened it.
     @State private var labelling: ActionTarget?
+    /// The row whose files are shown over the list, and which of them.
+    @State private var shownFiles: RowFiles?
+    private let blobs: BlobCache
 
     public init(
         feed: FeedID,
@@ -251,6 +254,7 @@ public struct ThreadListView: View {
         actions: MailActions,
         labelActions: LabelActions? = nil,
         outbox: OutboxSender,
+        blobs: BlobCache,
         selection: Binding<ThreadRef?>,
         isSelectionActive: Binding<Bool> = .constant(false),
         categorySelection: Binding<MessageCategory?>? = nil,
@@ -262,6 +266,7 @@ public struct ThreadListView: View {
         self.actions = actions
         self.labelActions = labelActions
         self.outbox = outbox
+        self.blobs = blobs
         self.categorySelection = categorySelection
         self.onToggleSidebar = onToggleSidebar
         self.onCompose = onCompose
@@ -344,6 +349,11 @@ public struct ThreadListView: View {
 
     private var list: some View {
         pinnedHandling(plainList)
+            .sheet(item: $shownFiles) { files in
+                if let account = sync.accounts.first(where: { $0.accountKey == files.accountKey }) {
+                    AttachmentSheet(files: files, account: account, sync: sync, blobs: blobs)
+                }
+            }
     }
 
     /// Pins: the pinned set kept current, and the "pin anyway?" question.
@@ -1228,7 +1238,9 @@ public struct ThreadListView: View {
                         row.thread.isFlagged == false, target(for: row.thread))
                 }
             },
-            onToggleSelection: { toggle(ref) }
+            onToggleSelection: { toggle(ref) },
+            onShowFiles: isSelecting
+                ? nil : { shownFiles = RowFiles(row: row.thread, name: $0) }
         )
     }
 

@@ -1171,3 +1171,7 @@
 "Your text was replaced." = "Your text was replaced.";
 "Close" = "Close";
 "Written by a model. Read it before you send it." = "Written by a model. Read it before you send it.";
+
+/* Attachments from the list (#43) */
+"Show attachments" = "Show attachments";
+"The attachments could not be loaded." = "The attachments could not be loaded.";

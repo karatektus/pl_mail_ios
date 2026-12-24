@@ -15,6 +15,7 @@ struct SearchResultsView: View {
     let sync: MailSyncService
     let actions: MailActions
     let outbox: OutboxSender
+    let blobs: BlobCache
     @Binding var selection: ThreadRef?
 
     /// The field's live contents. The chips edit this rather than `raw`, so a
@@ -47,7 +48,7 @@ struct SearchResultsView: View {
                 }
             } else {
                 ThreadListView(
-                    feed: feed, sync: sync, actions: actions, outbox: outbox,
+                    feed: feed, sync: sync, actions: actions, outbox: outbox, blobs: blobs,
                     selection: $selection,
                     onToggleSidebar: onToggleSidebar
                 )

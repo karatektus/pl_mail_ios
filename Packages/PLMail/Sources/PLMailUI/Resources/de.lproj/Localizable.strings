@@ -1165,3 +1165,7 @@
 "Your text was replaced." = "Dein Text wurde ersetzt.";
 "Close" = "Schließen";
 "Written by a model. Read it before you send it." = "Von einem Modell geschrieben. Lies es, bevor du es abschickst.";
+
+/* Attachments from the list (#43) */
+"Show attachments" = "Anhänge anzeigen";
+"The attachments could not be loaded." = "Die Anhänge konnten nicht geladen werden.";

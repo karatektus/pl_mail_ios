@@ -516,7 +516,7 @@ public struct MailView: View {
     private var sidebarContent: some View {
         if isSearching, layout.placesSearchResultsInSidebar {
             SearchResultsView(
-                raw: settledSearch, sync: sync, actions: actions, outbox: outbox,
+                raw: settledSearch, sync: sync, actions: actions, outbox: outbox, blobs: blobs,
                 selection: $selectedThread, queryText: $searchText)
         } else {
             // Nil everywhere but the resident sidebar, so the compose control
@@ -585,7 +585,7 @@ public struct MailView: View {
     private var listContent: some View {
         if isSearching, layout.placesSearchResultsInSidebar == false {
             SearchResultsView(
-                raw: settledSearch, sync: sync, actions: actions, outbox: outbox,
+                raw: settledSearch, sync: sync, actions: actions, outbox: outbox, blobs: blobs,
                 selection: $selectedThread, queryText: $searchText,
                 // The middle column hides its navigation bar on a separated
                 // layout, so the results list carries the only visible way back
@@ -598,7 +598,7 @@ public struct MailView: View {
             // bug.
             ThreadListView(
                 feed: listFeed, sync: sync, actions: actions, labelActions: labels,
-                outbox: outbox,
+                outbox: outbox, blobs: blobs,
                 selection: $selectedThread, isSelectionActive: $isSelectionActive,
                 categorySelection: offersCategories ? $inboxCategory : nil,
                 // The list draws its own header bar on a separated layout, so

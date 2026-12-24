@@ -57,6 +57,9 @@ public struct ThreadRowView: View {
     /// Tapping the avatar picks the row out for a bulk action. Absent where
     /// multi-select is not offered, in which case the avatar is inert.
     var onToggleSelection: (() -> Void)?
+    /// Shows the row's files: the one of a name, or all for nil. Absent while a
+    /// selection is open, where a chip is part of the row that is ticked.
+    var onShowFiles: ((String?) -> Void)?
     /// The matched text from `SearchSnippet/get`, when this row is a search
     /// result and the server offered one. Replaces the generic preview, which
     /// in a ranked search is the same opening line on every row and says
@@ -146,7 +149,8 @@ public struct ThreadRowView: View {
         namesEveryone: Bool = false,
         assignee: String? = nil,
         onToggleStar: (() -> Void)? = nil,
-        onToggleSelection: (() -> Void)? = nil
+        onToggleSelection: (() -> Void)? = nil,
+        onShowFiles: ((String?) -> Void)? = nil
     ) {
         self.thread = thread
         self.account = account
@@ -162,6 +166,7 @@ public struct ThreadRowView: View {
         self.assignee = assignee
         self.onToggleStar = onToggleStar
         self.onToggleSelection = onToggleSelection
+        self.onShowFiles = onShowFiles
     }
 
     public var body: some View {
@@ -259,6 +264,11 @@ public struct ThreadRowView: View {
         }
         .accessibilityAction(named: Text(isSelected ? .ui("Deselect") : .ui("Select"))) {
             onToggleSelection?()
+        }
+        .accessibilityActions {
+            if thread.hasAttachment, let onShowFiles {
+                Button(.ui("Show attachments")) { onShowFiles(nil) }
+            }
         }
     }
 
@@ -492,20 +502,40 @@ public struct ThreadRowView: View {
         if files.shown.isEmpty == false {
             HStack(spacing: 4) {
                 ForEach(Array(files.shown.enumerated()), id: \.offset) { _, name in
-                    fileChip(name)
+                    chipButton(showing: name) { fileChip(name) }
                 }
                 if files.more > 0 {
-                    Text(.ui("+\(files.more)"))
-                        .font(.caption)
-                        .foregroundStyle(palette.inkSoft.color)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 4)
-                        .background(Capsule().strokeBorder(palette.line.color))
-                        .fixedSize()
+                    chipButton(showing: nil) {
+                        Text(.ui("+\(files.more)"))
+                            .font(.caption)
+                            .foregroundStyle(palette.inkSoft.color)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 4)
+                            .background(Capsule().strokeBorder(palette.line.color))
+                            .fixedSize()
+                    }
                 }
             }
             .padding(.top, 3)
             .accessibilityHidden(true)
+        }
+    }
+
+    /// Hidden from VoiceOver with the chips: a row is one element there, and
+    /// "Show attachments" is its action.
+    @ViewBuilder
+    private func chipButton(
+        showing name: String?, @ViewBuilder chip: () -> some View
+    ) -> some View {
+        if let onShowFiles {
+            Button {
+                onShowFiles(name)
+            } label: {
+                chip().contentShape(.capsule)
+            }
+            .buttonStyle(.plain)
+        } else {
+            chip()
         }
     }
 
