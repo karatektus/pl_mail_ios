@@ -89,6 +89,9 @@ public struct ThreadRowView: View {
     /// the set in memory for as long as it is on screen instead. See
     /// ``ThreadListView``.
     var isNew = false
+    /// Whether the row ends its names in a red **Draft**. Decided by the list,
+    /// which knows where saying it would say nothing.
+    var showsDraft = false
 
     /// Whether this conversation was last replied to by the user — drawn as a
     /// `REPLY` pill in the slot the `NEW` pill uses (NEW wins when both hold).
@@ -135,6 +138,7 @@ public struct ThreadRowView: View {
         labels: [LabelChipModel] = [],
         paneWidth: CGFloat = 0,
         isNew: Bool = false,
+        showsDraft: Bool = false,
         isReplied: Bool = false,
         onToggleStar: (() -> Void)? = nil,
         onToggleSelection: (() -> Void)? = nil
@@ -148,6 +152,7 @@ public struct ThreadRowView: View {
         self.labels = labels
         self.paneWidth = paneWidth
         self.isNew = isNew
+        self.showsDraft = showsDraft
         self.isReplied = isReplied
         self.onToggleStar = onToggleStar
         self.onToggleSelection = onToggleSelection
@@ -341,6 +346,7 @@ public struct ThreadRowView: View {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     senderName.lineLimit(2)
                     messageCountBadge
+                    draftMark
                 }
 
                 // Below the name at accessibility sizes rather than beside it.
@@ -358,6 +364,7 @@ public struct ThreadRowView: View {
                 statusPill
                 senderName.lineLimit(1)
                 messageCountBadge
+                draftMark
 
                 Spacer(minLength: 4)
             }
@@ -417,6 +424,19 @@ public struct ThreadRowView: View {
             // same thing, which is what makes the state readable at a glance
             // for anyone the weight alone does not reach.
             .foregroundStyle(thread.isUnread ? palette.ink.color : palette.inkMuted.color)
+    }
+
+    /// Outside the truncated names, so a long list of people cuts the names
+    /// short and never this: without it, the snippet of an unsent reply reads
+    /// like one that has gone.
+    @ViewBuilder
+    private var draftMark: some View {
+        if showsDraft {
+            Text(.ui("Draft"))
+                .font(.subheadline)
+                .foregroundStyle(palette.danger.color)
+                .fixedSize()
+        }
     }
 
     /// Bare, not a pill. A capsule around two digits is a badge, and a badge
@@ -758,6 +778,8 @@ public struct ThreadRowView: View {
         if thread.isPinned { parts.append("Pinned") }
         if thread.isUnread { parts.append("Unread") }
         if thread.isFlagged { parts.append("Starred") }
+
+        if showsDraft { parts.append(String(localized: .ui("Holds a draft"))) }
 
         parts.append("From \(participants)")
         parts.append(subject)

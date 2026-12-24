@@ -77,7 +77,79 @@ import Testing
         #expect(try row(in: container)?.participantsSummary == "Ada")
     }
 
+    // MARK: - Drafts
+
+    @Test("a draft anywhere in the conversation marks its row, not only as the newest message")
+    func olderDraftMarks() async throws {
+        let (store, container) = makeStore()
+        let newest = email("e3", at: 3, subject: "Re: Lunch", from: "Bo")
+
+        try await store.upsert(
+            emails: [newest], threads: [thread("e1", "e2", "e3")],
+            members: [
+                email("e1", at: 1, subject: "Lunch", from: "Ada"),
+                email("e2", at: 2, subject: "Re: Lunch", from: "Me", isDraft: true), newest,
+            ],
+            accountKey: accountKey, emailState: nil)
+
+        let row = try #require(try row(in: container))
+        #expect(row.hasDraft)
+        #expect(row.isDraft == false)
+    }
+
+    @Test("a draft in Trash marks nothing and leaves the conversation")
+    func binnedDraft() async throws {
+        let (store, container) = makeStore()
+        try await seedMailboxes(store)
+        let answered = email("e1", at: 1, subject: "Lunch", from: "Ada")
+        let draft = email("e2", at: 2, subject: "Re: Lunch", from: "Me", isDraft: true)
+
+        try await store.upsert(
+            emails: [answered, draft], threads: [thread("e1", "e2")], members: [answered, draft],
+            accountKey: accountKey, emailState: nil)
+        #expect(try row(in: container)?.hasDraft == true)
+        #expect(try row(in: container)?.snippet == "e2 says")
+
+        try await store.discardDraft(emailID: "e2", accountKey: accountKey)
+
+        let row = try #require(try row(in: container))
+        #expect(row.hasDraft == false)
+        #expect(row.isDraft == false)
+        #expect(row.snippet == "e1 says")
+        #expect(row.latestSender == "Ada")
+        #expect(
+            try await store.messages(threadID: "t1", accountKey: accountKey).map(\.emailID)
+                == ["e1"])
+    }
+
+    @Test("a conversation that is only a discarded draft still opens from Trash")
+    func onlyADiscardedDraft() async throws {
+        let (store, _) = makeStore()
+        try await seedMailboxes(store)
+        let draft = email("e1", at: 1, subject: "Never mind", from: "Me", isDraft: true)
+
+        try await store.upsert(
+            emails: [draft], threads: [thread("e1")], members: [draft],
+            accountKey: accountKey, emailState: nil)
+        try await store.discardDraft(emailID: "e1", accountKey: accountKey)
+
+        #expect(
+            try await store.messages(threadID: "t1", accountKey: accountKey).map(\.emailID)
+                == ["e1"])
+    }
+
     // MARK: - Fixtures
+
+    private func seedMailboxes(_ store: SyncStore) async throws {
+        var inbox = Mailbox(id: MailboxID("in"))
+        inbox.name = "Inbox"
+        inbox.role = .inbox
+        var trash = Mailbox(id: MailboxID("bin"))
+        trash.name = "Trash"
+        trash.role = .trash
+        _ = try await store.replaceMailboxes(
+            [inbox, trash], accountKey: accountKey, state: StateToken(rawValue: "1"))
+    }
 
     private func makeStore() -> (SyncStore, ModelContainer) {
         let container = MailStack.makeContainer(inMemory: true)
@@ -89,12 +161,16 @@ import Testing
     }
 
     private func email(
-        _ id: String, at seconds: TimeInterval, subject: String, from name: String
+        _ id: String, at seconds: TimeInterval, subject: String, from name: String,
+        isDraft: Bool = false
     ) -> Email {
         var email = Email(id: EmailID(id))
         email.threadID = ThreadID("t1")
         email.receivedAt = UTCDate(Date(timeIntervalSince1970: seconds))
         email.subject = subject
+        email.preview = "\(id) says"
+        email.keywords = KeywordSet(isDraft ? [.draft] : [])
+        email.mailboxIDs = JMAPIDSet([MailboxID("in")])
         email.from = [EmailAddress(name: name, email: "\(name.lowercased())@example.com")]
         return email
     }

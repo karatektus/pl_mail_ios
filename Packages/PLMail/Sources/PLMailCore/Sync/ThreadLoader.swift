@@ -195,6 +195,46 @@ public final class ThreadLoader {
         try await store.storeReaderContent(list, accountKey: accountKey)
     }
 
+    // MARK: - Drafts
+
+    /// The message a reply answers: the newest one that was actually sent.
+    /// Answering one's own unsent draft would quote it and reply to oneself.
+    public var newestToAnswer: MessageSnapshot? {
+        messages.last { $0.isDraft == false } ?? messages.last
+    }
+
+    /// Throws away a draft listed in this conversation, to Trash like the
+    /// composer's own discard.
+    ///
+    /// Not optimistic: a card that vanished and came back at the next sync
+    /// would look like the app resurrecting it.
+    ///
+    /// - Returns: Whether the server took it.
+    @discardableResult
+    public func discardDraft(_ message: MessageSnapshot) async -> Bool {
+        guard message.isDraft else { return false }
+
+        do {
+            var builder = RequestBuilder(session: try await client.session())
+            let trash = builder.add(
+                EmailSet.trash(ids: [EmailID(message.emailID)], accountID: accountID))
+            let results = try await client.send(builder)
+            let result = try results.result(of: trash)
+
+            guard result.notDestroyed?.isEmpty != false else { return false }
+
+            try await store.discardDraft(emailID: message.emailID, accountKey: accountKey)
+        } catch {
+            logger.error("Draft discard failed: \(error, privacy: .public)")
+
+            return false
+        }
+
+        await readCache()
+
+        return true
+    }
+
     // MARK: - Read state
 
     /// Marks the messages the reader says have been displayed read.

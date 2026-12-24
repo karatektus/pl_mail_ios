@@ -42,6 +42,8 @@ struct MessageView: View {
     var onUnlock: () -> Void = {}
     /// Reacts to this message with an emoji (pl_mail#1151).
     var onReact: (String) -> Void = { _ in }
+    /// Throws this message away, when it is a draft.
+    var onDiscardDraft: () -> Void = {}
 
     /// The open find, or nil when the bar is closed.
     var find: ThreadFindModel?
@@ -68,6 +70,8 @@ struct MessageView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             header
+
+            if message.isDraft { draftActions }
 
             if isExpanded {
                 if showsDetails {
@@ -116,6 +120,32 @@ struct MessageView: View {
             }
         }
         .padding(.vertical, isExpanded ? 12 : 8)
+    }
+
+    // MARK: - Draft
+
+    /// Edit and Delete on the card itself, collapsed or open: they are what a
+    /// draft is looked up for, and a menu that only an open card has would
+    /// hide them (#23).
+    private var draftActions: some View {
+        HStack(spacing: 8) {
+            Button(.ui("Edit"), systemImage: "pencil", action: editDraft)
+                .accessibilityIdentifier("draft-edit")
+            Button(
+                .ui("Delete"), systemImage: "trash", role: .destructive, action: onDiscardDraft
+            )
+            .foregroundStyle(palette.danger.color)
+            .accessibilityIdentifier("draft-delete")
+        }
+        .buttonStyle(.bordered)
+        .controlSize(.small)
+        .font(.subheadline)
+        .padding(.horizontal, 16)
+        .padding(.top, 8)
+    }
+
+    private func editDraft() {
+        onCompose(.editDraft(emailID: message.emailID))
     }
 
     // MARK: - Header
@@ -212,18 +242,27 @@ struct MessageView: View {
     /// which is which.
     private var actions: some View {
         Menu {
-            Button(.ui("Reply"), systemImage: "arrowshape.turn.up.left") {
-                onCompose(.reply(to: message, all: false))
-            }
-
-            if hasOtherRecipients {
-                Button(.ui("Reply all"), systemImage: "arrowshape.turn.up.left.2") {
-                    onCompose(.reply(to: message, all: true))
+            if message.isDraft {
+                // Answering or forwarding one's own unsent words is nothing
+                // anybody means; writing on or throwing them away is.
+                Button(.ui("Edit"), systemImage: "pencil", action: editDraft)
+                Button(
+                    .ui("Delete"), systemImage: "trash", role: .destructive,
+                    action: onDiscardDraft)
+            } else {
+                Button(.ui("Reply"), systemImage: "arrowshape.turn.up.left") {
+                    onCompose(.reply(to: message, all: false))
                 }
-            }
 
-            Button(.ui("Forward"), systemImage: "arrowshape.turn.up.right") {
-                onCompose(.forward(message))
+                if hasOtherRecipients {
+                    Button(.ui("Reply all"), systemImage: "arrowshape.turn.up.left.2") {
+                        onCompose(.reply(to: message, all: true))
+                    }
+                }
+
+                Button(.ui("Forward"), systemImage: "arrowshape.turn.up.right") {
+                    onCompose(.forward(message))
+                }
             }
 
             // Hidden rather than disabled when the server has no blob for this

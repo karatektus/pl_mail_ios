@@ -73,6 +73,7 @@ public struct ThreadReaderView: View {
     @State private var isPickingLabels = false
     @State private var isUnlocking = false
     @State private var isPickingSnoozeDate = false
+    @State private var discardFailed = false
     @State private var find = ThreadFindModel()
     @State private var isFinding = false
     @Environment(\.dismiss) private var dismiss
@@ -154,6 +155,11 @@ public struct ThreadReaderView: View {
                     guard let match else { return }
                     reveal(match, with: scroller)
                 }
+        }
+        // Out here rather than among the reader's other modifiers: that chain
+        // is as long as the compiler will type-check.
+        .alert(.ui("The draft couldn't be deleted"), isPresented: $discardFailed) {
+            Button(.ui("OK"), role: .cancel) {}
         }
     }
 
@@ -248,7 +254,9 @@ public struct ThreadReaderView: View {
                     .transition(.move(edge: .top).combined(with: .opacity))
             }
         }
-        .sheet(item: $composing) { kind in
+        // Read again on the way out: a draft edited or sent from here is
+        // otherwise still drawn as it was before.
+        .sheet(item: $composing, onDismiss: { Task { await loader.load() } }) { kind in
             ComposeView(
                 kind: kind, accountKey: accountKey, accountID: accountID,
                 client: client, store: store, outbox: outbox
@@ -381,6 +389,7 @@ public struct ThreadReaderView: View {
             onShowSource: { sourceMessage = message },
             onUnlock: { isUnlocking = true },
             onReact: { emoji in react(emoji, to: message) },
+            onDiscardDraft: { discardDraft(message) },
             find: isFinding ? find : nil,
             onCurrentMatchPositioned: { fraction in
                 settle(on: message, at: fraction, with: scroller)
@@ -547,7 +556,7 @@ public struct ThreadReaderView: View {
     /// next to it at the same height.
     @ViewBuilder
     private var replyBar: some View {
-        if let newest = loader.messages.last {
+        if let newest = loader.newestToAnswer {
             let isRow = layout.isSeparated
 
             HStack(spacing: 8) {
@@ -713,7 +722,7 @@ public struct ThreadReaderView: View {
             // now. They stay here as hidden shortcut targets only: a
             // `.keyboardShortcut` needs a control to hang off, and the bar's
             // buttons are not in a menu the shortcut system can reach.
-            if let newest = loader.messages.last {
+            if let newest = loader.newestToAnswer {
                 Section {
                     Button(.ui("Reply")) { composing = .reply(to: newest, all: false) }
                         .keyboardShortcut("r", modifiers: [])
@@ -871,7 +880,7 @@ public struct ThreadReaderView: View {
         var replyAll: (() -> Void)?
         var forward: (() -> Void)?
 
-        if let newest = loader.messages.last {
+        if let newest = loader.newestToAnswer {
             reply = { composing = .reply(to: newest, all: false) }
             forward = { composing = .forward(newest) }
 
@@ -954,6 +963,19 @@ public struct ThreadReaderView: View {
                 emoji, emailID: EmailID(message.emailID), accountKey: message.accountKey,
                 accountID: accountID, onUndone: { await loader.reload() })
             if sent { await loader.reload() }
+        }
+    }
+
+    /// Without asking first, as the composer's own discard: Trash keeps it.
+    private func discardDraft(_ message: MessageSnapshot) {
+        let isOnlyMessage = loader.messages.count == 1
+
+        Task {
+            guard await loader.discardDraft(message) else {
+                discardFailed = true
+                return
+            }
+            if isOnlyMessage { dismiss() }
         }
     }
 

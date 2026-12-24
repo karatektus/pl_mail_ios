@@ -243,6 +243,7 @@ public actor SyncStore {
         // move between emails, so it is recomputed over the whole thread.
         for threadID in touchedThreads {
             try recomputePinned(threadID: threadID, accountKey: accountKey)
+            try repairRow(threadID: threadID, accountKey: accountKey)
             try summarise(threadID: threadID, accountKey: accountKey, members: membersByID)
         }
 
@@ -553,6 +554,7 @@ public actor SyncStore {
         var senderName: String?
         var senderAddress: String?
         var isReaction: Bool
+        var isDraft: Bool
     }
 
     /// Writes the parts of a row that only the whole conversation can answer:
@@ -578,6 +580,13 @@ public actor SyncStore {
         // A reaction's sender has not written in the conversation.
         let written =
             known.filter { $0.isReaction == false }.sorted { $0.receivedAt < $1.receivedAt }
+
+        // Unlike the subject this has no date to weigh a partial answer by, so
+        // one that finds no draft leaves the mark alone: the draft may be the
+        // message it does not know.
+        if isWhole || written.contains(where: \.isDraft) {
+            thread.hasDraft = written.contains(where: \.isDraft)
+        }
 
         guard let first = written.first else { return }
         guard isWhole || first.receivedAt <= thread.startedAt else { return }
@@ -612,7 +621,12 @@ public actor SyncStore {
                 subject: member.subject,
                 senderName: member.from?.first?.name,
                 senderAddress: member.from?.first?.email,
-                isReaction: member.reactionTo != nil)
+                isReaction: member.reactionTo != nil,
+                isDraft: try member.keywords?.contains(.draft) == true
+                    && isBinned(
+                        member.mailboxIDs?.elements.map(\.rawValue) ?? [], accountKey: accountKey)
+                        == false
+            )
         }
 
         let uid = StoreKey.object(accountKey: accountKey, id: emailID)
@@ -623,8 +637,83 @@ public actor SyncStore {
                 subject: email.subject,
                 senderName: email.fromName,
                 senderAddress: email.fromAddress,
-                isReaction: email.reactionTo != nil)
+                isReaction: email.reactionTo != nil,
+                isDraft: try email.isDraft
+                    && isBinned(email.mailboxIDs, accountKey: accountKey) == false)
         }
+    }
+
+    /// Whether a message lies in Trash. One that is in the Inbox as well was
+    /// put back, so it is not.
+    private func isBinned(_ mailboxIDs: [String], accountKey: String) throws -> Bool {
+        guard mailboxIDs.isEmpty == false,
+            let bin = try mailbox(role: .trash, accountKey: accountKey)?.rawValue,
+            mailboxIDs.contains(bin)
+        else { return false }
+
+        let inbox = try mailbox(role: .inbox, accountKey: accountKey)?.rawValue
+
+        return inbox.map(mailboxIDs.contains) != true
+    }
+
+    /// Whether a message may give its conversation's row the snippet, sender
+    /// and date: not a reaction, and not a draft somebody threw away.
+    private func standsForRow(_ email: StoredEmail) throws -> Bool {
+        guard email.reactionTo == nil else { return false }
+        guard email.isDraft else { return true }
+
+        return try isBinned(email.mailboxIDs, accountKey: email.accountKey) == false
+    }
+
+    /// Gives the row back to the newest message that may stand for it.
+    ///
+    /// Needed when the message it was written from stops qualifying, a
+    /// discarded draft above all: the row would go on reading like the reply
+    /// that was never sent. Nothing happens while no other message is cached,
+    /// so a conversation that is only a discarded draft keeps its row in Trash.
+    private func repairRow(threadID: String, accountKey: String) throws {
+        let uid = StoreKey.object(accountKey: accountKey, id: threadID)
+
+        guard let thread = try existing(StoredThread.self, uid: uid),
+            let newestID = thread.newestEmailID,
+            let newest = try existing(
+                StoredEmail.self, uid: StoreKey.object(accountKey: accountKey, id: newestID)),
+            try standsForRow(newest) == false
+        else { return }
+
+        let heirs = try thread.emailIDs.compactMap { emailID in
+            try existing(
+                StoredEmail.self, uid: StoreKey.object(accountKey: accountKey, id: emailID))
+        }.filter(standsForRow)
+
+        guard
+            let heir = heirs.max(by: {
+                ($0.receivedAt ?? .distantPast) < ($1.receivedAt ?? .distantPast)
+            })
+        else { return }
+
+        thread.latestReceivedAt = .distantPast
+        try updateThread(
+            threadID, accountKey: accountKey, from: heir, emailIDs: nil, snoozedUntil: nil)
+    }
+
+    /// Records a draft thrown away on this device: it lies in Trash now, so it
+    /// leaves the conversation, the row's mark and the row's snippet.
+    public func discardDraft(emailID: String, accountKey: String) throws {
+        let uid = StoreKey.object(accountKey: accountKey, id: emailID)
+
+        guard let email = try existing(StoredEmail.self, uid: uid),
+            let bin = try mailbox(role: .trash, accountKey: accountKey)?.rawValue
+        else { return }
+
+        email.mailboxIDs = [bin]
+
+        if let threadID = email.threadID {
+            try repairRow(threadID: threadID, accountKey: accountKey)
+            try summarise(threadID: threadID, accountKey: accountKey)
+        }
+
+        try modelContext.save()
     }
 
     /// Summarises a conversation again from what the store holds, once the
@@ -656,9 +745,14 @@ public actor SyncStore {
         // A Gmail reaction is drawn as a chip under the email it reacts to
         // (pl_mail#1151), not as a message with an emoji for its text. The
         // server names that email only when it is in this conversation.
+        let shown = emails.filter { $0.reactionTo == nil }
+
+        // A draft thrown away is not part of the conversation any more, though
+        // the server keeps naming it. Opened from Trash it is all there is.
+        let kept = try shown.filter(standsForRow)
+
         return
-            emails
-            .filter { $0.reactionTo == nil }
+            (kept.isEmpty ? shown : kept)
             .sorted { ($0.receivedAt ?? .distantPast) < ($1.receivedAt ?? .distantPast) }
             .map(snapshot(of:))
     }

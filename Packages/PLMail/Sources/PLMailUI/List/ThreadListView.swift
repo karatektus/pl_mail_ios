@@ -382,7 +382,9 @@ public struct ThreadListView: View {
                         // unread — the badge is what tells them which those
                         // were.
                         toggle(ref)
-                    } else if row.thread.isDraft, let emailID = row.thread.newestEmailID {
+                    } else if row.thread.opensComposer(inDrafts: feedRole == .drafts),
+                        let emailID = row.thread.newestEmailID
+                    {
                         spendBadge(for: row.thread)
                         // A draft is unfinished writing, not something to read.
                         // The web UI opens the composer here too.
@@ -988,7 +990,9 @@ public struct ThreadListView: View {
         // Moving the cursor *is* reading where the reader is the next column
         // over. Collapsed it is not, and following the cursor would push a
         // message on the first press and leave nothing to move through.
-        if layout.isSeparated, isSelecting == false, row.thread.isDraft == false {
+        if layout.isSeparated, isSelecting == false,
+            row.thread.opensComposer(inDrafts: feedRole == .drafts) == false
+        {
             spendBadge(for: row.thread)
             immediately { selection = ref }
         }
@@ -1003,12 +1007,27 @@ public struct ThreadListView: View {
 
         if isSelecting {
             toggle(ref)
-        } else if row.thread.isDraft, let emailID = row.thread.newestEmailID {
+        } else if row.thread.opensComposer(inDrafts: feedRole == .drafts),
+            let emailID = row.thread.newestEmailID
+        {
             spendBadge(for: row.thread)
             editingDraft = DraftRef(emailID: emailID, accountKey: row.thread.accountKey)
         } else {
             spendBadge(for: row.thread)
             immediately { selection = ref }
+        }
+    }
+
+    /// The role this list shows, when it shows one: the merged list of a role,
+    /// or one account's own mailbox of it.
+    private var feedRole: MailboxRole? {
+        switch feed {
+        case .unified(let role): role
+        case .mailbox(let accountKey, let mailboxID):
+            sync.mailboxes.first {
+                $0.accountKey == accountKey && $0.mailboxID == mailboxID
+            }?.role
+        default: nil
         }
     }
 
@@ -1163,6 +1182,9 @@ public struct ThreadListView: View {
             // sent, and a badge bound to it would flicker away while somebody
             // was reading it.
             isNew: badgedNew.contains(Self.key(of: row.thread)),
+            // Not in Drafts, where every row is one, nor in Trash, where a
+            // draft is thrown away.
+            showsDraft: row.thread.hasDraft && feedRole != .drafts && feedRole != .trash,
             onToggleStar: {
                 act {
                     await actions.setFlagged(

@@ -206,9 +206,12 @@ public final class StoredThread {
     /// The newest message's sender picture path; nil for initials.
     public var senderPicture: String?
     /// Whether the newest message is an unsent draft. Drives where a tap goes:
-    /// a draft opens the composer, not the reader, which is also what the web
-    /// UI does.
+    /// see ``ListRow/opensComposer(inDrafts:)``.
     public var isDraft: Bool = false
+    /// Whether *any* message of the conversation is an unsent draft, which is
+    /// what the row says in red (#23). A draft in Trash was thrown away and
+    /// does not count.
+    public var hasDraft: Bool = false
     /// The newest message's id, so a draft row can open exactly that message
     /// without the list having to reason about thread ordering.
     public var newestEmailID: String?

@@ -53,6 +53,19 @@ public struct ListRow {
     public var isFlagged: Bool { email?.isFlagged ?? thread.isFlagged }
     public var isPinned: Bool { email?.isPinned ?? thread.isPinned }
     public var isDraft: Bool { email?.isDraft ?? thread.isDraft }
+    /// Whether an unsent draft is waiting anywhere in what the row stands for.
+    public var hasDraft: Bool { email?.isDraft ?? thread.hasDraft }
+
+    /// Whether opening the row means writing on rather than reading.
+    ///
+    /// A draft on its own is unfinished writing, and so is a reply looked up
+    /// in Drafts. Anywhere else a conversation ending in a draft opens as a
+    /// conversation: the mail being answered was out of reach otherwise, and
+    /// the draft's card has Edit on it.
+    public func opensComposer(inDrafts: Bool) -> Bool {
+        isDraft && (inDrafts || messageCount == 1)
+    }
+
     public var hasAttachment: Bool { email?.hasAttachment ?? thread.hasAttachment }
 
     /// Conversation state, whichever row stands for it.
