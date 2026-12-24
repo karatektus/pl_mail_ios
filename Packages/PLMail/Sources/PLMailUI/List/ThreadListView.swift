@@ -437,7 +437,15 @@ public struct ThreadListView: View {
                 // Whatever is ticked travels together, so dragging one row out
                 // of a bulk selection carries the selection rather than
                 // silently acting on one of it.
-                .draggable(dragPayload(for: row.thread))
+                //
+                // Only beside the sidebar, the one place a row can be dropped.
+                // On a phone there is nowhere to take it, and a drag on a row
+                // that also has a menu keeps UIKit reporting an animation for
+                // as long as the menu is up, a minute's wait per tap in every
+                // UI test (#17).
+                .modifier(
+                    DraggableRow(isOn: layout.isSeparated) { dragPayload(for: row.thread) }
+                )
                 // The pointer morphs over a row, as it does over every other
                 // list on the platform. `.buttonStyle(.plain)` opts out of the
                 // system's own hover treatment, so it has to be asked for.
@@ -2149,6 +2157,20 @@ public struct ThreadListView: View {
 extension View {
     fileprivate func bulkButtonTitle() -> some View {
         lineLimit(1).minimumScaleFactor(0.7)
+    }
+}
+
+/// A row that can be dragged, where there is somewhere to drop it.
+private struct DraggableRow: ViewModifier {
+    let isOn: Bool
+    let payload: () -> ThreadTransfer
+
+    func body(content: Content) -> some View {
+        if isOn {
+            content.draggable(payload())
+        } else {
+            content
+        }
     }
 }
 
