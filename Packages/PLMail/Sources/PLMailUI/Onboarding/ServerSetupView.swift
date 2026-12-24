@@ -4,6 +4,7 @@
 
 public import PLMailCore
 
+import AuthenticationServices
 import SafariServices
 import SwiftUI
 import UIKit
@@ -27,8 +28,11 @@ public struct ServerSetupView: View {
     @State private var isShowingWebUI = false
     @State private var isScanning = false
     @FocusState private var focus: Field?
+    @Environment(\.standardAnimation) private var motion
+    @Environment(\.webAuthenticationSession) private var webAuthenticationSession
 
     private enum Field { case address, secret }
+    private static let statusID = "status"
 
     /// Pre-filling `address` is what makes this screen usable for replacing a
     /// rejected app password rather than only for signing in the first time:
@@ -47,11 +51,19 @@ public struct ServerSetupView: View {
 
     public var body: some View {
         NavigationStack {
-            Form {
-                pairingSection
-                serverSection
-                credentialSection
-                statusSection
+            ScrollViewReader { reader in
+                Form {
+                    pairingSection
+                    serverSection
+                    credentialSection
+                    statusSection
+                }
+                // What came of it is the last section, below the fold on most
+                // phones: without this a tap further up seems to do nothing.
+                .onChange(of: model.phase) { _, phase in
+                    guard phase != .editing, phase != .connecting else { return }
+                    withAnimation(motion) { reader.scrollTo(Self.statusID, anchor: .top) }
+                }
             }
             // Two short fields stretched across an iPad read as a form that
             // failed to lay out. Capped at a comfortable measure and centred,
@@ -86,6 +98,17 @@ public struct ServerSetupView: View {
                 await model.pair(
                     with: pairingLink.absoluteString, deviceName: UIDevice.current.name)
             }
+            .task(id: model.browserSignIn) {
+                guard let signIn = model.browserSignIn else { return }
+
+                // Closing the browser throws, like everything else that ends
+                // it without a link.
+                let link = try? await webAuthenticationSession.authenticate(
+                    using: signIn.url, callback: .customScheme("plmail"),
+                    additionalHeaderFields: [:])
+                // Not here: this task ends with the change it makes.
+                Task { await model.browserEnded(with: link) }
+            }
         }
     }
 
@@ -115,7 +138,7 @@ public struct ServerSetupView: View {
             }
             .disabled(model.isBusy)
         } footer: {
-            Text(.ui("Or enter the address and an app password by hand."))
+            Text(.ui("Or enter the address, and sign in with your browser or an app password."))
         }
     }
 
@@ -129,6 +152,24 @@ public struct ServerSetupView: View {
                 .focused($focus, equals: .address)
                 .submitLabel(.next)
                 .onSubmit { focus = .secret }
+
+            Button {
+                focus = nil
+                Task { await model.signInWithBrowser(deviceName: UIDevice.current.name) }
+            } label: {
+                Label {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(.ui("Sign in with your browser"))
+                        Text(.ui("Password, two-factor or single sign-on"))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                } icon: {
+                    Image(systemName: "safari")
+                }
+            }
+            .disabled(model.canSignInWithBrowser == false)
+            .accessibilityIdentifier("browser-sign-in")
         } header: {
             Text(.ui("Server"))
         } footer: {
@@ -219,7 +260,7 @@ public struct ServerSetupView: View {
                 Button(.ui("Use this server")) { model.save() }
                     .fontWeight(.semibold)
             } header: {
-                Text(.ui("Connected"))
+                Text(.ui("Connected")).id(Self.statusID)
             } footer: {
                 // Shown before anything is written: someone with two NASes
                 // should be able to tell which one they just reached.
@@ -251,7 +292,8 @@ public struct ServerSetupView: View {
             } header: {
                 Label(
                     .ui("Unrecognised certificate"),
-                    systemImage: "lock.trianglebadge.exclamationmark")
+                    systemImage: "lock.trianglebadge.exclamationmark"
+                ).id(Self.statusID)
             } footer: {
                 Text(
                     .ui(
@@ -267,6 +309,7 @@ public struct ServerSetupView: View {
                 Button(.ui("Try again")) { model.editAgain() }
             } header: {
                 Label(.ui("Couldn't connect"), systemImage: "exclamationmark.triangle")
+                    .id(Self.statusID)
             }
         }
     }

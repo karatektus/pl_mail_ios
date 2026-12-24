@@ -29,6 +29,8 @@
 "That isn't a plMail pairing code." = "Das ist kein plMail-Kopplungscode.";
 "That code points at an address this app can't reach." = "Dieser Code zeigt auf eine Adresse, die die App nicht erreicht.";
 "That code didn't work. They last two minutes and work once — show a new one." = "Dieser Code hat nicht funktioniert. Codes gelten zwei Minuten und nur einmal — zeig einen neuen an.";
+"This server can't sign in through the browser yet; it needs plMail 0.5.1 or later. Scan a pairing code or enter an app password instead." = "Dieser Server kann noch nicht über den Browser anmelden; dafür braucht er plMail 0.5.1 oder neuer. Scanne stattdessen einen Kopplungscode oder gib ein App-Passwort ein.";
+"The server didn't accept that sign-in. Start it again." = "Der Server hat die Anmeldung nicht angenommen. Starte sie noch einmal.";
 "Can't reach %@. Check you're on the same network as the server." = "%@ ist nicht erreichbar. Prüfe, ob du im selben Netzwerk wie der Server bist.";
 "The server wouldn't change that snooze." = "Der Server hat die Zurückstellung nicht geändert.";
 "Couldn't reach the server. Nothing was changed." = "Server nicht erreichbar. Es wurde nichts geändert.";
@@ -40,9 +42,7 @@
 "Something went wrong talking to %@." = "Bei der Verbindung mit %@ ist etwas schiefgelaufen.";
 "Sign-in is no longer valid." = "Die Anmeldung ist nicht mehr gültig.";
 "This account didn't sync." = "Dieses Konto wurde nicht synchronisiert.";
-"That pairing code couldn't be read." = "Dieser Kopplungscode ließ sich nicht lesen.";
 "Couldn't save to the keychain: %@" = "Sichern im Schlüsselbund fehlgeschlagen: %@";
-"That pairing code didn't work." = "Dieser Kopplungscode hat nicht funktioniert.";
 "Something went wrong: %@" = "Etwas ist schiefgelaufen: %@";
 "Enter your server's address." = "Gib die Adresse deines Servers ein.";
 "That address is missing a hostname." = "Dieser Adresse fehlt ein Hostname.";

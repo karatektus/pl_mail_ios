@@ -102,7 +102,9 @@
 "Not spam" = "Kein Spam";
 "Scan a pairing code" = "Kopplungscode scannen";
 "In plMail: Settings → App passwords → Pair a device" = "In plMail: Einstellungen → App-Passwörter → Gerät koppeln";
-"Or enter the address and an app password by hand." = "Oder Adresse und App-Passwort von Hand eingeben.";
+"Or enter the address, and sign in with your browser or an app password." = "Oder gib die Adresse ein und melde dich mit dem Browser oder einem App-Passwort an.";
+"Sign in with your browser" = "Mit dem Browser anmelden";
+"Password, two-factor or single sign-on" = "Passwort, Zwei-Faktor oder Single Sign-on";
 "Scan pairing code" = "Code scannen";
 "Camera unavailable" = "Kamera nicht verfügbar";
 "In plMail, open Settings → App passwords and choose Pair a device." = "Öffne in plMail Einstellungen → App-Passwörter und wähle „Gerät koppeln“.";

@@ -35,21 +35,35 @@ public final class ServerSetupModel {
     /// a certificate this device has never seen, and the request that trips
     /// over that has to be one the trust prompt can retry. Redeeming before
     /// `attempt` would hit the same wall with nowhere to put the question.
-    private var pendingPairingCode: String?
+    private var pendingPairing: DevicePairing.Request?
+    /// A sign-in the browser is to be opened for. Set once the server is known
+    /// to have the page; the view shows it and hands back how it ended.
+    public private(set) var browserSignIn: BrowserSignIn?
+    /// Set while the server is being asked about the page, so that a
+    /// certificate accepted on the way leads there and not to the form.
+    private var isStartingBrowser = false
+    /// The certificate accepted for the browser's server, and where.
+    private var accepted: (host: String, fingerprint: KeyFingerprint)?
+    /// Keys the browser sent along, kept only once the person confirms the
+    /// mailbox: a pairing they back out of must leave nothing behind.
+    private var pairedKeys: [Int: [UInt8]] = [:]
     /// What the minted credential will be called in the user's app-password
     /// list. Passed in from the view rather than read here: this module builds
     /// for macOS so the test suite can run without a simulator, and `UIDevice`
     /// does not exist there.
     private var pendingDeviceName = "Paired device"
     private let store: CredentialStore
+    private let vault: any KeyVault
     private let onConnected: @MainActor (ServerConnection) -> Void
 
     public init(
         store: CredentialStore = CredentialStore(),
+        vault: any KeyVault = KeychainVault(),
         address: String = "",
         onConnected: @escaping @MainActor (ServerConnection) -> Void
     ) {
         self.store = store
+        self.vault = vault
         addressText = address
         self.onConnected = onConnected
     }
@@ -91,7 +105,79 @@ public final class ServerSetupModel {
     // MARK: - Actions
 
     public func connect() async {
+        pendingPairing = nil
         await attempt(pinning: nil)
+    }
+
+    /// Whether there is an address to open the browser at.
+    public var canSignInWithBrowser: Bool {
+        isBusy == false && (try? ServerAddress.parse(addressText)) != nil
+    }
+
+    /// Starts signing in through the browser at the typed address.
+    public func signInWithBrowser(deviceName: String) async {
+        pendingDeviceName = deviceName
+        accepted = nil
+        await startBrowser(pinning: nil)
+    }
+
+    private func startBrowser(pinning fingerprint: KeyFingerprint?) async {
+        phase = .connecting
+        isStartingBrowser = true
+        do {
+            let address = try ServerAddress.parse(addressText)
+            let isOffered = try await BrowserSignIn.isOffered(
+                by: address,
+                transport: URLSessionTransport(
+                    host: address.host, trust: ServerTrust(pinned: fingerprint)))
+            isStartingBrowser = false
+            guard isOffered else {
+                phase = .failed(
+                    message: String(
+                        localized:
+                            "This server can't sign in through the browser yet; it needs plMail 0.5.1 or later. Scan a pairing code or enter an app password instead.",
+                        bundle: .module))
+                return
+            }
+            accepted = fingerprint.map { (address.host, $0) }
+            browserSignIn = BrowserSignIn(address: address, deviceName: pendingDeviceName)
+        } catch DevicePairing.Failure.untrustedCertificate(let host, let fingerprint) {
+            phase = Self.untrusted(host: host, fingerprint: fingerprint)
+        } catch let failure as DevicePairing.Failure {
+            isStartingBrowser = false
+            phase = .failed(message: failure.message)
+        } catch {
+            isStartingBrowser = false
+            phase = .failed(message: Self.describe(addressError: error))
+        }
+    }
+
+    /// The browser came back.
+    /// - Parameter link: The `plmail://pair` link the page opened; nil when
+    ///   the person closed the browser, which is no failure.
+    public func browserEnded(with link: URL?) async {
+        guard let signIn = browserSignIn else { return }
+        browserSignIn = nil
+        guard let link else {
+            phase = .editing
+            return
+        }
+        do {
+            var request = try DevicePairing.parse(link.absoluteString)
+            request.verifier = signIn.verifier
+            addressText = request.address.baseURL.absoluteString
+            pendingPairing = request
+            secretText = ""
+            await attempt(
+                pinning: accepted?.host == request.address.host ? accepted?.fingerprint : nil)
+        } catch {
+            phase = .failed(message: Self.browserFailure)
+        }
+    }
+
+    private static var browserFailure: String {
+        String(
+            localized: "The server didn't accept that sign-in. Start it again.", bundle: .module)
     }
 
     /// Enrols this device from a scanned pairing code.
@@ -106,23 +192,24 @@ public final class ServerSetupModel {
             let request = try DevicePairing.parse(scanned)
 
             addressText = request.address.baseURL.absoluteString
-            pendingPairingCode = request.code
+            pendingPairing = request
             pendingDeviceName = deviceName
             secretText = ""
 
             await attempt(pinning: nil)
-        } catch let failure as DevicePairing.Failure {
-            phase = .failed(message: failure.message)
         } catch {
-            phase = .failed(
-                message: String(localized: "That pairing code couldn't be read.", bundle: .module))
+            phase = .failed(message: error.message)
         }
     }
 
     /// Retries, trusting the certificate the user was just shown.
     public func trustAndRetry() async {
         guard case .untrusted(_, let fingerprint) = phase else { return }
-        await attempt(pinning: fingerprint)
+        if isStartingBrowser {
+            await startBrowser(pinning: fingerprint)
+        } else {
+            await attempt(pinning: fingerprint)
+        }
     }
 
     /// Commits the verified connection to the Keychain.
@@ -131,6 +218,10 @@ public final class ServerSetupModel {
 
         do {
             try store.save(verifiedConnection)
+            if pairedKeys.isEmpty == false {
+                vault.store(pairedKeys, server: verifiedConnection.host)
+                pairedKeys = [:]
+            }
             onConnected(verifiedConnection)
         } catch {
             phase = .failed(
@@ -142,6 +233,8 @@ public final class ServerSetupModel {
 
     public func editAgain() {
         verifiedConnection = nil
+        pairedKeys = [:]
+        isStartingBrowser = false
         phase = .editing
     }
 
@@ -164,11 +257,12 @@ public final class ServerSetupModel {
         // will use, so an unrecognised certificate surfaces as the question the
         // user can answer rather than as a dead end.
         var secret = trimmedSecret
+        pairedKeys = [:]
 
-        if let code = pendingPairingCode {
+        if let request = pendingPairing {
             do {
                 let paired = try await DevicePairing().redeem(
-                    DevicePairing.Request(address: address, code: code),
+                    request,
                     deviceName: pendingDeviceName,
                     transport: URLSessionTransport(
                         host: address.host,
@@ -180,24 +274,21 @@ public final class ServerSetupModel {
 
                 secret = issued
                 secretText = issued
+                pairedKeys = paired.userKeys
                 // Burned only once it has been exchanged: a certificate prompt
                 // between here and there has to be able to retry with the same
                 // code, which is still unused.
-                pendingPairingCode = nil
+                pendingPairing = nil
             } catch DevicePairing.Failure.untrustedCertificate(let host, let fingerprint) {
-                phase =
-                    KeyFingerprint(hex: fingerprint).map { .untrusted(host: host, fingerprint: $0) }
-                    ?? .failed(message: "\(host) presented a certificate that couldn't be read.")
+                phase = Self.untrusted(host: host, fingerprint: fingerprint)
 
                 return
-            } catch let failure as DevicePairing.Failure {
-                phase = .failed(message: failure.message)
+            } catch DevicePairing.Failure.codeRejected where request.verifier != nil {
+                phase = .failed(message: Self.browserFailure)
 
                 return
             } catch {
-                phase = .failed(
-                    message: String(
-                        localized: "That pairing code didn't work.", bundle: .module))
+                phase = .failed(message: error.message)
 
                 return
             }
@@ -238,6 +329,11 @@ public final class ServerSetupModel {
                     localized: "Something went wrong: \(error.localizedDescription)",
                     bundle: .module))
         }
+    }
+
+    private static func untrusted(host: String, fingerprint: String) -> Phase {
+        KeyFingerprint(hex: fingerprint).map { .untrusted(host: host, fingerprint: $0) }
+            ?? .failed(message: "\(host) presented a certificate that couldn't be read.")
     }
 
     /// Errors name the cause and, where possible, what to do about it — the

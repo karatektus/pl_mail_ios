@@ -28,6 +28,8 @@
 "That isn't a plMail pairing code." = "That isn't a plMail pairing code.";
 "That code points at an address this app can't reach." = "That code points at an address this app can't reach.";
 "That code didn't work. They last two minutes and work once — show a new one." = "That code didn't work. They last two minutes and work once — show a new one.";
+"This server can't sign in through the browser yet; it needs plMail 0.5.1 or later. Scan a pairing code or enter an app password instead." = "This server can't sign in through the browser yet; it needs plMail 0.5.1 or later. Scan a pairing code or enter an app password instead.";
+"The server didn't accept that sign-in. Start it again." = "The server didn't accept that sign-in. Start it again.";
 "Can't reach %@. Check you're on the same network as the server." = "Can't reach %@. Check you're on the same network as the server.";
 "The server wouldn't change that snooze." = "The server wouldn't change that snooze.";
 "Couldn't reach the server. Nothing was changed." = "Couldn't reach the server. Nothing was changed.";
@@ -39,9 +41,7 @@
 "Something went wrong talking to %@." = "Something went wrong talking to %@.";
 "Sign-in is no longer valid." = "Sign-in is no longer valid.";
 "This account didn't sync." = "This account didn't sync.";
-"That pairing code couldn't be read." = "That pairing code couldn't be read.";
 "Couldn't save to the keychain: %@" = "Couldn't save to the keychain: %@";
-"That pairing code didn't work." = "That pairing code didn't work.";
 "Something went wrong: %@" = "Something went wrong: %@";
 "Enter your server's address." = "Enter your server's address.";
 "That address is missing a hostname." = "That address is missing a hostname.";

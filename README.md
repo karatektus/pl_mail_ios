@@ -70,6 +70,10 @@ In plMail, open **Settings → App passwords → Pair a device**, and scan the c
 
 That's it. The app takes the address and a freshly issued app password from the code, checks the server is who it claims to be, and shows you which mailbox it found so you can confirm it's the right one before anything is saved.
 
+No second screen at hand? Type the server's address and tap **Sign in with your browser**. The server's own login page opens, so two-factor and single sign-on work as usual, and it hands the app its password. Needs plMail 0.5.1 or later.
+
+Either way, if your keys for encrypted mail are open in that browser, they come along.
+
 You can still type the address and paste an app password by hand. But a 71-character secret typed on a phone keyboard is precisely what the QR code exists to spare you.
 
 ### Self-signed certificates
