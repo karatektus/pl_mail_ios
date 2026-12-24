@@ -24,6 +24,9 @@ struct LabelPickerView: View {
     /// the picker, just without the inline create. Nil is a degradation, not a
     /// mode: every call site that can pass one should.
     var labelActions: LabelActions?
+    /// What may make a label here: nobody, when an administrator switched
+    /// labels off (#31), since the server would refuse it.
+    private var maker: LabelActions? { sync.policies.labels ? labelActions : nil }
 
     @Environment(\.dismiss) private var dismiss
 
@@ -49,7 +52,7 @@ struct LabelPickerView: View {
                                 .ui("Create “\(name)” and apply it"),
                                 systemImage: "plus.circle")
                         }
-                        .disabled(labelActions?.isBusy ?? true)
+                        .disabled(maker?.isBusy ?? true)
                     }
                 }
 
@@ -58,9 +61,11 @@ struct LabelPickerView: View {
                         Label(.ui("No labels yet"), systemImage: "tag")
                     } description: {
                         Text(
-                            labelActions == nil
-                                ? .ui("Labels you create in plMail's web UI appear here.")
-                                : .ui("Type a name above to make your first one."))
+                            sync.policies.labels == false
+                                ? .ui("Your organisation doesn't let you make labels of your own.")
+                                : maker == nil
+                                    ? .ui("Labels you create in plMail's web UI appear here.")
+                                    : .ui("Type a name above to make your first one."))
                     }
                 } else {
                     ForEach(labels, id: \.mailboxID) { label in
@@ -70,7 +75,10 @@ struct LabelPickerView: View {
             }
             .navigationTitle(.ui("Labels"))
             .navigationBarTitleDisplayMode(.inline)
-            .searchable(text: $query, prompt: Text(.ui("Filter or add a label")))
+            .searchable(
+                text: $query,
+                prompt: Text(maker == nil ? .ui("Filter labels") : .ui("Filter or add a label"))
+            )
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button(.ui("Done")) { dismiss() }
@@ -100,7 +108,7 @@ struct LabelPickerView: View {
     private var creatable: String? {
         let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
 
-        guard labelActions != nil,
+        guard maker != nil,
             trimmed.isEmpty == false,
             LabelActions.complaint(about: trimmed) == nil,
             LabelActions.nameIsTaken(
@@ -117,8 +125,8 @@ struct LabelPickerView: View {
     /// to apply, so stopping at "created" would leave the user to find the new
     /// row and tap it — having already said what they wanted.
     private func createAndApply(named name: String) async {
-        guard let labelActions,
-            let mailboxID = await labelActions.create(
+        guard let maker,
+            let mailboxID = await maker.create(
                 named: name, accountID: target.accountID)
         else { return }
 

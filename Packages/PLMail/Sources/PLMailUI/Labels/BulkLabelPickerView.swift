@@ -27,6 +27,9 @@ struct BulkLabelPickerView: View {
     /// Optional so a caller without one still gets the picker, just without
     /// the inline create. Nil is a degradation, not a mode.
     var labelActions: LabelActions?
+    /// What may make a label here: nobody, when an administrator switched
+    /// labels off (#31), since the server would refuse it.
+    private var maker: LabelActions? { sync.policies.labels ? labelActions : nil }
     let store: SyncStore
     let onFinish: () -> Void
 
@@ -49,7 +52,7 @@ struct BulkLabelPickerView: View {
                             Label(
                                 .ui("Create “\(name)” and apply it"), systemImage: "plus.circle")
                         }
-                        .disabled(labelActions?.isBusy ?? true)
+                        .disabled(maker?.isBusy ?? true)
                     }
                 }
 
@@ -58,9 +61,11 @@ struct BulkLabelPickerView: View {
                         Label(.ui("No labels yet"), systemImage: "tag")
                     } description: {
                         Text(
-                            labelActions == nil
-                                ? .ui("Labels you create in plMail's web UI appear here.")
-                                : .ui("Type a name above to make your first one."))
+                            sync.policies.labels == false
+                                ? .ui("Your organisation doesn't let you make labels of your own.")
+                                : maker == nil
+                                    ? .ui("Labels you create in plMail's web UI appear here.")
+                                    : .ui("Type a name above to make your first one."))
                     }
                 } else {
                     ForEach(labels) { label in
@@ -70,7 +75,10 @@ struct BulkLabelPickerView: View {
             }
             .navigationTitle(.ui("Label \(targets.count) selected"))
             .navigationBarTitleDisplayMode(.inline)
-            .searchable(text: $query, prompt: Text(.ui("Filter or add a label")))
+            .searchable(
+                text: $query,
+                prompt: Text(maker == nil ? .ui("Filter labels") : .ui("Filter or add a label"))
+            )
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(.ui("Cancel")) { dismiss() }
@@ -217,9 +225,9 @@ struct BulkLabelPickerView: View {
         // then applied across the selection by its user-scoped label id — the
         // binding for every other account is resolved by MailActions on the
         // way out, exactly as it is for a label that already existed.
-        guard let labelActions,
+        guard let maker,
             let first = targets.first,
-            let mailboxID = await labelActions.create(
+            let mailboxID = await maker.create(
                 named: name, accountID: first.accountID),
             let labelID = sync.mailboxes.first(where: {
                 $0.accountKey == first.accountKey && $0.mailboxID == mailboxID
@@ -270,7 +278,7 @@ struct BulkLabelPickerView: View {
     private var creatable: String? {
         let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
 
-        guard labelActions != nil,
+        guard maker != nil,
             let first = targets.first,
             trimmed.isEmpty == false,
             LabelActions.complaint(about: trimmed) == nil,
