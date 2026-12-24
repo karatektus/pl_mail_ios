@@ -447,12 +447,24 @@ struct MessageView: View {
         } else if let text = message.textBody, text.isEmpty == false {
             // Plain text stays native: no renderer needed, and it inherits
             // Dynamic Type and the app's theme for free.
-            found(.body, in: text)
-                .font(.body)
-                .textSelection(.enabled)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 16)
-                .padding(.top, 8)
+            FoundText(
+                text: text,
+                ranges: find?.ranges(in: text) ?? [],
+                currentOccurrence: find?.currentOccurrence(in: message.id, field: .body),
+                linksAddresses: true
+            )
+            .environment(
+                \.openURL,
+                OpenURLAction { url in
+                    MessageLink.open(url)
+                    return .handled
+                }
+            )
+            .font(.body)
+            .textSelection(.enabled)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 16)
+            .padding(.top, 8)
         } else if message.hasBody == false {
             ProgressView()
                 .frame(maxWidth: .infinity)

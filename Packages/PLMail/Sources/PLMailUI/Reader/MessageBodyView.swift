@@ -110,7 +110,7 @@ private struct WebBody: UIViewRepresentable {
         controller.add(context.coordinator, name: Coordinator.heightMessage)
         controller.add(context.coordinator, name: Coordinator.findPositionMessage)
 
-        for script in [Self.heightReportingScript, Self.findScript] {
+        for script in [BareAddresses.script, Self.heightReportingScript, Self.findScript] {
             controller.addUserScript(
                 WKUserScript(
                     source: script,
@@ -451,7 +451,7 @@ private struct WebBody: UIViewRepresentable {
                 // Never navigate in place: the message would be replaced by
                 // whatever the link points at, inside a view with no
                 // address bar and no way back.
-                Self.open(url)
+                MessageLink.open(url)
                 return decisionHandler(.cancel)
             }
 
@@ -466,24 +466,29 @@ private struct WebBody: UIViewRepresentable {
 
             decisionHandler(.allow)
         }
+    }
+}
 
-        @MainActor
-        private static func open(_ url: URL) {
-            guard url.scheme == "http" || url.scheme == "https" else {
-                UIApplication.shared.open(url)
-                return
-            }
+/// Opens an address from a message, over the conversation it was in.
+@MainActor
+enum MessageLink {
+    static func open(_ url: URL) {
+        let scheme = url.scheme?.lowercased()
 
-            guard
-                let scene = UIApplication.shared.connectedScenes
-                    .first(where: { $0.activationState == .foregroundActive })
-                    as? UIWindowScene,
-                let presenter = scene.keyWindow?.rootViewController
-            else { return }
-
-            let safari = SFSafariViewController(url: url)
-            presenter.topmost.present(safari, animated: true)
+        guard scheme == "http" || scheme == "https" else {
+            UIApplication.shared.open(url)
+            return
         }
+
+        guard
+            let scene = UIApplication.shared.connectedScenes
+                .first(where: { $0.activationState == .foregroundActive })
+                as? UIWindowScene,
+            let presenter = scene.keyWindow?.rootViewController
+        else { return }
+
+        let safari = SFSafariViewController(url: url)
+        presenter.topmost.present(safari, animated: true)
     }
 }
 

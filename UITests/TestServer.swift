@@ -41,6 +41,26 @@ struct TestServer {
             JSONSerialization.jsonObject(with: try fetch(request)) as? [String: Any])
     }
 
+    /// Puts a raw message into a mailbox of account 1, and gives its id.
+    @discardableResult
+    func deliver(_ raw: String, to mailbox: String = "1") throws -> String {
+        var request = URLRequest(url: try XCTUnwrap(URL(string: "\(server)/jmap/upload/1")))
+        request.httpMethod = "POST"
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        request.setValue("message/rfc822", forHTTPHeaderField: "Content-Type")
+        request.httpBody = Data(raw.replacingOccurrences(of: "\n", with: "\r\n").utf8)
+        let blob = try JSONSerialization.jsonObject(with: try fetch(request)) as? [String: Any]
+        let email: [String: Any] = [
+            "blobId": try XCTUnwrap(blob?["blobId"]), "mailboxIds": [mailbox: true],
+        ]
+        let imported = try call(
+            "Email/import", ["accountId": "1", "emails": ["m": email]],
+            using: ["urn:ietf:params:jmap:mail"])
+        let created = (imported["created"] as? [String: [String: Any]])?["m"]
+
+        return try XCTUnwrap(created?["id"] as? String, "Not imported: \(imported)")
+    }
+
     /// Sets server-kept preferences (pl_mail#1119).
     func preferences(_ patch: [String: Any]) throws {
         try call(
