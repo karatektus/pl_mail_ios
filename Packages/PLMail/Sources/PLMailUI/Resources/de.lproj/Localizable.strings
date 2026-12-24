@@ -1075,3 +1075,5 @@
 "Use" = "Verwenden";
 "Mail to any address at %@ reaches this account." = "Post an jede Adresse bei %@ kommt in diesem Konto an.";
 "Your organisation doesn't let you make labels of your own." = "Deine Organisation lässt keine eigenen Labels zu.";
+"Buttons" = "Knöpfe";
+"Answer from the notification without opening the app. Applies to this device only." = "Antworte direkt in der Mitteilung, ohne die App zu öffnen. Gilt nur für dieses Gerät.";

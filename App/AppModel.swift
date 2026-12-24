@@ -481,6 +481,12 @@ final class AppModel {
         MailNotifications.registerCategories()
 
         NotificationCenter.default.addObserver(
+            forName: NotificationPreferences.buttonsChanged, object: nil, queue: .main
+        ) { _ in
+            Task { @MainActor in MailNotifications.registerCategories() }
+        }
+
+        NotificationCenter.default.addObserver(
             forName: EventReminderText.changed, object: nil, queue: .main
         ) { [weak self] _ in
             Task { @MainActor in await self?.scheduleReminders(fetch: false) }

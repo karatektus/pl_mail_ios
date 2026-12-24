@@ -47,12 +47,30 @@ struct NotificationsView: View {
             } else {
                 scopesSection
             }
+            buttonsSection
             remindersSection
         }
         .navigationTitle(Text(.ui("Notifications")))
         .navigationBarTitleDisplayMode(.inline)
         .task { await readAuthorisation() }
         .task { await sync.notificationSettings.refresh() }
+    }
+
+    /// Which buttons a new message's notification carries, on this device.
+    private var buttonsSection: some View {
+        Section {
+            Toggle(isOn: $preferences.offersReply) {
+                Text(.ui("Reply"))
+            }
+            .accessibilityIdentifier("notify-reply-button")
+        } header: {
+            Text(.ui("Buttons"))
+        } footer: {
+            Text(
+                .ui(
+                    "Answer from the notification without opening the app. Applies to this device only."
+                ))
+        }
     }
 
     @State private var remindersOn = EventReminders.isEnabled

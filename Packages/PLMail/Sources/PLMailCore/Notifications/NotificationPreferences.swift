@@ -117,14 +117,31 @@ public final class NotificationPreferences {
         static let enabledScopes = "de.plmail.notify.enabledScopes"
         static let disabledScopes = "de.plmail.notify.disabledScopes"
         static let serverScopes = "de.plmail.notify.serverScopes"
+        static let hidesReply = "de.plmail.notify.hidesReply"
     }
 
     @ObservationIgnored private nonisolated(unsafe) let defaults: UserDefaults
 
     public private(set) var policy: NotificationPolicy
 
+    /// Whether a new message's notification has a Reply button (#37). For this
+    /// device only: somebody who keeps answering mail by accident from a lock
+    /// screen does so on that phone.
+    public var offersReply: Bool {
+        didSet {
+            guard offersReply != oldValue else { return }
+            defaults.set(offersReply == false, forKey: Key.hidesReply)
+            NotificationCenter.default.post(name: Self.buttonsChanged, object: nil)
+        }
+    }
+
+    /// Posted when the buttons change. The system keeps the set it was last
+    /// given, so the app has to register them again.
+    public static let buttonsChanged = Notification.Name("de.plmail.notify.buttonsChanged")
+
     public init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
+        offersReply = defaults.bool(forKey: Key.hidesReply) == false
 
         // An unreadable value falls back to "nothing said" rather than
         // throwing. A preference written by a later version of the app is not

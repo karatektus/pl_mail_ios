@@ -1081,3 +1081,5 @@
 "Use" = "Use";
 "Mail to any address at %@ reaches this account." = "Mail to any address at %@ reaches this account.";
 "Your organisation doesn't let you make labels of your own." = "Your organisation doesn't let you make labels of your own.";
+"Buttons" = "Buttons";
+"Answer from the notification without opening the app. Applies to this device only." = "Answer from the notification without opening the app. Applies to this device only.";
