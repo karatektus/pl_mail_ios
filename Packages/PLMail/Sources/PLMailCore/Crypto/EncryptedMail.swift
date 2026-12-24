@@ -276,6 +276,9 @@ public enum MessageEncryption: Sendable, Hashable {
     case notSetUp
     /// None of the user's keys opens it.
     case noKey
+    /// In a shared mailbox with a key of its own, which nobody has handed to
+    /// this person yet.
+    case waitingForKey
     /// S/MIME, and the person has no certificate: the web imports one.
     case noCertificate
     /// S/MIME under a cipher this app does not know.

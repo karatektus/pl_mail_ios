@@ -35,6 +35,43 @@ struct KeyringUnlockTests {
         #expect(key.primaryFingerprint == entry.fingerprint.uppercased())
     }
 
+    /// A member of a shared mailbox (#45): the user key opens their receiving
+    /// key, that the copy, and what is in it the mailbox's key.
+    @Test("A member's copy opens the mailbox's key, which opens its mail")
+    func mailboxKey() throws {
+        let keyring = try JSONDecoder().decode(
+            Keyring.self, from: Fixture.data("keyring-member.json"))
+        let kdf = try #require(keyring.rootKdf)
+        let salt = try #require(kdf.salt)
+        let entry = try #require(keyring.userKeys.first)
+        let wrapKey = try #require(
+            KeyWrapping.wrapKey(
+                secret: "smime@plmail.test", salt: salt, iterations: kdf.iterations,
+                info: "plmail/user-key-wrap"))
+        let userKey = try KeyWrapping.open(entry.wrapped, with: wrapKey, purpose: "plmail/user-key")
+
+        let keys = EncryptionService.openMailboxKeys(
+            of: keyring, userKeys: [entry.id: userKey], purpose: "plmail/receiving-key-token")
+        let mailbox = try #require(keys.first)
+        #expect(mailbox.accountID == AccountID("5"))
+        #expect(mailbox.isActive)
+
+        let raw = try Fixture.data("sealed-as-mailbox.eml")
+        let inner = try EncryptedMail.inner(of: raw, keys: [mailbox.key], identities: [])
+        #expect(String(decoding: inner, as: UTF8.self).contains("Subject: Desk 3961"))
+
+        // Without the purpose (an older server), or with another's user key.
+        #expect(
+            EncryptionService.openMailboxKeys(
+                of: keyring, userKeys: [entry.id: userKey], purpose: nil
+            ).isEmpty)
+        #expect(
+            EncryptionService.openMailboxKeys(
+                of: keyring, userKeys: [entry.id: [UInt8](repeating: 1, count: 32)],
+                purpose: "plmail/receiving-key-token"
+            ).isEmpty)
+    }
+
     @Test("A wrong password opens nothing")
     func wrong() throws {
         let keyring = try keyring()

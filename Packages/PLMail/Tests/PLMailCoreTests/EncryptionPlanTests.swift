@@ -182,6 +182,21 @@ struct EncryptionPlanTests {
         #expect(signed(mixed, signers: OwnSigners(hasCertificate: true)).scheme == .smime)
     }
 
+    @Test("From a mailbox whose key was not handed over: blocked, but plain mail goes")
+    func waitingForTheMailboxesKey() {
+        let waiting = OwnSigners(isWaitingForKey: true)
+        func plan(_ mode: EncryptionMode) -> EncryptionPlan {
+            EncryptionPlan.decide(
+                mode: mode, emails: ["a@x"], infos: infos([("a@x", true, "auto")]),
+                sender: .init(email: "desk@x", fingerprint: "DD", mailbox: 5), offered: true,
+                signers: waiting)
+        }
+        #expect(plan(.auto).blocked == .noMailboxKey)
+        #expect(plan(.on).blocked == .noMailboxKey)
+        #expect(plan(.off).blocked == nil)
+        #expect(plan(.off).sign == false)
+    }
+
     @Test("Encrypted mail is signed in any case")
     func encryptedIsSigned() {
         let plan = EncryptionPlan.decide(

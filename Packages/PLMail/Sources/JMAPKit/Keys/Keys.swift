@@ -13,6 +13,8 @@ public struct KeysCapability: Hashable, Sendable, Decodable {
         public var pairingTransfer: String
         /// Older servers have no S/MIME and do not name this.
         public var smimeKey: String?
+        /// Nil from a server before shared mailboxes had keys.
+        public var receivingKeyToken: String?
     }
 
     public var kdf: KDF
@@ -47,6 +49,15 @@ public struct KeysAccountCapability: Hashable, Sendable, Decodable {
     /// The person chose to have this account's encrypted mail stored readable
     /// on the server, which needs a device with the keys to hand it over.
     public var keepsDecryptedMail: Bool?
+    /// The key a shared mailbox has of its own; nil when mail to it is
+    /// encrypted to its owner's.
+    public var mailboxKey: MailboxKey?
+
+    public struct MailboxKey: Hashable, Sendable, Decodable {
+        public var fingerprint: String
+        /// Whether this person was handed a copy yet.
+        public var held: Bool
+    }
 }
 
 /// The user's keyring (`Keyring/get`, one object, id `singleton`). The
@@ -100,12 +111,34 @@ public struct Keyring: Hashable, Sendable, Decodable {
     }
 
     /// `password` or `passphrase`: which secret the keyring hangs off.
+    /// The person's key that shared mailboxes' keys are handed to them under.
+    public struct ReceivingKey: Hashable, Sendable, Decodable {
+        public var id: Int
+        public var userKeyId: Int
+        public var privateKey: String
+        public var token: String
+    }
+
+    /// Their copy of a shared mailbox's key: `wrapped`, opened with the
+    /// receiving key, is the passphrase of `privateKey`.
+    public struct MailboxKey: Hashable, Sendable, Decodable {
+        public var accountId: Int
+        public var fingerprint: String
+        public var publicKey: String
+        public var privateKey: String
+        public var status: String
+        public var receivingKeyId: Int
+        public var wrapped: String
+    }
+
     public var root: String
     public var rootKdf: RootKDF?
     public var userKeys: [UserKey]
     public var addressKeys: [AddressKey]
     /// Nil from a server without S/MIME.
     public var smimeCertificates: [SMIMECertificate]?
+    public var receivingKeys: [ReceivingKey]?
+    public var mailboxKeys: [MailboxKey]?
 }
 
 public struct KeyringGet: JMAPMethod {
@@ -197,11 +230,16 @@ public struct ContactKeyLookup: JMAPMethod {
         public var fingerprint: String?
         /// The fingerprint of the S/MIME certificate for the From address.
         public var smime: String?
+        /// The shared mailbox whose own key `fingerprint` is.
+        public var mailbox: Int?
 
-        public init(email: String, fingerprint: String? = nil, smime: String? = nil) {
+        public init(
+            email: String, fingerprint: String? = nil, smime: String? = nil, mailbox: Int? = nil
+        ) {
             self.email = email
             self.fingerprint = fingerprint
             self.smime = smime
+            self.mailbox = mailbox
         }
     }
 

@@ -702,6 +702,7 @@ struct EncryptionNotice: View {
         case .locked: .ui("End-to-end encrypted")
         case .notSetUp: .ui("End-to-end encrypted")
         case .noKey: .ui("Encrypted to a key you don't have")
+        case .waitingForKey: .ui("Waiting for this mailbox's key")
         case .noCertificate: .ui("Encrypted with S/MIME")
         case .unsupportedCipher: .ui("Encrypted with a cipher plMail can't open")
         case .failed: .ui("This message couldn't be decrypted")
@@ -728,6 +729,10 @@ struct EncryptionNotice: View {
             isSMIME
                 ? .ui("None of your certificates opens this message.")
                 : .ui("None of your keys opens this message.")
+        case .waitingForKey:
+            .ui(
+                "Nobody has handed you this shared mailbox's key yet. An administrator or the mailbox's owner can, in plMail on the web."
+            )
         case .noCertificate:
             .ui(
                 "You have no certificate that opens it. Import one in plMail on the web, in Settings → Encryption."

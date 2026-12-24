@@ -55,6 +55,7 @@ public final class DecryptedMailKeeper {
 
         let fingerprints =
             encryption.addressKeys.map(\.fingerprint) + encryption.certificates.map(\.fingerprint)
+            + encryption.mailboxKeys.map(\.fingerprint)
         if fingerprints != keysTried {
             unopenable = []
             keysTried = fingerprints
@@ -121,7 +122,7 @@ public final class DecryptedMailKeeper {
         do {
             let raw = try await client.download(
                 blobID: source, accountID: account, type: "message/rfc822")
-            let keys = encryption.decryptionKeys
+            let keys = encryption.decryptionKeys(for: account)
             let identities = encryption.certificates.map(\.identity)
             let inner = await Task.detached(priority: .utility) {
                 try? EncryptedMail.inner(of: raw, keys: keys, identities: identities)

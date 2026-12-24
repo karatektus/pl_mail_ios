@@ -1,5 +1,6 @@
 import Foundation
 import JMAPKit
+import PGPKit
 
 /// The lock in the composer (pl_mail#28) and the per-recipient rules behind
 /// it (#7, pl_mail#703), decided exactly as the web decides.
@@ -46,6 +47,9 @@ public struct EncryptionPlan: Sendable, Equatable {
         /// Everyone else could read it, and the From address has neither a
         /// key nor a certificate to sign with.
         case noOwnKey
+        /// From a shared mailbox with a key of its own, which this person does
+        /// not hold.
+        case noMailboxKey
     }
 
     public var encrypt = false
@@ -107,6 +111,7 @@ public struct EncryptionPlan: Sendable, Equatable {
         }
         guard plan.encrypt == false else {
             plan.sign = true
+            if plan.blocked == nil, signers.isWaitingForKey { plan.blocked = .noMailboxKey }
             return plan
         }
         guard let signScheme = signers.scheme(for: infos), emails.isEmpty == false else {
@@ -130,10 +135,15 @@ public struct EncryptionPlan: Sendable, Equatable {
 public struct OwnSigners: Sendable, Equatable {
     public var hasKey = false
     public var hasCertificate = false
+    /// The From address signs with a shared mailbox's key, not handed over yet.
+    public var isWaitingForKey = false
 
-    public init(hasKey: Bool = false, hasCertificate: Bool = false) {
+    public init(
+        hasKey: Bool = false, hasCertificate: Bool = false, isWaitingForKey: Bool = false
+    ) {
         self.hasKey = hasKey
         self.hasCertificate = hasCertificate
+        self.isWaitingForKey = isWaitingForKey
     }
 
     /// The web's choice for mail that is signed only: S/MIME when there is a
@@ -145,23 +155,50 @@ public struct OwnSigners: Sendable, Equatable {
     }
 }
 
+/// An OpenPGP key that signs a message, whoever's it is.
+struct SigningKey: Sendable {
+    var key: SecretKey
+    var fingerprint: String
+    /// Armored.
+    var publicKey: String
+
+    init(_ key: SecretKey, fingerprint: String, publicKey: String) {
+        self.key = key
+        self.fingerprint = fingerprint
+        self.publicKey = publicKey
+    }
+
+    init(_ own: EncryptionService.AddressKey) {
+        self.init(own.key, fingerprint: own.fingerprint, publicKey: own.publicKey)
+    }
+}
+
 extension EncryptionService {
     /// What of `sender`'s the keys opened here can sign with.
     func signers(for sender: ContactKeyLookup.Sender?) -> OwnSigners {
         guard state == .unlocked, let sender else { return OwnSigners() }
+        let hasKey = signingKey(of: sender) != nil
         return OwnSigners(
-            hasKey: addressKey(named: sender.fingerprint) != nil,
+            hasKey: hasKey,
             hasCertificate: certificates.contains {
                 $0.fingerprint.caseInsensitiveCompare(sender.smime ?? "") == .orderedSame
-            })
+            },
+            isWaitingForKey: sender.mailbox != nil && sender.fingerprint != nil && hasKey == false)
     }
 
-    /// The opened address key with this fingerprint.
-    func addressKey(named fingerprint: String?) -> AddressKey? {
-        guard let fingerprint else { return nil }
+    /// The opened key the server named for the From address: the person's, or
+    /// their copy of the shared mailbox's.
+    func signingKey(of sender: ContactKeyLookup.Sender?) -> SigningKey? {
+        guard let sender, let fingerprint = sender.fingerprint else { return nil }
+        if let mailbox = sender.mailbox.map({ AccountID(String($0)) }) {
+            return mailboxKeys.first {
+                $0.accountID == mailbox && $0.isActive
+                    && $0.fingerprint.caseInsensitiveCompare(fingerprint) == .orderedSame
+            }.map { SigningKey($0.key, fingerprint: $0.fingerprint, publicKey: $0.publicKey) }
+        }
         return addressKeys.first {
             $0.fingerprint.caseInsensitiveCompare(fingerprint) == .orderedSame
-        }
+        }.map(SigningKey.init)
     }
 }
 
@@ -194,7 +231,8 @@ extension ComposeModel {
 
     /// Whether this device can sign for the From address at all.
     public var offersSigning: Bool {
-        encryption?.signers(for: senderKeys) ?? OwnSigners() != OwnSigners()
+        let signers = encryption?.signers(for: senderKeys)
+        return signers?.hasKey == true || signers?.hasCertificate == true
     }
 
     /// The lock: on, then off, then on, starting from what automatic chose.

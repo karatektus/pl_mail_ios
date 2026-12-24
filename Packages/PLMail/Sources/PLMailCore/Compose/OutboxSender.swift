@@ -803,6 +803,7 @@ public final class OutboxSender {
         case missing([String])
         case locked
         case noOwnKey
+        case noMailboxKey
         case keysChanged
         case unusable
     }
@@ -962,9 +963,7 @@ public final class OutboxSender {
     ) throws(SealFailure) -> Seal {
         switch encryption.signers(for: sender).scheme(for: infos) {
         case .openPGP:
-            guard let signer = encryption.addressKey(named: sender?.fingerprint) else {
-                throw .noOwnKey
-            }
+            guard let signer = encryption.signingKey(of: sender) else { throw .noOwnKey }
             return Seal(
                 keys: .signedOpenPGP(signer.key), fingerprints: [],
                 signer: signer.fingerprint.lowercased(), publicKey: signer.publicKey)
@@ -1005,9 +1004,11 @@ public final class OutboxSender {
         guard missing.isEmpty else { throw .missing(missing) }
         guard
             let signer =
-                encryption.addressKey(named: sender?.fingerprint)
-                ?? encryption.signingKey(for: from)
-        else { throw .noOwnKey }
+                encryption.signingKey(of: sender)
+                // Never the person's own in place of a shared mailbox's.
+                ?? (sender?.mailbox == nil
+                    ? encryption.signingKey(for: from).map(SigningKey.init) : nil)
+        else { throw sender?.mailbox == nil ? .noOwnKey : .noMailboxKey }
         var publicKeys: [PublicKey] = []
         var seen: Set<String> = []
         for key in infos.compactMap({ $0?.key })
@@ -1061,6 +1062,11 @@ public final class OutboxSender {
             String(
                 localized:
                     "You have no key for this From address, so nothing can be signed or encrypted from it.",
+                bundle: .module)
+        case SealFailure.noMailboxKey:
+            String(
+                localized:
+                    "Nobody has handed you this shared mailbox's key yet, so nothing can be signed or encrypted from it.",
                 bundle: .module)
         case SealFailure.keysChanged:
             String(

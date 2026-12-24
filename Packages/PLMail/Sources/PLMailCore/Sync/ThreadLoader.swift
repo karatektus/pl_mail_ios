@@ -117,7 +117,7 @@ public final class ThreadLoader {
             locked.encryption = .notSetUp
             return locked
         }
-        let (state, mail) = encryption.state(of: message)
+        let (state, mail) = encryption.state(of: message, in: accountID)
         var result = message
         // Of a signed one only a failure is worth a notice: what it says
         // about itself is the server's word on the signature.
@@ -148,7 +148,10 @@ public final class ThreadLoader {
     /// Opens every encrypted message of the conversation not opened yet.
     private func openEncrypted() async {
         guard let encryption, messages.contains(where: \.needsOpening) else { return }
-        if encryption.state == .unknown { await encryption.refresh() }
+        // Somebody may have handed the mailbox's key over since.
+        if encryption.state == .unknown || encryption.isWaitingForKey(accountID) {
+            await encryption.refresh()
+        }
         // An unchecked signature is one the server could not be asked about.
         let waiting = messages.filter {
             $0.needsOpening

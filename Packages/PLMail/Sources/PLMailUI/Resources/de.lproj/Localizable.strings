@@ -1238,3 +1238,8 @@
 "Shows that the message is from you and unchanged." = "Zeigt, dass die Nachricht von dir kommt und unverändert ist.";
 "Signed with S/MIME, not encrypted." = "Mit S/MIME signiert, nicht verschlüsselt.";
 "Signed, not encrypted." = "Signiert, nicht verschlüsselt.";
+
+/* Shared mailboxes with a key of their own (#45) */
+"Waiting for this mailbox's key" = "Der Schlüssel dieses Postfachs fehlt noch";
+"Nobody has handed you this shared mailbox's key yet. An administrator or the mailbox's owner can, in plMail on the web." = "Niemand hat dir bisher den Schlüssel dieses geteilten Postfachs übergeben. Das kann ein Administrator oder der Besitzer des Postfachs in plMail im Web.";
+"Nobody has handed you this shared mailbox's key yet. Switch encryption off, or ask an administrator or the mailbox's owner." = "Niemand hat dir bisher den Schlüssel dieses geteilten Postfachs übergeben. Schalte die Verschlüsselung aus oder frag einen Administrator oder den Besitzer des Postfachs.";

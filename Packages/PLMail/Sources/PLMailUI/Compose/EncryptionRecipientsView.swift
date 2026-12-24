@@ -150,6 +150,11 @@ struct EncryptionNote: View {
                         .ui(
                             "Can't send this unencrypted, and there's no key for \(Self.list(emails))."
                         ))
+                case .noMailboxKey:
+                    Text(
+                        .ui(
+                            "Nobody has handed you this shared mailbox's key yet. Switch encryption off, or ask an administrator or the mailbox's owner."
+                        ))
                 case .noOwnKey:
                     Text(
                         .ui(

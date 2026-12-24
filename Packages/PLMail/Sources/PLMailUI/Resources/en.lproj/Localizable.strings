@@ -1244,3 +1244,8 @@
 "Shows that the message is from you and unchanged." = "Shows that the message is from you and unchanged.";
 "Signed with S/MIME, not encrypted." = "Signed with S/MIME, not encrypted.";
 "Signed, not encrypted." = "Signed, not encrypted.";
+
+/* Shared mailboxes with a key of their own (#45) */
+"Waiting for this mailbox's key" = "Waiting for this mailbox's key";
+"Nobody has handed you this shared mailbox's key yet. An administrator or the mailbox's owner can, in plMail on the web." = "Nobody has handed you this shared mailbox's key yet. An administrator or the mailbox's owner can, in plMail on the web.";
+"Nobody has handed you this shared mailbox's key yet. Switch encryption off, or ask an administrator or the mailbox's owner." = "Nobody has handed you this shared mailbox's key yet. Switch encryption off, or ask an administrator or the mailbox's owner.";

@@ -37,6 +37,16 @@ public final class EncryptionService {
         public var publicKey: String
     }
 
+    /// This person's copy of a shared mailbox's own key, opened. A replaced
+    /// one still opens old mail and signs nothing.
+    public struct MailboxKey: Sendable {
+        public var accountID: AccountID
+        public var fingerprint: String
+        public var isActive: Bool
+        public var key: SecretKey
+        public var publicKey: String
+    }
+
     /// One of the person's S/MIME certificates, with its key opened.
     public struct OwnCertificate: Sendable {
         public var fingerprint: String
@@ -63,12 +73,17 @@ public final class EncryptionService {
     private struct Opened: Sendable {
         var addressKeys: [AddressKey]
         var certificates: [OwnCertificate]
+        var mailboxKeys: [MailboxKey]
         var isEmpty: Bool { addressKeys.isEmpty && certificates.isEmpty }
     }
 
     public private(set) var state: State = .unknown
     public private(set) var addressKeys: [AddressKey] = []
     public private(set) var certificates: [OwnCertificate] = []
+    public private(set) var mailboxKeys: [MailboxKey] = []
+    /// The accounts that are shared mailboxes with a key of their own, held
+    /// or not.
+    private var keyedMailboxes: Set<AccountID> = []
 
     private let client: JMAPClient
     private let server: String
@@ -83,8 +98,31 @@ public final class EncryptionService {
         self.vault = vault
     }
 
-    /// Every opened key, retired ones too: old mail was encrypted to them.
-    public var decryptionKeys: [SecretKey] { addressKeys.map(\.key) }
+    /// Every opened key for an account's mail, retired ones too: old mail was
+    /// encrypted to them. A shared mailbox's mail opens with its own keys and
+    /// nothing else, since the person's were never what it was sent to.
+    public func decryptionKeys(for account: AccountID) -> [SecretKey] {
+        guard hasOwnKey(account) else { return addressKeys.map(\.key) }
+        return mailboxKeys.filter { $0.accountID == account }.map(\.key)
+    }
+
+    private func hasOwnKey(_ account: AccountID) -> Bool {
+        keyedMailboxes.contains(account) || mailboxKeys.contains { $0.accountID == account }
+    }
+
+    /// Whether the account is a shared mailbox whose key this person was not
+    /// handed yet.
+    func isWaitingForKey(_ account: AccountID) -> Bool {
+        state == .unlocked && hasOwnKey(account)
+            && mailboxKeys.contains { $0.accountID == account } == false
+    }
+
+    /// The public halves of every key of this person's, their mailboxes' too:
+    /// what a colleague signed as the mailbox is the mailbox's own.
+    private var ownKeys: [(fingerprint: String, key: PublicKey)] {
+        addressKeys.map { ($0.fingerprint, $0.key.publicKey) }
+            + mailboxKeys.map { ($0.fingerprint, $0.key.publicKey) }
+    }
 
     /// The active key whose primary address is `address`, else any active
     /// key naming it.
@@ -113,6 +151,9 @@ public final class EncryptionService {
                 return
             }
             self.keyring = keyring
+            keyedMailboxes = Set(
+                session.accounts.filter { $0.value.accountCapabilities.keys?.mailboxKey != nil }
+                    .keys)
             guard keyring.rootKdf?.salt != nil, keyring.userKeys.isEmpty == false else {
                 state = .notSetUp
                 return
@@ -157,12 +198,15 @@ public final class EncryptionService {
     }
 
     private func take(_ opened: Opened, root: String) {
-        if certificates.map(\.fingerprint) != opened.certificates.map(\.fingerprint) {
-            // One imported since may open what the others did not.
+        if certificates.map(\.fingerprint) != opened.certificates.map(\.fingerprint)
+            || mailboxKeys.map(\.fingerprint) != opened.mailboxKeys.map(\.fingerprint)
+        {
+            // One imported or handed over since may open what the others did not.
             failures = [:]
         }
         addressKeys = opened.addressKeys
         certificates = opened.certificates
+        mailboxKeys = opened.mailboxKeys
         state = opened.isEmpty ? .locked(root: root) : .unlocked
     }
 
@@ -183,11 +227,14 @@ public final class EncryptionService {
     private var opening: [String: Task<Void, Never>] = [:]
 
     /// What is known about one message without doing any work.
-    public func state(of message: MessageSnapshot) -> (MessageEncryption, OpenedMail?) {
+    public func state(
+        of message: MessageSnapshot, in account: AccountID
+    ) -> (MessageEncryption, OpenedMail?) {
         if let mail = opened[message.id] { return (.opened(mail.signature), mail) }
         if let failure = failures[message.id] { return (failure, nil) }
         // Wrapped in its signature, not encrypted: no keys to wait for.
         if message.isEncrypted == false { return (.opening, nil) }
+        if message.isSMIME == false, isWaitingForKey(account) { return (.waitingForKey, nil) }
         switch state {
         case .notSetUp, .unavailable: return (.notSetUp, nil)
         case .locked: return (.locked, nil)
@@ -204,7 +251,8 @@ public final class EncryptionService {
             return
         }
         guard opened[message.id] == nil, failures[message.id] == nil,
-            state == .unlocked || message.isEncrypted == false, let blobID = message.blobID
+            state == .unlocked || message.isEncrypted == false,
+            message.isSMIME || isWaitingForKey(accountID) == false, let blobID = message.blobID
         else { return }
         if let running = opening[message.id] {
             await running.value
@@ -222,9 +270,9 @@ public final class EncryptionService {
                     message.isSMIME
                     ? nil : await self.knownKey(of: message.fromAddress, accountID: accountID)
                 let signers =
-                    self.addressKeys.map(\.key.publicKey)
+                    self.ownKeys.map(\.key)
                     + [known.flatMap { try? PublicKey(armored: $0.publicKey) }].compactMap(\.self)
-                let keys = self.decryptionKeys
+                let keys = self.decryptionKeys(for: accountID)
                 let identities = self.certificates.map(\.identity)
                 let result = await Task.detached(priority: .userInitiated) {
                     Result { () throws(EncryptedMail.Failure) in
@@ -273,7 +321,7 @@ public final class EncryptionService {
         switch mail.signature {
         case .unknownKey: return known == nil ? .unknownKey : .keyChanged
         case .verified:
-            let isOwn = addressKeys.contains {
+            let isOwn = ownKeys.contains {
                 $0.fingerprint.caseInsensitiveCompare(mail.signingKey ?? "") == .orderedSame
             }
             return isOwn || known?.pinned != false ? .verified : .untrusted
@@ -330,6 +378,7 @@ public final class EncryptionService {
         vault.forget(server: server)
         addressKeys = []
         certificates = []
+        mailboxKeys = []
         opened = [:]
         failures = [:]
         if let keyring { state = .locked(root: keyring.root) }
@@ -340,12 +389,12 @@ public final class EncryptionService {
     ) async -> Opened {
         let purpose = capability.purposes.addressKeyToken
         let certificatePurpose = capability.purposes.smimeKey
+        let receivingPurpose = capability.purposes.receivingKeyToken
         return await Task.detached(priority: .userInitiated) {
             let addressKeys = keyring.addressKeys.compactMap { entry -> AddressKey? in
                 guard let userKey = userKeys[entry.userKeyId],
                     let token = try? KeyWrapping.open(entry.token, with: userKey, purpose: purpose),
-                    var key = try? SecretKey(armored: entry.privateKey),
-                    (try? key.unlock(passphrase: String(decoding: token, as: UTF8.self))) != nil
+                    let key = unlocked(entry.privateKey, with: token)
                 else { return nil }
                 return AddressKey(
                     fingerprint: entry.fingerprint.uppercased(), addresses: entry.addresses,
@@ -366,7 +415,45 @@ public final class EncryptionService {
                     notAfter: entry.notAfter.flatMap { try? Date($0, strategy: .iso8601) },
                     isActive: entry.status == "active", identity: identity)
             }
-            return Opened(addressKeys: addressKeys, certificates: certificates)
+            return Opened(
+                addressKeys: addressKeys, certificates: certificates,
+                mailboxKeys: openMailboxKeys(
+                    of: keyring, userKeys: userKeys, purpose: receivingPurpose))
         }.value
+    }
+
+    /// Three locks deep: the user key opens the receiving key's token, the
+    /// receiving key the copy, and what is in the copy the mailbox's key.
+    nonisolated static func openMailboxKeys(
+        of keyring: Keyring, userKeys: [Int: [UInt8]], purpose: String?
+    ) -> [MailboxKey] {
+        guard let purpose, let copies = keyring.mailboxKeys, copies.isEmpty == false else {
+            return []
+        }
+        var receiving: [Int: SecretKey] = [:]
+        for entry in keyring.receivingKeys ?? [] {
+            guard let userKey = userKeys[entry.userKeyId],
+                let token = try? KeyWrapping.open(entry.token, with: userKey, purpose: purpose)
+            else { continue }
+            receiving[entry.id] = unlocked(entry.privateKey, with: token)
+        }
+        return copies.compactMap { copy in
+            // One that does not open is skipped: another may.
+            guard let own = receiving[copy.receivingKeyId],
+                let wrapped = try? Armor.decode(copy.wrapped),
+                let token = try? OpenPGP.decrypt(wrapped, with: [own]).data,
+                let key = unlocked(copy.privateKey, with: token)
+            else { return nil }
+            return MailboxKey(
+                accountID: AccountID(String(copy.accountId)), fingerprint: copy.fingerprint,
+                isActive: copy.status == "active", key: key, publicKey: copy.publicKey)
+        }
+    }
+
+    nonisolated private static func unlocked(_ armored: String, with token: [UInt8]) -> SecretKey? {
+        guard var key = try? SecretKey(armored: armored),
+            (try? key.unlock(passphrase: String(decoding: token, as: UTF8.self))) != nil
+        else { return nil }
+        return key
     }
 }
