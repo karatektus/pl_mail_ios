@@ -197,6 +197,8 @@ public struct ThreadListView: View {
     /// every list on a server that classifies nothing.
     /// The list look's tab counts switch (pl_mail#1128).
     @Environment(\.listLook) private var listLook
+    @Environment(\.openListOrder) private var openListOrder
+    @Environment(\.leaveConversation) private var leaveConversation
     private var categorySelection: Binding<MessageCategory?>?
 
     /// Shows or hides the mailbox column, where this list draws its own header
@@ -324,6 +326,22 @@ public struct ThreadListView: View {
         }
     }
 
+    /// The rows in order, less those that open the composer.
+    private var readableRefs: [ThreadRef] {
+        rows.map(\.thread)
+            .filter { $0.opensComposer(inDrafts: feedRole == .drafts) == false }
+            .map(ThreadRef.init(row:))
+    }
+
+    /// Acts on a conversation that leaves this list by it. The one the reader
+    /// has open beside the list gives its place up first, while the list still
+    /// knows what stands next to it.
+    private func actLeaving(_ thread: ListRow, _ work: @escaping @MainActor () async -> Void) {
+        let ref = ThreadRef(row: thread)
+        if selection?.id == ref.id { leaveConversation(ref) }
+        act(work)
+    }
+
     private var list: some View {
         pinnedHandling(plainList)
     }
@@ -360,7 +378,11 @@ public struct ThreadListView: View {
     }
 
     private var plainList: some View {
-        List {
+        // Handed over anew with each draw, because a closure over this view
+        // keeps answering with the rows it was made with.
+        openListOrder?.rows = { readableRefs }
+
+        return List {
             ForEach(rows, id: \.entry.uid) { row in
                 // Widen the window as the end comes into view. Cheap: it fires
                 // once per row, and only the last few rows do anything.
@@ -495,7 +517,11 @@ public struct ThreadListView: View {
         // from where the finger left off rather than from wherever the
         // keyboard last was.
         .onChange(of: selection) { _, ref in
-            if let ref { cursor = ref }
+            guard let ref else { return }
+            cursor = ref
+            // Opened from outside, as the next one is once a conversation has
+            // left: seen is seen, whoever opened it.
+            badgedNew.remove("\(ref.accountKey)#\(ref.threadID)")
         }
         // A cursor pointing at a conversation that is no longer in this list —
         // the mailbox changed, or the thread was archived from another device —
@@ -1193,6 +1219,7 @@ public struct ThreadListView: View {
             // Not in Drafts, where every row is one, nor in Trash, where a
             // draft is thrown away.
             showsDraft: row.thread.hasDraft && feedRole != .drafts && feedRole != .trash,
+            namesEveryone: feedRole == .sent || feedRole == .drafts,
             onToggleStar: {
                 act {
                     await actions.setFlagged(
@@ -1280,12 +1307,12 @@ public struct ThreadListView: View {
         let target = target(for: thread)
 
         switch action {
-        case .archive: act { await actions.archive(target) }
-        case .trash: act { await actions.trash(target) }
+        case .archive: actLeaving(thread) { await actions.archive(target) }
+        case .trash: actLeaving(thread) { await actions.trash(target) }
         case .readState: act { await actions.setSeen(thread.isUnread, target) }
         case .star: act { await actions.setFlagged(thread.isFlagged == false, target) }
         case .pin: pin(thread)
-        case .spam: act { await actions.setSpam(isJunkFeed == false, target) }
+        case .spam: actLeaving(thread) { await actions.setSpam(isJunkFeed == false, target) }
         case .nothing: break
         }
     }
@@ -1322,7 +1349,10 @@ public struct ThreadListView: View {
             SnoozeMenu(
                 isSnoozed: thread.snoozedUntil != nil,
                 onPick: { until in
-                    act { await actions.snooze(target(for: thread), until: until) }
+                    let work = { @MainActor in
+                        await actions.snooze(target(for: thread), until: until)
+                    }
+                    if until == nil { act(work) } else { actLeaving(thread, work) }
                 },
                 onPickExact: { snoozing = target(for: thread) }
             )
@@ -1331,19 +1361,21 @@ public struct ThreadListView: View {
         }
 
         Button {
-            act { await actions.setSpam(isJunkFeed == false, target(for: thread)) }
+            actLeaving(thread) {
+                await actions.setSpam(isJunkFeed == false, target(for: thread))
+            }
         } label: {
             spamLabel
         }
 
         Button {
-            act { await actions.archive(target(for: thread)) }
+            actLeaving(thread) { await actions.archive(target(for: thread)) }
         } label: {
             Label(.ui("Archive"), systemImage: "archivebox")
         }
 
         Button(role: .destructive) {
-            act { await actions.trash(target(for: thread)) }
+            actLeaving(thread) { await actions.trash(target(for: thread)) }
         } label: {
             Label(.ui("Move to Trash"), systemImage: "trash")
         }

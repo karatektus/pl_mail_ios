@@ -68,6 +68,13 @@ public struct ListRow {
 
     public var hasAttachment: Bool { email?.hasAttachment ?? thread.hasAttachment }
 
+    public var isReplied: Bool { email?.isAnswered ?? thread.isReplied }
+    /// The files by name, as far as this device knows them.
+    public var attachmentNames: [String] {
+        (email?.attachmentNames ?? thread.attachmentNames)
+            .split(separator: "\n").map(String.init)
+    }
+
     /// Conversation state, whichever row stands for it.
     public var snoozedUntil: Date? { thread.snoozedUntil }
     public var isNew: Bool { thread.isNew }

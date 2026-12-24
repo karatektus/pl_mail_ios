@@ -123,7 +123,8 @@ public struct UserSettingsGet: JMAPMethod {
 
     public var arguments = Arguments()
 
-    public init() {}
+    /// - Parameter ids: The settings to read; nil for all of them.
+    public init(ids: [String]? = nil) { arguments.ids = ids }
 }
 
 public struct UserSettingsSet: JMAPMethod {

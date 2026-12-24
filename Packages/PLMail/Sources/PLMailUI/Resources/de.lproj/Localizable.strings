@@ -46,6 +46,8 @@
 "Mark as unread" = "Als ungelesen markieren";
 "Message source" = "Nachrichtenquelltext";
 "More" = "Mehr";
+"Less" = "Weniger";
+"Replied" = "Beantwortet";
 "Move to Trash" = "In den Papierkorb";
 "New message" = "Neue Nachricht";
 "No conversation selected" = "Keine Konversation ausgewählt";

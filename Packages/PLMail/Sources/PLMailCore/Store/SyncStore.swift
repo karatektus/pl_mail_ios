@@ -444,6 +444,7 @@ public actor SyncStore {
         thread.latestReceivedAt = incoming
         thread.snippet = email.preview
         thread.hasAttachment = email.hasAttachment
+        thread.isReplied = email.isAnswered
         thread.cryptoType = email.cryptoType
         thread.senderPicture = email.senderPicture
         thread.isFlagged = email.isFlagged
@@ -465,6 +466,8 @@ public actor SyncStore {
     /// faults a body into memory: a page of fifty messages with their HTML is
     /// megabytes, and none of it is on screen.
     public func storeReaderContent(_ emails: [Email], accountKey: String) throws {
+        var renamed: Set<String> = []
+
         for email in emails {
             let uid = StoreKey.object(accountKey: accountKey, id: email.id.rawValue)
 
@@ -503,10 +506,54 @@ public actor SyncStore {
 
                     return attachment
                 }
+
+                let names = Self.fileNames(stored.attachments)
+                if names != stored.attachmentNames {
+                    stored.attachmentNames = names
+                    if let threadID = stored.threadID { renamed.insert(threadID) }
+                }
             }
         }
 
+        for threadID in renamed { try gatherFileNames(threadID: threadID, accountKey: accountKey) }
+
         try modelContext.save()
+    }
+
+    /// The files somebody attached, by name: not the pictures a mail is laid
+    /// out with, and not a part that came without a name.
+    private static func fileNames(_ attachments: [StoredAttachment]) -> String {
+        attachments
+            .filter { $0.isInline == false }
+            .sorted { $0.partID.localizedStandardCompare($1.partID) == .orderedAscending }
+            .compactMap(\.name)
+            .filter { $0.isEmpty == false }
+            .map { $0.replacing("\n", with: " ") }
+            .joined(separator: "\n")
+    }
+
+    /// Puts together what the row says of a conversation's files.
+    private func gatherFileNames(threadID: String, accountKey: String) throws {
+        let uid = StoreKey.object(accountKey: accountKey, id: threadID)
+
+        guard let thread = try existing(StoredThread.self, uid: uid) else { return }
+
+        let names = try thread.emailIDs
+            .compactMap {
+                try existing(
+                    StoredEmail.self, uid: StoreKey.object(accountKey: accountKey, id: $0))
+            }
+            .sorted { ($0.receivedAt ?? .distantPast) < ($1.receivedAt ?? .distantPast) }
+            .map { email in
+                if email.hasAttachment, email.attachmentNames.isEmpty {
+                    email.attachmentNames = Self.fileNames(email.attachments)
+                }
+                return email.attachmentNames
+            }
+            .filter { $0.isEmpty == false }
+            .joined(separator: "\n")
+
+        if thread.attachmentNames != names { thread.attachmentNames = names }
     }
 
     /// Marks emails read or unread locally.
@@ -604,6 +651,11 @@ public actor SyncStore {
         }
         if isWhole || known.contains(where: \.isUnread) {
             thread.isUnread = known.contains(where: \.isUnread)
+        }
+
+        // A store from before the names were kept has the files all the same.
+        if thread.hasAttachment, thread.attachmentNames.isEmpty {
+            try gatherFileNames(threadID: threadID, accountKey: accountKey)
         }
 
         guard let first = written.first else { return }

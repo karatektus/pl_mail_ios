@@ -138,7 +138,41 @@ import Testing
                 == ["e1"])
     }
 
+    @Test("a row knows the files' names once their messages are here, oldest first")
+    func fileNames() async throws {
+        let (store, container) = makeStore()
+        var first = email("e1", at: 1, subject: "Plans", from: "Ada")
+        first.hasAttachment = true
+        var second = email("e2", at: 2, subject: "Re: Plans", from: "Bo")
+        second.hasAttachment = true
+        second.keywords = KeywordSet([.answered])
+
+        try await store.upsert(
+            emails: [first, second], threads: [thread("e1", "e2")],
+            accountKey: accountKey, emailState: nil)
+        var row = try #require(try row(in: container))
+        #expect(row.attachmentNames.isEmpty)
+        #expect(row.isReplied)
+
+        second.attachments = [part("2", "costs.xlsx"), part("3", "logo.png", inline: true)]
+        try await store.storeReaderContent([second], accountKey: accountKey)
+        first.attachments = [part("2", "plan.pdf")]
+        try await store.storeReaderContent([first], accountKey: accountKey)
+
+        row = try #require(try self.row(in: container))
+        #expect(row.attachmentNames == "plan.pdf\ncosts.xlsx")
+    }
+
     // MARK: - Fixtures
+
+    private func part(_ id: String, _ name: String, inline: Bool = false) -> BodyPart {
+        var part = BodyPart()
+        part.partID = id
+        part.blobID = BlobID("b\(id)")
+        part.name = name
+        part.disposition = inline ? "inline" : "attachment"
+        return part
+    }
 
     private func seedMailboxes(_ store: SyncStore) async throws {
         var inbox = Mailbox(id: MailboxID("in"))

@@ -38,7 +38,7 @@ struct MessageDetailsView: View {
                     // Long-form and to the minute, in the reader's own time
                     // zone. The header row above says "31 Jul"; if this said
                     // the same thing there would be no reason to open it.
-                    values: [receivedAt.formatted(date: .complete, time: .standard)]
+                    values: [receivedAt.onClock(date: .complete, time: .standard)]
                 )
             }
         }

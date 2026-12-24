@@ -93,13 +93,14 @@ public struct ThreadRowView: View {
     /// which knows where saying it would say nothing.
     var showsDraft = false
 
-    /// Whether this conversation was last replied to by the user — drawn as a
-    /// `REPLY` pill in the slot the `NEW` pill uses (NEW wins when both hold).
-    ///
-    /// Passed in because the fact is not in the stored model yet (redesign
-    /// spec Q8); nothing sets it today, but the rendering path is here so the
-    /// data wiring is a one-line change when the model grows the flag.
-    var isReplied = false
+    /// Whether the row always names everybody. Sent and Drafts do: there the
+    /// newest writer is the user, on every row alike.
+    var namesEveryone = false
+
+    /// Answered, where the person wants that said.
+    private var isReplied: Bool { look.replied && thread.isReplied }
+
+    private var files: (shown: [String], more: Int) { look.chips(for: thread.attachmentNames) }
 
     /// At accessibility sizes a row that keeps its columns has no room left
     /// for any of them: the sender truncates to "Ada Lovel…" so that a
@@ -139,7 +140,7 @@ public struct ThreadRowView: View {
         paneWidth: CGFloat = 0,
         isNew: Bool = false,
         showsDraft: Bool = false,
-        isReplied: Bool = false,
+        namesEveryone: Bool = false,
         onToggleStar: (() -> Void)? = nil,
         onToggleSelection: (() -> Void)? = nil
     ) {
@@ -153,7 +154,7 @@ public struct ThreadRowView: View {
         self.paneWidth = paneWidth
         self.isNew = isNew
         self.showsDraft = showsDraft
-        self.isReplied = isReplied
+        self.namesEveryone = namesEveryone
         self.onToggleStar = onToggleStar
         self.onToggleSelection = onToggleSelection
     }
@@ -175,6 +176,7 @@ public struct ThreadRowView: View {
                 topLine
                 subjectLine
                 snippetAndBadges
+                fileChips
             }
             // The rule between rows starts where the text does, not at the
             // pane edge — an unbroken line under the avatars would draw a
@@ -385,17 +387,11 @@ public struct ThreadRowView: View {
     /// about it, and red beside the amber star and the green unread dot would
     /// make three saturated colours competing on one row.
     ///
-    /// Filled rather than tinted since the redesign, and shared with ``isReplied``:
-    /// the two are the same slot because they answer the same question — what
-    /// happened to this conversation last — and only one of them can be the
-    /// answer. New wins where both hold: mail that has never been shown on any
-    /// device is the stronger claim, and it is the one that expires.
+    /// Filled rather than tinted since the redesign.
     @ViewBuilder
     private var statusPill: some View {
         if isNew {
             pill(Text(.ui("New")), fill: ThemeAccent(), ink: palette.accentInk.color)
-        } else if isReplied {
-            pill(Text(.ui("Reply")), fill: palette.success.color, ink: .white)
         }
     }
 
@@ -459,7 +455,7 @@ public struct ThreadRowView: View {
     /// the subject line shows the same words twice while leaving the line the
     /// eye actually reads unmarked.
     private var subjectLine: some View {
-        (Text(subjectText) + inlinePreview)
+        (repliedMark + Text(subjectText) + inlinePreview)
             .font(.subheadline)
             .fontWeight(look.unreadEmphasis.weight(isUnread: thread.isUnread))
             // One rung apart from the sender's pair, so the two lines of a
@@ -474,6 +470,57 @@ public struct ThreadRowView: View {
     }
 
     /// The preview after the subject, on its line, when the look says inline.
+    /// Part of the subject's own text, so it wraps and truncates with it.
+    private var repliedMark: Text {
+        guard isReplied else { return Text(verbatim: "") }
+        return Text("\(Image(systemName: "arrowshape.turn.up.left"))\u{2009} ")
+            .font(.caption2)
+            .fontWeight(.regular)
+            .foregroundColor(palette.inkFaint.color)
+    }
+
+    /// The files by name, on a line of their own, for the look that asks.
+    @ViewBuilder
+    private var fileChips: some View {
+        let files = files
+
+        if files.shown.isEmpty == false {
+            HStack(spacing: 4) {
+                ForEach(Array(files.shown.enumerated()), id: \.offset) { _, name in
+                    fileChip(name)
+                }
+                if files.more > 0 {
+                    Text(.ui("+\(files.more)"))
+                        .font(.caption)
+                        .foregroundStyle(palette.inkSoft.color)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
+                        .background(Capsule().strokeBorder(palette.line.color))
+                        .fixedSize()
+                }
+            }
+            .padding(.top, 3)
+            .accessibilityHidden(true)
+        }
+    }
+
+    private func fileChip(_ name: String) -> some View {
+        // Not a `Label`, which in a list keeps a column free for its icon.
+        HStack(spacing: 4) {
+            Image(systemName: "paperclip")
+                .imageScale(.small)
+            // The middle goes, so the ending still says what kind of file.
+            Text(verbatim: name)
+                .lineLimit(1)
+                .truncationMode(.middle)
+        }
+        .font(.caption)
+        .foregroundStyle(palette.inkSoft.color)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 4)
+        .background(Capsule().strokeBorder(palette.line.color))
+    }
+
     private var inlinePreview: Text {
         guard look.previewInline, thread.snippet.isEmpty == false else { return Text(verbatim: "") }
         return Text(verbatim: "  " + thread.snippet)
@@ -498,7 +545,7 @@ public struct ThreadRowView: View {
                 .lineLimit(1)
                 .fixedSize()
 
-            if thread.hasAttachment, look.attachments != "hidden" {
+            if thread.hasAttachment, look.attachments != "hidden", files.shown.isEmpty {
                 Image(systemName: "paperclip")
                     .font(.caption2)
                     .foregroundStyle(palette.inkFaint.color)
@@ -723,7 +770,11 @@ public struct ThreadRowView: View {
     // MARK: - Presentation
 
     private var participants: String {
-        thread.participantsSummary.isEmpty ? "(unknown sender)" : thread.participantsSummary
+        let names =
+            look.sender == "latest" && namesEveryone == false
+            ? thread.latestSender : thread.participantsSummary
+
+        return names.isEmpty ? "(unknown sender)" : names
     }
 
     /// The web UI falls back to a translated "(no subject)" rather than
@@ -745,11 +796,11 @@ public struct ThreadRowView: View {
         let date = thread.latestReceivedAt
 
         if look.date == "full" {
-            return date.formatted(date: .numeric, time: .shortened)
+            return date.onClock(date: .numeric, time: .shortened)
         }
 
         if Calendar.current.isDateInToday(date) {
-            return date.formatted(date: .omitted, time: .shortened)
+            return date.onClock(date: .omitted, time: .shortened)
         }
 
         if Calendar.current.isDate(date, equalTo: .now, toGranularity: .year) {
@@ -768,13 +819,8 @@ public struct ThreadRowView: View {
         // Before "Unread", and said even when the row is also unread: the
         // capsule is the first thing a sighted reader sees, and the two are
         // different claims rather than one restated.
-        // The pill's other face takes the same slot, and loses to New for the
-        // same reason the drawn pill does.
-        if isNew {
-            parts.append("New")
-        } else if isReplied {
-            parts.append("Replied")
-        }
+        if isNew { parts.append("New") }
+        if isReplied { parts.append(String(localized: .ui("Replied"))) }
         if thread.isPinned { parts.append("Pinned") }
         if thread.isUnread { parts.append("Unread") }
         if thread.isFlagged { parts.append("Starred") }
@@ -798,11 +844,11 @@ public struct ThreadRowView: View {
         if let snoozedUntil = thread.snoozedUntil {
             parts.append(
                 "Snoozed until "
-                    + snoozedUntil.formatted(date: .abbreviated, time: .shortened))
+                    + snoozedUntil.onClock(date: .abbreviated, time: .shortened))
         }
         if let account { parts.append(account.name) }
 
-        parts.append(thread.latestReceivedAt.formatted(date: .abbreviated, time: .shortened))
+        parts.append(thread.latestReceivedAt.onClock(date: .abbreviated, time: .shortened))
 
         return parts.joined(separator: ", ")
     }

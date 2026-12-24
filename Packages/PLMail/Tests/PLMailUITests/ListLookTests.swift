@@ -32,4 +32,22 @@ struct ListLookTests {
         #expect(look.preview == "none")
         #expect(look.avatars == false)
     }
+
+    @Test("the sender, the answered arrow and the files' names follow the setting")
+    func whoAndWhat() {
+        let plain = ListLook([:])
+        #expect(plain.sender == "everyone")
+        #expect(plain.replied == false)
+        #expect(plain.chips(for: ["a.pdf"]).shown.isEmpty, "the icon, unless chips are asked for")
+
+        let look = ListLook([
+            "sender": .string("latest"), "replied": .bool(true), "attachments": .string("chips"),
+        ])
+        #expect(look.sender == "latest")
+        #expect(look.replied)
+        #expect(look.chips(for: ["a", "b"]).more == 0)
+        #expect(look.chips(for: ["a", "b", "c", "d"]).shown == ["a", "b"])
+        #expect(look.chips(for: ["a", "b", "c", "d"]).more == 2)
+        #expect(look.chips(for: []).shown.isEmpty)
+    }
 }

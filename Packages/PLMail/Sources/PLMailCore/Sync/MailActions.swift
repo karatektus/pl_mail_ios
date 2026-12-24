@@ -495,7 +495,7 @@ public final class MailActions {
     private static func describe(_ until: Date?) -> String {
         guard let until else { return "" }
 
-        return "until " + until.formatted(.dateTime.weekday(.abbreviated).hour().minute())
+        return "until " + until.onClock(.dateTime.weekday(.abbreviated).hour().minute())
     }
 
     /// What the undo bar says about a snooze.

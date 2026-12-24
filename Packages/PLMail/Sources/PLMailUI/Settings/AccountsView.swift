@@ -188,7 +188,7 @@ struct AccountRow: View {
             } else if let lastSyncedAt = account.lastSyncedAt {
                 Text(
                     .ui(
-                        "Synced \(lastSyncedAt.formatted(date: .abbreviated, time: .shortened))")
+                        "Synced \(lastSyncedAt.onClock(date: .abbreviated, time: .shortened))")
                 )
                 .font(.caption)
                 .foregroundStyle(.secondary)

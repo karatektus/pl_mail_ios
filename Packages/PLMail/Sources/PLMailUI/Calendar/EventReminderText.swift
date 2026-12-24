@@ -20,7 +20,7 @@ public enum EventReminderText {
             }
             return planned.startsAt.formatted(.dateTime.weekday(.wide).day().month(.wide))
         }
-        let time = planned.startsAt.formatted(date: .omitted, time: .shortened)
+        let time = planned.startsAt.onClock(date: .omitted, time: .shortened)
         if calendar.isDate(planned.startsAt, inSameDayAs: now) {
             return String(localized: .ui("Today at \(time)"))
         }
@@ -29,7 +29,7 @@ public enum EventReminderText {
         {
             return String(localized: .ui("Tomorrow at \(time)"))
         }
-        return planned.startsAt.formatted(
+        return planned.startsAt.onClock(
             .dateTime.weekday(.abbreviated).day().month().hour().minute())
     }
 }

@@ -108,7 +108,7 @@ struct PushLogView: View {
                 // row up against a server log or the moment someone restarted a
                 // container, and "yesterday" cannot be lined up against
                 // anything.
-                Text(verbatim: entry.receivedAt.formatted(date: .numeric, time: .standard))
+                Text(verbatim: entry.receivedAt.onClock(date: .numeric, time: .standard))
                     .font(.footnote.monospaced())
 
                 Spacer()
@@ -128,7 +128,7 @@ struct PushLogView: View {
         .accessibilityLabel(
             Text(
                 .ui(
-                    "\(entry.route.rawValue) at \(entry.receivedAt.formatted(date: .abbreviated, time: .standard))"
+                    "\(entry.route.rawValue) at \(entry.receivedAt.onClock(date: .abbreviated, time: .standard))"
                 )))
     }
 

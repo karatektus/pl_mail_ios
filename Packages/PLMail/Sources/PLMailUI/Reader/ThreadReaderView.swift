@@ -102,6 +102,9 @@ public struct ThreadReaderView: View {
     private let actions: MailActions
     private let outbox: OutboxSender
     private let threadID: String
+    /// Asks the shell for what comes after this conversation. Nil in a window
+    /// of its own, where nothing does.
+    private let onLeave: (() -> Void)?
     /// The one email a row stood for when the lists show single emails
     /// (pl_mail#615): shown alone until the user opens the whole
     /// conversation, and what the reader's actions act on.
@@ -119,8 +122,10 @@ public struct ThreadReaderView: View {
         blobs: BlobCache,
         actions: MailActions,
         outbox: OutboxSender,
-        credential: Credential
+        credential: Credential,
+        onLeave: (() -> Void)? = nil
     ) {
+        self.onLeave = onLeave
         self.subject = subject
         self.blobs = blobs
         self.accountKey = accountKey
@@ -281,7 +286,7 @@ public struct ThreadReaderView: View {
         .sheet(isPresented: $isPickingSnoozeDate) {
             SnoozeDatePicker { until in
                 Task { await actions.snooze(target, until: until) }
-                dismiss()
+                leave()
             }
         }
         .sheet(isPresented: $isUnlocking) {
@@ -746,7 +751,7 @@ public struct ThreadReaderView: View {
 
             Button {
                 Task { await actions.setSpam(true, target) }
-                dismiss()
+                leave()
             } label: {
                 Label(.ui("Report spam"), systemImage: "exclamationmark.shield")
             }
@@ -771,7 +776,7 @@ public struct ThreadReaderView: View {
                         Task { await actions.snooze(target, until: until) }
                         // Snoozing takes the thread out of the inbox, so
                         // there is nothing left here to look at.
-                        if until != nil { dismiss() }
+                        if until != nil { leave() }
                     },
                     onPickExact: { isPickingSnoozeDate = true }
                 )
@@ -822,14 +827,19 @@ public struct ThreadReaderView: View {
     /// a second implementation, and the day one of them stopped dismissing
     /// nobody would know which.
 
+    /// For what takes the conversation out of its list.
+    private func leave() {
+        if let onLeave { onLeave() } else { dismiss() }
+    }
+
     private func archiveThread() {
         Task { await actions.archive(target) }
-        dismiss()
+        leave()
     }
 
     private func trashThread() {
         Task { await actions.trash(target) }
-        dismiss()
+        leave()
     }
 
     private func markUnread() {

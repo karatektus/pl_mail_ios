@@ -200,6 +200,13 @@ public final class StoredThread {
     /// Pinned when any email of the conversation carries `$pinned` (#654).
     public var isPinned: Bool = false
     public var hasAttachment: Bool = false
+    /// Whether the newest message has been answered.
+    public var isReplied: Bool = false
+    /// The names of the conversation's files, oldest message first, one to a
+    /// line — as far as this device holds them, which is the messages whose
+    /// content it has fetched. One string because an array column costs an
+    /// unarchiving per row drawn.
+    public var attachmentNames: String = ""
     /// The newest message's `cryptoType` (pl_mail#28): its subject is then
     /// the server's placeholder, and the row says so.
     public var cryptoType: String?
@@ -312,6 +319,8 @@ public final class StoredEmail {
     public var isAnswered: Bool = false
     public var isPinned: Bool = false
     public var hasAttachment: Bool = false
+    /// This email's own files, as ``StoredThread/attachmentNames``.
+    public var attachmentNames: String = ""
 
     /// Mailbox (binding) ids this message is in.
     public var mailboxIDs: [String] = []

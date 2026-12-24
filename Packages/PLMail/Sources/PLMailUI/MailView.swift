@@ -52,6 +52,7 @@ public struct MailView: View {
     /// phone while still sitting in the browser's inbox.
     @State private var inboxCategory: MessageCategory?
     @State private var selectedThread: ThreadRef?
+    @State private var openListOrder = OpenListOrder()
     /// Three columns by default on iPad. Left to the system on iPhone, where
     /// the split view is collapsed and this is ignored.
     ///
@@ -173,6 +174,13 @@ public struct MailView: View {
         _selectedFeed = State(wrappedValue: .unified(.inbox))
     }
 
+    /// Puts the next thing in the reader's place as `ref` leaves its list:
+    /// another conversation or none, as the person chose (#36).
+    private func leave(_ ref: ThreadRef) {
+        guard selectedThread?.id == ref.id else { return }
+        selectedThread = openListOrder.neighbour(of: ref, going: sync.preferences.autoAdvance)
+    }
+
     /// The reader for one thread.
     ///
     /// Built here rather than in the row so it gets the sync service's own
@@ -192,7 +200,8 @@ public struct MailView: View {
                 blobs: blobs,
                 actions: actions,
                 outbox: outbox,
-                credential: connection.credential
+                credential: connection.credential,
+                onLeave: { leave(ref) }
             )
         } else {
             // The account went away between the row rendering and the push —
@@ -393,7 +402,10 @@ public struct MailView: View {
     /// sidebar's own ordering function so the numbering matches what is on
     /// screen for an account whose Archive is hidden.
     private var numberedFeeds: [MailboxRole] {
-        Array(MailboxSidebarView.unifiedRoles(in: sync.mailboxes).prefix(9))
+        let roles = MailboxSidebarView.unifiedRoles(
+            in: sync.mailboxes, behindMore: sync.preferences.foldersBehindMore)
+
+        return Array((roles.shown + roles.more).prefix(9))
     }
 
     /// How many panes this window is wide enough for, and everything that
@@ -1386,6 +1398,12 @@ public struct MailView: View {
             // The list's look from Settings (pl_mail#1128), once the server
             // has said; until then the rows read the theme.
             .environment(\.listLook, listLook)
+            .environment(\.openListOrder, openListOrder)
+            .environment(\.leaveConversation, leave)
+            // The clock (#36), for the pickers and the calendar, which take
+            // their hours from here. A sheet that sets its own environment
+            // still inherits this one.
+            .environment(\.locale, AppClock.shared.locale)
     }
 
     private var listLook: ListLook? {

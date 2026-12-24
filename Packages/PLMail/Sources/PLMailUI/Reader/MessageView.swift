@@ -368,7 +368,7 @@ struct MessageView: View {
             // 380pt reading pane it was enough to truncate the date **and** the
             // sender's name in the same row.
             if Calendar.current.isDateInToday(receivedAt) {
-                return receivedAt.formatted(date: .omitted, time: .shortened)
+                return receivedAt.onClock(date: .omitted, time: .shortened)
             }
 
             let day =
@@ -376,10 +376,10 @@ struct MessageView: View {
                 ? receivedAt.formatted(.dateTime.day().month(.abbreviated))
                 : receivedAt.formatted(.dateTime.day().month(.abbreviated).year())
 
-            return day + ", " + receivedAt.formatted(date: .omitted, time: .shortened)
+            return day + ", " + receivedAt.onClock(date: .omitted, time: .shortened)
         }
 
-        return receivedAt.formatted(date: .omitted, time: .shortened)
+        return receivedAt.onClock(date: .omitted, time: .shortened)
     }
 
     // MARK: - Body

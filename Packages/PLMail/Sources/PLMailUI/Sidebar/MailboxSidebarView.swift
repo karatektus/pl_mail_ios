@@ -66,6 +66,9 @@ public struct MailboxSidebarView: View {
     /// unsubscribed, so "hidden" here means "not on the sidebar by default",
     /// never "empty" — the mail is real and has to be reachable.
     @State private var showsHiddenLabels = false
+    /// Whether the folders behind "More" are out. Kept, because somebody who
+    /// opened them once uses them.
+    @AppStorage("plmail.sidebar.showsMore") private var showsMoreFolders = false
     @State private var expandedAccounts: Set<String> = []
 
     public init(
@@ -238,7 +241,9 @@ public struct MailboxSidebarView: View {
             composeHeader
 
             Section {
-                ForEach(unifiedRoles, id: \.self) { role in
+                let roles = unifiedRoles
+
+                ForEach(roles.shown, id: \.self) { role in
                     // Several unified inboxes (pl_mail#265) stand where the
                     // one Inbox row would, in the web sidebar's order.
                     if role == .inbox, sync.showsUnifiedInboxes {
@@ -247,6 +252,14 @@ public struct MailboxSidebarView: View {
                         }
                     } else {
                         roleRow(role)
+                    }
+                }
+
+                if roles.more.isEmpty == false {
+                    moreRow(hasOpenFolder: roles.more.contains { selection == .unified($0) })
+
+                    if showsMoreFolders {
+                        ForEach(roles.more, id: \.self) { roleRow($0) }
                     }
                 }
             }
@@ -889,8 +902,31 @@ public struct MailboxSidebarView: View {
         }
     }
 
-    private var unifiedRoles: [MailboxRole] {
-        Self.unifiedRoles(in: sync.mailboxes)
+    private var unifiedRoles: (shown: [MailboxRole], more: [MailboxRole]) {
+        Self.unifiedRoles(
+            in: sync.mailboxes, behindMore: sync.preferences.foldersBehindMore)
+    }
+
+    /// The row the person's lesser used folders stand behind, as on the web
+    /// (#36). It names the state rather than carrying it in the chevron alone,
+    /// and a folder that is open shows through by the pill staying on this row.
+    private func moreRow(hasOpenFolder: Bool) -> some View {
+        Button {
+            withAnimation(standardAnimation) { showsMoreFolders.toggle() }
+        } label: {
+            Label {
+                rowTitle(
+                    Text(showsMoreFolders ? .ui("Less") : .ui("More")),
+                    isSelected: hasOpenFolder && showsMoreFolders == false)
+            } icon: {
+                Image(systemName: "chevron.down")
+                    .rotationEffect(.degrees(showsMoreFolders ? 180 : 0))
+                    .foregroundStyle(palette.inkFaint.color)
+            }
+        }
+        .accessibilityIdentifier("sidebar-more")
+        .listRowSeparator(.hidden)
+        .listRowBackground(rowPill(isSelected: hasOpenFolder && showsMoreFolders == false))
     }
 
     /// The same list, for a caller that has no sidebar in front of it.
@@ -898,14 +934,28 @@ public struct MailboxSidebarView: View {
     /// Static so ⌘1…⌘9 in `MailView` numbers exactly the rows the sidebar
     /// draws. Computing the order twice is how ⌘3 ends up meaning Drafts on a
     /// keyboard and Sent on screen for an account whose Archive is hidden.
-    static func unifiedRoles(in mailboxes: [MailboxSnapshot]) -> [MailboxRole] {
+    ///
+    /// - Parameters:
+    ///   - mailboxes: Every account's mailboxes.
+    ///   - behindMore: The folders the person keeps behind "More".
+    /// - Returns: Both groups in the one fixed order, so a folder that changes
+    ///   group does not change its place among the others.
+    static func unifiedRoles(
+        in mailboxes: [MailboxSnapshot], behindMore: Set<MailboxRole>
+    ) -> (shown: [MailboxRole], more: [MailboxRole]) {
         var present = Set(mailboxes.compactMap(\.role))
         // Starred is a flag with no mailbox behind it (#28), so nothing the
         // server lists says so. It stands wherever there is mail at all.
         if present.contains(.inbox) { present.insert(.flagged) }
 
-        return [.inbox, .flagged, .snoozed, .drafts, .sent, .archive, .junk, .trash]
-            .filter(present.contains)
+        let roles = [
+            MailboxRole.inbox, .flagged, .snoozed, .drafts, .sent, .archive, .junk, .trash,
+        ]
+        .filter(present.contains)
+
+        return (
+            roles.filter { behindMore.contains($0) == false }, roles.filter(behindMore.contains)
+        )
     }
 
     /// Custom labels, collapsed across accounts by their user-scoped label
