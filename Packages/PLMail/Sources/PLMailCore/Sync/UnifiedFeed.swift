@@ -125,7 +125,8 @@ public actor UnifiedFeed {
                     threads: page.threads,
                     members: page.members,
                     accountKey: key,
-                    emailState: page.emailState
+                    emailState: page.emailState,
+                    threadState: page.threadState
                 )
 
                 let boundary = page.rows.last?.sortDate ?? .distantPast
@@ -270,7 +271,8 @@ public actor UnifiedFeed {
                     threads: page.threads,
                     members: page.members,
                     accountKey: key,
-                    emailState: page.emailState
+                    emailState: page.emailState,
+                    threadState: page.threadState
                 )
 
             case .failure(let error):

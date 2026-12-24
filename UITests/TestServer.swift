@@ -7,10 +7,11 @@ struct TestServer {
     let server: String
     let token: String
 
-    init() throws {
+    /// With somebody else's token, to act as them.
+    init(token other: String? = nil) throws {
         let environment = ProcessInfo.processInfo.environment
         server = try XCTUnwrap(environment["PLMAIL_TEST_SERVER"])
-        token = try XCTUnwrap(environment["PLMAIL_TEST_TOKEN"])
+        token = try XCTUnwrap(other ?? environment["PLMAIL_TEST_TOKEN"])
     }
 
     /// One method call; its arguments back.
@@ -20,17 +21,27 @@ struct TestServer {
     ) throws
         -> [String: Any]
     {
+        try XCTUnwrap(try calls([(method, arguments)], using: using).first)
+    }
+
+    /// Several method calls in one request; the arguments of each answer.
+    @discardableResult
+    func calls(
+        _ calls: [(method: String, arguments: [String: Any])], using: [String]
+    ) throws -> [[String: Any]] {
         var request = URLRequest(url: try XCTUnwrap(URL(string: "\(server)/jmap/api")))
         request.httpMethod = "POST"
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.httpBody = try JSONSerialization.data(withJSONObject: [
             "using": ["urn:ietf:params:jmap:core"] + using,
-            "methodCalls": [[method, arguments, "c"]],
+            "methodCalls": calls.enumerated().map {
+                [$0.element.method, $0.element.arguments, "c\($0.offset)"] as [Any]
+            },
         ])
         let json = try JSONSerialization.jsonObject(with: try fetch(request)) as? [String: Any]
         let responses = try XCTUnwrap(json?["methodResponses"] as? [[Any]])
-        return try XCTUnwrap(responses.first?[1] as? [String: Any])
+        return try responses.map { try XCTUnwrap($0[1] as? [String: Any]) }
     }
 
     /// The Session object: which accounts there are and what they can do.
@@ -41,10 +52,13 @@ struct TestServer {
             JSONSerialization.jsonObject(with: try fetch(request)) as? [String: Any])
     }
 
-    /// Puts a raw message into a mailbox of account 1, and gives its id.
+    /// Puts a raw message into a mailbox, account 1's by default. Gives its id.
     @discardableResult
-    func deliver(_ raw: String, to mailbox: String = "1") throws -> String {
-        var request = URLRequest(url: try XCTUnwrap(URL(string: "\(server)/jmap/upload/1")))
+    func deliver(
+        _ raw: String, to mailbox: String = "1", of account: String = "1"
+    ) throws -> String {
+        var request = URLRequest(
+            url: try XCTUnwrap(URL(string: "\(server)/jmap/upload/\(account)")))
         request.httpMethod = "POST"
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         request.setValue("message/rfc822", forHTTPHeaderField: "Content-Type")
@@ -54,7 +68,7 @@ struct TestServer {
             "blobId": try XCTUnwrap(blob?["blobId"]), "mailboxIds": [mailbox: true],
         ]
         let imported = try call(
-            "Email/import", ["accountId": "1", "emails": ["m": email]],
+            "Email/import", ["accountId": account, "emails": ["m": email]],
             using: ["urn:ietf:params:jmap:mail"])
         let created = (imported["created"] as? [String: [String: Any]])?["m"]
 

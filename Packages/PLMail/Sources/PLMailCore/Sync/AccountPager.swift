@@ -49,6 +49,8 @@ public struct AccountPager: Sendable {
         /// still a page, its rows just know less.
         public var members: [Email] = []
         public var emailState: StateToken?
+        /// Where to follow `Thread/changes` from, when nothing does yet.
+        public var threadState: StateToken?
         public var cursor: FeedCursorSnapshot
     }
 
@@ -107,7 +109,8 @@ public struct AccountPager: Sendable {
 
         let queryResult = try results.result(of: query)
         let emails = try results.result(of: get).list
-        let threadList = try results.result(of: threads).list
+        let threadResult = try results.result(of: threads)
+        let threadList = threadResult.list
 
         // `Email/get` answers in repository order, not the order asked for.
         // Re-ordering against the query is what keeps the list in date order
@@ -117,6 +120,7 @@ public struct AccountPager: Sendable {
         var page = page(
             from: ordered, threads: threadList, state: queryResult.queryState, after: cursor)
         page.members = (try? results.result(of: members).list) ?? []
+        page.threadState = threadResult.state
 
         return page
     }

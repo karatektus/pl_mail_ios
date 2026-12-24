@@ -42,16 +42,15 @@ struct SyncSuppressionTests {
         #expect(moved.map(\.accountKey) == ["srv/2"])
     }
 
-    /// Missing mail is a far worse failure than one extra request, so an
-    /// account the event does not mention at all is pulled anyway.
-    @Test("an account the event does not mention is pulled anyway")
-    func unmentionedIsPulled() throws {
+    /// After the full map on connecting, the server names only what changed.
+    @Test("an account the event does not mention is left alone")
+    func unmentionedIsLeftAlone() throws {
         let accounts = [account("1", emailState: "42"), account("2", emailState: "7")]
 
         let moved = MailSyncService.accountsThatMoved(
-            try change(["1": "42"]), accounts: accounts)
+            try change(["1": "43"]), accounts: accounts)
 
-        #expect(moved.map(\.accountKey) == ["srv/2"])
+        #expect(moved.map(\.accountKey) == ["srv/1"])
     }
 
     /// A fresh account holds no token at all, and every token differs from

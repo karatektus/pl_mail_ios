@@ -1099,3 +1099,17 @@
 "Choose a calendar" = "Choose a calendar";
 "Show hidden calendars" = "Show hidden calendars";
 "New contacts are only saved to synced address books, and none of yours takes them. Connect one on the web, or change this under Settings → Contacts." = "New contacts are only saved to synced address books, and none of yours takes them. Connect one on the web, or change this under Settings → Contacts.";
+
+/* A shared mailbox: whose a conversation is, and who else is in it (#16) */
+"Assign" = "Assign";
+"Assign this conversation" = "Assign this conversation";
+"Assign to nobody" = "Assign to nobody";
+"Assigned to %@" = "Assigned to %@";
+"no access" = "no access";
+"The conversation could not be assigned." = "The conversation could not be assigned.";
+"%@ is reading this conversation." = "%@ is reading this conversation.";
+"%@ is writing a reply right now. Check before you answer too." = "%@ is writing a reply right now. Check before you answer too.";
+"Started by %@" = "Started by %@";
+"last edited by %@" = "last edited by %@";
+"Answered by %@, on behalf of the mailbox · only members see this" = "Answered by %@, on behalf of the mailbox · only members see this";
+"Answered by %@, as the mailbox · only members see this" = "Answered by %@, as the mailbox · only members see this";

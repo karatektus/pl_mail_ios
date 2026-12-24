@@ -12,6 +12,8 @@ public final class ThreadLoader {
     /// store rather than tracked here, so the reader agrees with the row that
     /// opened it.
     public private(set) var snoozedUntil: Date?
+    /// Whom it is given to in a shared mailbox, by user id.
+    public private(set) var assigneeID: String?
     /// This account's own addresses, so "reply all" can tell whether there is
     /// anyone else to include — replying to everyone on a message addressed
     /// only to you is the same as replying.
@@ -82,6 +84,7 @@ public final class ThreadLoader {
             .map(overlaid)
         snoozedUntil = try? await store.snoozedUntil(
             threadID: threadID, accountKey: accountKey)
+        assigneeID = try? await store.assigneeID(threadID: threadID, accountKey: accountKey)
         ownAddresses = ((try? await store.identities(accountKey: accountKey)) ?? [])
             .map(\.email)
 

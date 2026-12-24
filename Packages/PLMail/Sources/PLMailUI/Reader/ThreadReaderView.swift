@@ -74,6 +74,10 @@ public struct ThreadReaderView: View {
     @State private var isUnlocking = false
     @State private var isPickingSnoozeDate = false
     @State private var discardFailed = false
+    @State private var assignFailed = false
+    /// Which of a shared mailbox's people wrote what, by email id.
+    @State private var writers: [String: EmailWriters] = [:]
+    @Environment(\.scenePhase) private var scenePhase
     @AppStorage(ServerPreferences.replyAllFirstKey) private var replyAllFirst = false
     @State private var find = ThreadFindModel()
     @State private var isFinding = false
@@ -166,6 +170,55 @@ public struct ThreadReaderView: View {
         // is as long as the compiler will type-check.
         .alert(.ui("The draft couldn't be deleted"), isPresented: $discardFailed) {
             Button(.ui("OK"), role: .cancel) {}
+        }
+        .alert(.ui("The conversation could not be assigned."), isPresented: $assignFailed) {
+            Button(.ui("OK"), role: .cancel) {}
+        }
+        // Only while it is in front: a conversation left open in a pocket is
+        // being read by nobody.
+        .task(id: BeingHere(threadID: threadID, isActive: scenePhase != .background)) {
+            guard scenePhase != .background else { return }
+            await sync.team.hold(accountKey: accountKey, threadID: threadID, as: .reading)
+        }
+        .task(id: loader.messages.map(\.emailID)) {
+            let found = await sync.team.writers(
+                of: loader.messages.map(\.emailID), accountKey: accountKey)
+            // Nothing found is as often "not reachable" as "nobody": what is
+            // already said stays.
+            if found.isEmpty == false { writers = found }
+        }
+    }
+
+    private var account: AccountSnapshot? {
+        sync.accounts.first { $0.accountKey == accountKey }
+    }
+
+    private var assignment: ConversationAssignment? {
+        guard let account else { return nil }
+        return ConversationAssignment(
+            account: account,
+            assigneeID: sync.team.assigneeID(
+                accountKey: accountKey, threadID: threadID, stored: loader.assigneeID))
+    }
+
+    /// Whose the conversation is and who else has it open, in a shared mailbox.
+    @ViewBuilder
+    private var teamLines: some View {
+        let others = sync.team.others(accountKey: accountKey, threadID: threadID)
+
+        if let assignment {
+            AssigneeMenu(assignment: assignment) { personID in
+                Task {
+                    let isTaken = await sync.team.assign(
+                        threadID, to: personID, accountKey: accountKey)
+                    if isTaken == false { assignFailed = true }
+                }
+            }
+            .padding(.top, 8)
+        }
+        if others.isEmpty == false {
+            PresenceLines(others: others)
+                .padding(.top, 8)
         }
     }
 
@@ -265,7 +318,7 @@ public struct ThreadReaderView: View {
         .sheet(item: $composing, onDismiss: { Task { await loader.load() } }) { kind in
             ComposeView(
                 kind: kind, accountKey: accountKey, accountID: accountID,
-                client: client, store: store, outbox: outbox
+                client: client, store: store, outbox: outbox, team: sync.team
             )
             // **Injected explicitly**, for the reason spelled out where the
             // shell presents the same sheet: a sheet is its own hosting
@@ -397,6 +450,9 @@ public struct ThreadReaderView: View {
             onReact: { emoji in react(emoji, to: message) },
             onDiscardDraft: { discardDraft(message) },
             offersReplyAll: offersReplyAll(message),
+            writtenBy: writersLine(
+                writers[message.emailID], people: account?.people ?? [],
+                isDraft: message.isDraft),
             find: isFinding ? find : nil,
             onCurrentMatchPositioned: { fraction in
                 settle(on: message, at: fraction, with: scroller)
@@ -439,27 +495,34 @@ public struct ThreadReaderView: View {
     @ViewBuilder
     private var header: some View {
         if loader.messages.isEmpty == false {
-            HStack(alignment: .top, spacing: 8) {
-                VStack(alignment: .leading, spacing: 10) {
-                    Text(shownSubject)
-                        .font(.title2.weight(.semibold))
-                        .foregroundStyle(palette.ink.color)
-                        .fixedSize(horizontal: false, vertical: true)
-
-                    metaLine
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityElement(children: .combine)
-
-                // The star, where the mock draws it. It is in the More menu
-                // too, and that is not a duplicate worth removing: the menu
-                // entry is what carries the ⌘S shortcut, and this is what
-                // makes the state visible without opening anything.
-                headerStar
+            VStack(alignment: .leading, spacing: 0) {
+                subjectLine
+                teamLines
             }
             .padding(.horizontal, 16)
             .padding(.top, 8)
             .padding(.bottom, 14)
+        }
+    }
+
+    private var subjectLine: some View {
+        HStack(alignment: .top, spacing: 8) {
+            VStack(alignment: .leading, spacing: 10) {
+                Text(shownSubject)
+                    .font(.title2.weight(.semibold))
+                    .foregroundStyle(palette.ink.color)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                metaLine
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .combine)
+
+            // The star, where the mock draws it. It is in the More menu
+            // too, and that is not a duplicate worth removing: the menu
+            // entry is what carries the ⌘S shortcut, and this is what
+            // makes the state visible without opening anything.
+            headerStar
         }
     }
 

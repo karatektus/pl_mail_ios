@@ -415,10 +415,10 @@ final class AppModel {
             // the web gets planned here. Throttled inside.
             Task { await scheduleReminders(fetch: true) }
 
-            // Nothing is opened here: the live stream belongs to whichever
-            // list is on screen, and opening it before one exists would hold a
-            // server worker to show nothing.
-            break
+            // Only where a list was on screen: the stream belongs to it, and
+            // opening one before that would hold a server worker to show
+            // nothing.
+            await sync?.resumeLiveUpdates()
 
         case .inactive, .background:
             // Torn down immediately. The worker this holds is not the app's to

@@ -25,6 +25,10 @@ public struct AccountSnapshot: Hashable, Sendable, Identifiable {
     /// How the user may send from a shared mailbox (`none`, `draft`,
     /// `on_behalf`, `as`); nil for their own accounts.
     public var sharedSendMode: String?
+    /// Everyone on a mailbox shared with the user; empty for their own.
+    public var people: [Teammate] = []
+    /// Whether somebody else can have its conversations open too.
+    public var hasTeam: Bool = false
 
     /// Whether mail may go out from this account at all. A shared mailbox's
     /// own right decides; for the user's own accounts, read-only does.

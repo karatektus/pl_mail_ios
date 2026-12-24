@@ -75,6 +75,12 @@ public final class StoredAccount {
     /// How the user may send from a mailbox shared with them (`none`,
     /// `draft`, `on_behalf`, `as`; pl_mail#598). Nil for their own accounts.
     public var sharedSendMode: String?
+    /// Everyone on a mailbox shared with the user, as JSON: names for whom a
+    /// conversation is given to, offline too. Nil for their own accounts.
+    public var peopleJSON: Data?
+    /// Whether others can have this mailbox's conversations open: one shared
+    /// with the user, or one of theirs they share.
+    public var hasTeam: Bool = false
     public var sortIndex: Int = 0
 
     // One sync cursor per JMAP object type. `"0"` is always answerable, so a
@@ -226,6 +232,8 @@ public final class StoredThread {
     /// extension. The server nils an elapsed snooze, so a value here is always
     /// still pending — nothing has to re-check the clock to know that.
     public var snoozedUntil: Date?
+    /// Whom a shared mailbox's conversation was given to, by user id.
+    public var assigneeID: String?
     /// The classifier's tab for this conversation, as a raw wire token.
     ///
     /// **Nil means no tab, not Primary.** A conversation the classifier never

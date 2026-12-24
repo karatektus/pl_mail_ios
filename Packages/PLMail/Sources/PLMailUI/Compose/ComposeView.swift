@@ -70,6 +70,12 @@ public struct ComposeView: View {
     /// A forward's original, open when Settings says not to fold it.
     @State private var isQuoteOpen = ServerPreferences.forwardQuoteFolded() == false
 
+    /// Tells the others in a shared mailbox that a reply is being written.
+    private let team: ConversationTeam?
+    /// The conversation being answered, once the model knows it.
+    @State private var answering: String?
+    @Environment(\.scenePhase) private var scenePhase
+
     /// Filled in by Shortcuts or Siri, applied once the model exists.
     private let prefill: (recipient: String?, subject: String?)?
 
@@ -80,9 +86,11 @@ public struct ComposeView: View {
         client: JMAPClient,
         store: SyncStore,
         outbox: OutboxSender,
+        team: ConversationTeam? = nil,
         prefill: (recipient: String?, subject: String?)? = nil
     ) {
         self.prefill = prefill
+        self.team = team
 
         _model = State(
             wrappedValue: ComposeModel(
@@ -352,12 +360,17 @@ public struct ComposeView: View {
                 }
 
                 await model.load()
+                answering = await model.answeredThreadID()
 
                 // Whoever is copied in is seen before Send, not found out from
                 // the answers: a reply to everybody, or a draft with a Cc.
                 if model.cc.isEmpty == false || model.bcc.isEmpty == false {
                     showsMoreRecipients = true
                 }
+            }
+            .task(id: BeingHere(threadID: answering, isActive: scenePhase != .background)) {
+                guard let team, let answering, scenePhase != .background else { return }
+                await team.hold(accountKey: model.openedIn, threadID: answering, as: .replying)
             }
             // A link tapped while this composer is already on screen. The shell
             // re-uses the sheet rather than replacing it, so `.task` above does

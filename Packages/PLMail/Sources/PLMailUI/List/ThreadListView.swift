@@ -594,7 +594,8 @@ public struct ThreadListView: View {
                     accountID: account.accountID,
                     client: sync.jmapClient,
                     store: sync.store,
-                    outbox: outbox
+                    outbox: outbox,
+                    team: sync.team
                 )
             }
         }
@@ -1220,6 +1221,7 @@ public struct ThreadListView: View {
             // draft is thrown away.
             showsDraft: row.thread.hasDraft && feedRole != .drafts && feedRole != .trash,
             namesEveryone: feedRole == .sent || feedRole == .drafts,
+            assignee: assignee(of: row.thread),
             onToggleStar: {
                 act {
                     await actions.setFlagged(
@@ -1868,6 +1870,14 @@ public struct ThreadListView: View {
 
     private func act(_ work: @escaping @MainActor () async -> Void) {
         Task { await work() }
+    }
+
+    /// Whom the conversation is given to, where the mailbox still names them.
+    private func assignee(of row: ListRow) -> String? {
+        guard let id = row.assigneeID else { return nil }
+
+        return sync.accounts.first { $0.accountKey == row.accountKey }?
+            .people.first { $0.id == id }?.name
     }
 
     private func accountTag(for entry: StoredFeedEntry) -> ThreadRowView.AccountTag? {

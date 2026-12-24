@@ -76,6 +76,10 @@ public struct Email: Hashable, Sendable, Codable {
     /// since `Identity/get` cannot list them. Nil stays on the primary.
     public var replyFrom: Identity?
 
+    /// Which of a shared mailbox's people wrote it. Nil for mail that came
+    /// in, and unless asked for by name.
+    public var writers: EmailWriters?
+
     public var textBody: [BodyPart]?
     public var htmlBody: [BodyPart]?
     public var attachments: [BodyPart]?
@@ -98,7 +102,32 @@ public struct Email: Hashable, Sendable, Codable {
         case from, sender, to, cc, bcc, replyTo
         case hasAttachment, preview, cryptoType, senderPicture, textBody, htmlBody, attachments,
             bodyValues, reaction, reactionTo, reactions, canReact, replyAllCc,
-            replyFrom
+            replyFrom, writers
+    }
+}
+
+/// Who wrote a message in plMail, by user id, as the mailbox's members see it.
+public struct EmailWriters: Hashable, Sendable, Codable {
+    /// Who began the draft.
+    public var startedBy: String?
+    /// Who saved or sent it last.
+    public var sentBy: String?
+    /// Whether it went out in the mailbox's name with the writer in `Sender`.
+    public var onBehalf: Bool
+
+    public init(startedBy: String? = nil, sentBy: String? = nil, onBehalf: Bool = false) {
+        self.startedBy = startedBy
+        self.sentBy = sentBy
+        self.onBehalf = onBehalf
+    }
+
+    private enum CodingKeys: String, CodingKey { case startedBy, sentBy, onBehalf }
+
+    public init(from decoder: any Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        startedBy = try? c.decodeIfPresent(String.self, forKey: .startedBy)
+        sentBy = try? c.decodeIfPresent(String.self, forKey: .sentBy)
+        onBehalf = (try? c.decodeIfPresent(Bool.self, forKey: .onBehalf)) ?? false
     }
 }
 

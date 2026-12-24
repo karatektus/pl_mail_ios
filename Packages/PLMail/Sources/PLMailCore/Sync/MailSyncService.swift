@@ -252,6 +252,8 @@ public final class MailSyncService {
     public let inboxSettings: InboxSettings
     /// Every setting of the web, described by the server (pl_mail#1030).
     public let settingsCatalogue: SettingsCatalogue
+    /// Who else is in an open conversation of a shared mailbox, and whose it is.
+    public let team: ConversationTeam
     private let delta: DeltaSync
     private let breaker: CircuitBreaker
     private let events: EventSourceClient
@@ -290,6 +292,7 @@ public final class MailSyncService {
         filters = FilterRules(client: client)
         inboxSettings = InboxSettings(client: client)
         settingsCatalogue = SettingsCatalogue(client: client)
+        team = ConversationTeam(client: client, store: store)
         let queue = ActionQueue.shared(serverID: connection.host)
         self.queue = queue
         drain = ActionDrain(queue: queue)
@@ -499,6 +502,15 @@ public final class MailSyncService {
         #endif
     }
 
+    /// Listens again for the list that was on screen, on coming back to the app.
+    ///
+    /// Also what catches up: the server's first word on connecting is every
+    /// token it has, and those that moved meanwhile are pulled.
+    public func resumeLiveUpdates() async {
+        guard let visibleFeed else { return }
+        await beginLiveUpdates(feed: visibleFeed)
+    }
+
     /// Stops listening. Called the moment the app stops being frontmost.
     public func endLiveUpdates() async {
         await events.stop()
@@ -537,7 +549,17 @@ public final class MailSyncService {
         // dead exactly when somebody is trying to find out whether it is.
         await PushActivityLog.shared.record(change, route: .stream)
 
-        let moved = Self.accountsThatMoved(change, accounts: accounts)
+        // The conversations' cursor as stored: ``accounts`` is as old as the
+        // last full pass, and every event after an assignment would pull again.
+        let cursors = Dictionary(
+            ((try? await store.accounts()) ?? []).map { ($0.accountKey, $0.threadState) },
+            uniquingKeysWith: { first, _ in first })
+        let current = accounts.map { account in
+            var account = account
+            account.threadState = cursors[account.accountKey] ?? account.threadState
+            return account
+        }
+        let moved = Self.accountsThatMoved(change, accounts: current)
 
         guard moved.isEmpty == false else {
             // Still evidence the server is up and answering, which is worth
@@ -566,20 +588,25 @@ public final class MailSyncService {
 
     /// Which accounts a state change actually concerns.
     ///
-    /// An account the event does not name at all is included: plMail sends the
-    /// full map today, but a server that omitted an account would otherwise
-    /// have its mail silently never pulled, and missing mail is a far worse
-    /// failure than one extra request. An account the event names with the
-    /// token this device already holds is skipped — that is the whole saving.
+    /// Only what the event names. The server sends the full map once, on
+    /// connecting, and from then on the accounts and types that changed: asking
+    /// about all the others on every event would be the polling this replaces.
+    /// A token this device already holds is skipped — that is the whole saving.
     nonisolated static func accountsThatMoved(
         _ change: StateChange, accounts: [AccountSnapshot]
     ) -> [AccountSnapshot] {
         accounts.filter { account in
-            guard let announced = change.changed[account.accountID.rawValue]?["Email"] else {
+            let changed = change.changed[account.accountID.rawValue]
+
+            // A conversation given to somebody, or snoozed on the web, moves
+            // only its own token.
+            if let thread = changed?["Thread"], thread != account.threadState?.rawValue {
                 return true
             }
 
-            return announced != account.emailState?.rawValue
+            guard let email = changed?["Email"] else { return false }
+
+            return email != account.emailState?.rawValue
         }
     }
 

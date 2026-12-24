@@ -47,6 +47,8 @@ struct MessageView: View {
     /// Whether Reply all would add anybody; the thread knows whose addresses
     /// are the reader's own.
     var offersReplyAll = false
+    /// Which of a shared mailbox's people wrote it, as a sentence.
+    var writtenBy: String?
     @AppStorage(ServerPreferences.replyAllFirstKey) private var replyAllFirst = false
 
     /// The open find, or nil when the bar is closed.
@@ -74,6 +76,14 @@ struct MessageView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             header
+
+            if let writtenBy, isExpanded || message.isDraft {
+                Text(writtenBy)
+                    .font(.footnote)
+                    .foregroundStyle(palette.inkMuted.color)
+                    .padding(.horizontal, 16)
+                    .padding(.top, 6)
+            }
 
             if message.isDraft { draftActions }
 

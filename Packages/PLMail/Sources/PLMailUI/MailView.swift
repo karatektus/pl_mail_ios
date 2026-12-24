@@ -1341,6 +1341,7 @@ public struct MailView: View {
                         client: sync.jmapClient,
                         store: store,
                         outbox: outbox,
+                        team: sync.team,
                         prefill: prefilled
                     )
                     // **Injected explicitly.** A sheet is presented in its own
@@ -1363,7 +1364,7 @@ public struct MailView: View {
                 ComposeView(
                     kind: message.kind, accountKey: message.accountKey,
                     accountID: message.accountID, client: sync.jmapClient, store: store,
-                    outbox: outbox
+                    outbox: outbox, team: sync.team
                 )
                 .themedSheet(theme, reduceMotion: reduceMotion)
                 .presentationSizing(.page)

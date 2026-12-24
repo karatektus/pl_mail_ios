@@ -466,6 +466,9 @@ public final class ComposeModel {
     /// The account the message is written in: its Drafts hold the draft and
     /// its blobs the files. Follows From across accounts (#178).
     private var accountKey: String
+    /// The account the composer was opened in, whose conversation is being
+    /// answered whatever From says by now.
+    public let openedIn: String
     private var accountID: AccountID
     /// Set while a From change moves the message to another account.
     public private(set) var isMovingAccount = false
@@ -613,6 +616,7 @@ public final class ComposeModel {
         self.order = order
         self.kind = kind
         self.accountKey = accountKey
+        openedIn = accountKey
         self.accountID = accountID
         self.client = client
         self.store = store
@@ -1306,6 +1310,21 @@ public final class ComposeModel {
 
         savedAttachmentBlobs = attachments.compactMap(\.blobID)
         hasUnsavedChanges = false
+    }
+
+    /// The conversation being answered, for the others in a shared mailbox to
+    /// be told: a reply's, or that of a draft that answers something. Nil for
+    /// mail that starts a conversation or takes one elsewhere.
+    ///
+    /// Asked after ``load()``, which is what learns that a draft is an answer.
+    public func answeredThreadID() async -> String? {
+        let emailID: String
+        switch kind {
+        case .reply(let message, _): emailID = message.emailID
+        case .editDraft(let id) where threading != nil: emailID = id
+        default: return nil
+        }
+        return try? await store.threadID(emailID: emailID, accountKey: openedIn)
     }
 
     /// The cached snapshot: everything except the blind copies and the files.

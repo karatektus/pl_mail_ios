@@ -1093,3 +1093,17 @@
 "Choose a calendar" = "Kalender wählen";
 "Show hidden calendars" = "Ausgeblendete Kalender anzeigen";
 "New contacts are only saved to synced address books, and none of yours takes them. Connect one on the web, or change this under Settings → Contacts." = "Neue Kontakte werden nur in synchronisierten Adressbüchern gespeichert, und keines deiner Adressbücher nimmt sie an. Verbinde eines im Web oder ändere das unter Einstellungen → Kontakte.";
+
+/* A shared mailbox: whose a conversation is, and who else is in it (#16) */
+"Assign" = "Zuweisen";
+"Assign this conversation" = "Diese Unterhaltung zuweisen";
+"Assign to nobody" = "Niemandem zuweisen";
+"Assigned to %@" = "Zugewiesen an %@";
+"no access" = "kein Zugriff";
+"The conversation could not be assigned." = "Die Unterhaltung konnte nicht zugewiesen werden.";
+"%@ is reading this conversation." = "%@ liest diese Unterhaltung.";
+"%@ is writing a reply right now. Check before you answer too." = "%@ schreibt gerade eine Antwort. Schau nach, bevor du auch antwortest.";
+"Started by %@" = "Begonnen von %@";
+"last edited by %@" = "zuletzt bearbeitet von %@";
+"Answered by %@, on behalf of the mailbox · only members see this" = "Beantwortet von %@, im Auftrag des Postfachs · nur Mitglieder sehen das";
+"Answered by %@, as the mailbox · only members see this" = "Beantwortet von %@, als das Postfach · nur Mitglieder sehen das";

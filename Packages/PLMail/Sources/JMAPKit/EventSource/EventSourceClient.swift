@@ -82,15 +82,14 @@ public actor EventSourceClient {
                     // server doing what it said it would.
                     let lived = Date.now.timeIntervalSince(opened)
                     attempt = lived >= 240 ? 0 : attempt + 1
-                } catch is CancellationError {
-                    await self?.setConnected(false)
-                    await onConnection(false)
-
-                    break
                 } catch {
                     attempt += 1
-                    await self?.log(error)
+                    if Task.isCancelled == false { await self?.log(error) }
                 }
+
+                // Stopped: ``stop()`` has said so already, and by now another
+                // stream may be open that a late "gone" would be about.
+                guard Task.isCancelled == false else { return }
 
                 // Down between attempts, whichever way the last one ended. A
                 // dot that stayed green through a backoff would be green
@@ -99,16 +98,12 @@ public actor EventSourceClient {
                 await self?.setConnected(false)
                 await onConnection(false)
 
-                guard Task.isCancelled == false else { break }
-
                 if attempt > 0 {
                     // Only a *short* connection means something is wrong.
                     let backoff = min(pow(2, Double(attempt)), 300)
                     try? await Task.sleep(for: .seconds(backoff * Double.random(in: 0.5...1)))
                 }
             }
-
-            await self?.releaseSlot()
         }
     }
 
@@ -160,30 +155,16 @@ public actor EventSourceClient {
         setConnected(true)
         await onConnection(true)
 
-        var event = ""
-        var data = ""
+        var parser = EventStreamParser()
 
-        for try await line in stream.lines {
-            try Task.checkCancellation()
-
-            if line.isEmpty {
-                // A blank line ends an event.
-                if event == "state", let change = Self.decode(data) {
-                    await onChange(change)
-                }
-
-                event = ""
-                data = ""
-                continue
-            }
-
-            if let value = line.dropPrefix("event:") {
-                event = value.trimmingCharacters(in: .whitespaces)
-            } else if let value = line.dropPrefix("data:") {
-                data += value.trimmingCharacters(in: .whitespaces)
-            }
+        for try await byte in stream {
             // `ping` events and comments need no handling: their only job is
             // to keep the connection from being reaped by an intermediary.
+            guard let event = parser.take(byte), event.name == "state" else { continue }
+
+            try Task.checkCancellation()
+
+            if let change = Self.decode(event.data) { await onChange(change) }
         }
     }
 
@@ -198,21 +179,18 @@ public actor EventSourceClient {
     }
 
     private func reserveSlot() async {
-        reservation = await client.reservePermit()
-    }
+        let taken = await client.reservePermit()
 
-    private func releaseSlot() async {
-        await reservation?.end()
-        reservation = nil
+        // Stopped while waiting for it: nobody is left to give it back.
+        guard Task.isCancelled == false else {
+            await taken?.end()
+            return
+        }
+
+        reservation = taken
     }
 
     private func log(_ error: any Error) {
         logger.error("Stream ended: \(error, privacy: .public)")
-    }
-}
-
-extension String {
-    fileprivate func dropPrefix(_ prefix: String) -> String? {
-        hasPrefix(prefix) ? String(dropFirst(prefix.count)) : nil
     }
 }

@@ -39,6 +39,10 @@ public actor SyncStore {
             account.isPersonal = entry.account.isPersonal
             account.isReadOnly = entry.account.isReadOnly
             account.sharedSendMode = entry.account.accountCapabilities.sharedMailbox?.send
+            let shared = entry.account.accountCapabilities.sharedMailbox
+            account.peopleJSON = shared.flatMap { try? JSONEncoder().encode($0.people) }
+            account.hasTeam =
+                shared != nil || entry.account.accountCapabilities.presentation?.shared == true
             account.sortIndex = index
         }
 
@@ -189,13 +193,16 @@ public actor SyncStore {
     ///   - accountKey: Which account these belong to.
     ///   - emailState: The state token to resume `Email/changes` from, if the
     ///     caller has one.
+    ///   - threadState: The same for `Thread/changes`. Kept only when nothing
+    ///     is followed yet.
     /// - Throws: Whatever the underlying `ModelContext` save throws.
     public func upsert(
         emails: [Email],
         threads: [MailThread],
         members: [Email] = [],
         accountKey: String,
-        emailState: StateToken?
+        emailState: StateToken?,
+        threadState: StateToken? = nil
     ) throws {
         let membersByID = Dictionary(
             members.map { ($0.id.rawValue, $0) }, uniquingKeysWith: { first, _ in first })
@@ -203,12 +210,14 @@ public actor SyncStore {
         var snoozedUntil: [String: Date] = [:]
         var category: [String: MessageCategory] = [:]
         var isNew: [String: Bool] = [:]
+        var assigneeID: [String: String] = [:]
 
         for thread in threads {
             threadEmailIDs[thread.id.rawValue] = thread.emailIDs.map(\.rawValue)
             snoozedUntil[thread.id.rawValue] = thread.snoozedUntil?.date
             category[thread.id.rawValue] = thread.category
             isNew[thread.id.rawValue] = thread.isNew
+            assigneeID[thread.id.rawValue] = thread.assigneeID
         }
 
         var touchedThreads: Set<String> = []
@@ -235,7 +244,8 @@ public actor SyncStore {
                 // their threads must not be read as the classifier having
                 // changed its mind and emptied every tab.
                 category: threadEmailIDs[threadID] != nil ? .some(category[threadID]) : nil,
-                isNew: isNew[threadID]
+                isNew: isNew[threadID],
+                assigneeID: threadEmailIDs[threadID] != nil ? .some(assigneeID[threadID]) : nil
             )
         }
 
@@ -249,6 +259,11 @@ public actor SyncStore {
 
         if let emailState, let account = try account(accountKey) {
             account.emailState = emailState.rawValue
+        }
+        // Only where nothing is followed yet: a later page is newer than the
+        // conversations already held, whose changes up to it are still to come.
+        if let threadState, let account = try account(accountKey), account.threadState == nil {
+            account.threadState = threadState.rawValue
         }
 
         try modelContext.save()
@@ -382,7 +397,9 @@ public actor SyncStore {
         /// conversation. Never written back to true from a page that did not
         /// mention it, because a locally-retired marker would otherwise
         /// reappear on the next page that happened to omit the thread.
-        isNew: Bool? = nil
+        isNew: Bool? = nil,
+        /// Double optional like the snooze: `.some(nil)` is "given to nobody".
+        assigneeID: String?? = nil
     ) throws {
         let uid = StoreKey.object(accountKey: accountKey, id: threadID)
 
@@ -418,6 +435,10 @@ public actor SyncStore {
 
         if let isNew {
             thread.isNew = isNew
+        }
+
+        if let assigneeID {
+            thread.assigneeID = assigneeID
         }
 
         // A Gmail reaction is a chip under the message it answers, not a
@@ -1194,6 +1215,66 @@ public actor SyncStore {
         return try existing(StoredEmail.self, uid: uid)?.mailboxIDs ?? []
     }
 
+    /// Takes what the server says about conversations as a whole — snooze, tab,
+    /// New marker, assignee — onto the ones this device holds.
+    ///
+    /// For changes that touch no email, which `Email/changes` never mentions.
+    ///
+    /// - Returns: The ids of the conversations held here.
+    @discardableResult
+    public func applyThreads(_ threads: [MailThread], accountKey: String) throws -> [String] {
+        var held: [String] = []
+
+        for thread in threads {
+            let uid = StoreKey.object(accountKey: accountKey, id: thread.id.rawValue)
+            guard let stored = try existing(StoredThread.self, uid: uid) else { continue }
+
+            stored.snoozedUntil = thread.snoozedUntil?.date
+            stored.category = thread.category?.rawValue
+            stored.isNew = thread.isNew
+            stored.assigneeID = thread.assigneeID
+            held.append(thread.id.rawValue)
+        }
+
+        try modelContext.save()
+
+        return held
+    }
+
+    /// Which of these conversations this device holds.
+    public func heldThreads(_ threadIDs: [String], accountKey: String) throws -> [String] {
+        try threadIDs.filter {
+            try existing(
+                StoredThread.self, uid: StoreKey.object(accountKey: accountKey, id: $0)) != nil
+        }
+    }
+
+    /// Whom a conversation is given to, or nil for nobody.
+    public func assigneeID(threadID: String, accountKey: String) throws -> String? {
+        let uid = StoreKey.object(accountKey: accountKey, id: threadID)
+
+        return try existing(StoredThread.self, uid: uid)?.assigneeID
+    }
+
+    public func setAssignee(_ personID: String?, threadID: String, accountKey: String) throws {
+        let uid = StoreKey.object(accountKey: accountKey, id: threadID)
+        // Unchanged is the common answer of a beat, and saving would redraw
+        // every list every ten seconds.
+        guard let thread = try existing(StoredThread.self, uid: uid),
+            thread.assigneeID != personID
+        else { return }
+
+        thread.assigneeID = personID
+        try modelContext.save()
+    }
+
+    /// The conversation an email belongs to, or nil when it is not held here.
+    public func threadID(emailID: String, accountKey: String) throws -> String? {
+        let uid = StoreKey.object(accountKey: accountKey, id: emailID)
+
+        return try existing(StoredEmail.self, uid: uid)?.threadID
+    }
+
     /// When a conversation is due back, or nil when it is not snoozed.
     public func snoozedUntil(threadID: String, accountKey: String) throws -> Date? {
         let uid = StoreKey.object(accountKey: accountKey, id: threadID)
@@ -1230,6 +1311,17 @@ public actor SyncStore {
         guard let account = try account(accountKey) else { return }
 
         account.emailState = state.rawValue
+        try modelContext.save()
+    }
+
+    public func threadState(accountKey: String) throws -> StateToken? {
+        try account(accountKey)?.threadState.map(StateToken.init(rawValue:))
+    }
+
+    public func setThreadState(_ state: StateToken, accountKey: String) throws {
+        guard let account = try account(accountKey) else { return }
+
+        account.threadState = state.rawValue
         try modelContext.save()
     }
 
@@ -2023,6 +2115,10 @@ public actor SyncStore {
             isReadOnly: account.isReadOnly,
             isPersonal: account.isPersonal,
             sharedSendMode: account.sharedSendMode,
+            people: account.peopleJSON.flatMap {
+                try? JSONDecoder().decode([Teammate].self, from: $0)
+            } ?? [],
+            hasTeam: account.hasTeam,
             lastSyncedAt: account.lastSyncedAt,
             lastSyncError: account.lastSyncError
         )

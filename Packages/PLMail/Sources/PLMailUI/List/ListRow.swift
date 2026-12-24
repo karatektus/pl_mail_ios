@@ -78,6 +78,7 @@ public struct ListRow {
     /// Conversation state, whichever row stands for it.
     public var snoozedUntil: Date? { thread.snoozedUntil }
     public var isNew: Bool { thread.isNew }
+    public var assigneeID: String? { thread.assigneeID }
     public var category: String? { thread.category }
 }
 

@@ -97,6 +97,9 @@ public struct ThreadRowView: View {
     /// newest writer is the user, on every row alike.
     var namesEveryone = false
 
+    /// Whom a shared mailbox's conversation is given to, by name.
+    var assignee: String?
+
     /// Answered, where the person wants that said.
     private var isReplied: Bool { look.replied && thread.isReplied }
 
@@ -141,6 +144,7 @@ public struct ThreadRowView: View {
         isNew: Bool = false,
         showsDraft: Bool = false,
         namesEveryone: Bool = false,
+        assignee: String? = nil,
         onToggleStar: (() -> Void)? = nil,
         onToggleSelection: (() -> Void)? = nil
     ) {
@@ -155,6 +159,7 @@ public struct ThreadRowView: View {
         self.isNew = isNew
         self.showsDraft = showsDraft
         self.namesEveryone = namesEveryone
+        self.assignee = assignee
         self.onToggleStar = onToggleStar
         self.onToggleSelection = onToggleSelection
     }
@@ -658,7 +663,7 @@ public struct ThreadRowView: View {
     }
 
     private var hasBadges: Bool {
-        thread.snoozedUntil != nil || shownLabels.isEmpty == false
+        thread.snoozedUntil != nil || shownLabels.isEmpty == false || assignee != nil
     }
 
     /// The preview, at whatever depth the theme asks for.
@@ -726,7 +731,20 @@ public struct ThreadRowView: View {
     private var badges: some View {
         if hasBadges {
             HStack(spacing: 8) {
-                // First on the line, because a label is the one thing here the
+                // With a person in front of it, so it cannot be taken for a
+                // label. Capped: a long name would push the labels out.
+                if let assignee {
+                    HStack(spacing: 3) {
+                        Image(systemName: "person")
+                        Text(verbatim: assignee)
+                            .lineLimit(1)
+                            .frame(maxWidth: 110)
+                    }
+                    .font(.caption2)
+                    .foregroundStyle(palette.inkMuted.color)
+                }
+
+                // Before the rest of the line, because a label is the one thing here the
                 // user put there themselves. The cluster draws nothing at all
                 // when there are no labels, so it costs a row without them
                 // neither height nor spacing.
@@ -839,6 +857,7 @@ public struct ThreadRowView: View {
         // different parents are told apart by ear as well as by eye.
         for label in labels { parts.append(label.path) }
 
+        if let assignee { parts.append(String(localized: .ui("Assigned to \(assignee)"))) }
         if thread.messageCount > 1 { parts.append("\(thread.messageCount) messages") }
         if thread.hasAttachment { parts.append("Has attachment") }
         if let snoozedUntil = thread.snoozedUntil {

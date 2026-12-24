@@ -53,6 +53,13 @@ public struct ThreadSet: JMAPMethod {
         /// here means the patch says nothing about it.
         public var isNew: Bool?
 
+        /// Whom the conversation is given to; `.some(nil)` gives it to nobody,
+        /// nil says nothing about it.
+        public private(set) var assigneeID: String??
+
+        /// The beat of an open conversation; `.some(nil)` says the user left.
+        public private(set) var presence: ThreadPresence.State??
+
         /// Hand-rolled so a mentioned-but-nil snooze encodes as an explicit
         /// `null` — which is how the API spells "clear it" — while a patch that
         /// is not about snoozing omits the key entirely. Omitting it means
@@ -62,11 +69,15 @@ public struct ThreadSet: JMAPMethod {
 
             if mentionsSnooze { try container.encode(snoozedUntil, forKey: .snoozedUntil) }
             if let isNew { try container.encode(isNew, forKey: .isNew) }
+            if let assigneeID { try container.encode(assigneeID, forKey: .assigneeID) }
+            if let presence { try container.encode(presence, forKey: .presence) }
         }
 
         private enum CodingKeys: String, CodingKey {
             case snoozedUntil
             case isNew
+            case assigneeID = "assigneeId"
+            case presence
         }
 
         public init(snoozedUntil: UTCDate?) {
@@ -75,10 +86,25 @@ public struct ThreadSet: JMAPMethod {
             isNew = nil
         }
 
-        private init(isNew: Bool) {
+        private init(
+            isNew: Bool? = nil, assigneeID: String?? = nil,
+            presence: ThreadPresence.State?? = nil
+        ) {
             snoozedUntil = nil
             mentionsSnooze = false
             self.isNew = isNew
+            self.assigneeID = assigneeID
+            self.presence = presence
+        }
+
+        /// Gives the conversation to somebody on the mailbox, or to nobody.
+        public static func assigned(to personID: String?) -> Patch {
+            Patch(assigneeID: .some(personID))
+        }
+
+        /// Says what the user is doing in it, or that they left.
+        public static func present(_ state: ThreadPresence.State?) -> Patch {
+            Patch(presence: .some(state))
         }
 
         /// Records that this conversation has been put in front of the user.
