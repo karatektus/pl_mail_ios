@@ -152,7 +152,8 @@ extension EmailGet {
     /// into memory.
     public static let listRowProperties = [
         "id", "threadId", "mailboxIds", "keywords", "receivedAt", "sentAt",
-        "subject", "from", "to", "preview", "hasAttachment", "size", "cryptoType", "senderPicture",
+        "subject", "from", "to", "preview", "hasAttachment", "size", "cryptoType",
+        "signatureState", "signer", "decryptedOnServer", "senderPicture",
         // Reactions (pl_mail#1151). In the list's set because a reaction
         // arriving changes the email it reacts to, and the delta sync refetches
         // changed emails with this set.
@@ -164,7 +165,8 @@ extension EmailGet {
         "id", "blobId", "threadId", "mailboxIds", "keywords", "receivedAt", "sentAt",
         "subject", "from", "to", "cc", "bcc", "messageId", "inReplyTo", "references",
         "hasAttachment", "size", "textBody", "htmlBody", "attachments", "bodyValues", "cryptoType",
-        "senderPicture", "reaction", "reactionTo", "reactions", "canReact",
+        "signatureState", "signer", "decryptedOnServer", "senderPicture", "reaction", "reactionTo",
+        "reactions", "canReact",
         "replyTo", "replyAllCc", "replyFrom",
     ]
 }

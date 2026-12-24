@@ -272,6 +272,8 @@ public actor Outbox {
         var attachments: [AttachmentRecord]
         /// Optional so an older queue decodes: nil is a plain message.
         var encrypts: Bool?
+        /// Optional for the same reason.
+        var signs: Bool?
 
         struct HandoverRecord: Codable {
             var submissionID: String
@@ -312,6 +314,7 @@ public actor Outbox {
             lastFailure = message.lastFailure
             lastAttemptAt = message.lastAttemptAt
             encrypts = message.encrypts ? true : nil
+            signs = message.signs ? true : nil
             handover = message.handover.map {
                 HandoverRecord(
                     submissionID: $0.submissionID, sendAt: $0.sendAt, acceptedAt: $0.acceptedAt)
@@ -348,6 +351,7 @@ public actor Outbox {
             message.lastFailure = lastFailure
             message.lastAttemptAt = lastAttemptAt
             message.encrypts = encrypts ?? false
+            message.signs = signs ?? false
             message.handover = handover.map {
                 PendingMessage.Handover(
                     submissionID: $0.submissionID, sendAt: $0.sendAt, acceptedAt: $0.acceptedAt)
@@ -449,6 +453,11 @@ extension Outbox {
         /// goes, so the queue on disk holds what the composer held and no
         /// ciphertext made with keys that may change before it leaves.
         public var encrypts = false
+        /// Signed and not encrypted, sealed at the same moment for the same
+        /// reason.
+        public var signs = false
+        /// Built on this device, and imported rather than written as a draft.
+        var isSealed: Bool { encrypts || signs }
         public var attempts = 0
         public var lastFailure: String?
         public var lastAttemptAt: Date?

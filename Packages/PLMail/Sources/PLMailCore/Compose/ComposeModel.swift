@@ -494,6 +494,8 @@ public final class ComposeModel {
     var senderKeys: ContactKeyLookup.Sender?
     /// The lock: automatic, or switched on or off for this message.
     public var encryptionMode: EncryptionMode = .auto
+    /// The same choice for signing mail that is not encrypted.
+    public var signingMode: EncryptionMode = .auto
     var keyLookupTask: Task<Void, Never>?
     private let logger = Logger(subsystem: "de.plmail", category: "compose")
     private var sendTask: Task<Void, Never>?
@@ -543,7 +545,7 @@ public final class ComposeModel {
     /// The person's own choice, kept by the server and the same on the web
     /// (#26); nil when they switched undo off, and then nothing is held.
     var undoHold: Int? { ServerPreferences.undoSendHold(defaults: defaults) }
-    private let defaults: UserDefaults
+    let defaults: UserDefaults
 
     // MARK: - Autosave state
 
@@ -1569,7 +1571,10 @@ public final class ComposeModel {
         sender.email = message.from?.email
         namedSender = sender
         applyBody(html: message.html, text: message.body)
-        encryptionMode = message.encrypts ? .on : .auto
+        // One that went signed only was deliberately not encrypted, so it
+        // must not turn into something else on the second try.
+        encryptionMode = message.encrypts ? .on : message.signs ? .off : .auto
+        signingMode = message.signs ? .on : .auto
 
         if let inReplyTo = message.inReplyTo {
             threading = (inReplyTo: inReplyTo, references: message.references ?? [])
@@ -2112,6 +2117,13 @@ public final class ComposeModel {
     private func deliver(
         identity: SendingIdentity, sendAfter: Date? = nil, undoGrace: Int? = nil
     ) async {
+        await settleKeys()
+        // What just became known may forbid it: the note says why.
+        guard encryptionPlan.blocked == nil else {
+            status = .editing
+            return
+        }
+
         var queued = Outbox.PendingMessage(
             accountKey: identity.accountKey,
             accountID: identity.accountID,
@@ -2144,7 +2156,9 @@ public final class ComposeModel {
         queued.replyTo = writtenReplyTo
         queued.sendAfter = sendAfter
         queued.undoGraceSeconds = undoGrace
-        queued.encrypts = encryptionPlan.encrypt
+        let plan = encryptionPlan
+        queued.encrypts = plan.encrypt
+        queued.signs = plan.sign && plan.encrypt == false
 
         do {
             try await outbox.enqueue(queued)

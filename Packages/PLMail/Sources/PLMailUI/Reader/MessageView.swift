@@ -94,9 +94,14 @@ struct MessageView: View {
                     MessageDetailsView(message: message)
                 }
 
-                if let encryption = message.encryption {
+                if message.isKeptReadable {
+                    KeptReadableNotice()
+                } else if message.isEncrypted, let encryption = message.encryption {
                     EncryptionNotice(
                         state: encryption, isSMIME: message.isSMIME, onUnlock: onUnlock)
+                } else if let signature = message.signature {
+                    SignatureNotice(
+                        signature: signature, isUnreadable: message.encryption == .failed)
                 }
 
                 if let translation {
@@ -459,7 +464,7 @@ struct MessageView: View {
                 findMatches: find?.bodyMatches(in: message.id) ?? [],
                 currentFindOccurrence: find?.currentOccurrence(in: message.id, field: .body),
                 onCurrentMatchPositioned: onCurrentMatchPositioned,
-                isSanitised: message.isEncrypted == false
+                isSanitised: message.isOpenedHere == false
             )
             // **The one thing in the reader that is not paper.** A message body
             // renders on white — deliberately, and in every appearance, because
@@ -687,7 +692,10 @@ struct EncryptionNotice: View {
         case .opened(.unknownKey): .ui("End-to-end encrypted · Signed with an unknown key")
         case .opened(.invalid): .ui("End-to-end encrypted · Signature doesn't match")
         case .opened(.untrusted): .ui("End-to-end encrypted · Signer not confirmed")
-        case .opened(.keyChanged): .ui("End-to-end encrypted · Signed with a different certificate")
+        case .opened(.keyChanged):
+            isSMIME
+                ? .ui("End-to-end encrypted · Signed with a different certificate")
+                : .ui("End-to-end encrypted · Signed with a different key")
         case .opened(.unchecked): .ui("End-to-end encrypted · Signature not checked yet")
         case .opened(.none):
             isSMIME ? .ui("End-to-end encrypted with S/MIME") : .ui("End-to-end encrypted")
@@ -709,7 +717,9 @@ struct EncryptionNotice: View {
         case .opened(.untrusted):
             .ui("The message is unchanged, but nothing confirms who signed it.")
         case .opened(.keyChanged):
-            .ui("It isn't the certificate plMail knows for this sender.")
+            isSMIME
+                ? .ui("It isn't the certificate plMail knows for this sender.")
+                : .ui("It isn't the key plMail knows for this sender.")
         case .opened(.unchecked):
             .ui("Your server couldn't be asked who signed it. Open the message again later.")
         case .locked: .ui("Unlock your keys on this device to read it.")

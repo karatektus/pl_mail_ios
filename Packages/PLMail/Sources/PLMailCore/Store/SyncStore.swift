@@ -330,8 +330,15 @@ public actor SyncStore {
         if let messageID = email.messageID?.first { stored.messageID = messageID }
         if let references = email.references { stored.references = references }
         if let preview = email.preview { stored.preview = preview }
-        if email.cryptoType != nil || stored.cryptoType != nil {
+        if let decryptedOnServer = email.decryptedOnServer {
+            // The four are asked for together, and this one is never null, so
+            // a nil beside it is an answer: a signature not checked yet.
+            stored.isKeptReadable = decryptedOnServer
             stored.cryptoType = email.cryptoType
+            stored.signatureState = email.signatureState
+            stored.signer = email.signer
+        } else if let cryptoType = email.cryptoType {
+            stored.cryptoType = cryptoType
         }
         if email.senderPicture != nil || stored.senderPicture != nil {
             stored.senderPicture = email.senderPicture
@@ -466,7 +473,8 @@ public actor SyncStore {
         thread.snippet = email.preview
         thread.hasAttachment = email.hasAttachment
         thread.isReplied = email.isAnswered
-        thread.cryptoType = email.cryptoType
+        // Text the server holds is no secret to hide from the row.
+        thread.cryptoType = email.isKeptReadable ? nil : email.cryptoType
         thread.senderPicture = email.senderPicture
         thread.isFlagged = email.isFlagged
         thread.isUnread = email.isSeen == false
@@ -494,15 +502,16 @@ public actor SyncStore {
 
             guard let stored = try existing(StoredEmail.self, uid: uid) else { continue }
 
-            if let text = email.textBodyValue ?? email.htmlBodyValue {
+            // Asked for and empty is an answer too: without a body the reader
+            // would wait for one that never comes.
+            if email.bodyValues != nil {
                 let body = stored.body ?? StoredEmailBody(uid: uid)
                 body.textBody = email.textBodyValue
                 body.htmlBody = email.htmlBodyValue
                 body.fetchedAt = .now
-                stored.body = body
                 // Not inserted separately: assigning through the relationship
                 // is what makes the cascade delete rule apply.
-                _ = text
+                stored.body = body
             }
 
             if let attachments = email.attachments {
@@ -883,6 +892,9 @@ public actor SyncStore {
         )
         snapshot.isPinned = email.isPinned
         snapshot.cryptoType = email.cryptoType
+        snapshot.signatureState = email.signatureState
+        snapshot.signer = email.signer
+        snapshot.isKeptReadable = email.isKeptReadable
         snapshot.senderPicture = email.senderPicture
         snapshot.reactions =
             email.reactionsJSON.flatMap { try? decoder.decode([ReactionChip].self, from: $0) } ?? []

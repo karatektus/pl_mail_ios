@@ -1,3 +1,4 @@
+import Foundation
 import JMAPKit
 import Testing
 
@@ -121,5 +122,84 @@ struct EncryptionPlanTests {
             mode: .on, emails: ["a@x"], infos: mixed,
             sender: sender(key: false, certificate: false), offered: true)
         #expect(plan.blocked == .noOwnKey)
+    }
+
+    @Test("The person's own setting stops partly encrypted mail, whatever the recipients' rules")
+    func blocksPartial() {
+        var rules = EncryptionRules()
+        rules.blocksPartialEncryption = true
+        let known = infos([("a@x", true, "auto"), ("b@x", false, "auto")])
+        let plan = EncryptionPlan.decide(
+            mode: .auto, emails: ["a@x", "b@x"], infos: known, offered: true, rules: rules)
+        #expect(plan.blocked == .partial(["b@x"]))
+        // Said for this one message, off is off.
+        let off = EncryptionPlan.decide(
+            mode: .off, emails: ["a@x", "b@x"], infos: known, offered: true, rules: rules)
+        #expect(off.blocked == nil)
+    }
+
+    // MARK: - Signed only
+
+    private func signed(
+        _ known: [String: ContactKeyLookup.Recipient], _ signing: EncryptionMode = .auto,
+        signers: OwnSigners = OwnSigners(hasKey: true), always: Bool = false
+    ) -> EncryptionPlan {
+        var rules = EncryptionRules()
+        rules.signsPlainMail = always
+        return EncryptionPlan.decide(
+            mode: .off, emails: known.keys.sorted(), infos: known, sender: sender(),
+            offered: true, signing: signing, signers: signers, rules: rules)
+    }
+
+    @Test("Automatic: signed for whoever can check it, and for everybody when set so")
+    func signsAutomatically() {
+        let stranger = ["c@x": ContactKeyLookup.Recipient(email: "c@x")]
+        #expect(signed(["a@x": .init(email: "a@x", key: key)]).sign)
+        #expect(signed(stranger).sign == false)
+        #expect(signed(stranger, always: true).sign)
+        #expect(signed(["c@x": .init(email: "c@x", sign: "always")]).sign)
+        #expect(signed(stranger, .on).sign)
+        #expect(signed(["a@x": .init(email: "a@x", key: key)], .off, always: true).sign == false)
+    }
+
+    @Test("Nothing to sign with, nothing signed")
+    func cannotSign() {
+        let plan = signed(["a@x": .init(email: "a@x", key: key)], .on, signers: OwnSigners())
+        #expect(plan.sign == false)
+        #expect(plan.blocked == nil)
+    }
+
+    @Test("Signed with S/MIME unless somebody else on the message uses OpenPGP")
+    func signScheme() {
+        let both = OwnSigners(hasKey: true, hasCertificate: true)
+        #expect(
+            signed(["b@x": .init(email: "b@x", smime: certificate)], signers: both).scheme == .smime
+        )
+        #expect(signed(mixed, signers: both).scheme == .openPGP)
+        #expect(
+            signed(["me@x": .init(email: "me@x", own: true, key: key)], signers: both).scheme
+                == .smime)
+        #expect(signed(mixed, signers: OwnSigners(hasCertificate: true)).scheme == .smime)
+    }
+
+    @Test("Encrypted mail is signed in any case")
+    func encryptedIsSigned() {
+        let plan = EncryptionPlan.decide(
+            mode: .on, emails: ["a@x"], infos: mixed, sender: sender(), offered: true,
+            signing: .off)
+        #expect(plan.encrypt && plan.sign)
+    }
+
+    @Test("The rules survive a restart, and are the server's defaults before the first answer")
+    func rulesAreKept() throws {
+        let name = "EncryptionRules-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        #expect(EncryptionRules(defaults: defaults) == EncryptionRules())
+        var rules = EncryptionRules()
+        rules.protectsSubject = false
+        rules.blocksPartialEncryption = true
+        rules.keep(in: defaults)
+        #expect(EncryptionRules(defaults: defaults) == rules)
     }
 }

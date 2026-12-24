@@ -83,6 +83,10 @@ struct RootView: View {
                     // anything.
                     await model.indexForSpotlight()
 
+                    // Before the bodies, so mail handed over now is fetched
+                    // readable with the next sync.
+                    await model.keepDecryptedMail()
+
                     // Last, and after the sync it follows: bodies for mail that
                     // has not been opened. Without this every tap waits for a
                     // download, which is the difference people notice against

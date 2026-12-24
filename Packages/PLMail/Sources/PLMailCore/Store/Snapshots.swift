@@ -128,6 +128,12 @@ public struct MessageSnapshot: Hashable, Sendable, Identifiable {
     public var isPinned: Bool = false
     /// The server's `cryptoType` (pl_mail#28).
     public var cryptoType: String?
+    /// The server's word on the signature, and whose it is; see `signature`.
+    public var signatureState: String?
+    public var signer: String?
+    /// Encrypted when it came, and stored readable on the server since, as
+    /// the account's owner chose.
+    public var isKeptReadable = false
     /// The sender's picture, as a path on the server.
     public var senderPicture: String?
     /// The emoji under this message (pl_mail#1151).
@@ -143,6 +149,8 @@ public struct MessageSnapshot: Hashable, Sendable, Identifiable {
     public var replyFrom: Identity?
     /// Where opening an encrypted message stands; nil for ordinary mail.
     public var encryption: MessageEncryption?
+    /// Whether the text was opened on this device, so nobody has sanitised it.
+    public var isOpenedHere = false
     /// The files inside an opened encrypted message, in memory only.
     public var openedFiles: [OpenedMail.Attachment] = []
 
@@ -156,8 +164,28 @@ public struct MessageSnapshot: Hashable, Sendable, Identifiable {
         return openedFiles.first { $0.id == id }?.data
     }
 
-    /// End-to-end encrypted with OpenPGP: the body is opened on the device.
-    public var isEncrypted: Bool { Self.isEncrypted(cryptoType) }
+    /// End-to-end encrypted, and only a device with the keys can read it.
+    public var isEncrypted: Bool { isKeptReadable == false && Self.isEncrypted(cryptoType) }
+
+    /// Whether the text has to be opened here: encrypted, or signed with the
+    /// text inside the signature (S/MIME's opaque form), which leaves the
+    /// server without a body. The second shows only once the body was fetched.
+    public var needsOpening: Bool { isEncrypted || isOpaqueSigned }
+
+    var isOpaqueSigned: Bool {
+        cryptoType == "smime_signed" && hasBody
+            && (htmlBody ?? "").allSatisfy(\.isWhitespace)
+            && (textBody ?? "").allSatisfy(\.isWhitespace)
+    }
+
+    /// What the reader says about a message that is signed and not encrypted;
+    /// nil for any other.
+    public var signature: MailSignature? {
+        guard ["pgp_signed", "pgp_inline_signed", "smime_signed"].contains(cryptoType) else {
+            return nil
+        }
+        return MailSignature(state: signatureState, signer: signer)
+    }
 
     public var isSMIME: Bool { cryptoType?.hasPrefix("smime") == true }
 

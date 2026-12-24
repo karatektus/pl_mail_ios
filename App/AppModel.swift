@@ -519,6 +519,8 @@ final class AppModel {
 
         await sync?.refreshInBackground()
 
+        await keepDecryptedMail()
+
         // Only ever behind a background wake. Pull-to-refresh and the visible
         // sync are already competing for the server's single PHP worker pool,
         // and a prefetch racing them would make the thing the user is looking
@@ -626,6 +628,11 @@ final class AppModel {
         // Whatever the outcome. Counters left standing after a failure show
         // progress that has stopped moving.
         PrefetchActivity.shared.finish()
+    }
+
+    /// Hands encrypted mail over, opened, to a server that is to keep it.
+    func keepDecryptedMail() async {
+        await sync?.decryptedMail.run()
     }
 
     func refreshBadge() async {

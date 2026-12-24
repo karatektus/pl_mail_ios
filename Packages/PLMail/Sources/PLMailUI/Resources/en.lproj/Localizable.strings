@@ -1227,3 +1227,20 @@
 "There are no folders in here." = "There are no folders in here.";
 "From %@" = "From %@";
 "Back" = "Back";
+
+/* Signed mail (#44) */
+"Signed, and the signature checks out" = "Signed, and the signature checks out";
+"Signed. The message is intact, but nothing confirms who signed it." = "Signed. The message is intact, but nothing confirms who signed it.";
+"The signature doesn't match. The message was changed or isn't from the sender." = "The signature doesn't match. The message was changed or isn't from the sender.";
+"Signed with a key plMail doesn't know yet" = "Signed with a key plMail doesn't know yet";
+"Signed with a different key than the one plMail knows" = "Signed with a different key than the one plMail knows";
+"Signed. The signature hasn't been checked yet." = "Signed. The signature hasn't been checked yet.";
+"Signed by %@" = "Signed by %@";
+"This message couldn't be read." = "This message couldn't be read.";
+"Encrypted on arrival · stored readable on this server" = "Encrypted on arrival · stored readable on this server";
+"End-to-end encrypted · Signed with a different key" = "End-to-end encrypted · Signed with a different key";
+"It isn't the key plMail knows for this sender." = "It isn't the key plMail knows for this sender.";
+"Sign" = "Sign";
+"Shows that the message is from you and unchanged." = "Shows that the message is from you and unchanged.";
+"Signed with S/MIME, not encrypted." = "Signed with S/MIME, not encrypted.";
+"Signed, not encrypted." = "Signed, not encrypted.";

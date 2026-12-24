@@ -51,6 +51,16 @@ public struct Email: Hashable, Sendable, Codable {
     /// encrypted or signed mail (pl_mail#28); nil for ordinary mail. The body
     /// of an encrypted one is empty: the device opens the raw message.
     public var cryptoType: String?
+    /// What the server found when it checked a signed message: `valid`,
+    /// `untrusted`, `invalid`, `unknown_key`, `key_changed`, or nil while it
+    /// has not looked yet.
+    public var signatureState: String?
+    /// Who signed: a fingerprint in hex, or an address.
+    public var signer: String?
+    /// Whether an encrypted message's text is on the server after all, as an
+    /// account that keeps decrypted mail has it. Never null from a server that
+    /// was asked, so nil means the crypto properties were not asked for.
+    public var decryptedOnServer: Bool?
     /// The picture the web shows beside the sender, as a path on the server
     /// (plMail extension, asked for by name); nil for initials.
     public var senderPicture: String?
@@ -100,6 +110,7 @@ public struct Email: Hashable, Sendable, Codable {
         case messageID = "messageId"
         case inReplyTo, references, subject
         case from, sender, to, cc, bcc, replyTo
+        case signatureState, signer, decryptedOnServer
         case hasAttachment, preview, cryptoType, senderPicture, textBody, htmlBody, attachments,
             bodyValues, reaction, reactionTo, reactions, canReact, replyAllCc,
             replyFrom, writers

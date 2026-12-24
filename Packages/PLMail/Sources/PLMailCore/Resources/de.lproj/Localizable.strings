@@ -209,10 +209,10 @@
 
 /* Sending end-to-end encrypted mail (pl_mail#28) */
 "There is no key for %@. Remove them, or switch encryption off for this message." = "Für %@ gibt es keinen Schlüssel. Entferne die Adressen oder schalte die Verschlüsselung für diese Nachricht aus.";
-"Your keys are locked on this device. Unlock them in Settings, or switch encryption off." = "Deine Schlüssel sind auf diesem Gerät gesperrt. Entsperre sie in den Einstellungen oder schalte die Verschlüsselung aus.";
-"You have no key for this From address, so nothing can be encrypted from it." = "Für diese Absenderadresse hast du keinen Schlüssel, also lässt sich von ihr nichts verschlüsseln.";
+"Your keys are locked on this device. Unlock them in Settings, or switch encryption and signing off." = "Deine Schlüssel sind auf diesem Gerät gesperrt. Entsperre sie in den Einstellungen oder schalte Verschlüsselung und Signatur aus.";
+"You have no key for this From address, so nothing can be signed or encrypted from it." = "Für diese Absenderadresse hast du keinen Schlüssel, also lässt sich von ihr nichts signieren oder verschlüsseln.";
 "A recipient's key changed while you were writing. Nothing was sent; it will try again." = "Der Schlüssel eines Empfängers hat sich beim Schreiben geändert. Es wurde nichts gesendet; es wird erneut versucht.";
-"The message couldn't be encrypted. Nothing was sent." = "Die Nachricht ließ sich nicht verschlüsseln. Es wurde nichts gesendet.";
+"The message couldn't be encrypted or signed. Nothing was sent." = "Die Nachricht ließ sich nicht verschlüsseln oder signieren. Es wurde nichts gesendet.";
 
 /* Templates */
 "Templates could not be loaded." = "Die Vorlagen konnten nicht geladen werden.";

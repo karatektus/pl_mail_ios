@@ -1221,3 +1221,20 @@
 "There are no folders in here." = "Hier gibt es keine Ordner.";
 "From %@" = "Aus %@";
 "Back" = "Zurück";
+
+/* Signed mail (#44) */
+"Signed, and the signature checks out" = "Signiert, und die Signatur stimmt";
+"Signed. The message is intact, but nothing confirms who signed it." = "Signiert. Die Nachricht ist unverändert, aber nichts bestätigt, wer signiert hat.";
+"The signature doesn't match. The message was changed or isn't from the sender." = "Die Signatur stimmt nicht. Die Nachricht wurde verändert oder stammt nicht vom Absender.";
+"Signed with a key plMail doesn't know yet" = "Mit einem Schlüssel signiert, den plMail noch nicht kennt";
+"Signed with a different key than the one plMail knows" = "Mit einem anderen Schlüssel signiert als dem, den plMail kennt";
+"Signed. The signature hasn't been checked yet." = "Signiert. Die Signatur wurde noch nicht geprüft.";
+"Signed by %@" = "Signiert von %@";
+"This message couldn't be read." = "Diese Nachricht konnte nicht gelesen werden.";
+"Encrypted on arrival · stored readable on this server" = "Verschlüsselt empfangen · auf diesem Server lesbar gespeichert";
+"End-to-end encrypted · Signed with a different key" = "Ende-zu-Ende-verschlüsselt · Mit einem anderen Schlüssel signiert";
+"It isn't the key plMail knows for this sender." = "Es ist nicht der Schlüssel, den plMail für diesen Absender kennt.";
+"Sign" = "Signieren";
+"Shows that the message is from you and unchanged." = "Zeigt, dass die Nachricht von dir kommt und unverändert ist.";
+"Signed with S/MIME, not encrypted." = "Mit S/MIME signiert, nicht verschlüsselt.";
+"Signed, not encrypted." = "Signiert, nicht verschlüsselt.";

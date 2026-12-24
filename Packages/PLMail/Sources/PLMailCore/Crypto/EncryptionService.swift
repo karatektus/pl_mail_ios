@@ -33,6 +33,8 @@ public final class EncryptionService {
         public var addresses: [Keyring.AddressKey.Address]
         public var isActive: Bool
         public var key: SecretKey
+        /// Armored, as the server keeps it.
+        public var publicKey: String
     }
 
     /// One of the person's S/MIME certificates, with its key opened.
@@ -184,6 +186,8 @@ public final class EncryptionService {
     public func state(of message: MessageSnapshot) -> (MessageEncryption, OpenedMail?) {
         if let mail = opened[message.id] { return (.opened(mail.signature), mail) }
         if let failure = failures[message.id] { return (failure, nil) }
+        // Wrapped in its signature, not encrypted: no keys to wait for.
+        if message.isEncrypted == false { return (.opening, nil) }
         switch state {
         case .notSetUp, .unavailable: return (.notSetUp, nil)
         case .locked: return (.locked, nil)
@@ -194,13 +198,13 @@ public final class EncryptionService {
     /// Opens a message: its raw form from the server, decrypted with every
     /// key on the device, the signature checked against the sender's key.
     public func open(_ message: MessageSnapshot, accountID: AccountID) async {
-        if let mail = opened[message.id], mail.signature == .unchecked {
+        if message.isEncrypted, let mail = opened[message.id], mail.signature == .unchecked {
             // Opened while the server could not say who signed it.
             await judge(mail, of: message, accountID: accountID)
             return
         }
-        guard opened[message.id] == nil, failures[message.id] == nil, state == .unlocked,
-            let blobID = message.blobID
+        guard opened[message.id] == nil, failures[message.id] == nil,
+            state == .unlocked || message.isEncrypted == false, let blobID = message.blobID
         else { return }
         if let running = opening[message.id] {
             await running.value
@@ -210,9 +214,16 @@ public final class EncryptionService {
             do {
                 let raw = try await client.download(
                     blobID: BlobID(blobID), accountID: accountID, type: "message/rfc822")
-                let signers =
+                guard message.isEncrypted else {
+                    self.takeSigned(raw, of: message)
+                    return
+                }
+                let known =
                     message.isSMIME
-                    ? [] : await self.signers(for: message.fromAddress, accountID: accountID)
+                    ? nil : await self.knownKey(of: message.fromAddress, accountID: accountID)
+                let signers =
+                    self.addressKeys.map(\.key.publicKey)
+                    + [known.flatMap { try? PublicKey(armored: $0.publicKey) }].compactMap(\.self)
                 let keys = self.decryptionKeys
                 let identities = self.certificates.map(\.identity)
                 let result = await Task.detached(priority: .userInitiated) {
@@ -222,7 +233,8 @@ public final class EncryptionService {
                     }
                 }.value
                 switch result {
-                case .success(let mail):
+                case .success(var mail):
+                    mail.signature = self.trust(in: mail, known: known)
                     self.opened[message.id] = mail
                     await self.judge(mail, of: message, accountID: accountID)
                 case .failure(.noKey): self.failures[message.id] = .noKey
@@ -239,6 +251,34 @@ public final class EncryptionService {
         opening[message.id] = task
         await task.value
         opening[message.id] = nil
+    }
+
+    /// Text that was only wrapped in its S/MIME signature. The server checked
+    /// that signature and its word is the one shown, unless what arrived here
+    /// does not hold.
+    private func takeSigned(_ raw: Data, of message: MessageSnapshot) {
+        do {
+            opened[message.id] = try EncryptedMail.openSigned(raw)
+        } catch {
+            failures[message.id] = .failed
+        }
+    }
+
+    /// What an OpenPGP signature means, by the web's rules: the person's own
+    /// key or a contact's they confirmed is verified, the contact's key not
+    /// confirmed is not, and any other key where one is known has changed.
+    private func trust(
+        in mail: OpenedMail, known: ContactKeyLookup.Recipient.Key?
+    ) -> OpenedMail.Signature {
+        switch mail.signature {
+        case .unknownKey: return known == nil ? .unknownKey : .keyChanged
+        case .verified:
+            let isOwn = addressKeys.contains {
+                $0.fingerprint.caseInsensitiveCompare(mail.signingKey ?? "") == .orderedSame
+            }
+            return isOwn || known?.pinned != false ? .verified : .untrusted
+        default: return mail.signature
+        }
     }
 
     /// Asks the server what an intact S/MIME signature means. Without an
@@ -267,29 +307,22 @@ public final class EncryptionService {
         }
     }
 
-    /// The keys a signature may be checked against: the user's own and the
-    /// one plMail keeps for the sender.
-    private func signers(for sender: String?, accountID: AccountID) async -> [PublicKey] {
-        var keys = addressKeys.map(\.key.publicKey)
+    /// The key plMail keeps for the sender; nil for the person themself.
+    private func knownKey(
+        of sender: String?, accountID: AccountID
+    ) async -> ContactKeyLookup.Recipient.Key? {
         guard let sender, signingKey(for: sender) == nil,
             let from = addressKeys.first(where: \.isActive)?.addresses.first?.email
-        else { return keys }
+        else { return nil }
         do {
             var builder = RequestBuilder(session: try await client.session())
             let call = builder.add(
                 ContactKeyLookup(accountID: accountID, emails: [sender], from: from, lookup: false))
-            let result = try await client.send(builder).result(of: call)
-            for recipient in result.recipients {
-                if let armored = recipient.key?.publicKey,
-                    let key = try? PublicKey(armored: armored)
-                {
-                    keys.append(key)
-                }
-            }
+            return try await client.send(builder).result(of: call).recipients.first?.key
         } catch {
             logger.error("ContactKey/lookup failed: \(error, privacy: .public)")
+            return nil
         }
-        return keys
     }
 
     /// Takes the keys off this device.
@@ -316,7 +349,7 @@ public final class EncryptionService {
                 else { return nil }
                 return AddressKey(
                     fingerprint: entry.fingerprint.uppercased(), addresses: entry.addresses,
-                    isActive: entry.status == "active", key: key)
+                    isActive: entry.status == "active", key: key, publicKey: entry.publicKey)
             }
             let certificates = (keyring.smimeCertificates ?? []).compactMap {
                 entry -> OwnCertificate? in

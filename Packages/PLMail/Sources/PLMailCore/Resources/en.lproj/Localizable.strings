@@ -206,10 +206,10 @@
 
 /* Sending end-to-end encrypted mail (pl_mail#28) */
 "There is no key for %@. Remove them, or switch encryption off for this message." = "There is no key for %@. Remove them, or switch encryption off for this message.";
-"Your keys are locked on this device. Unlock them in Settings, or switch encryption off." = "Your keys are locked on this device. Unlock them in Settings, or switch encryption off.";
-"You have no key for this From address, so nothing can be encrypted from it." = "You have no key for this From address, so nothing can be encrypted from it.";
+"Your keys are locked on this device. Unlock them in Settings, or switch encryption and signing off." = "Your keys are locked on this device. Unlock them in Settings, or switch encryption and signing off.";
+"You have no key for this From address, so nothing can be signed or encrypted from it." = "You have no key for this From address, so nothing can be signed or encrypted from it.";
 "A recipient's key changed while you were writing. Nothing was sent; it will try again." = "A recipient's key changed while you were writing. Nothing was sent; it will try again.";
-"The message couldn't be encrypted. Nothing was sent." = "The message couldn't be encrypted. Nothing was sent.";
+"The message couldn't be encrypted or signed. Nothing was sent." = "The message couldn't be encrypted or signed. Nothing was sent.";
 
 /* Templates */
 "Templates could not be loaded." = "Templates could not be loaded.";

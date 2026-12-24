@@ -109,20 +109,28 @@ public final class ThreadLoader {
     /// An encrypted message with what the device opened of it laid over the
     /// stored copy, which has no body. Nothing of it is written back.
     private func overlaid(_ message: MessageSnapshot) -> MessageSnapshot {
-        guard message.isEncrypted else { return message }
+        guard message.needsOpening else { return message }
         guard let encryption else {
+            // The server's word on the signature stands without the text.
+            guard message.isEncrypted else { return message }
             var locked = message
             locked.encryption = .notSetUp
             return locked
         }
         let (state, mail) = encryption.state(of: message)
         var result = message
-        result.encryption = state
+        // Of a signed one only a failure is worth a notice: what it says
+        // about itself is the server's word on the signature.
+        result.encryption = message.isEncrypted || mail == nil ? state : nil
+        if message.isEncrypted == false, mail?.signature == .invalid {
+            result.signatureState = MailSignature.State.invalid.rawValue
+        }
         if let mail {
             result.subject = mail.subject ?? message.subject
             result.htmlBody = mail.html
             result.textBody = mail.text
             result.hasBody = true
+            result.isOpenedHere = true
             result.openedFiles = mail.attachments
             // Inline images by a part id no server knows: the reader serves
             // them from `openedFiles`, never from a download.
@@ -139,11 +147,11 @@ public final class ThreadLoader {
 
     /// Opens every encrypted message of the conversation not opened yet.
     private func openEncrypted() async {
-        guard let encryption, messages.contains(where: { $0.isEncrypted }) else { return }
+        guard let encryption, messages.contains(where: \.needsOpening) else { return }
         if encryption.state == .unknown { await encryption.refresh() }
         // An unchecked signature is one the server could not be asked about.
         let waiting = messages.filter {
-            $0.isEncrypted
+            $0.needsOpening
                 && ($0.encryption == .opening || $0.encryption == .opened(.unchecked))
         }
         guard waiting.isEmpty == false else {

@@ -303,6 +303,11 @@ public final class StoredEmail {
     /// The server's `cryptoType`: set for end-to-end encrypted mail, whose
     /// body is never stored here.
     public var cryptoType: String?
+    /// The server's word on a signature, whose it is, and whether it holds an
+    /// encrypted message's text all the same: see `Email`.
+    public var signatureState: String?
+    public var signer: String?
+    public var isKeptReadable: Bool = false
     /// The sender's picture, as a path on the server; nil for initials.
     public var senderPicture: String?
     /// Gmail reactions (pl_mail#1151), as `Email/get` reports them: the emoji

@@ -194,6 +194,7 @@ public final class ServerPreferences {
         defaults.set(preferences.sendFeedback == "hold", forKey: Self.holdSendKey)
         defaults.set(preferences.replyAllByDefault, forKey: Self.replyAllFirstKey)
         defaults.set(preferences.undoSendSeconds, forKey: Self.undoSendKey)
+        EncryptionRules(preferences).keep(in: defaults)
     }
 
     /// The properties that differ, in the server's spelling.

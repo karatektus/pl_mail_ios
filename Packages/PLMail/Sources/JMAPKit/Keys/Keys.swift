@@ -17,8 +17,14 @@ public struct KeysCapability: Hashable, Sendable, Decodable {
 
     public var kdf: KDF
     public var purposes: Purposes
+    /// Whether accounts may keep decrypted mail on this server at all, and
+    /// how large one message handed over may be; nil sets no bound.
+    public var decryptedMailAllowed: Bool
+    public var maxDecryptedMailSize: Int?
 
-    private enum CodingKeys: String, CodingKey { case kdf, purposes }
+    private enum CodingKeys: String, CodingKey {
+        case kdf, purposes, decryptedMailAllowed, maxDecryptedMailSize
+    }
 
     /// Forgiving: a server that says less still yields a session, with the
     /// values every plMail server has used.
@@ -30,7 +36,17 @@ public struct KeysCapability: Hashable, Sendable, Decodable {
             ?? Purposes(
                 userKey: "plmail/user-key", addressKeyToken: "plmail/address-key-token",
                 pairingTransfer: "plmail/pairing-transfer", smimeKey: "plmail/smime-key")
+        decryptedMailAllowed =
+            (try? c.decodeIfPresent(Bool.self, forKey: .decryptedMailAllowed)) ?? false
+        maxDecryptedMailSize = try? c.decodeIfPresent(Int.self, forKey: .maxDecryptedMailSize)
     }
+}
+
+/// The same capability on one account.
+public struct KeysAccountCapability: Hashable, Sendable, Decodable {
+    /// The person chose to have this account's encrypted mail stored readable
+    /// on the server, which needs a device with the keys to hand it over.
+    public var keepsDecryptedMail: Bool?
 }
 
 /// The user's keyring (`Keyring/get`, one object, id `singleton`). The
@@ -124,15 +140,19 @@ public struct ContactKeyLookup: JMAPMethod {
         public struct Key: Hashable, Sendable, Decodable {
             public var fingerprint: String
             public var publicKey: String
+            /// Whether the person confirmed the key as the contact's. Nil from
+            /// a server that does not say.
+            public var pinned: Bool?
             public var origin: String?
             public var originHost: String?
 
             public init(
-                fingerprint: String, publicKey: String, origin: String? = nil,
-                originHost: String? = nil
+                fingerprint: String, publicKey: String, pinned: Bool? = nil,
+                origin: String? = nil, originHost: String? = nil
             ) {
                 self.fingerprint = fingerprint
                 self.publicKey = publicKey
+                self.pinned = pinned
                 self.origin = origin
                 self.originHost = originHost
             }
@@ -156,16 +176,19 @@ public struct ContactKeyLookup: JMAPMethod {
         public var smime: Certificate?
         /// `auto`, `always` or `never`: the stored default for this address.
         public var encrypt: String
+        /// The same three for signing mail to this address.
+        public var sign: String?
 
         public init(
             email: String, own: Bool = false, key: Key? = nil, smime: Certificate? = nil,
-            encrypt: String = "auto"
+            encrypt: String = "auto", sign: String? = nil
         ) {
             self.email = email
             self.own = own
             self.key = key
             self.smime = smime
             self.encrypt = encrypt
+            self.sign = sign
         }
     }
 

@@ -29,6 +29,7 @@ public final class OutboxSender {
     public let queue: Outbox
     private let client: JMAPClient
     private let store: SyncStore
+    private let defaults: UserDefaults
     private let logger = Logger(subsystem: "de.plmail", category: "outbox")
     private var drainTask: Task<Void, Never>?
     private var wakeTask: Task<Void, Never>?
@@ -45,8 +46,11 @@ public final class OutboxSender {
     /// Seals messages queued encrypted (pl_mail#28). Nil, they wait.
     public var encryption: EncryptionService?
 
-    public init(outbox: Outbox, client: JMAPClient, store: SyncStore) {
+    public init(
+        outbox: Outbox, client: JMAPClient, store: SyncStore, defaults: UserDefaults = .standard
+    ) {
         queue = outbox
+        self.defaults = defaults
         self.client = client
         self.store = store
     }
@@ -424,7 +428,7 @@ public final class OutboxSender {
             return (outcome, nil)
         }
 
-        guard message.encrypts else {
+        guard message.isSealed else {
             return (
                 outcome,
                 Recalled(
@@ -643,7 +647,7 @@ public final class OutboxSender {
     private func send(
         _ message: Outbox.PendingMessage, hold: SubmissionHold?
     ) async throws -> Accepted {
-        if message.encrypts { return try await sendSealed(message, hold: hold) }
+        if message.isSealed { return try await sendSealed(message, hold: hold) }
 
         var files: [DraftAttachment] = []
 
@@ -803,7 +807,7 @@ public final class OutboxSender {
         case unusable
     }
 
-    // MARK: - End-to-end encrypted
+    // MARK: - Encrypted and signed
 
     /// Seals the message on the device, imports it as the draft, and submits
     /// that, as the web and the Android app do. The import names every key
@@ -813,6 +817,7 @@ public final class OutboxSender {
         _ message: Outbox.PendingMessage, hold: SubmissionHold?
     ) async throws -> Accepted {
         guard let encryption else { throw SealFailure.locked }
+        let rules = EncryptionRules(defaults: defaults)
         if encryption.state == .unknown { await encryption.refresh() }
         guard encryption.state == .unlocked else { throw SealFailure.locked }
         guard let from = message.from?.email else { throw SealFailure.noOwnKey }
@@ -834,9 +839,13 @@ public final class OutboxSender {
             byAddress[recipient.email.lowercased()] = recipient
         }
 
-        let seal = try Self.chooseSeal(
-            wanted.map { byAddress[$0] }, addresses: wanted, sender: answer.sender, from: from,
-            hasBcc: message.bcc.isEmpty == false, encryption: encryption)
+        let seal =
+            message.encrypts
+            ? try Self.chooseSeal(
+                wanted.map { byAddress[$0] }, addresses: wanted, sender: answer.sender, from: from,
+                hasBcc: message.bcc.isEmpty == false, encryption: encryption)
+            : try Self.chooseSignature(
+                wanted.map { byAddress[$0] }, sender: answer.sender, encryption: encryption)
 
         var files: [OutgoingMail.File] = []
         for attachment in message.attachments {
@@ -849,6 +858,10 @@ public final class OutboxSender {
                 }
             files.append(
                 OutgoingMail.File(name: attachment.name, type: attachment.type, data: data))
+        }
+
+        if rules.attachesPublicKey, let publicKey = seal.publicKey {
+            files.append(.publicKey(publicKey, fingerprint: seal.signer))
         }
 
         func address(_ address: EmailAddress) -> OutgoingMail.Address {
@@ -865,6 +878,7 @@ public final class OutboxSender {
         content.html = message.html
         content.text = message.body
         content.files = files
+        content.protectsSubject = rules.protectsSubject
         content.inReplyTo = (message.inReplyTo ?? []).map(Self.bracketed)
         content.references = (message.references ?? []).map(Self.bracketed)
 
@@ -876,6 +890,8 @@ public final class OutboxSender {
                     try OutgoingMail.seal(content, to: recipients, signer: signer)
                 case .smime(let recipients, let signer):
                     try OutgoingMail.seal(content, to: recipients, signer: signer)
+                case .signedOpenPGP(let signer): try OutgoingMail.sign(content, as: signer)
+                case .signedSMIME(let signer): try OutgoingMail.sign(content, as: signer)
                 }
             }.value
         } catch {
@@ -928,11 +944,39 @@ public final class OutboxSender {
         enum Keys: Sendable {
             case openPGP([PublicKey], signer: SecretKey)
             case smime([Certificate], signer: SMIMEIdentity)
+            case signedOpenPGP(SecretKey)
+            case signedSMIME(SMIMEIdentity)
         }
 
         var keys: Keys
         var fingerprints: [String]
         var signer: String
+        /// The signer's own OpenPGP key, armored, for sending along.
+        var publicKey: String?
+    }
+
+    /// What a message that is only signed is signed with.
+    private static func chooseSignature(
+        _ infos: [ContactKeyLookup.Recipient?], sender: ContactKeyLookup.Sender?,
+        encryption: EncryptionService
+    ) throws(SealFailure) -> Seal {
+        switch encryption.signers(for: sender).scheme(for: infos) {
+        case .openPGP:
+            guard let signer = encryption.addressKey(named: sender?.fingerprint) else {
+                throw .noOwnKey
+            }
+            return Seal(
+                keys: .signedOpenPGP(signer.key), fingerprints: [],
+                signer: signer.fingerprint.lowercased(), publicKey: signer.publicKey)
+        case .smime:
+            guard let named = sender?.smime,
+                let signer = encryption.signingCertificate(named: named, for: "")
+            else { throw .noOwnKey }
+            return Seal(
+                keys: .signedSMIME(signer.identity), fingerprints: [],
+                signer: signer.fingerprint.lowercased())
+        case nil: throw .noOwnKey
+        }
     }
 
     /// Chosen again here, from the keys the server will check the import
@@ -961,11 +1005,8 @@ public final class OutboxSender {
         guard missing.isEmpty else { throw .missing(missing) }
         guard
             let signer =
-                sender?.fingerprint.flatMap({ named in
-                    encryption.addressKeys.first {
-                        $0.fingerprint.caseInsensitiveCompare(named) == .orderedSame
-                    }
-                }) ?? encryption.signingKey(for: from)
+                encryption.addressKey(named: sender?.fingerprint)
+                ?? encryption.signingKey(for: from)
         else { throw .noOwnKey }
         var publicKeys: [PublicKey] = []
         var seen: Set<String> = []
@@ -978,7 +1019,7 @@ public final class OutboxSender {
             keys: .openPGP(publicKeys, signer: signer.key),
             fingerprints: unique(
                 infos.compactMap { $0?.key?.fingerprint } + [signer.fingerprint]),
-            signer: signer.fingerprint.lowercased())
+            signer: signer.fingerprint.lowercased(), publicKey: signer.publicKey)
     }
 
     private static func unique(_ fingerprints: [String]) -> [String] {
@@ -1014,12 +1055,12 @@ public final class OutboxSender {
         case SealFailure.locked:
             String(
                 localized:
-                    "Your keys are locked on this device. Unlock them in Settings, or switch encryption off.",
+                    "Your keys are locked on this device. Unlock them in Settings, or switch encryption and signing off.",
                 bundle: .module)
         case SealFailure.noOwnKey:
             String(
                 localized:
-                    "You have no key for this From address, so nothing can be encrypted from it.",
+                    "You have no key for this From address, so nothing can be signed or encrypted from it.",
                 bundle: .module)
         case SealFailure.keysChanged:
             String(
@@ -1028,7 +1069,8 @@ public final class OutboxSender {
                 bundle: .module)
         case SealFailure.unusable:
             String(
-                localized: "The message couldn't be encrypted. Nothing was sent.", bundle: .module)
+                localized: "The message couldn't be encrypted or signed. Nothing was sent.",
+                bundle: .module)
         case JMAPError.notAuthenticated:
             String(localized: "Sign in again to send this.", bundle: .module)
         default:

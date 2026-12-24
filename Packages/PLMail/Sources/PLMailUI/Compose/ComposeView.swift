@@ -760,21 +760,28 @@ public struct ComposeView: View {
                     .font(.footnote)
             }
         } footer: {
-            serverSuggestionChoice
+            // One stack that is always there: a line added to a footer that had
+            // none of it when it was first drawn is not laid out.
+            VStack(alignment: .leading, spacing: 8) {
+                serverSuggestionChoice
 
-            EncryptionNote(plan: model.encryptionPlan, offered: model.offersEncryption)
+                EncryptionNote(plan: model.encryptionPlan, offered: model.offersEncryption)
 
-            // Named rather than dropped. A typed address without an `@` used
-            // to be filtered out at send with nothing said, so the composer
-            // listed five people and the message went to four.
-            if model.invalidRecipients.isEmpty == false {
-                Label {
-                    Text(.ui("Not an address: \(model.invalidRecipients.joined(separator: ", "))"))
-                } icon: {
-                    Image(systemName: "exclamationmark.triangle.fill")
+                // Named rather than dropped. A typed address without an `@` used
+                // to be filtered out at send with nothing said, so the composer
+                // listed five people and the message went to four.
+                if model.invalidRecipients.isEmpty == false {
+                    Label {
+                        Text(
+                            .ui(
+                                "Not an address: \(model.invalidRecipients.joined(separator: ", "))"
+                            ))
+                    } icon: {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                    }
+                    .foregroundStyle(.orange)
+                    .accessibilityElement(children: .combine)
                 }
-                .foregroundStyle(.orange)
-                .accessibilityElement(children: .combine)
             }
         }
     }

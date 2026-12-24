@@ -458,10 +458,12 @@ public struct SessionAccount: Hashable, Sendable, Decodable {
         /// Present on a mailbox shared with the user, with what they may do.
         public var sharedMailbox: SharedMailboxRights?
         public var presentation: AccountPresentation?
+        public var keys: KeysAccountCapability?
 
         private enum CodingKeys: String, CodingKey {
             case sharedMailbox = "urn:plmail:params:jmap:shared-mailbox"
             case presentation = "urn:plmail:params:jmap:account"
+            case keys = "urn:plmail:params:jmap:keys"
             case tasks = "urn:ietf:params:jmap:tasks"
             case contacts = "urn:ietf:params:jmap:contacts"
             case mail = "urn:ietf:params:jmap:mail"

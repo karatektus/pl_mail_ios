@@ -222,7 +222,7 @@ public struct ThreadReaderView: View {
     /// the server does not hand to a model.
     private func translation(of message: MessageSnapshot) -> MessageTranslation? {
         guard assistant.capability?.translation != nil, message.isDraft == false,
-            message.isEncrypted == false, message.encryption == nil
+            message.isEncrypted == false, message.encryption == nil, message.isOpenedHere == false
         else { return nil }
 
         let id = message.emailID

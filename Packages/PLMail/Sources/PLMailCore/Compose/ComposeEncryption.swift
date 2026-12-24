@@ -41,7 +41,7 @@ public struct EncryptionPlan: Sendable, Equatable {
         /// Switched on, and these recipients have no key.
         case missing([String])
         /// Some recipients have keys and these do not, and a recipient's rule
-        /// says their mail must never go unencrypted.
+        /// or the person's own setting says such mail does not go unencrypted.
         case partial([String])
         /// Everyone else could read it, and the From address has neither a
         /// key nor a certificate to sign with.
@@ -49,6 +49,9 @@ public struct EncryptionPlan: Sendable, Equatable {
     }
 
     public var encrypt = false
+    /// Signed; always so when encrypted.
+    public var sign = false
+    /// How it is encrypted, or else signed.
     public var scheme = EncryptionScheme.openPGP
     public var blocked: Block?
     /// Recipients without a key when the others have one: the message goes
@@ -58,7 +61,9 @@ public struct EncryptionPlan: Sendable, Equatable {
     /// Decides from the lock, the addresses and what is known of them.
     public static func decide(
         mode: EncryptionMode, emails: [String], infos known: [String: ContactKeyLookup.Recipient],
-        sender: ContactKeyLookup.Sender? = nil, hasBcc: Bool = false, offered: Bool
+        sender: ContactKeyLookup.Sender? = nil, hasBcc: Bool = false, offered: Bool,
+        signing: EncryptionMode = .auto, signers: OwnSigners = OwnSigners(),
+        rules: EncryptionRules = EncryptionRules()
     ) -> EncryptionPlan {
         let infos = emails.map { known[$0] }
         let scheme = EncryptionScheme.choose(infos, sender: sender, hasBcc: hasBcc)
@@ -93,12 +98,70 @@ public struct EncryptionPlan: Sendable, Equatable {
             plan.encrypt = scheme != nil && infos.contains { $0?.encrypt == "never" } == false
             if plan.encrypt == false, isReachable, missing.isEmpty == false {
                 plan.partial = missing
-                if infos.contains(where: { $0?.encrypt == "always" }) {
+                if rules.blocksPartialEncryption
+                    || infos.contains(where: { $0?.encrypt == "always" })
+                {
                     plan.blocked = .partial(missing)
                 }
             }
         }
+        guard plan.encrypt == false else {
+            plan.sign = true
+            return plan
+        }
+        guard let signScheme = signers.scheme(for: infos), emails.isEmpty == false else {
+            return plan
+        }
+        switch signing {
+        case .on: plan.sign = true
+        case .off: break
+        case .auto:
+            plan.sign =
+                rules.signsPlainMail || isReachable || infos.contains { $0?.sign == "always" }
+        }
+        if plan.sign { plan.scheme = signScheme }
         return plan
+    }
+}
+
+/// What this device can sign with for the From address, as the server named
+/// it: only a key that is open here, and never another one in its place, which
+/// matters where a shared mailbox signs with a key of its own.
+public struct OwnSigners: Sendable, Equatable {
+    public var hasKey = false
+    public var hasCertificate = false
+
+    public init(hasKey: Bool = false, hasCertificate: Bool = false) {
+        self.hasKey = hasKey
+        self.hasCertificate = hasCertificate
+    }
+
+    /// The web's choice for mail that is signed only: S/MIME when there is a
+    /// certificate and nobody else on the message uses OpenPGP.
+    func scheme(for infos: [ContactKeyLookup.Recipient?]) -> EncryptionScheme? {
+        let prefersKey = infos.contains { $0?.own == false && $0?.key != nil }
+        if hasCertificate, prefersKey == false || hasKey == false { return .smime }
+        return hasKey ? .openPGP : nil
+    }
+}
+
+extension EncryptionService {
+    /// What of `sender`'s the keys opened here can sign with.
+    func signers(for sender: ContactKeyLookup.Sender?) -> OwnSigners {
+        guard state == .unlocked, let sender else { return OwnSigners() }
+        return OwnSigners(
+            hasKey: addressKey(named: sender.fingerprint) != nil,
+            hasCertificate: certificates.contains {
+                $0.fingerprint.caseInsensitiveCompare(sender.smime ?? "") == .orderedSame
+            })
+    }
+
+    /// The opened address key with this fingerprint.
+    func addressKey(named fingerprint: String?) -> AddressKey? {
+        guard let fingerprint else { return nil }
+        return addressKeys.first {
+            $0.fingerprint.caseInsensitiveCompare(fingerprint) == .orderedSame
+        }
     }
 }
 
@@ -124,7 +187,14 @@ extension ComposeModel {
         EncryptionPlan.decide(
             mode: encryptionMode, emails: recipientEmails, infos: recipientKeys,
             sender: senderKeys, hasBcc: RecipientParsing.addresses(in: bcc).isEmpty == false,
-            offered: offersEncryption)
+            offered: offersEncryption, signing: signingMode,
+            signers: encryption?.signers(for: senderKeys) ?? OwnSigners(),
+            rules: EncryptionRules(defaults: defaults))
+    }
+
+    /// Whether this device can sign for the From address at all.
+    public var offersSigning: Bool {
+        encryption?.signers(for: senderKeys) ?? OwnSigners() != OwnSigners()
     }
 
     /// The lock: on, then off, then on, starting from what automatic chose.
@@ -164,6 +234,20 @@ extension ComposeModel {
             guard Task.isCancelled == false else { return }
             await self?.lookUpKeys()
         }
+    }
+
+    /// Finishes a lookup still to come before the message goes: Send pressed
+    /// right after the last address would otherwise decide without its key.
+    /// Bounded, because mail has to be sendable while the server is away.
+    func settleKeys(within limit: Duration = .seconds(4)) async {
+        keyLookupTask?.cancel()
+        let lookup = Task { await lookUpKeys() }
+        let timer = Task {
+            try? await Task.sleep(for: limit)
+            lookup.cancel()
+        }
+        await lookup.value
+        timer.cancel()
     }
 
     func lookUpKeys() async {

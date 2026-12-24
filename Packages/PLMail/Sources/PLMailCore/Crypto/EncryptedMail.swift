@@ -13,9 +13,10 @@ public struct OpenedMail: Sendable, Equatable {
         case unknownKey
         /// Signed, and the signature does not hold: changed on the way.
         case invalid
-        /// S/MIME: intact, and nobody vouches for the certificate.
+        /// Intact, and nobody vouches for the certificate, or the person has
+        /// not confirmed the key as the sender's.
         case untrusted
-        /// S/MIME: not the certificate plMail has on record for the sender.
+        /// Not the certificate or key plMail has on record for the sender.
         case keyChanged
         /// S/MIME: intact, and the server has not said yet what it means.
         case unchecked
@@ -39,6 +40,8 @@ public struct OpenedMail: Sendable, Equatable {
     /// Whose certificate made an intact S/MIME signature: what the server is
     /// asked about.
     var signer: CMSSignature?
+    /// Whose key made an intact OpenPGP signature, by its primary fingerprint.
+    var signingKey: String?
 
     public static func == (lhs: OpenedMail, rhs: OpenedMail) -> Bool {
         lhs.subject == rhs.subject && lhs.html == rhs.html && lhs.text == rhs.text
@@ -69,7 +72,9 @@ public enum EncryptedMail {
     ) throws(Failure) -> OpenedMail {
         let outer = MIMEEntity(raw)
         if let envelope = outer.leaves.first(where: \.isCMS) {
-            return try openSMIME([UInt8](envelope.body), with: identities)
+            let (content, signature) = try unsigned(
+                try clearSMIME([UInt8](envelope.body), with: identities))
+            return present(content, signature: signature)
         }
         guard let ciphertext = ciphertext(in: outer) else { throw .notEncrypted }
         let decrypted: DecryptedMessage
@@ -89,21 +94,57 @@ public enum EncryptedMail {
             case .unknownKey: .unknownKey
             case .invalid: .invalid
             }
-        guard ciphertext.isMIME else {
-            return OpenedMail(
+        var mail =
+            ciphertext.isMIME
+            ? read(MIMEEntity(Data(decrypted.data)), signature: signature)
+            : OpenedMail(
                 subject: nil, html: nil, text: String(decoding: decrypted.data, as: UTF8.self),
                 attachments: [], signature: signature)
-        }
-        return read(MIMEEntity(Data(decrypted.data)), signature: signature)
+        if case .valid(let fingerprint) = decrypted.signature { mail.signingKey = fingerprint }
+        return mail
     }
 
-    private static func openSMIME(
+    /// Reads S/MIME mail the server has no text of, usually because it is
+    /// inside the signature. No key is needed: it is not encrypted, only
+    /// wrapped.
+    static func openSigned(_ raw: Data) throws(Failure) -> OpenedMail {
+        let outer = MIMEEntity(raw)
+        guard outer.isCMS || outer.mediaType == "multipart/signed" else {
+            throw .notEncrypted
+        }
+        let (content, signature) = try unsigned(outer: outer, content: raw)
+        return present(content, signature: signature)
+    }
+
+    /// The whole message inside the encryption, for an account that keeps its
+    /// mail readable on the server (`DecryptedMail/store`). Its signature is
+    /// not judged: the server is handed the message, and the reader checks.
+    static func inner(
+        of raw: Data, keys: [SecretKey], identities: [SMIMEIdentity]
+    ) throws -> Data {
+        let outer = MIMEEntity(raw)
+        if let envelope = outer.leaves.first(where: \.isCMS) {
+            return try unsigned(try clearSMIME([UInt8](envelope.body), with: identities)).content
+        }
+        guard let ciphertext = ciphertext(in: outer) else { throw Failure.notEncrypted }
+        let decrypted = try OpenPGP.decrypt(ciphertext.bytes, with: keys)
+        guard ciphertext.isMIME == false else { return Data(decrypted.data) }
+        // An inline block holds text and no message, so it gets the smallest
+        // one that says what it is, as the web gives it.
+        let text = String(decoding: decrypted.data, as: UTF8.self)
+            .replacingOccurrences(of: "\r\n", with: "\n")
+            .replacingOccurrences(of: "\n", with: "\r\n")
+        return Data(
+            ("Content-Type: text/plain; charset=utf-8\r\n"
+                + "Content-Transfer-Encoding: 8bit\r\n\r\n" + text).utf8)
+    }
+
+    private static func clearSMIME(
         _ envelope: [UInt8], with identities: [SMIMEIdentity]
-    ) throws(Failure) -> OpenedMail {
+    ) throws(Failure) -> Data {
         guard identities.isEmpty == false else { throw .noCertificate }
-        let clear: Data
         do {
-            clear = Data(try CMSEnvelope.open(envelope, with: identities))
+            return Data(try CMSEnvelope.open(envelope, with: identities))
         } catch .noKey {
             throw .noKey
         } catch .unsupported {
@@ -111,8 +152,18 @@ public enum EncryptedMail {
         } catch {
             throw .damaged
         }
+    }
 
-        let inner = MIMEEntity(clear)
+    /// An S/MIME entity without its signature, and what that says.
+    private static func unsigned(
+        _ clear: Data
+    ) throws(Failure) -> (content: Data, signature: CMSSignature?) {
+        try unsigned(outer: MIMEEntity(clear), content: clear)
+    }
+
+    private static func unsigned(
+        outer inner: MIMEEntity, content clear: Data
+    ) throws(Failure) -> (content: Data, signature: CMSSignature?) {
         var content = clear
         var signature: CMSSignature?
         if inner.mediaType == "multipart/signed", let boundary = inner.parameters["boundary"],
@@ -132,6 +183,10 @@ public enum EncryptedMail {
             content = Data(signed)
             signature = checked
         }
+        return (content, signature)
+    }
+
+    private static func present(_ content: Data, signature: CMSSignature?) -> OpenedMail {
         var mail = read(
             MIMEEntity(content),
             signature: signature.map { $0.isIntact ? .unchecked : .invalid } ?? .none)

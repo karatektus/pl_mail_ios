@@ -238,6 +238,8 @@ public final class MailSyncService {
     public let store: SyncStore
     /// End-to-end encryption's keys on this device (pl_mail#28).
     public let encryption: EncryptionService
+    /// Hands opened mail to a server that is to keep it readable.
+    public let decryptedMail: DecryptedMailKeeper
     /// Sender pictures, fetched with this account's credentials.
     public let senderPictures: SenderPictures
     /// The connected services attachments can be saved to (#38).
@@ -287,6 +289,7 @@ public final class MailSyncService {
         self.client = client
         self.store = store
         encryption = EncryptionService(client: client, server: connection.host)
+        decryptedMail = DecryptedMailKeeper(client: client, encryption: encryption)
         senderPictures = SenderPictures(client: client)
         connections = Connections(client: client)
         trustedSenders = TrustedSenders(client: client)
