@@ -328,6 +328,21 @@ struct RichTextTests {
         #expect(split.visible.contains("Let me know if anything looks off."))
     }
 
+    /// What this app itself puts above a quote in French and in Korean: an
+    /// attribution it does not recognise stays in every reply to the reply.
+    @Test(
+        "French and Korean attributions are recognised",
+        arguments: ["Le 3 mars, Ada a écrit\u{00A0}:", "3월 3일에 Ada 님이 작성:"])
+    func otherAttributions(line: String) {
+        let html = """
+            <div>See you then.</div>\
+            <div>\(line)</div>\
+            <blockquote><div>?</div></blockquote>
+            """
+
+        #expect(MailHTML.trimQuotedHistory(html).visible == "<div>See you then.</div>")
+    }
+
     /// German clients write "schrieb:" where English ones write "wrote:".
     @Test("A German attribution is recognised")
     func germanAttribution() {

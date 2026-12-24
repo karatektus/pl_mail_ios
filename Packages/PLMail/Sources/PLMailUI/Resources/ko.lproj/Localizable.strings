@@ -1,0 +1,1251 @@
+/* The development language, kept as a real file rather than relying on the
+   key falling through: it is the list a translator works from, and it is what
+   makes a missing German string obvious in a diff rather than at runtime. */
+
+"Accounts" = "계정";
+"Actions for this attachment" = "이 첨부파일의 작업";
+"Address" = "주소";
+"App password" = "앱 비밀번호";
+"Apply" = "적용";
+"Archive" = "보관";
+"Attach" = "첨부";
+"Attachments" = "첨부파일";
+"Can't reach your server" = "서버에 연결할 수 없습니다";
+"Cancel" = "취소";
+"Cc / Bcc" = "참조 / 숨은참조";
+"Certificate pinned" = "인증서 고정됨";
+"Check this is the right mailbox before continuing." = "계속하기 전에 올바른 메일함인지 확인하세요.";
+"Choose a list from the sidebar." = "사이드바에서 목록을 선택하세요.";
+"Collapses this message" = "이 메일을 접습니다";
+"Compare it against the server before trusting it. This app will refuse to connect if it ever changes." = "신뢰하기 전에 서버의 지문과 비교하세요. 인증서가 바뀌면 이 앱은 연결을 거부합니다.";
+"Connect" = "연결";
+"Connect to plMail" = "plMail에 연결";
+"Connected" = "연결됨";
+"Couldn't attach that" = "첨부하지 못했습니다";
+"Couldn't connect" = "연결하지 못했습니다";
+"Couldn't load the source" = "소스를 불러오지 못했습니다";
+"Couldn't save this attachment." = "이 첨부파일을 저장하지 못했습니다.";
+"Done" = "완료";
+"Downloads and opens this attachment" = "이 첨부파일을 다운로드하여 엽니다";
+"Draft" = "초안";
+"Enter an address first" = "먼저 주소를 입력하세요";
+"Expands this message" = "이 메일을 펼칩니다";
+"Filter labels" = "라벨 필터링";
+"Forward" = "전달";
+"From" = "보낸 사람";
+"Key fingerprint" = "키 지문";
+"Label %lld selected" = "라벨 %lld 선택됨";
+"Labels" = "라벨";
+"Labels you create in plMail's web UI appear here." = "plMail 웹에서 만든 라벨이 여기에 표시됩니다.";
+"Load" = "로드";
+"Mark as unread" = "읽지 않음으로 표시";
+"Message source" = "메일 소스";
+"More" = "더보기";
+"Less" = "간단히";
+"Replied" = "답장함";
+"Move to Trash" = "휴지통으로 이동";
+"New message" = "새 메일";
+"No conversation selected" = "선택한 대화 없음";
+"No labels yet" = "라벨이 없습니다.";
+"No mail here" = "메일이 없습니다";
+"OK" = "확인";
+"Only the first part is shown. Share to get the whole message." = "앞부분만 표시됩니다. 전체 메일을 보려면 공유하세요.";
+"Open" = "열기";
+"Open plMail in a browser" = "브라우저에서 plMail 열기";
+"Pick a date and time…" = "날짜 및 시간 선택…";
+"Pick a mailbox" = "메일함을 선택하세요";
+"Pick a message to read it here." = "읽을 메일을 선택하세요.";
+"Remote images blocked" = "외부 이미지 차단됨";
+"Remove" = "제거";
+"Removes the app password from this device and deletes cached mail." = "이 기기에서 앱 비밀번호를 제거하고 저장된 메일을 삭제합니다.";
+"Reply" = "답장";
+"Reply all" = "전체 답장";
+"Search mail" = "메일 검색";
+"Search your mail" = "메일 검색";
+"Send" = "보내기";
+"Sending in %lld…" = "%lld초 후 보냄…";
+"Server" = "서버";
+"Share" = "공유";
+"Sign in again" = "다시 로그인";
+"Sign out" = "로그아웃";
+"Signed in as" = "로그인 계정";
+"Snooze" = "다시 알림";
+"Snooze until" = "다시 알림 시간";
+"Some accounts didn't sync" = "일부 계정이 동기화되지 않았습니다";
+"The address you use to open plMail in a browser. https is assumed unless you type otherwise." = "브라우저에서 plMail을 열 때 쓰는 주소입니다. 따로 입력하지 않으면 https로 간주합니다.";
+"The server didn't return this message." = "서버가 이 메일을 보내주지 않았습니다.";
+"This list covers mail plMail has synced. Older mail arrives as the sync window widens." = "plMail이 동기화한 메일만 표시됩니다. 동기화 기간이 넓어지면 이전 메일도 표시됩니다.";
+"This mailbox is no longer connected" = "더 이상 연결되지 않은 메일함입니다";
+"This message has no content." = "내용이 없는 메일입니다.";
+"This message has no stored source." = "저장된 소스가 없는 메일입니다.";
+"Trash" = "휴지통";
+"Trust this certificate" = "이 인증서 신뢰";
+"Try again" = "다시 시도";
+"Type your server's address above, then try again." = "위에 서버 주소를 입력한 후 다시 시도하세요.";
+"Undo" = "실행 취소";
+"Unencrypted connection" = "암호화되지 않은 연결";
+"Unrecognised certificate" = "알 수 없는 인증서";
+"Use this server" = "이 서버 사용";
+"View source" = "소스 보기";
+"Wake now" = "지금 다시 표시";
+"Wake up" = "다시 표시";
+"Where do I get one?" = "어디에서 받나요?";
+"%@ · %@" = "%1$@ · %2$@";
+"%@ total" = "전체 %@";
+"%@. Double tap Undo to reverse." = "%@. 취소하려면 실행 취소를 두 번 탭하세요.";
+"Report spam" = "스팸으로 신고";
+"Not spam" = "스팸 아님";
+"Scan a pairing code" = "연결 코드 스캔";
+"In plMail: Settings → App passwords → Pair a device" = "plMail에서 설정 → 앱 비밀번호 → 기기 연결";
+"Or enter the address, and sign in with your browser or an app password." = "또는 주소를 입력하고 브라우저나 앱 비밀번호로 로그인하세요.";
+"Sign in with your browser" = "브라우저로 로그인";
+"Password, two-factor or single sign-on" = "비밀번호, 2단계 인증 또는 통합 로그인(SSO)";
+"Scan pairing code" = "연결 코드 스캔";
+"Camera unavailable" = "카메라를 사용할 수 없음";
+"In plMail, open Settings → App passwords and choose Pair a device." = "plMail에서 설정 → 앱 비밀번호를 열고 기기 연결을 선택하세요.";
+"Outbox" = "보낼편지함";
+"Nothing waiting" = "대기 중인 메일 없음";
+"Everything you've written has been sent." = "작성한 메일을 모두 보냈습니다.";
+"Try now" = "지금 시도";
+"Sending…" = "보내는 중…";
+"Discard" = "버리기";
+"(no subject)" = "(제목 없음)";
+"Bold" = "굵게";
+"Italic" = "기울임꼴";
+"Underline" = "밑줄";
+"Strikethrough" = "취소선";
+"Add link" = "링크 추가";
+"Add" = "추가";
+"The selected text will link here." = "선택한 텍스트에 이 링크가 연결됩니다.";
+"Quoted message included" = "인용된 메일 포함됨";
+"Read" = "읽음";
+"Unread" = "읽지 않음";
+"Star" = "별표 표시";
+"Unstar" = "별표 제거";
+"Select all" = "전체 선택";
+"Deselect all" = "전체 선택 해제";
+"Select" = "선택";
+"Deselect" = "선택 해제";
+"Subject" = "제목";
+"To" = "받는 사람";
+"Cc" = "참조";
+"Bcc" = "숨은참조";
+"That file couldn't be opened." = "파일을 열지 못했습니다.";
+"%@ couldn't be read." = "%@을(를) 읽지 못했습니다.";
+"%@ of %@" = "%2$@ 중 %1$@";
+"Couldn't download this attachment." = "이 첨부파일을 다운로드하지 못했습니다.";
+"Show previews" = "미리보기 표시";
+"Show quoted history" = "인용된 이전 메일 표시";
+"Hide quoted history" = "인용된 이전 메일 숨기기";
+"%lld earlier messages" = "이전 메일 %lld통";
+"%lld messages" = "메일 %lld통";
+"Remove recipient" = "받는 사람 제거";
+"Photo or video" = "사진 또는 동영상";
+"File" = "파일";
+"That photo couldn't be loaded." = "사진을 불러오지 못했습니다.";
+"Actions for this message" = "이 메일의 작업";
+"Sending addresses" = "발신 주소";
+"No sending addresses" = "발신 주소 없음";
+"The addresses you can send from appear here once your accounts have synced." = "계정이 동기화되면 메일을 보낼 수 있는 주소가 여기에 표시됩니다.";
+"Name" = "이름";
+"The name recipients see beside your address." = "받는 사람에게 주소와 함께 표시되는 이름입니다.";
+"Signature" = "서명";
+"Save" = "저장";
+"Not saved" = "저장되지 않음";
+"Mark all as read" = "모두 읽음으로 표시";
+"Show all labels" = "라벨 모두 표시";
+"Hide extra labels" = "나머지 라벨 숨기기";
+"Send later" = "나중에 보내기";
+"Send at" = "발송 시각";
+"Schedule" = "예약";
+"Send now" = "지금 보내기";
+"Waiting until %@" = "%@까지 대기";
+"Sent at the first check after this time. Your phone has to be awake for that, so it may be a little later." = "이 시간이 지난 뒤 처음 확인할 때 보냅니다. 휴대전화가 켜져 있어야 하므로 조금 늦어질 수 있습니다.";
+"Still catching up" = "아직 가져오는 중";
+"Fetching mail from %@. Conversations appear as they arrive." = "%@에서 메일을 가져오는 중입니다. 대화는 도착하는 대로 표시됩니다.";
+"Nothing synced yet" = "아직 동기화한 메일이 없습니다";
+"This list shows what is already on this device, and your server hasn't been reached yet." = "이 기기에 있는 메일만 표시됩니다. 아직 서버에 연결하지 못했습니다.";
+"Check now" = "지금 확인";
+"Swipe actions" = "스와이프 동작";
+"Swipe left" = "왼쪽으로 스와이프";
+"Swipe right" = "오른쪽으로 스와이프";
+"Read or unread" = "읽음 또는 읽지 않음";
+"Star or unstar" = "별표 표시 또는 해제";
+"Nothing" = "없음";
+"Everything a swipe does is also in the menu you get by holding a conversation, so an edge set to Nothing takes away the shortcut and not the action." = "스와이프로 하는 모든 동작은 대화를 길게 눌러 여는 메뉴에도 있습니다. 한쪽을 없음으로 설정해도 단축 동작만 사라지고 기능은 그대로 쓸 수 있습니다.";
+
+/* Search. The help text was English-only until the suggestions landed; it is
+   the one place the operators are spelled out in full. The operators
+   themselves stay untranslated — they are syntax the server parses. */
+
+"Any time" = "전체 기간";
+"Use from:, to:, cc:, subject:, label:, has:attachment, is:unread, is:starred, in:inbox and before:/after: with a date. Anything else is searched as text, and quoted words are searched as a phrase." = "from:, to:, cc:, subject:, label:, has:attachment, is:unread, is:starred, in:inbox과 날짜를 붙인 before:/after:를 사용할 수 있습니다. 그 밖의 말은 텍스트로 검색하고, 따옴표로 묶은 말은 구문으로 검색합니다.";
+"Settings" = "설정";
+"Mail" = "메일";
+"This device" = "이 기기";
+"Diagnostics" = "진단";
+"Last sync, sync cursors and your server's limits. Worth a look before filing a bug." = "마지막 동기화, 동기화 커서, 서버 제한입니다. 버그를 신고하기 전에 확인해 보세요.";
+"Sign out of %@?" = "%@에서 로그아웃할까요?";
+"Mail on this device is deleted. Nothing on your server changes, and you can pair again with a new app password." = "이 기기의 메일이 삭제됩니다. 서버에서는 아무것도 바뀌지 않으며, 새 앱 비밀번호로 다시 연결할 수 있습니다.";
+"Appearance" = "화면 표시";
+"Match the system" = "시스템 설정 따르기";
+"Light" = "밝게";
+"Dark" = "어둡게";
+"Messages are always shown on white, whichever you pick. Mail is written for a light background, and forcing it dark gives you black text on black." = "어떤 테마를 골라도 메일은 항상 흰 배경에 표시됩니다. 메일은 밝은 배경에 맞춰 작성되므로 억지로 어둡게 하면 검은 배경에 검은 글씨가 됩니다.";
+"Remote images" = "외부 이미지";
+"Block" = "차단";
+"Block all again" = "모두 다시 차단";
+"Block remote images from every sender?" = "모든 보낸 사람의 외부 이미지를 차단할까요?";
+"No senders trusted" = "신뢰하는 보낸 사람 없음";
+"Images in mail from these addresses load without asking. Everything else stays blocked until you tap Load." = "이 주소에서 온 메일의 이미지는 묻지 않고 불러옵니다. 나머지는 로드를 탭할 때까지 차단됩니다.";
+"Remote images are blocked everywhere. Tap Load on a message to let one sender through, and it appears here." = "외부 이미지를 모두 차단합니다. 메일에서 로드를 탭하면 해당 보낸 사람이 허용되어 여기에 표시됩니다.";
+"Mailboxes on this server" = "이 서버의 메일함";
+"One app password covers every mailbox above, so signing out signs out of all of them. To use a different server, sign out and pair again — this app holds one at a time." = "앱 비밀번호 하나로 위의 모든 메일함을 이용하므로 로그아웃하면 모두 로그아웃됩니다. 다른 서버를 쓰려면 로그아웃한 뒤 다시 연결하세요. 이 앱은 한 번에 서버 하나만 사용합니다.";
+"Read-only" = "읽기 전용";
+"Synced %@" = "%@ 동기화됨";
+"Not synced yet" = "아직 동기화하지 않음";
+"Connection" = "연결";
+"Status" = "상태";
+"Checking…" = "확인 중…";
+"App password rejected" = "앱 비밀번호가 거부됨";
+"Last checked" = "마지막 확인";
+"Last sync" = "마지막 동기화";
+"Never" = "안 함";
+"Account id" = "계정 ID";
+"Messages" = "메일";
+"Conversations" = "대화";
+"Server limits" = "서버 제한";
+"Largest attachment" = "최대 첨부파일 크기";
+"Largest request" = "최대 요청 크기";
+"Objects per read" = "읽기당 개체 수";
+"Objects per write" = "쓰기당 개체 수";
+"Calls per request" = "요청당 호출 수";
+"Requests at once" = "동시 요청 수";
+"Your server's own numbers, not the app's. A message with a bigger attachment than this is refused before it is sent, and bulk actions are split to fit." = "앱이 아니라 서버가 정한 수치입니다. 이보다 큰 첨부파일이 있는 메일은 보내기 전에 거부되고, 일괄 작업은 제한에 맞게 나뉩니다.";
+"Notifications" = "알림";
+"This server can send push notifications" = "이 서버는 푸시 알림을 보낼 수 있습니다";
+"Environment" = "환경";
+"Topic" = "토픽";
+"No push from this server" = "이 서버에서는 푸시를 보내지 않음";
+"Sending push notifications to an iPhone needs an Apple developer key on the server. Without one, mail arrives when the app checks — on opening it, and in the background when iOS allows." = "iPhone으로 푸시 알림을 보내려면 서버에 Apple 개발자 키가 필요합니다. 키가 없으면 앱이 확인할 때, 즉 앱을 열 때나 iOS가 허용하는 백그라운드 확인 때 메일이 도착합니다.";
+"Copy diagnostics" = "진단 정보 복사";
+"Copied" = "복사됨";
+"Everything on this screen as plain text, for pasting into a bug report. It contains your server's address and your mailbox names, and never your app password." = "이 화면의 모든 내용을 버그 신고에 붙여 넣을 수 있는 텍스트로 복사합니다. 서버 주소와 메일함 이름은 포함되지만 앱 비밀번호는 절대 포함되지 않습니다.";
+
+/* Managing labels: the screen behind the sidebar's Edit labels row, and the
+   inline create both pickers now offer. */
+
+"Create a label" = "라벨 만들기";
+"Edit labels" = "라벨 수정";
+"New label" = "새 라벨";
+"Rename label" = "라벨 이름 변경";
+"Rename" = "이름 변경";
+"Label name" = "라벨 이름";
+"Create" = "만들기";
+"Built in" = "기본 제공";
+"Dismiss" = "닫기";
+"Delete this label?" = "이 라벨을 삭제할까요?";
+"“%@” will be removed from this account. No mail is deleted — the messages keep every other label they carry." = "이 계정에서 ‘%@’ 라벨을 제거합니다. 메일은 삭제되지 않으며 다른 라벨도 그대로 유지됩니다.";
+"There's already a label with that name here." = "같은 이름의 라벨이 이미 있습니다.";
+"Filter or add a label" = "라벨 필터링 또는 추가";
+"Create “%@” and apply it" = "‘%@’ 라벨을 만들어 적용";
+"Type a name above to make your first one." = "위에 이름을 입력해 첫 라벨을 만드세요.";
+
+/* A label across a multi-selection is on all, some or none of it. "Some" is
+   the state the old Apply/Remove buttons could not express. */
+
+"%lld of %lld" = "%2$lld 중 %1$lld";
+"On all selected" = "선택한 모든 항목에 있음";
+"On some selected" = "선택한 항목 일부에 있음";
+"On none selected" = "선택한 항목에 없음";
+
+/* Keys the code was already asking for and neither catalogue defined, so a
+   German reader saw English and nothing reported it. Found by the coverage
+   test rather than by anyone noticing. */
+
+"Delete" = "삭제";
+"Mark as read" = "읽음으로 표시";
+"Remove star" = "별표 제거";
+"An app password starts with plmail_ and is 64 characters after that." = "앱 비밀번호는 plmail_로 시작하고 그 뒤에 64자가 이어집니다.";
+
+/* Multi-select. "Select all" beside a paged list reads as the whole mailbox
+   and is not, and one write carries a limited number of objects — so a
+   mailbox with more unread than that takes two presses, and says so. */
+
+"Select all loaded" = "불러온 메일 모두 선택";
+"Not everything fitted" = "모두 처리하지 못했습니다";
+"Your server accepts a limited number of changes per request, so %lld messages are still unread. Press Mark all as read again to continue." = "서버가 요청 한 번에 받는 변경 수에 제한이 있어 메일 %lld통이 아직 읽지 않은 상태입니다. 계속하려면 모두 읽음으로 표시를 다시 누르세요.";
+
+/* Find within an open conversation, and the header detail you open when you
+   suspect a message is not from who it says. "To:" carries its colon because
+   the names beside it are drawn separately, so that a search for "to" cannot
+   match the label and put every later hit one out. */
+
+"Find in conversation" = "대화에서 찾기";
+"Next match" = "다음 결과";
+"Previous match" = "이전 결과";
+"To:" = "받는 사람:";
+"Show details" = "자세히 보기";
+"Hide details" = "자세한 정보 숨기기";
+"Date" = "날짜";
+"Nothing can be both read and unread, so this finds nothing." = "읽음이면서 동시에 읽지 않음일 수는 없으므로 결과가 없습니다.";
+"Show unread only" = "읽지 않은 메일만 표시";
+"Not searched, having no matching mailbox: " = "해당하는 메일함이 없어 검색하지 않음: ";
+
+/* Onboarding: shown under the address field as soon as it parses to http,
+   before the app password can be sent. */
+"This address is unencrypted. Your app password and your mail will travel in the clear, so only use it on a network you trust." = "암호화되지 않은 주소입니다. 앱 비밀번호와 메일이 그대로 노출되어 전송되므로 신뢰하는 네트워크에서만 사용하세요.";
+
+"Show or hide the sidebar" = "사이드바 표시 또는 숨기기";
+"Go to mailbox %lld" = "메일함 %lld(으)로 이동";
+"Next conversation" = "다음 대화";
+"Previous conversation" = "이전 대화";
+"Open conversation" = "대화 열기";
+"Clear selection" = "선택 해제";
+"Select conversation" = "대화 선택";
+/* Labels: the nine colours plMail stores as Tailwind tokens, plus the absence
+   of one. The names are here because a swatch with no name is a control that
+   cannot be used by anyone who cannot separate two greens — and because a
+   row of "button" nine times over is not a choice. "No colour" is a third state and
+   deliberately not "Grey", which is a colour the user can actually pick. */
+"Grey" = "회색";
+"Red" = "빨간색";
+"Orange" = "주황색";
+"Amber" = "황색";
+"Green" = "녹색";
+"Teal" = "청록색";
+"Blue" = "파란색";
+"Violet" = "보라색";
+"Pink" = "분홍색";
+"No colour" = "색상 없음";
+"Colour" = "색상";
+"Without a colour, plMail picks one from the name." = "색상을 정하지 않으면 plMail이 이름에 따라 고릅니다.";
+
+/* Labels: nesting. The path is drawn with a spaced slash, but spoken as a
+   phrase — VoiceOver reads "Work / Q1" as "Work slash Q1", which is
+   unparseable by ear once a name contains a slash of its own. */
+"%@, in %@" = "%1$@, 계정 %2$@";
+"%lld events" = "일정 %lld개";
+"Nested under" = "상위 라벨";
+"None" = "없음";
+"A label can be nested under another on the same account. Its own name never contains a slash." = "같은 계정의 다른 라벨 아래에 둘 수 있습니다. 라벨 이름 자체에는 슬래시를 쓸 수 없습니다.";
+"Edit" = "수정";
+"Edit label" = "라벨 수정";
+
+/* Labels: the chips on a conversation row. The count stands for chips the row
+   had no width for, and is spelt out when read aloud because "+2" is not. */
+"Label: %@" = "라벨: %@";
+"+%lld" = "+%lld";
+"%lld more labels" = "라벨 %lld개 더";
+"+%lld more" = "+%lld개 더";
+"Accent" = "강조 색상";
+"Agenda" = "일정 목록";
+"All day" = "종일";
+"Calendar" = "캘린더";
+"Calendars are set up in plMail on the web." = "캘린더는 plMail 웹에서 설정합니다.";
+"Can't reach %@" = "%@에 연결할 수 없습니다";
+"Cancelled" = "취소됨";
+"Chosen on your server, so every device you read plMail on matches." = "서버에서 선택한 설정이므로 plMail을 쓰는 모든 기기에 똑같이 적용됩니다.";
+"Couldn't reach your server, so this is saved on this device only." = "서버에 연결하지 못해 이 기기에만 저장했습니다.";
+"Day" = "일";
+"Delete Draft" = "초안 삭제";
+"Dusk" = "해 질 녘";
+"Event" = "일정";
+"Floating time" = "현지 시간 기준";
+"In %lld calendars" = "캘린더 %lld개에 있음";
+"in %lld calendars" = "캘린더 %lld개에 있음";
+"List" = "목록";
+"Location" = "장소";
+"Month" = "월";
+"Next" = "다음";
+"Nord" = "북유럽";
+"Not an address: %@" = "주소가 아님: %@";
+"Notes" = "메모";
+"Nothing in this period" = "이 기간에는 일정이 없습니다";
+"Nothing on this day" = "이날은 일정이 없습니다";
+"Preview lines" = "미리보기 줄 수";
+"Previous" = "이전";
+"Repeats" = "반복됨";
+"Save Draft" = "초안 저장";
+"Saved to Drafts" = "임시보관함에 저장됨";
+"Saving…" = "저장 중…";
+"Sender avatars" = "보낸 사람 사진";
+"Set on your server" = "서버에서 설정됨";
+"Solar" = "햇살";
+"The server refused this request" = "서버가 이 요청을 거부했습니다";
+"Theme" = "테마";
+"There may be more beyond this range" = "이 범위 밖에 더 있을 수 있습니다";
+"This app can't draw that theme yet, so it uses the system appearance. Your choice is left alone — it won't be overwritten." = "이 앱에서 아직 표시할 수 없는 테마라 시스템 설정을 따릅니다. 선택한 테마는 그대로 유지되며 덮어쓰지 않습니다.";
+"This meeting reached plMail more than once." = "이 회의는 plMail에 두 번 이상 들어왔습니다.";
+"This message hasn't been sent" = "아직 보내지 않은 메일입니다";
+"This range is outside what the server keeps" = "서버가 보관하는 기간을 벗어났습니다";
+"This server does not have a calendar" = "이 서버에는 캘린더가 없습니다";
+"Time zone" = "시간대";
+"Today" = "오늘";
+"Unknown calendar" = "알 수 없는 캘린더";
+"Untitled" = "제목 없음";
+"Use from:, to:, subject:, has:attachment, is:unread, is:starred, in:inbox and before:/after: with a date. Anything else is searched as text, and quoted words are searched as a phrase." = "from:, to:, subject:, has:attachment, is:unread, is:starred, in:inbox과 날짜를 붙인 before:/after:를 사용할 수 있습니다. 그 밖의 말은 텍스트로 검색하고, 따옴표로 묶은 말은 구문으로 검색합니다.";
+"View" = "보기";
+"Week" = "주";
+"When" = "일시";
+"Your appearance changed somewhere else. These are the new settings." = "화면 표시 설정이 다른 곳에서 변경되었습니다. 새 설정을 적용했습니다.";
+"Your server doesn't offer themes, so this is a choice for this device." = "서버에서 테마를 제공하지 않아 이 기기에만 적용됩니다.";
+"Your server wouldn't accept that." = "서버가 받아들이지 않았습니다.";
+
+/* The offline banner. Three different sentences, because each sends the reader
+   somewhere different — the device, the server, or one account. The count is
+   the changes this device is still holding, said plainly because a row that
+   has already moved looks identical whether it was sent or is still waiting. */
+"Retry" = "다시 시도";
+"%lld changes waiting to send" = "보낼 변경 사항 %lld개";
+"Ask my server" = "서버에 묻기";
+"Cancel send" = "발송 취소";
+"Couldn't call that back" = "취소하지 못했습니다";
+"Couldn't change the sending address" = "발신 주소를 변경하지 못했습니다";
+"Keep it on this device" = "이 기기에서만 처리";
+
+/* The ⌘ menu bar (doc 05, P2) and P6's second window. Menu titles are exactly
+   the strings that ship untranslated — Android shipped that bug — so they go
+   through the package catalogue like everything else. */
+"Message" = "메일";
+"New window" = "새 창";
+"Open in new window" = "새 창에서 열기";
+"That had already gone out. It couldn't be called back." = "이미 발송되어 취소하지 못했습니다.";
+"This phone sends this at %@" = "이 휴대전화가 %@에 보냅니다";
+"Your server can rank suggestions by who you actually write to. That means sending what you type here to your server as you type it — it already holds these addresses, harvested from your own mail, but not what you type or when." = "서버는 실제로 메일을 주고받는 사람을 기준으로 추천 순서를 정할 수 있습니다. 그러려면 여기에 입력하는 내용을 입력하는 즉시 서버로 보내야 합니다. 서버에는 메일에서 모은 주소가 이미 있지만, 무엇을 언제 입력하는지는 알지 못합니다.";
+"Your server has no record of that send. It's back on this phone." = "서버에 발송 기록이 없습니다. 메일이 이 휴대전화로 돌아왔습니다.";
+"Your server holds this and sends it on time. If it won't — too far ahead, or you're offline — this phone sends it at the first check after." = "서버가 보관했다가 제시간에 보냅니다. 너무 먼 시간이거나 오프라인이라 서버가 맡지 못하면 그 시간이 지난 뒤 처음 확인할 때 이 휴대전화가 보냅니다.";
+"Your server sends this at %@" = "서버가 %@에 보냅니다";
+
+/* Wave 4C: `mailto:` links from outside the app. The dialog exists because a
+   link must never silently replace a message somebody is part way through
+   writing — see ComposeView. */
+"Keep Writing" = "계속 작성";
+"Open this link in a new message?" = "이 링크를 새 메일에서 열까요?";
+"Start a new message with what you shared?" = "공유한 내용으로 새 메일을 작성할까요?";
+"Otherwise it waits until you are done with this one." = "아니면 지금 메일을 마칠 때까지 기다립니다.";
+"Connect to your server first. What you shared then opens in a new message." = "먼저 서버에 연결하세요. 연결하면 공유한 내용이 새 메일로 열립니다.";
+"Save Draft and Continue" = "초안 저장 후 계속";
+"Some of that link was too long to use" = "링크가 너무 길어 일부는 사용하지 못했습니다";
+"That link writes to %@." = "%@에게 메일을 쓰는 링크입니다.";
+"The composer has as much of it as it could take." = "담을 수 있는 만큼만 작성창에 넣었습니다.";
+
+/* The event editor (doc 03 §2.5, §2.6). The two ordering sentences are
+   deliberately different: "after" means something different on each side of the
+   all-day toggle, and telling somebody an all-day event must end after it
+   starts describes a rule that does not exist. The delete wording says there is
+   no bin, because a calendar has none — a destroy here is a real delete, unlike
+   mail where it means Trash. Each disabled control folds its reason into the
+   accessibility label, which is why the "%@" variants exist. */
+"New event" = "새 일정";
+"Edit event" = "일정 수정";
+"Title" = "제목";
+"Left blank, this is saved as Untitled" = "비워 두면 제목 없음으로 저장됩니다";
+"All-day" = "종일";
+"Starts" = "시작";
+"Ends" = "종료";
+"Repeat" = "반복";
+"Every day" = "매일";
+"Every week" = "매주";
+"Every month" = "매월";
+"Every year" = "매년";
+"How often this repeats is left exactly as it is when you save." = "저장해도 반복 설정은 그대로 유지됩니다.";
+"Edit, %@" = "수정, %@";
+"Delete event" = "일정 삭제";
+"Delete event, %@" = "일정 삭제, %@";
+"New event, %@" = "새 일정, %@";
+"Save, %@" = "저장, %@";
+"Deleting an event removes it for everyone it is shared with." = "일정을 삭제하면 공유한 모든 사람에게서도 삭제됩니다.";
+"This deletes this event on the server. There is no bin to get it back from." = "서버에서 이 일정을 삭제합니다. 휴지통이 없어 되돌릴 수 없습니다.";
+"This deletes every occurrence of this repeating event. There is no bin to get it back from." = "반복 일정을 전부 삭제합니다. 휴지통이 없어 되돌릴 수 없습니다.";
+"An event must end after it starts." = "종료 시간은 시작 시간보다 늦어야 합니다.";
+"The end date can't be before the start date." = "종료일은 시작일보다 빠를 수 없습니다.";
+"Choose a calendar you can add events to." = "일정을 추가할 수 있는 캘린더를 선택하세요.";
+"You can't add events to any calendar here" = "일정을 추가할 수 있는 캘린더가 없습니다";
+"You can't change events in this calendar" = "이 캘린더의 일정은 변경할 수 없습니다";
+"You can't delete events in this calendar" = "이 캘린더의 일정은 삭제할 수 없습니다";
+"This calendar doesn't accept changes" = "변경할 수 없는 캘린더입니다";
+"This wasn't saved" = "저장하지 못했습니다";
+"This wasn't deleted" = "삭제하지 못했습니다";
+
+// Settings: signatures, notifications, accounts, diagnostics and the push log.
+"A mailbox added on your server later is announced without being switched on here." = "나중에 서버에 추가한 메일함은 여기에서 켜지 않아도 알림이 표시됩니다.";
+"Added below what you write, in this app and in the web interface. Leaving it empty means this address signs with nothing, even when the account itself has a signature." = "이 앱과 웹에서 작성하는 메일 아래에 추가됩니다. 비워 두면 계정에 서명이 있어도 이 주소에는 서명을 넣지 않습니다.";
+"Announce mail from" = "알림을 받을 메일함";
+"Answered" = "응답함";
+"Check" = "확인";
+"Checked at" = "확인 시간";
+"Clear" = "지우기";
+"Default" = "기본값";
+"Furthest ahead a send can be scheduled" = "예약할 수 있는 최대 기간";
+"Issue a new app password in the web interface, then sign out and pair again. Signing out is the only thing that deletes the mail already downloaded." = "웹에서 새 앱 비밀번호를 만든 뒤 로그아웃하고 다시 연결하세요. 이미 다운로드한 메일은 로그아웃할 때만 삭제됩니다.";
+"Labels appear here once your mail has synced." = "메일이 동기화되면 라벨이 여기에 표시됩니다.";
+"Listed by their full path, so two labels with the same name are told apart. A label made later starts off, except your inbox." = "이름이 같은 라벨을 구분할 수 있도록 전체 경로로 표시합니다. 나중에 만든 라벨은 받은편지함을 제외하고 꺼진 상태로 시작합니다.";
+"Live updates" = "실시간 업데이트";
+"Needs attention" = "확인 필요";
+"No answer" = "응답 없음";
+"No push subscription" = "푸시 구독 없음";
+"Nothing has arrived yet." = "아직 도착한 항목이 없습니다.";
+"Notifications are turned off for plMail" = "plMail의 알림이 꺼져 있습니다";
+"Notifications off" = "알림 꺼짐";
+"Off" = "끔";
+"Off, by default" = "끔(기본값)";
+"On" = "켬";
+"On, by default" = "켬(기본값)";
+"Only which mailboxes changed, never what was in them. The newest is at the top and the oldest are dropped." = "어느 메일함이 바뀌었는지만 기록하며 내용은 기록하지 않습니다. 최신 항목이 맨 위에 있고 오래된 항목부터 지워집니다.";
+"Open iOS notification settings" = "iOS 알림 설정 열기";
+"Push log" = "푸시 기록";
+"Received" = "수신됨";
+"Registration" = "등록";
+"Remove signature" = "서명 제거";
+"Replace" = "바꾸기";
+"Replace this signature?" = "이 서명을 바꿀까요?";
+"Replace with plain text" = "일반 텍스트로 바꾸기";
+"Result" = "결과";
+"Round trip" = "왕복 시간";
+"Sends the smallest request there is and times the reply. It reads no mail and changes nothing, and nothing on this screen contacts your server until you press it." = "가장 작은 요청을 보내 응답 시간을 잽니다. 메일을 읽거나 바꾸지 않으며, 누르기 전에는 이 화면에서 서버에 연결하지 않습니다.";
+"Signed out" = "로그아웃됨";
+"Sounds, banners and the lock screen are iOS's settings, not this app's. Everything below decides only which mail is worth telling you about." = "소리, 배너, 잠금 화면은 이 앱이 아니라 iOS 설정에서 정합니다. 아래에서는 어떤 메일을 알릴지만 정합니다.";
+"Still synced, never announced" = "동기화하지만 알리지 않음";
+"The formatting, links and images in it are removed. What you write here replaces it everywhere, including in the web interface." = "서식, 링크, 이미지가 제거됩니다. 여기에 쓴 내용이 웹을 포함한 모든 곳에 적용됩니다.";
+"These are the mailboxes plMail collects for you. Connecting or disconnecting one is done on the server, not here. The first one is where a new message and a new label start." = "plMail이 메일을 가져오는 메일함입니다. 연결과 연결 해제는 여기가 아니라 서버에서 합니다. 새 메일과 새 라벨은 첫 번째 메일함에서 시작합니다.";
+"This signature was written with formatting, so it can't be edited here without losing it. Change it in the web interface, or replace it with plain text." = "서식이 있는 서명이라 여기에서 수정하면 서식이 사라집니다. 웹에서 변경하거나 일반 텍스트로 바꾸세요.";
+"Use the default" = "기본값 사용";
+"While app is open" = "앱이 열려 있는 동안";
+"Your app password was rejected. Mail on this device is untouched." = "앱 비밀번호가 거부되었습니다. 이 기기의 메일은 그대로 있습니다.";
+"Your server keeps its own record of what it sent. Comparing it with this list line by line is what tells you which half went missing." = "서버에도 보낸 항목의 기록이 있습니다. 이 목록과 한 줄씩 비교하면 어느 쪽에서 빠졌는지 알 수 있습니다.";
+"%lld messages on this device" = "이 기기에 메일 %lld통";
+"%lld messages on this device, back to %@" = "이 기기에 메일 %1$lld통, %2$@까지";
+"%@ at %@" = "%1$@ %2$@";
+
+/* Inbox categories and the New marker. The category names themselves live in
+   PLMailCore beside the mailbox roles — they are list titles as well as
+   captions, and one word translated in two catalogues drifts. */
+
+"Categories" = "분류";
+"All mail" = "전체 메일";
+"New" = "새 메일";
+
+// Calendar on iPad: the rail, the standing inspector, the year view and search.
+"Calendars" = "캘린더";
+"Choose an event to see it here." = "일정을 선택하면 여기에 표시됩니다.";
+"Copy title" = "제목 복사";
+"Hidden" = "숨김";
+"Hiding a calendar here changes nothing on the server." = "여기에서 캘린더를 숨겨도 서버에서는 아무것도 바뀌지 않습니다.";
+"Next event" = "다음 일정";
+"No event selected" = "선택한 일정 없음";
+"Nothing found in these dates" = "이 기간에 결과가 없습니다";
+"Previous event" = "이전 일정";
+"Search only covers the dates you have loaded." = "불러온 기간에서만 검색합니다.";
+"Search these dates" = "이 기간 검색";
+"Shown" = "표시";
+"Year" = "연도";
+
+/* Arriving at the calendar from outside the app: a Spotlight result, a
+   Shortcut, a restored window. The index is written at one moment and tapped at
+   another, so a result can name a meeting that has since been cancelled — and
+   an indexed event that lands nowhere is worse than one that was never
+   indexed. */
+
+"That event isn't here any more" = "더 이상 없는 일정입니다";
+"It may have been deleted since it was last synced." = "마지막 동기화 이후 삭제되었을 수 있습니다.";
+
+// Recolouring a built-in label, and the draft-conflict question.
+"Built-in labels can't be renamed or moved, but their colour is yours to choose." = "기본 라벨은 이름을 바꾸거나 옮길 수 없지만 색상은 고를 수 있습니다.";
+"This draft changed somewhere else" = "다른 곳에서 초안이 변경되었습니다";
+"Another device saved a newer version. Nothing you have typed has been touched — keep it and it replaces theirs, or close the composer to leave theirs alone." = "다른 기기에서 더 새로운 버전을 저장했습니다. 입력한 내용은 그대로 있습니다. 유지하면 다른 버전을 대체하고, 작성창을 닫으면 다른 버전이 그대로 남습니다.";
+"Keep what I've written" = "내가 쓴 내용 유지";
+"Close without saving" = "저장하지 않고 닫기";
+
+"Loading…" = "불러오는 중…";
+
+"Downloading %lld messages for offline" = "오프라인용으로 메일 %lld통 다운로드 중";
+
+/* The header row inside the list card: how many conversations the feed holds. */
+"%lld conversations" = "대화 %lld개";
+
+/* Spoken for the sidebar's unread capsule, which is drawn as a bare number. */
+"%lld unread" = "읽지 않은 메일 %lld통";
+
+/* Spoken for the sidebar's outlined tally — Drafts, Outbox — where the count is
+   of items rather than of new mail. */
+"%lld in total" = "전체 %lld통";
+
+"Clear search" = "검색어 지우기";
+
+"Dock the calendar" = "캘린더 옆에 두기";
+
+/* The calendar docked beside the mail. "Happening soon" heads the band above
+   the day, and it names events the app extracted from a message rather than
+   ones somebody typed in — so the word is about a thing arriving, not about a
+   meeting. "Open the full calendar" is the expand mark: the column shows one
+   day and cannot change range or mode, and this is the way to the screen that
+   can. */
+"Happening soon" = "다가오는 일정";
+"Open the full calendar" = "전체 캘린더 열기";
+"Back to mail" = "메일로 돌아가기";
+"Close the calendar" = "캘린더 닫기";
+
+/* The header. The dot is what the web UI's header dot is: whether the change
+   stream is open, so an edit made in a browser lands here without anybody
+   pressing anything. "Not live" is not a warning — the app still syncs when it
+   checks — so the sentence says what still happens rather than what does not.
+   The sidebar button collapses the named column to its icon rail and back; it
+   never hides it, so both labels name a width rather than an on/off. */
+"Live — changes arrive as they happen" = "실시간: 변경 사항이 바로 반영됩니다";
+"Not live — mail arrives when the app checks" = "실시간 아님: 앱이 확인할 때 메일이 도착합니다";
+"Collapse the sidebar to icons" = "사이드바를 아이콘으로 접기";
+"Show mailbox names" = "메일함 이름 표시";
+
+/* Pins: a conversation held at the top of its lists (#654). */
+"Pin" = "고정";
+"Unpin" = "고정 해제";
+"Pinned" = "고정됨";
+"Pin anyway?" = "그래도 고정할까요?";
+"You already have %lld pinned. Pins keep a conversation at the top of every list it is in." = "이미 %lld개를 고정했습니다. 고정한 대화는 대화가 있는 모든 목록의 맨 위에 표시됩니다.";
+
+/* Reader: folded middle of a long conversation (#11) and conversation order (#976). */
+"Shows the folded messages" = "접힌 메일을 표시합니다";
+"Oldest first" = "오래된순";
+"Newest first" = "최신순";
+"Conversation order" = "대화 정렬 순서";
+
+/* Composer: the size images are sent at (#3). */
+"Image size" = "이미지 크기";
+"Original" = "원본";
+"Large (2048 px)" = "크게(2048px)";
+"Medium (1280 px)" = "보통(1280px)";
+"Small (800 px)" = "작게(800px)";
+
+/* Sidebar: the automatic unified inbox holding the accounts in no other inbox (pl_mail#265). */
+"Other" = "기타";
+
+/* Sidebar, labels by account (#6). */
+"Shared with other accounts" = "다른 계정과 공유됨";
+"Rename for this account…" = "이 계정에서 이름 변경…";
+"Rename for this account" = "이 계정에서 이름 변경";
+"Only this account's label changes. A name another label already has joins that label." = "이 계정의 라벨만 바뀝니다. 다른 라벨과 이름이 같으면 그 라벨로 합쳐집니다.";
+
+/* Tasks (#10). */
+"Tasks" = "할 일";
+"My Day" = "오늘 할 일";
+"Couldn't save the task" = "할 일을 저장하지 못했습니다";
+"Mark as not done" = "완료 취소";
+"Mark as done" = "완료로 표시";
+"Reminder" = "알림";
+"Nothing due today." = "오늘 마감인 할 일이 없습니다.";
+"No tasks in this list." = "이 목록에 할 일이 없습니다.";
+"Add a task for today" = "오늘 할 일 추가";
+"Add a task" = "할 일 추가";
+"Overdue" = "기한 지남";
+"Due date" = "마감일";
+"Due" = "마감일";
+"Add a step" = "단계 추가";
+"Steps" = "단계";
+"Delete task" = "할 일 삭제";
+"Task" = "할 일";
+
+/* Tasks: the section of finished tasks (#10). */
+"Completed" = "완료";
+
+/* Calendar: the online meeting card in event details (#15). */
+"Meeting ID" = "회의 ID";
+"Passcode" = "암호";
+"Conference ID" = "컨퍼런스 ID";
+"Online meeting" = "온라인 회의";
+"Full invitation text" = "초대 전체 내용";
+"Join with %@" = "%@(으)로 참여";
+"Join meeting" = "회의 참여";
+"Dial in, %@" = "전화로 참여, %@";
+"Copy %@" = "%@ 복사";
+
+/* Sidebar: mailboxes shared with the user (pl_mail#598). */
+"Shared mailboxes" = "공유 메일함";
+"Shared by %@" = "%@ 님이 공유";
+"Read only" = "읽기 전용";
+
+/* From picker: an address of a shared mailbox and how mail from it goes out (pl_mail#598). %@ is the address as shown. */
+"%@ · on behalf" = "%@ · 대신 보내기";
+"%@ · send as" = "%@ · 메일함 이름으로 보내기";
+
+/* Identity settings: the signature comes from the organisation's policy (pl_mail#598). */
+"Your organisation sets this signature." = "조직에서 설정한 서명입니다.";
+
+/* A shared mailbox was taken away from the user (pl_mail#598). %@ is the mailbox name(s). */
+"No longer shared with you" = "더 이상 공유되지 않음";
+"%@ was removed from your mailboxes. Drafts you wrote there stay in the mailbox." = "%@이(가) 메일함 목록에서 제거되었습니다. 그곳에서 작성한 초안은 해당 메일함에 남습니다.";
+
+/* Reader opened from a one-email row (conversation view off, pl_mail#615): shows the rest. %lld is how many emails the conversation has. */
+"Show the whole conversation (%lld)" = "전체 대화 표시(%lld)";
+
+/* The header row inside the list card when the lists show single emails (pl_mail#615): how many emails the feed holds. */
+"%lld emails" = "메일 %lld통";
+
+/* End-to-end encryption, reader and settings (pl_mail#28) */
+"Unlock" = "잠금 해제";
+"Decrypting…" = "복호화 중…";
+"End-to-end encrypted · Signature verified" = "종단 간 암호화됨 · 서명 확인됨";
+"End-to-end encrypted · Signed with an unknown key" = "종단 간 암호화됨 · 알 수 없는 키로 서명됨";
+"End-to-end encrypted · Signature doesn't match" = "종단 간 암호화됨 · 서명이 일치하지 않음";
+"End-to-end encrypted" = "종단 간 암호화됨";
+"Encrypted to a key you don't have" = "내가 가지고 있지 않은 키로 암호화됨";
+"This message couldn't be decrypted" = "이 메일을 복호화하지 못했습니다";
+"plMail has no key for this sender yet, so it can't tell who signed it." = "plMail에 아직 이 보낸 사람의 키가 없어 누가 서명했는지 알 수 없습니다.";
+"The message may have been changed after it was signed." = "서명한 뒤에 메일이 변경되었을 수 있습니다.";
+"Unlock your keys on this device to read it." = "읽으려면 이 기기에서 키의 잠금을 해제하세요.";
+"Set up end-to-end encryption in plMail on the web to read it." = "읽으려면 plMail 웹에서 종단 간 암호화를 설정하세요.";
+"None of your keys opens this message." = "가지고 있는 키로는 이 메일을 열 수 없습니다.";
+"It may have been changed on the way." = "전송 중에 변경되었을 수 있습니다.";
+"That doesn't open your keys. Try again." = "키를 열 수 없습니다. 다시 시도하세요.";
+"Unlock your keys" = "키 잠금 해제";
+"Encryption passphrase" = "암호화 암호 문구";
+"plMail password" = "plMail 비밀번호";
+"The passphrase you chose when you set up encryption. Your keys stay on this device; the passphrase is not kept." = "암호화를 설정할 때 정한 암호 문구입니다. 키는 이 기기에만 남고 암호 문구는 저장하지 않습니다.";
+"The password you sign in to plMail with on the web. Your keys stay on this device; the password is not kept." = "웹에서 plMail에 로그인할 때 쓰는 비밀번호입니다. 키는 이 기기에만 남고 비밀번호는 저장하지 않습니다.";
+"Unlock keys…" = "키 잠금 해제…";
+"Remove keys from this device" = "이 기기에서 키 제거";
+"Retired: opens older mail" = "사용 중지됨: 이전 메일만 열 수 있음";
+"Keys" = "키";
+"End-to-end encryption" = "종단 간 암호화";
+"Remove keys from this device?" = "이 기기에서 키를 제거할까요?";
+"Remove keys" = "키 제거";
+"Encrypted mail can't be read here until you unlock again. Your keys stay safe on the server." = "다시 잠금을 해제할 때까지 여기에서 암호화된 메일을 읽을 수 없습니다. 키는 서버에 안전하게 보관됩니다.";
+"Not offered by this server" = "이 서버에서 제공하지 않음";
+"Not set up" = "설정되지 않음";
+"Locked" = "잠김";
+"Unlocked" = "잠금 해제됨";
+"Sign in to plMail on the web once: it makes your keys. Then unlock them here." = "웹에서 plMail에 한 번 로그인하면 키가 만들어집니다. 그런 다음 여기에서 잠금을 해제하세요.";
+"Your keys are on the server, sealed with your password. Unlock them once to read and send encrypted mail on this device." = "키는 비밀번호로 잠긴 채 서버에 있습니다. 한 번 잠금을 해제하면 이 기기에서 암호화된 메일을 읽고 보낼 수 있습니다.";
+"Encrypted mail opens on this device. The keys are kept in its Keychain and never leave it." = "암호화된 메일은 이 기기에서 열립니다. 키는 이 기기의 키체인에 보관되며 밖으로 나가지 않습니다.";
+"Mail only you and the people you write to can read." = "나와 메일을 주고받는 사람만 읽을 수 있습니다.";
+"Encrypted message" = "암호화된 메일";
+
+/* Composer encryption lock and panel (#7, pl_mail#703) */
+"Encrypted" = "암호화됨";
+"Not encrypted" = "암호화되지 않음";
+"This message" = "이 메일";
+"Auto" = "자동";
+"Encryption for these addresses" = "주소별 암호화 설정";
+"Kept for future mail too. Auto encrypts whenever plMail has a key." = "다음 메일부터도 적용됩니다. 자동을 선택하면 키가 있을 때마다 암호화합니다.";
+"Encryption" = "암호화";
+"Couldn't save that" = "저장하지 못했습니다";
+"Encryption for %@" = "%@ 암호화 설정";
+"Looking for a key…" = "키를 찾는 중…";
+"No key for this address, so it can't be encrypted." = "이 주소의 키가 없어 암호화할 수 없습니다.";
+"The server didn't keep that choice. Try again." = "서버에 설정이 저장되지 않았습니다. 다시 시도하세요.";
+"No key for %@. Remove them, or switch encryption off." = "%@의 키가 없습니다. 받는 사람에서 제거하거나 암호화를 끄세요.";
+"Can't send this unencrypted, and there's no key for %@." = "이 메일은 암호화하지 않고 보낼 수 없는데 %@의 키가 없습니다.";
+"End-to-end encrypted and signed." = "종단 간 암호화 및 서명됨.";
+"End-to-end encrypted and signed, with S/MIME." = "S/MIME으로 종단 간 암호화 및 서명됨.";
+"Your From address has no key to sign with. Choose another, or switch encryption off." = "이 발신 주소에는 서명할 키가 없습니다. 다른 주소를 선택하거나 암호화를 끄세요.";
+"S/MIME certificates" = "S/MIME 인증서";
+"Issued by %@" = "발급자: %@";
+"Valid until %@" = "%@까지 유효";
+"Expired: opens older mail" = "만료됨: 이전 메일만 열 수 있음";
+"None yet. Import one in plMail on the web, in Settings → Encryption." = "아직 없습니다. plMail 웹의 설정 → 암호화에서 가져오세요.";
+"Import, export and remove them in plMail on the web." = "가져오기, 내보내기, 제거는 plMail 웹에서 할 수 있습니다.";
+"End-to-end encrypted with S/MIME" = "S/MIME으로 종단 간 암호화됨";
+"End-to-end encrypted · Signer not confirmed" = "종단 간 암호화됨 · 서명자 미확인";
+"End-to-end encrypted · Signed with a different certificate" = "종단 간 암호화됨 · 다른 인증서로 서명됨";
+"End-to-end encrypted · Signature not checked yet" = "종단 간 암호화됨 · 서명을 아직 확인하지 않음";
+"Encrypted with S/MIME" = "S/MIME으로 암호화됨";
+"Encrypted with a cipher plMail can't open" = "plMail에서 열 수 없는 방식으로 암호화됨";
+"The message is unchanged, but nothing confirms who signed it." = "메일은 변경되지 않았지만 누가 서명했는지 확인할 수 없습니다.";
+"It isn't the certificate plMail knows for this sender." = "plMail이 알고 있는 이 보낸 사람의 인증서가 아닙니다.";
+"Your server couldn't be asked who signed it. Open the message again later." = "누가 서명했는지 서버에 확인하지 못했습니다. 나중에 메일을 다시 열어 보세요.";
+"None of your certificates opens this message." = "가지고 있는 인증서로는 이 메일을 열 수 없습니다.";
+"You have no certificate that opens it. Import one in plMail on the web, in Settings → Encryption." = "이 메일을 열 수 있는 인증서가 없습니다. plMail 웹의 설정 → 암호화에서 가져오세요.";
+"Ask the sender to use AES, which every current mail program can." = "보낸 사람에게 AES를 사용해 달라고 요청하세요. 요즘 메일 프로그램은 모두 지원합니다.";
+"Goes unencrypted: no key for %@." = "암호화하지 않고 보냄: %@의 키 없음.";
+
+/* Files inside an encrypted message */
+"Opens the decrypted file" = "복호화된 파일을 엽니다";
+
+/* Templates */
+"Every account" = "모든 계정";
+"File under" = "라벨 지정";
+"From your organisation" = "조직 제공";
+"Insert a variable" = "변수 삽입";
+"Insert one from Attach in the composer. Variables are filled in for each message." = "작성창의 첨부에서 삽입하세요. 변수는 메일마다 알맞게 채워집니다.";
+"New template" = "새 서식";
+"No templates yet. Write one here and keep it with Save as template." = "아직 서식이 없습니다. 여기에 작성한 뒤 서식으로 저장하세요.";
+"Recipient's address" = "받는 사람 주소";
+"Recipient's first name" = "받는 사람 이름(성 제외)";
+"Recipient's name" = "받는 사람 이름";
+"Save as template" = "서식으로 저장";
+"Send anyway" = "그대로 보내기";
+"Send with fields not filled in?" = "채우지 않은 항목이 있는데 보낼까요?";
+"Template" = "서식";
+"Templates could not be loaded." = "서식을 불러오지 못했습니다.";
+"Templates" = "메일 서식";
+"That template could not be inserted." = "서식을 삽입하지 못했습니다.";
+"The name is for you; it is never sent. The subject fills an empty subject line." = "이름은 나만 보며 발송되지 않습니다. 제목 칸이 비어 있으면 서식의 제목이 들어갑니다.";
+"Today's date" = "오늘 날짜";
+"Written by an administrator. You can insert them, not change them." = "관리자가 작성한 서식입니다. 삽입할 수는 있지만 변경할 수는 없습니다.";
+"Your address" = "내 주소";
+"Your name" = "이름";
+"Yours" = "내 서식";
+"For %@" = "%@ 대상";
+"Kept as “%@”." = "‘%@’(으)로 저장했습니다.";
+"These still read as placeholders: %@." = "아직 채우지 않은 항목: %@.";
+
+/* Settings on the web */
+"Assistant" = "도우미";
+"Calendars and contacts" = "캘린더 및 연락처";
+"Filters" = "필터";
+"Inboxes and tabs" = "받은편지함 및 탭";
+"Integrations" = "서비스 연동";
+"Language and region" = "언어 및 지역";
+"Mail accounts" = "메일 계정";
+"On the web" = "웹에서";
+"Opens plMail on the web" = "웹에서 plMail을 엽니다";
+"Profile and security" = "프로필 및 보안";
+"Reading and writing" = "읽기 및 쓰기";
+"Search" = "검색";
+"These settings open in plMail on the web; they apply here too." = "이 설정은 plMail 웹에서 열리며 여기에도 적용됩니다.";
+
+/* Notification settings kept by the server */
+"Inbox tabs" = "받은편지함 탭";
+"Kept by your server, so the web and your other devices notify for the same mail." = "서버에 저장되므로 웹과 다른 기기에서도 같은 메일을 알립니다.";
+
+/* Contacts */
+"Add address" = "주소 추가";
+"Add email" = "이메일 추가";
+"Add phone" = "전화번호 추가";
+"Address book" = "주소록";
+"Birthday" = "생일";
+"City" = "시/군/구";
+"Company" = "회사";
+"Contacts you add here or on the web appear on every device." = "여기나 웹에서 추가한 연락처는 모든 기기에 표시됩니다.";
+"Contacts" = "연락처";
+"Country" = "국가";
+"Delete contact" = "연락처 삭제";
+"Delete this contact?" = "이 연락처를 삭제할까요?";
+"Duplicates" = "중복 연락처";
+"Edit contact" = "연락처 수정";
+"Email" = "이메일";
+"First name" = "이름";
+"Home" = "집";
+"It goes from every device and from the web." = "모든 기기와 웹에서 삭제됩니다.";
+"Job title" = "직함";
+"Label" = "라벨";
+"Last name" = "성";
+"Merge" = "병합";
+"Mobile" = "휴대전화";
+"New contact" = "새 연락처";
+"Nickname" = "별명";
+"No contacts" = "연락처 없음";
+"No duplicates" = "중복 연락처 없음";
+"No name" = "이름 없음";
+"Phone" = "전화번호";
+"Postcode" = "우편번호";
+"Street" = "도로명";
+"Work" = "직장";
+"Writes to this address" = "이 주소로 메일을 씁니다";
+"%lld possible duplicates" = "중복 가능성이 있는 연락처 %lld개";
+"Merged into %@" = "%@에 병합함";
+
+/* Calendar reminders */
+"Event reminders" = "일정 알림";
+"The reminders set on your events, at the times they ask for." = "일정에 설정한 알림을 정해진 시간에 표시합니다.";
+"Today, all day" = "오늘, 종일";
+"Today at %@" = "오늘 %@";
+"Tomorrow at %@" = "내일 %@";
+
+/* Settings kept on the server */
+"A long list of pins stops standing out; the reminder suggests tidying up." = "고정한 대화가 너무 많으면 눈에 잘 띄지 않으므로 정리하도록 알려 줍니다.";
+"Announce my key in every mail (Autocrypt)" = "모든 메일에 내 키 알리기(Autocrypt)";
+"Attach my public key" = "내 공개 키 첨부";
+"Best match first" = "관련성 높은 순";
+"Encrypted mail" = "암호화된 메일";
+"Encryption when sending" = "보낼 때 암호화";
+"Everywhere" = "모든 곳";
+"Group mail into conversations" = "메일을 대화로 묶기";
+"Hide the subject of encrypted mail" = "암호화된 메일의 제목 숨기기";
+"Inbox tabs for each account" = "계정별 받은편지함 탭";
+"Keep pinned" = "고정 유지";
+"Kept on your server: a change here shows on the web and in your other apps." = "서버에 저장됩니다. 여기에서 변경하면 웹과 다른 앱에도 적용됩니다.";
+"Labels under their account" = "라벨을 계정 아래에 표시";
+"Language on the web" = "웹에서 사용할 언어";
+"Lists" = "목록";
+"Look up recipients' keys on key servers" = "키 서버에서 받는 사람의 키 찾기";
+"Offer Delete now beside Trash" = "휴지통 옆에 바로 삭제 표시";
+"Other mail apps can then show your profile picture next to your mail." = "다른 메일 앱에서 내 메일 옆에 프로필 사진을 표시할 수 있습니다.";
+"Password and sign-in" = "비밀번호 및 로그인";
+"Pin or unpin" = "고정 또는 고정 해제";
+"Pinned conversations" = "고정한 대화";
+"Profile" = "프로필";
+"Publish my picture via Libravatar" = "Libravatar로 내 사진 공개";
+"Reading and lists" = "읽기 및 목록";
+"Reading" = "메일 읽기";
+"Refuse to send when not every recipient can decrypt" = "복호화할 수 없는 받는 사람이 있으면 보내지 않기";
+"Remind me at this many pins" = "다음 개수를 고정하면 알림";
+"Search results" = "검색 결과";
+"Server default" = "서버 기본값";
+"Show folders among labels" = "라벨과 함께 폴더 표시";
+"Sidebar" = "사이드바";
+"Sign mail that is not encrypted" = "암호화하지 않은 메일에 서명";
+"Stay pinned when moved" = "이동해도 고정 유지";
+"Swipe actions are chosen from the list itself and are kept here too." = "스와이프 동작은 목록에서 선택하며 여기에도 저장됩니다.";
+"The time zone dates are shown in on the web and in reminders sent by mail. This app follows your device's language." = "웹과 메일로 보내는 알림의 날짜에 쓰는 시간대입니다. 이 앱은 기기의 언어를 따릅니다.";
+"Until unpinned" = "고정 해제할 때까지";
+"Used when mail is sent from the web; this app follows them where it offers the same." = "웹에서 메일을 보낼 때 적용되며, 이 앱에서도 같은 기능에는 이 설정을 따릅니다.";
+"What your organisation's signatures fill in for you." = "조직 서명에 채워지는 내 정보입니다.";
+"When opened" = "열자마자";
+"%lld days" = "%lld일";
+"After %lld seconds" = "%lld초 후";
+"This device's (%@)" = "이 기기 설정(%@)";
+
+/* Filters in Settings */
+"A label" = "라벨";
+"A tab of your own" = "직접 만든 탭";
+"Action" = "동작";
+"Add action" = "작업 추가";
+"Add condition" = "조건 추가";
+"All of these" = "모두 충족";
+"Any of these" = "하나 이상 충족";
+"Anywhere contains" = "어디든 포함";
+"Apply label" = "라벨 적용";
+"Apply to existing mail" = "기존 메일에도 적용";
+"Applying to existing mail stopped with an error." = "오류가 발생해 기존 메일 적용을 중지했습니다.";
+"Attachment name contains" = "첨부파일 이름에 포함";
+"Body contains" = "본문에 포함";
+"Cc contains" = "참조에 포함";
+"Choose" = "선택";
+"contains" = "포함";
+"Delete filter" = "필터 삭제";
+"Delete this filter?" = "이 필터를 삭제할까요?";
+"Does not have label" = "다음 라벨 제외";
+"Filters are not available" = "필터를 사용할 수 없습니다";
+"Filters further down are not tried for mail this one caught." = "이 필터에 해당하는 메일에는 아래 필터를 적용하지 않습니다.";
+"Forums" = "포럼";
+"From address is" = "보낸 사람 주소";
+"From contains" = "보낸 사람에 포함";
+"From domain is" = "보낸 사람 도메인";
+"Has an attachment" = "첨부파일 있음";
+"Has label" = "다음 라벨 포함";
+"Mail it already acted on stays as it is." = "이미 처리한 메일은 그대로 둡니다.";
+"Mailing list is" = "메일링 리스트";
+"Mark as spam" = "스팸으로 신고";
+"Match" = "조건 적용 방식";
+"Move to" = "이동";
+"New filter" = "새 필터";
+"No conditions: every message." = "조건 없음: 모든 메일.";
+"Not applied to existing mail yet." = "아직 기존 메일에 적용하지 않았습니다.";
+"Primary" = "기본";
+"Promotions" = "프로모션";
+"Remove label" = "라벨 제거";
+"Runs on" = "적용 대상";
+"Save attachments to a connection" = "첨부파일을 연결된 서비스에 저장";
+"Show in tab" = "탭에 표시";
+"Social" = "소셜";
+"Stop here when it matches" = "해당하면 다음 필터 건너뛰기";
+"Subject contains" = "제목에 포함";
+"Tab" = "탭";
+"Then" = "실행할 작업";
+"This server does not offer filters to apps yet." = "이 서버는 아직 앱에서 필터를 지원하지 않습니다.";
+"To contains" = "받는 사람에 포함";
+"Unknown action" = "알 수 없는 작업";
+"Updates" = "업데이트";
+"Waiting to apply to existing mail." = "기존 메일에 적용하려고 대기 중입니다.";
+"When mail" = "메일 조건";
+"Applied to existing mail: %lld messages." = "기존 메일에 적용함: %lld통.";
+"Applying to existing mail: %lld" = "기존 메일에 적용 중: %lld";
+"These conditions were written on the web and are kept as they are. Change them there." = "웹에서 작성한 조건이며 그대로 유지됩니다. 변경은 웹에서 하세요.";
+"New mail is checked against each filter from the top. Drag to change the order." = "새 메일을 맨 위 필터부터 차례로 확인합니다. 순서를 바꾸려면 드래그하세요.";
+
+/* Filters in Settings */
+"Condition" = "조건";
+"name@example.com" = "name@example.com";
+"example.com" = "example.com";
+"list.example.com" = "list.example.com";
+"Text" = "텍스트";
+
+/* Filters in Settings */
+"*.example.com" = "*.example.com";
+"A connection you cannot use here" = "여기에서 사용할 수 없는 연결";
+"A tab that no longer exists" = "더 이상 없는 탭";
+"Add group" = "그룹 추가";
+"Bcc contains" = "숨은 참조에 포함";
+"Flag" = "플래그";
+"Folder (optional)" = "폴더(선택 사항)";
+"Group" = "그룹";
+"Has header" = "헤더 있음";
+"Header matches" = "헤더가 다음과 일치";
+"Header name, e.g. X-Priority" = "헤더 이름(예: X-Priority)";
+"invoice-*@example.com" = "invoice-*@example.com";
+"Is not" = "해당하지 않음";
+"Is" = "해당함";
+"Kilobytes" = "킬로바이트";
+"Larger than" = "다음보다 큼";
+"Mail matches" = "메일이 다음과 일치";
+"None of these" = "모두 해당하지 않음";
+"Order * shipped" = "주문 * 발송 완료";
+"Received after" = "이 날짜 이후 수신";
+"Received before" = "이 날짜 이전 수신";
+"Run on this mailbox's mail, for everyone who reads it." = "이 메일함의 메일에 적용하며, 메일함을 읽는 모든 사람에게 영향을 줍니다.";
+"Smaller than" = "다음보다 작음";
+"Starred" = "별표편지함";
+"Subject matches" = "제목이 다음과 일치";
+"Value, * for any text" = "값(*는 모든 텍스트)";
+"Yes" = "예";
+"All of %lld conditions" = "조건 %lld개 모두 충족";
+"Any of %lld conditions" = "조건 %lld개 중 하나 이상 충족";
+"None of %lld conditions" = "조건 %lld개 모두 해당하지 않음";
+"Condition %@" = "조건 %@";
+"Flag %@" = "플래그 %@";
+"Would catch %lld messages." = "메일 %lld통이 해당합니다.";
+"Would catch more than %lld messages." = "메일 %lld통 이상이 해당합니다.";
+"From address matches" = "보낸 사람 주소가 다음과 일치";
+"From domain matches" = "보낸 사람 도메인이 다음과 일치";
+
+/* Filters in Settings */
+"Contains (optional)" = "포함할 내용(선택 사항)";
+
+/* Filters in Settings */
+"All of: %@" = "모두 충족: %@";
+"Any of: %@" = "하나 이상 충족: %@";
+"None of: %@" = "모두 해당하지 않음: %@";
+
+/* Settings → Inboxes and tabs */
+"Inboxes" = "받은편지함 목록";
+"New inbox" = "새 받은편지함";
+"Each inbox shows the mail of the accounts you put in it. Accounts in none of yours are in Other." = "각 받은편지함에는 넣어 둔 계정의 메일이 표시됩니다. 어디에도 넣지 않은 계정은 기타에 있습니다.";
+"No accounts" = "계정 없음";
+"Show tabs" = "탭 표시";
+"Tabs" = "탭";
+"New tab" = "새 탭";
+"A tab you switch off sends its mail to Primary. Mail is sorted again in the background." = "탭을 끄면 해당 메일은 기본 탭으로 갑니다. 메일은 백그라운드에서 다시 분류됩니다.";
+"Sorted by" = "분류 기준";
+"Before your mail provider's own sorting" = "메일 제공업체의 분류보다 먼저 적용";
+"Sorting" = "정렬";
+"The assistant is not available to you, so mail is sorted by rules." = "도우미를 사용할 수 없어 규칙에 따라 메일을 분류합니다.";
+"Rules" = "규칙";
+"The assistant" = "도우미";
+"Inbox" = "받은편지함";
+"Icon" = "아이콘";
+"Other holds the accounts that are in none of your inboxes." = "기타에는 어느 받은편지함에도 없는 계정이 표시됩니다.";
+"An account taken out of its last inbox goes to Other." = "마지막 받은편지함에서 뺀 계정은 기타로 이동합니다.";
+"Delete inbox" = "받은편지함 삭제";
+
+/* Settings → Assistant */
+"Search by meaning" = "의미로 검색";
+"Sorting into tabs" = "탭별 분류";
+"Writing help" = "작성 도우미";
+"Conversation summaries" = "대화 요약";
+"Help with contacts" = "연락처 도우미";
+"Translation" = "번역";
+"Switched off by your administrator" = "관리자가 껐습니다";
+"Features" = "기능";
+"Writing help reads" = "작성 도우미가 읽는 범위";
+"My language" = "내 언어";
+"Translate into" = "번역할 언어";
+"About you" = "내 프로필";
+"What the assistant should know about you when it helps you write." = "도우미가 작성을 도울 때 알아야 할 내 정보입니다.";
+"Your instructions" = "나의 지시사항";
+"How the assistant should write for you." = "도우미가 어떤 방식으로 써 주면 좋을지 적어 주세요.";
+"%lld of %lld characters. %@" = "%2$lld자 중 %1$lld자. %3$@";
+"Nothing but what I write" = "내가 쓰는 내용만";
+"The message I answer" = "답장할 메일";
+"The whole conversation" = "전체 대화";
+
+/* Settings → Message list and writing */
+"How rows look" = "행 모양";
+"Fold the original in a forward" = "전달할 때 원본 접기";
+"After Send" = "보내기를 누른 뒤";
+"Wait until it is sent" = "발송이 끝날 때까지 기다리기";
+"Close at once" = "바로 닫기";
+"Writing" = "메일 쓰기";
+"This app's rows have no room for these; they apply in the browser." = "이 앱의 행에는 표시할 공간이 없어 브라우저에만 적용됩니다.";
+"Preview" = "미리보기";
+"Unread mail" = "읽지 않은 메일";
+"Number of messages" = "메일 수";
+"Unread counts on tabs" = "탭에 읽지 않은 메일 수 표시";
+"Sender" = "보낸 사람";
+"Mark conversations you answered" = "답장한 대화 표시";
+"Account colour" = "계정 색상";
+"Layout" = "화면 배치";
+"After the subject" = "제목 뒤";
+"One line" = "한 줄";
+"Two lines" = "두 줄";
+"File names" = "파일 이름";
+"Beside the preview" = "미리보기 옆";
+"On their own line" = "별도의 줄";
+"As dots" = "점으로 표시";
+"Short" = "짧게";
+"Full" = "전체";
+"Only when set" = "설정한 경우에만";
+"Always" = "항상";
+"Subtle" = "약하게";
+"Standard" = "보통";
+"Strong" = "강하게";
+"Everyone in the conversation" = "대화에 참여한 모든 사람";
+"Who wrote last" = "마지막으로 쓴 사람";
+"Wide" = "넓게";
+"Fit" = "맞춤";
+"Stacked" = "쌓기";
+"Fold" = "접기";
+"Show" = "표시";
+
+/* Settings catalogue (pl_mail#1030) */
+"Server %@" = "서버 %@";
+
+/* Settings search prompt (pl_mail#1030) */
+"Search settings" = "설정 검색";
+
+/* Reactions (pl_mail#1151) */
+"React with any emoji" = "원하는 이모지로 공감";
+"Pick one from the keyboard" = "키보드에서 선택하세요";
+"React" = "공감";
+"You" = "나";
+"More…" = "더보기…";
+"Add a reaction" = "공감 추가";
+"Holds a draft" = "초안 있음";
+"The draft couldn't be deleted" = "초안을 삭제하지 못했습니다";
+"Another address at %@" = "%@의 다른 주소";
+"Another address" = "다른 주소";
+"Name before the @" = "@ 앞의 이름";
+"Use" = "사용";
+"Mail to any address at %@ reaches this account." = "%@의 모든 주소로 온 메일이 이 계정에 도착합니다.";
+"Your organisation doesn't let you make labels of your own." = "조직 설정에 따라 라벨을 직접 만들 수 없습니다.";
+"Buttons" = "버튼";
+"Answer from the notification without opening the app. Applies to this device only." = "앱을 열지 않고 알림에서 바로 답장합니다. 이 기기에만 적용됩니다.";
+"Reply-To" = "회신 주소";
+"Set where replies go" = "회신 주소 설정";
+"Always Bcc" = "항상 숨은참조";
+"Every message also goes to these addresses, unseen. They are filled into Bcc when you start writing, and you can take one off for a single message." = "모든 메일을 이 주소로도 보내며 다른 사람에게는 보이지 않습니다. 작성을 시작할 때 숨은참조에 채워지며 메일마다 뺄 수 있습니다.";
+"Nobody" = "없음";
+"Replies go to these addresses instead of the sender. Filled in when you start writing; you can change it for a single message." = "답장이 보낸 사람 대신 이 주소로 갑니다. 작성을 시작할 때 채워지며 메시지마다 바꿀 수 있습니다.";
+"None, replies go to this address" = "없음, 답장은 이 주소로 갑니다";
+"Same as the account" = "계정 설정 따르기";
+"Its own list" = "별도 주소 목록 사용";
+"Add an address…" = "주소 추가…";
+"%@ is not an address." = "%@은(는) 주소가 아닙니다.";
+"Choose a calendar" = "캘린더 선택";
+"Show hidden calendars" = "숨긴 캘린더 표시";
+"New contacts are only saved to synced address books, and none of yours takes them. Connect one on the web, or change this under Settings → Contacts." = "새 연락처는 동기화된 주소록에만 저장되는데, 새 연락처를 받는 주소록이 없습니다. 웹에서 주소록을 연결하거나 설정 → 연락처에서 변경하세요.";
+
+/* A shared mailbox: whose a conversation is, and who else is in it (#16) */
+"Assign" = "담당자 지정";
+"Assign this conversation" = "이 대화의 담당자 지정";
+"Assign to nobody" = "담당자 없음으로 지정";
+"Assigned to %@" = "담당: %@";
+"no access" = "접근 권한 없음";
+"The conversation could not be assigned." = "대화의 담당자를 지정하지 못했습니다.";
+"%@ is reading this conversation." = "%@ 님이 이 대화를 읽고 있습니다.";
+"%@ is writing a reply right now. Check before you answer too." = "%@ 님이 지금 답장을 쓰고 있습니다. 답장하기 전에 확인하세요.";
+"Started by %@" = "%@ 님이 작성 시작";
+"last edited by %@" = "마지막 편집: %@";
+"Answered by %@, on behalf of the mailbox · only members see this" = "%@ 님이 메일함을 대신해 답장함 · 구성원에게만 표시됨";
+"Answered by %@, as the mailbox · only members see this" = "%@ 님이 메일함 이름으로 답장함 · 구성원에게만 표시됨";
+
+/* The assistant (#25) */
+"Summarise this conversation" = "이 대화 요약";
+"Summary" = "요약";
+"AI summary" = "AI 요약";
+"AI translation" = "AI 번역";
+"AI draft" = "AI 초안";
+"Written by a model from the messages below. Read them if it matters." = "아래 메일을 바탕으로 모델이 작성했습니다. 중요한 내용이라면 메일을 직접 읽어 보세요.";
+"Summarise again" = "다시 요약";
+"Summarise the whole conversation instead — slower, and it asks more of the model host." = "전체 대화 요약: 더 느리고 모델 호스트에 부담이 더 큽니다.";
+"This conversation was too long to send in full, so the summary was written from part of it." = "대화가 너무 길어 일부만 바탕으로 요약했습니다.";
+"The conversation has changed since this was written." = "요약한 뒤에 대화가 변경되었습니다.";
+"The first request after a while takes about a minute while the model loads and reads the conversation." = "오랜만에 요청하면 모델을 불러와 대화를 읽느라 처음에는 약 1분이 걸립니다.";
+"Reading the whole conversation. This can take several minutes on a long thread, and nothing appears until it has finished reading." = "전체 대화를 읽고 있습니다. 긴 대화는 몇 분이 걸릴 수 있으며, 다 읽을 때까지는 아무것도 표시되지 않습니다.";
+"Summarising…" = "요약 중…";
+"Stop" = "중지";
+"The summary could not be written." = "요약을 작성하지 못했습니다.";
+"One message. There is nothing to summarise." = "메일이 하나뿐이라 요약할 내용이 없습니다.";
+"Original · %@" = "원본 · %@";
+"%@ · AI" = "%@ · AI";
+"Translating into %@…" = "%@(으)로 번역 중…";
+"The first request after a while waits for the model to load." = "오랜만에 요청하면 처음에는 모델을 불러올 때까지 기다려야 합니다.";
+"This message is already in %@. There is nothing to translate." = "이미 %@로 작성된 메일이라 번역할 내용이 없습니다.";
+"This message is long, so only its beginning was translated." = "메일이 길어 앞부분만 번역했습니다.";
+"The quoted earlier messages were left out; they can be translated on their own." = "인용된 이전 메일은 제외했습니다. 따로 번역할 수 있습니다.";
+"The message has changed since this was translated." = "번역한 뒤에 메일이 변경되었습니다.";
+"Translated from %@ by AI. This is not the original text." = "AI가 %@에서 번역했습니다. 원문이 아닙니다.";
+"Translated by AI. This is not the original text." = "AI가 번역했습니다. 원문이 아닙니다.";
+"Translate again" = "다시 번역";
+"The message could not be translated." = "메일을 번역하지 못했습니다.";
+"There is no text in this message to translate." = "이 메일에는 번역할 내용이 없습니다.";
+"This message was encrypted, and its account keeps the decrypted text from the assistant." = "암호화된 메일이며, 계정 설정에 따라 복호화한 내용을 AI에 보내지 않습니다.";
+"The model host took too long to answer." = "모델 호스트의 응답이 너무 오래 걸립니다.";
+"The model host could not be reached." = "모델 서버에 연결할 수 없습니다.";
+"Your server could not be reached." = "서버에 연결할 수 없습니다.";
+"The model host does not have the writing model. An administrator has to pull it first." = "모델 서버에 글쓰기용 모델이 없습니다. 관리자가 먼저 모델을 내려받아야 합니다.";
+"The model host refused the request." = "모델 호스트가 요청을 거부했습니다.";
+"The model gave no answer." = "모델이 응답하지 않았습니다.";
+"This is switched off." = "꺼져 있는 기능입니다.";
+"Help me write" = "작성 도우미";
+"Draft a reply" = "답장 초안 작성";
+"Make it shorter" = "더 짧게";
+"Make it more formal" = "더 격식 있게";
+"Fix spelling and grammar" = "맞춤법 및 문법 교정";
+"Instructions" = "지시사항";
+"How you want to be written for" = "원하는 작성 방식";
+"e.g. Keep it to three sentences and never open with “I hope this finds you well”." = "예: 세 문장으로 쓰고 ‘안녕하세요, 잘 지내시죠’로 시작하지 마세요.";
+"For this message only. A lasting one is kept in Settings, Assistant." = "이 메일에만 적용됩니다. 계속 쓸 지시사항은 설정의 도우미에 저장하세요.";
+"Suggested text, not yet in your message" = "제안된 내용입니다. 아직 메일에 넣지 않았습니다";
+"The first request after a while takes about fifteen seconds while the model loads." = "오랜만에 요청하면 모델을 불러오느라 처음에는 약 15초가 걸립니다.";
+"Writing…" = "작성 중…";
+"Insert" = "삽입";
+"Replace my text" = "내 글 바꾸기";
+"The request could not be sent." = "요청을 보내지 못했습니다.";
+"Write something first, or reply to a message, so there is something to work from." = "작업할 내용이 있도록 먼저 글을 쓰거나 메일에 답장하세요.";
+"Your text was replaced." = "글을 바꿨습니다.";
+"Close" = "닫기";
+"Written by a model. Read it before you send it." = "모델이 작성한 글입니다. 보내기 전에 읽어 보세요.";
+
+/* Attachments from the list (#43) */
+"Show attachments" = "첨부파일 보기";
+"The attachments could not be loaded." = "첨부파일을 불러오지 못했습니다.";
+
+/* Connected services (#38) */
+"“%@”" = "‘%@’";
+"Clear the search" = "검색어 지우기";
+"Search people" = "사람 검색";
+"Search your photos" = "사진 검색";
+"Search %@" = "%@ 검색";
+"All photos" = "모든 사진";
+"Albums" = "앨범";
+"People" = "인물";
+"Nothing found for “%@”." = "‘%@’에 대한 결과가 없습니다.";
+"There is nothing here." = "항목이 없습니다.";
+"Attach %lld" = "%lld개 첨부";
+"%lld of %lld attached" = "%2$lld개 중 %1$lld개 첨부됨";
+"Video" = "동영상";
+"Go to a month" = "월로 이동";
+"Save to %@" = "%@에 저장";
+"Save to %@…" = "%@에 저장…";
+"Saved to %@." = "%@에 저장했습니다.";
+"Used last" = "마지막으로 사용";
+"No tag" = "태그 없음";
+"No album" = "앨범 없음";
+"Save to the default place" = "기본 위치에 저장";
+"Save here" = "여기에 저장";
+"There are no folders in here." = "이 안에 폴더가 없습니다.";
+"From %@" = "%@에서";
+"Back" = "뒤로";
+
+/* Signed mail (#44) */
+"Signed, and the signature checks out" = "서명됨, 서명이 올바릅니다";
+"Signed. The message is intact, but nothing confirms who signed it." = "서명됨. 메일은 변경되지 않았지만 누가 서명했는지 확인할 수 없습니다.";
+"The signature doesn't match. The message was changed or isn't from the sender." = "서명이 일치하지 않습니다. 메일이 변경되었거나 보낸 사람이 보낸 것이 아닙니다.";
+"Signed with a key plMail doesn't know yet" = "plMail이 아직 모르는 키로 서명됨";
+"Signed with a different key than the one plMail knows" = "plMail이 알고 있는 키와 다른 키로 서명됨";
+"Signed. The signature hasn't been checked yet." = "서명됨. 서명을 아직 확인하지 않았습니다.";
+"Signed by %@" = "서명자: %@";
+"This message couldn't be read." = "이 메일을 읽지 못했습니다.";
+"Encrypted on arrival · stored readable on this server" = "암호화된 상태로 도착 · 이 서버에 읽을 수 있는 상태로 저장됨";
+"End-to-end encrypted · Signed with a different key" = "종단 간 암호화됨 · 다른 키로 서명됨";
+"It isn't the key plMail knows for this sender." = "plMail이 알고 있는 이 보낸 사람의 키가 아닙니다.";
+"Sign" = "서명";
+"Shows that the message is from you and unchanged." = "내가 보낸 메일이며 변경되지 않았음을 보여 줍니다.";
+"Signed with S/MIME, not encrypted." = "S/MIME으로 서명됨, 암호화되지 않음.";
+"Signed, not encrypted." = "서명됨, 암호화되지 않음.";
+
+/* Shared mailboxes with a key of their own (#45) */
+"Waiting for this mailbox's key" = "이 메일함의 키를 기다리는 중";
+"Nobody has handed you this shared mailbox's key yet. An administrator or the mailbox's owner can, in plMail on the web." = "아직 아무도 이 공유 메일함의 키를 넘겨주지 않았습니다. 관리자나 메일함 소유자가 plMail 웹에서 넘겨줄 수 있습니다.";
+"Nobody has handed you this shared mailbox's key yet. Switch encryption off, or ask an administrator or the mailbox's owner." = "아직 아무도 이 공유 메일함의 키를 넘겨주지 않았습니다. 암호화를 끄거나 관리자 또는 메일함 소유자에게 요청하세요.";

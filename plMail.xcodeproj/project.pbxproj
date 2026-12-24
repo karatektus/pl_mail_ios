@@ -311,6 +311,8 @@
 				en,
 				Base,
 				de,
+				fr,
+				ko,
 			);
 			mainGroup = AA0000000000000000000801;
 			minimizedProjectReferenceProxies = 1;

@@ -189,6 +189,21 @@ struct LocalizationTests {
         #expect(de["Deselect all"] == "Auswahl aufheben")
     }
 
+    /// French and Korean use the web's and the Android app's words, so the
+    /// apps on one person's devices name a thing the same way.
+    @Test("UI strings are actually in French and Korean")
+    func uiStringsAreFrenchAndKorean() throws {
+        let fr = try uiTable(language: "fr")
+        let ko = try uiTable(language: "ko")
+
+        #expect(fr["Subject"] == "Objet")
+        #expect(fr["Labels"] == "Libellés")
+        #expect(fr["Reply all"] == "Répondre à tous")
+        #expect(ko["Subject"] == "제목")
+        #expect(ko["Labels"] == "라벨")
+        #expect(ko["Reply all"] == "전체 답장")
+    }
+
     private var uiResources: URL {
         URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent()

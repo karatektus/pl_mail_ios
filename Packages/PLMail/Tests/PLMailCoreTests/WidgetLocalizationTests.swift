@@ -92,11 +92,13 @@ struct WidgetLocalizationTests {
     /// An interpolated literal becomes a format string, so `\(count) unread`
     /// asks for the key `%lld unread` and nothing else will be consulted.
     @Test(
-        "every .core literal is a key in both catalogues",
+        "every .core literal is a key in every catalogue",
         arguments: ["Widget", "Share", "Packages/PLMail/Sources/PLMailCore"])
     func literalsAreDefined(directory: String) throws {
         let english = try Self.catalogue(language: "en")
-        let german = try Self.catalogue(language: "de")
+        let translations = try ["de", "fr", "ko"].map {
+            ($0, try Self.catalogue(language: $0))
+        }
 
         for (literal, file) in try Self.requested(in: directory) {
             let key = literal.replacingOccurrences(of: "\\(count)", with: "%lld")
@@ -105,7 +107,9 @@ struct WidgetLocalizationTests {
                 key.contains("\\(") == false,
                 "\(file): \"\(literal)\" interpolates something this test cannot spell")
             #expect(english[key] != nil, "\(file): no English key \"\(key)\"")
-            #expect(german[key] != nil, "\(file): no German key \"\(key)\"")
+            for (language, table) in translations {
+                #expect(table[key] != nil, "\(file): no \(language) key \"\(key)\"")
+            }
         }
     }
 

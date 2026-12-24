@@ -282,7 +282,7 @@ public enum MailHTML {
 
         guard text.hasSuffix(":") else { return nil }
 
-        let verbs = ["wrote", "schrieb", "a écrit", "escribió", "ha scritto"]
+        let verbs = ["wrote", "schrieb", "schreef", "a écrit", "escribió", "ha scritto", "작성"]
 
         guard verbs.contains(where: { text.lowercased().contains($0) }) else { return nil }
 

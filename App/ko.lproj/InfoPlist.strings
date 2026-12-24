@@ -1,0 +1,5 @@
+/* What iOS shows when it asks for permission. English is in Info.plist. */
+"NSContactsUsageDescription" = "받는 사람을 입력할 때 연락처에서 추천합니다. 연락처는 기기에서만 읽으며 밖으로 나가지 않습니다.";
+"NSPhotoLibraryUsageDescription" = "작성하는 메일에 사진과 동영상을 첨부합니다.";
+"NSCameraUsageDescription" = "서버에 표시된 연결 코드를 스캔하는 데 카메라를 사용합니다. 71자의 앱 비밀번호를 직접 입력하지 않아도 됩니다.";
+"NSLocalNetworkUsageDescription" = "로컬 네트워크에 있을 수 있는 메일 서버에 연결해야 합니다.";

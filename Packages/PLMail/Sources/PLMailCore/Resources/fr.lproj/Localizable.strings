@@ -1,0 +1,263 @@
+/* Mailbox role names. The most-read words in the app: every sidebar row and
+   every list title. */
+
+"Inbox" = "Boîte de réception";
+"Sent" = "Envoyés";
+"Drafts" = "Brouillons";
+"Spam" = "Spam";
+"Trash" = "Corbeille";
+"Archive" = "Archiver";
+"Snoozed" = "En attente";
+"Starred" = "Suivis";
+"Important" = "Importants";
+"All mail" = "Tout le courrier";
+
+/* Failures. These are the strings that show up on the worst day someone has
+   with this app, so they say what happened and, where it is knowable, what to
+   do about it. */
+
+"This account has no Drafts mailbox to send from." = "Ce compte n’a pas de dossier Brouillons depuis lequel envoyer.";
+"The server wouldn't accept this message." = "Le serveur n’a pas accepté ce message.";
+"Sign in again to send this." = "Reconnectez-vous pour envoyer ceci.";
+"Waiting for the server." = "En attente du serveur.";
+"Couldn't open this draft." = "Impossible d’ouvrir ce brouillon.";
+"Couldn't save this message. Don't close the composer yet." = "Impossible d’enregistrer ce message. Ne fermez pas encore la fenêtre de rédaction.";
+"This message has no recipients." = "Ce message n’a pas de destinataire.";
+"This account isn't allowed to send." = "Ce compte n’est pas autorisé à envoyer.";
+"The server wouldn't send this message." = "Le serveur n’a pas envoyé ce message.";
+"That isn't a plMail pairing code." = "Ce n’est pas un code d’association plMail.";
+"That code points at an address this app can't reach." = "Ce code renvoie à une adresse que cette app ne peut pas joindre.";
+"That code didn't work. They last two minutes and work once — show a new one." = "Ce code n’a pas fonctionné. Un code dure deux minutes et ne sert qu’une fois : affichez-en un nouveau.";
+"This server can't sign in through the browser yet; it needs plMail 0.5.1 or later. Scan a pairing code or enter an app password instead." = "Ce serveur ne permet pas encore de se connecter avec le navigateur ; il faut plMail 0.5.1 ou plus récent. Scannez plutôt un code d’association ou saisissez un mot de passe d’application.";
+"The server didn't accept that sign-in. Start it again." = "Le serveur n’a pas accepté cette connexion. Recommencez.";
+"Can't reach %@. Check you're on the same network as the server." = "Impossible de joindre %@. Vérifiez que vous êtes sur le même réseau que le serveur.";
+"The server wouldn't change that snooze." = "Le serveur n’a pas modifié cette mise en attente.";
+"Couldn't reach the server. Nothing was changed." = "Impossible de joindre le serveur. Rien n’a été modifié.";
+"This account has no Spam mailbox." = "Ce compte n’a pas de dossier Spam.";
+"A message has to stay in at least one label, and that was the last one." = "Un message doit garder au moins un libellé, et c’était le dernier.";
+"Your app password was revoked or is no longer valid." = "Votre mot de passe d’application a été révoqué ou n’est plus valide.";
+"Can't reach %@." = "Impossible de joindre %@.";
+"The server couldn't complete that request." = "Le serveur n’a pas pu traiter cette requête.";
+"Something went wrong talking to %@." = "Un problème est survenu en communiquant avec %@.";
+"Sign-in is no longer valid." = "La connexion n’est plus valide.";
+"This account didn't sync." = "Ce compte n’a pas été synchronisé.";
+"Couldn't save to the keychain: %@" = "Impossible d’enregistrer dans le trousseau : %@";
+"Something went wrong: %@" = "Un problème est survenu : %@";
+"Enter your server's address." = "Saisissez l’adresse de votre serveur.";
+"That address is missing a hostname." = "Il manque un nom d’hôte à cette adresse.";
+"That address couldn't be read." = "Impossible de lire cette adresse.";
+
+/* Sending addresses */
+"Couldn't reach the server. Showing the addresses last synced." = "Impossible de joindre le serveur. Voici les adresses de la dernière synchronisation.";
+"The server wouldn't save that." = "Le serveur n’a pas enregistré cela.";
+"Couldn't reach the server. The name wasn't saved." = "Impossible de joindre le serveur. Le nom n’a pas été enregistré.";
+"This address isn't set up as an alias on the server, so its name comes from the account and can't be changed here." = "Cette adresse n’est pas configurée comme alias sur le serveur : son nom vient du compte et ne peut pas être modifié ici.";
+"This account is read-only." = "Ce compte est en lecture seule.";
+/* The preset times, shared by snooze and send-later. */
+
+"Later today" = "Plus tard aujourd’hui";
+"Tomorrow" = "Demain";
+"Tomorrow evening" = "Demain soir";
+"This weekend" = "Ce week-end";
+"Next week" = "La semaine prochaine";
+
+/* Search operators, explained one line at a time in the suggestion list. These
+   are the whole reason the suggestions exist: nobody guesses "has:attachment". */
+
+"Mail from a person" = "Courrier d’une personne";
+"Mail sent to a person" = "Courrier envoyé à une personne";
+"Words in the subject line" = "Mots de l’objet";
+"Only mail with a file attached" = "Seulement le courrier avec une pièce jointe";
+"Only mail you haven't read" = "Seulement le courrier non lu";
+"Only mail you starred" = "Seulement le courrier suivi";
+"One mailbox, such as in:inbox" = "Une seule boîte, comme in:inbox";
+"Mail since a date, like 2024-01-31" = "Courrier depuis une date, comme 2024-01-31";
+"Mail up to a date, like 2024-01-31" = "Courrier jusqu’à une date, comme 2024-01-31";
+
+/* The filter chips over search results. Each one writes its operator into the
+   query, so these words name the same thing the tokens below them do. */
+
+"Unread" = "Non lus";
+"Has attachment" = "Avec pièce jointe";
+"Past week" = "Depuis une semaine";
+"Past month" = "Depuis un mois";
+"Past year" = "Depuis un an";
+
+/* Creating, renaming and deleting a label. Each refusal names the rule the
+   server applied rather than saying the change failed: "there's already one
+   called that" tells you what to type next, "the server didn't accept that"
+   does not. */
+
+"A label needs a name." = "Un libellé a besoin d’un nom.";
+"A label name can't contain a slash. Use a parent label to nest it." = "Un nom de libellé ne peut pas contenir de barre oblique. Choisissez un libellé parent pour le placer dessous.";
+"There's already a label with that name here." = "Un libellé porte déjà ce nom ici.";
+"Delete the labels nested inside this one first." = "Supprimez d’abord les libellés placés sous celui-ci.";
+"Built-in labels like Inbox and Sent can't be changed." = "Les libellés intégrés comme Boîte de réception et Envoyés ne peuvent pas être modifiés.";
+"That label no longer exists." = "Ce libellé n’existe plus.";
+"Your labels changed elsewhere. Try again." = "Vos libellés ont été modifiés ailleurs. Réessayez.";
+"The server didn't make that change." = "Le serveur n’a pas fait cette modification.";
+"The server didn't accept that change." = "Le serveur n’a pas accepté cette modification.";
+/* Find within an open conversation. The count is the whole point of the bar,
+   so it is a sentence about position rather than a bare fraction. */
+
+"No matches" = "Aucun résultat";
+"%lld of %lld" = "%1$lld sur %2$lld";
+"Mail copied to a person" = "Courrier avec une personne en copie";
+"One label, by its exact name" = "Un libellé, par son nom exact";
+
+/* Onboarding: the typed address carried user:password@, which would be baked
+   into every request and into the Keychain metadata. */
+"Leave the username and password out of the address — the app password goes in the field below." = "Ne mettez ni identifiant ni mot de passe dans l’adresse : le mot de passe d’application va dans le champ ci-dessous.";
+
+/* Labels: refused locally rather than by the server, because the round trip
+   would come back as a bare invalidProperties with nothing naming the rule. */
+"A label can't be nested inside itself." = "Un libellé ne peut pas être placé sous lui-même.";
+
+/* Notifications. These are read aloud by Announce Notifications and shown on a
+   lock screen, which is the one place in the app the user cannot correct a
+   wrong language by looking somewhere else — the Android client shipped a
+   German device reading a German inbox out in English. */
+"Unknown sender" = "Expéditeur inconnu";
+"(no subject)" = "(sans objet)";
+"Mark as read" = "Marquer comme lu";
+"Reply" = "Répondre";
+"Send" = "Envoyer";
+"Reply to this message" = "Répondre à ce message";
+"Your reply hasn't been sent" = "Votre réponse n’a pas été envoyée";
+"It's queued and will go out when the server answers." = "Elle est en attente et partira quand le serveur répondra.";
+"Try again" = "Réessayer";
+"%lld new messages" = "%lld nouveaux messages";
+
+/* Drafts. A composer that silently saves and one that silently does not look
+   identical, so every one of these names where the text actually is. */
+"Couldn't reach the server. Showing the draft last synced." = "Impossible de joindre le serveur. Voici le brouillon de la dernière synchronisation.";
+"The server wouldn't save this draft." = "Le serveur n’a pas enregistré ce brouillon.";
+"This draft changed somewhere else. Reopen it to see the newest copy." = "Ce brouillon a été modifié ailleurs. Rouvrez-le pour voir la dernière version.";
+"Sign in again to save this." = "Reconnectez-vous pour enregistrer ceci.";
+"Couldn't reach the server. This is still on your phone." = "Impossible de joindre le serveur. Ceci est toujours sur votre téléphone.";
+
+/* Attachments refused at pick time, by name. A message that goes out with the
+   first 25 MB of a video looks to the sender like it worked. */
+"%@ is %@. This server accepts attachments up to %@." = "%1$@ fait %2$@. Ce serveur accepte les pièces jointes jusqu’à %3$@.";
+"%@ is stored on %@ and can't move to another account. Remove it, or send from %@." = "%1$@ est conservé sur %2$@ et ne peut pas passer dans un autre compte. Retirez-le, ou envoyez depuis %3$@.";
+"Adding %@ would take this message to %@. The limit is %@." = "Ajouter %1$@ porterait ce message à %2$@. La limite est de %3$@.";
+
+/* The quoted original and the forward header block. Hardcoded English above a
+   German thread is the failure these replace. */
+"On %@, %@ wrote:" = "Le %1$@, %2$@ a écrit :";
+"---------- Forwarded message ----------" = "---------- Message transféré ----------";
+"From:" = "De :";
+"Date:" = "Date :";
+"Subject:" = "Objet :";
+"To:" = "À :";
+"Cc:" = "Cc :";
+
+/* The offline action queue. Three sentences, deliberately distinct: the server
+   knows, the server has not been told yet, or the server said no. Collapsing
+   the middle one tells someone on a train that their mail has moved when it
+   has not. */
+"waiting for the server" = "en attente du serveur";
+"Put back" = "Remis en place";
+"That server's certificate no longer matches." = "Le certificat de ce serveur ne correspond plus.";
+"You're offline." = "Vous êtes hors ligne.";
+"Nothing on %@ answered." = "Rien n’a répondu sur %@.";
+"Your server won't hold mail this far ahead. This phone will send it." = "Votre serveur ne garde pas le courrier aussi longtemps. Ce téléphone l’enverra.";
+
+/* Inbox categories — the Gmail tabs. The exact words the web UI's own tab bar
+   uses (translations/messages.en.yaml, `tabs:`), so the two clients cannot
+   disagree about what a slice of the inbox is called. */
+
+"Primary" = "Principal";
+"Social" = "Réseaux sociaux";
+"Promotions" = "Promotions";
+"Updates" = "Mises à jour";
+"Forums" = "Forums";
+
+/* The home-screen and Lock Screen widgets. In this catalogue rather than
+   PLMailUI's because the widget extension links PLMailCore only — PLMailUI
+   reaches for UIApplication.shared, which an app extension may not — and a
+   string it cannot reach is a string that ships in English. */
+
+"Needs a paid developer account" = "Nécessite un compte développeur payant";
+"Open plMail to sign in" = "Ouvrez plMail pour vous connecter";
+"unread message" = "message non lu";
+"unread messages" = "messages non lus";
+"No unread mail" = "Aucun message non lu";
+"%lld unread" = "%lld non lus";
+"Today's events" = "Événements du jour";
+"What is left on your calendar today." = "Ce qu’il reste dans votre agenda aujourd’hui.";
+"Nothing left today" = "Plus rien aujourd’hui";
+"No calendar loaded" = "Aucun agenda chargé";
+"This server has no calendar" = "Ce serveur n’a pas d’agenda";
+
+/* Draft conflicts. `ifInState` is checked against the account's Email state,
+   so this is only ever shown once the change log has confirmed that this
+   draft itself moved — not merely that mail arrived. */
+
+"This draft changed on another device. Nothing here has been lost." = "Ce brouillon a été modifié sur un autre appareil. Rien n’a été perdu ici.";
+
+/* Undo bar after pinning (#654). */
+"Pinned" = "Épinglées";
+"Unpinned" = "Désépinglée";
+
+/* Shared mailboxes: an action the user's rights do not allow (pl_mail#598). */
+"You can't move or label mail in this shared mailbox." = "Vous ne pouvez ni déplacer ni étiqueter le courrier de cette boîte partagée.";
+"You can only read this shared mailbox." = "Vous pouvez seulement lire cette boîte partagée.";
+
+/* Sending end-to-end encrypted mail (pl_mail#28) */
+"There is no key for %@. Remove them, or switch encryption off for this message." = "Il n’y a pas de clé pour %@. Retirez ce destinataire, ou désactivez le chiffrement pour ce message.";
+"Your keys are locked on this device. Unlock them in Settings, or switch encryption and signing off." = "Vos clés sont verrouillées sur cet appareil. Déverrouillez-les dans Paramètres, ou désactivez le chiffrement et la signature.";
+"You have no key for this From address, so nothing can be signed or encrypted from it." = "Vous n’avez pas de clé pour cette adresse d’expédition : rien ne peut être signé ni chiffré depuis elle.";
+"A recipient's key changed while you were writing. Nothing was sent; it will try again." = "La clé d’un destinataire a changé pendant que vous écriviez. Rien n’a été envoyé ; un nouvel essai suivra.";
+"The message couldn't be encrypted or signed. Nothing was sent." = "Impossible de chiffrer ou de signer le message. Rien n’a été envoyé.";
+
+/* Templates */
+"Templates could not be loaded." = "Impossible de charger les modèles.";
+
+/* Contacts */
+"Your contacts could not be loaded." = "Impossible de charger vos contacts.";
+"There is no address book to save into." = "Il n’y a pas de carnet d’adresses où enregistrer.";
+
+/* A tab of the user's own whose name is not known yet */
+"Tab" = "Onglet";
+
+/* Settings catalogue write failure */
+"Couldn't reach your server." = "Impossible de joindre votre serveur.";
+
+/* Reactions (pl_mail#1151) */
+"The reaction was not sent." = "La réaction n’a pas été envoyée.";
+"That is not a single emoji." = "Ce n’est pas un seul emoji.";
+"Reaction sent" = "Réaction envoyée";
+"Too late: the reaction has been sent." = "Trop tard : la réaction est déjà partie.";
+"The reaction could not be taken back." = "Impossible d’annuler la réaction.";
+"Sending…" = "Envoi…";
+
+/* The mail widget (#29) */
+"Inbox tabs" = "Onglets de la boîte de réception";
+"Whole inboxes" = "Boîtes de réception entières";
+"Folders and labels" = "Dossiers et libellés";
+"Other" = "Autre";
+"New message" = "Nouveau message";
+"Open plMail once to load this list" = "Ouvrez plMail une fois pour charger cette liste";
+"Nothing here" = "Rien ici";
+"Mail" = "Courrier";
+"An inbox, a folder or a label of your choice." = "Une boîte de réception, un dossier ou un libellé de votre choix.";
+
+/* Connected services (#38) */
+"The service did not take the file." = "Le service n’a pas accepté le fichier.";
+"%@ is too large to attach." = "%@ est trop volumineux pour être joint.";
+"%@ could not be fetched." = "Impossible de récupérer %@.";
+"Couldn't reach the server." = "Impossible de joindre le serveur.";
+
+/* The share sheet (#41) */
+"%@ couldn't be read." = "Impossible de lire %@.";
+"Taking over what you share…" = "Reprise de ce que vous partagez…";
+"Kept in plMail" = "Conservé dans plMail";
+"Open plMail to write the message." = "Ouvrez plMail pour écrire le message.";
+"Couldn't share that" = "Partage impossible";
+"plMail couldn't read anything in it." = "plMail n’a rien pu y lire.";
+"Files need a build of plMail signed with a paid Apple developer account. Text and links work." = "Les fichiers demandent une version de plMail signée avec un compte développeur Apple payant. Le texte et les liens fonctionnent.";
+"Done" = "Terminé";
+
+/* Shared mailboxes with a key of their own (#45) */
+"Nobody has handed you this shared mailbox's key yet, so nothing can be signed or encrypted from it." = "Personne ne vous a encore remis la clé de cette boîte partagée : rien ne peut être signé ni chiffré depuis elle.";

@@ -30,16 +30,18 @@ for rel in subprocess.run(["git", "diff", "--name-only", "--diff-filter=U"],
 ok = True
 for mod in ["PLMailCore", "PLMailUI"]:
     tables = {}
-    for lang in ["en", "de"]:
+    for lang in ["en", "de", "fr", "ko"]:
         f = f"Packages/PLMail/Sources/{mod}/Resources/{lang}.lproj/Localizable.strings"
         r = subprocess.run(["plutil", "-convert", "json", "-o", "-", f],
                            capture_output=True, text=True)
         if r.returncode != 0:
             print(f"!! {mod}/{lang} does not parse"); ok = False; continue
         tables[lang] = set(json.loads(r.stdout))
-    if len(tables) == 2:
-        drift = tables["en"] ^ tables["de"]
-        print(f"{mod}: en={len(tables['en'])} de={len(tables['de'])} drift={sorted(drift)[:4]}")
+    for lang in tables:
+        if lang == "en" or "en" not in tables:
+            continue
+        drift = tables["en"] ^ tables[lang]
+        print(f"{mod}: en={len(tables['en'])} {lang}={len(tables[lang])} drift={sorted(drift)[:4]}")
         ok = ok and not drift
 
 sys.exit(0 if ok else 1)

@@ -1,0 +1,1251 @@
+/* The development language, kept as a real file rather than relying on the
+   key falling through: it is the list a translator works from, and it is what
+   makes a missing German string obvious in a diff rather than at runtime. */
+
+"Accounts" = "Comptes";
+"Actions for this attachment" = "Actions pour cette pièce jointe";
+"Address" = "Adresse";
+"App password" = "Mot de passe d’application";
+"Apply" = "Appliquer";
+"Archive" = "Archiver";
+"Attach" = "Joindre";
+"Attachments" = "Pièces jointes";
+"Can't reach your server" = "Impossible de joindre votre serveur";
+"Cancel" = "Annuler";
+"Cc / Bcc" = "Cc / Cci";
+"Certificate pinned" = "Certificat épinglé";
+"Check this is the right mailbox before continuing." = "Vérifiez qu’il s’agit de la bonne boîte avant de continuer.";
+"Choose a list from the sidebar." = "Choisissez une liste dans la barre latérale.";
+"Collapses this message" = "Replie ce message";
+"Compare it against the server before trusting it. This app will refuse to connect if it ever changes." = "Comparez-la avec celle du serveur avant de lui faire confiance. Cette app refusera de se connecter si elle change un jour.";
+"Connect" = "Connecter";
+"Connect to plMail" = "Se connecter à plMail";
+"Connected" = "Connecté";
+"Couldn't attach that" = "Impossible de joindre ce fichier";
+"Couldn't connect" = "Connexion impossible";
+"Couldn't load the source" = "Impossible de charger la source";
+"Couldn't save this attachment." = "Impossible d’enregistrer cette pièce jointe.";
+"Done" = "Terminé";
+"Downloads and opens this attachment" = "Télécharge et ouvre cette pièce jointe";
+"Draft" = "Brouillon";
+"Enter an address first" = "Saisissez d’abord une adresse";
+"Expands this message" = "Déplie ce message";
+"Filter labels" = "Filtrer les libellés";
+"Forward" = "Transférer";
+"From" = "De";
+"Key fingerprint" = "Empreinte de la clé";
+"Label %lld selected" = "Libellé %lld sélectionné";
+"Labels" = "Libellés";
+"Labels you create in plMail's web UI appear here." = "Les libellés que vous créez dans plMail sur le web apparaissent ici.";
+"Load" = "Charger";
+"Mark as unread" = "Marquer comme non lu";
+"Message source" = "Source du message";
+"More" = "Plus";
+"Less" = "Moins";
+"Replied" = "Répondu";
+"Move to Trash" = "Mettre à la corbeille";
+"New message" = "Nouveau message";
+"No conversation selected" = "Aucune conversation sélectionnée";
+"No labels yet" = "Aucun libellé pour l’instant";
+"No mail here" = "Aucun message ici";
+"OK" = "OK";
+"Only the first part is shown. Share to get the whole message." = "Seul le début est affiché. Partagez pour obtenir le message entier.";
+"Open" = "Ouvrir";
+"Open plMail in a browser" = "Ouvrir plMail dans un navigateur";
+"Pick a date and time…" = "Choisir une date et une heure…";
+"Pick a mailbox" = "Choisissez une boîte";
+"Pick a message to read it here." = "Choisissez un message pour le lire ici.";
+"Remote images blocked" = "Images distantes bloquées";
+"Remove" = "Retirer";
+"Removes the app password from this device and deletes cached mail." = "Retire le mot de passe d’application de cet appareil et supprime le courrier conservé.";
+"Reply" = "Répondre";
+"Reply all" = "Répondre à tous";
+"Search mail" = "Rechercher dans le courrier";
+"Search your mail" = "Rechercher dans votre courrier";
+"Send" = "Envoyer";
+"Sending in %lld…" = "Envoi dans %lld…";
+"Server" = "Serveur";
+"Share" = "Partager";
+"Sign in again" = "Se reconnecter";
+"Sign out" = "Se déconnecter";
+"Signed in as" = "Connecté en tant que";
+"Snooze" = "Mettre en attente";
+"Snooze until" = "En attente jusqu’au";
+"Some accounts didn't sync" = "Certains comptes n’ont pas été synchronisés";
+"The address you use to open plMail in a browser. https is assumed unless you type otherwise." = "L’adresse que vous utilisez pour ouvrir plMail dans un navigateur. https est supposé, sauf si vous saisissez autre chose.";
+"The server didn't return this message." = "Le serveur n’a pas renvoyé ce message.";
+"This list covers mail plMail has synced. Older mail arrives as the sync window widens." = "Cette liste couvre le courrier synchronisé par plMail. Les messages plus anciens arrivent à mesure que la période de synchronisation s’élargit.";
+"This mailbox is no longer connected" = "Cette boîte n’est plus connectée";
+"This message has no content." = "Ce message est vide.";
+"This message has no stored source." = "Ce message n’a pas de source enregistrée.";
+"Trash" = "Corbeille";
+"Trust this certificate" = "Faire confiance à ce certificat";
+"Try again" = "Réessayer";
+"Type your server's address above, then try again." = "Saisissez l’adresse de votre serveur ci-dessus, puis réessayez.";
+"Undo" = "Annuler";
+"Unencrypted connection" = "Connexion non chiffrée";
+"Unrecognised certificate" = "Certificat inconnu";
+"Use this server" = "Utiliser ce serveur";
+"View source" = "Afficher la source";
+"Wake now" = "Réactiver maintenant";
+"Wake up" = "Réactiver";
+"Where do I get one?" = "Où en obtenir un ?";
+"%@ · %@" = "%1$@ · %2$@";
+"%@ total" = "%@ au total";
+"%@. Double tap Undo to reverse." = "%@. Touchez deux fois Annuler pour revenir en arrière.";
+"Report spam" = "Signaler comme spam";
+"Not spam" = "Pas un spam";
+"Scan a pairing code" = "Scanner un code d’association";
+"In plMail: Settings → App passwords → Pair a device" = "Dans plMail : Paramètres → Mots de passe d’application → Associer un appareil";
+"Or enter the address, and sign in with your browser or an app password." = "Ou saisissez l’adresse, puis connectez-vous avec votre navigateur ou un mot de passe d’application.";
+"Sign in with your browser" = "Se connecter avec le navigateur";
+"Password, two-factor or single sign-on" = "Mot de passe, double authentification ou authentification unique";
+"Scan pairing code" = "Scanner un code d’association";
+"Camera unavailable" = "Appareil photo indisponible";
+"In plMail, open Settings → App passwords and choose Pair a device." = "Dans plMail, ouvrez Paramètres → Mots de passe d’application et choisissez Associer un appareil.";
+"Outbox" = "Boîte d’envoi";
+"Nothing waiting" = "Rien en attente";
+"Everything you've written has been sent." = "Tout ce que vous avez écrit a été envoyé.";
+"Try now" = "Essayer maintenant";
+"Sending…" = "Envoi…";
+"Discard" = "Abandonner";
+"(no subject)" = "(sans objet)";
+"Bold" = "Gras";
+"Italic" = "Italique";
+"Underline" = "Souligné";
+"Strikethrough" = "Barré";
+"Add link" = "Ajouter un lien";
+"Add" = "Ajouter";
+"The selected text will link here." = "Le texte sélectionné renverra ici.";
+"Quoted message included" = "Message cité inclus";
+"Read" = "Lus";
+"Unread" = "Non lus";
+"Star" = "Suivre";
+"Unstar" = "Ne plus suivre";
+"Select all" = "Tout sélectionner";
+"Deselect all" = "Tout désélectionner";
+"Select" = "Sélectionner";
+"Deselect" = "Désélectionner";
+"Subject" = "Objet";
+"To" = "À";
+"Cc" = "Cc";
+"Bcc" = "Cci";
+"That file couldn't be opened." = "Impossible d’ouvrir ce fichier.";
+"%@ couldn't be read." = "Impossible de lire %@.";
+"%@ of %@" = "%1$@ sur %2$@";
+"Couldn't download this attachment." = "Impossible de télécharger cette pièce jointe.";
+"Show previews" = "Afficher les aperçus";
+"Show quoted history" = "Afficher l’historique cité";
+"Hide quoted history" = "Masquer l’historique cité";
+"%lld earlier messages" = "%lld messages précédents";
+"%lld messages" = "%lld messages";
+"Remove recipient" = "Retirer le destinataire";
+"Photo or video" = "Photo ou vidéo";
+"File" = "Fichier";
+"That photo couldn't be loaded." = "Impossible de charger cette photo.";
+"Actions for this message" = "Actions pour ce message";
+"Sending addresses" = "Adresses d’envoi";
+"No sending addresses" = "Aucune adresse d’envoi";
+"The addresses you can send from appear here once your accounts have synced." = "Les adresses depuis lesquelles vous pouvez envoyer apparaissent ici une fois vos comptes synchronisés.";
+"Name" = "Nom";
+"The name recipients see beside your address." = "Le nom que les destinataires voient à côté de votre adresse.";
+"Signature" = "Signature";
+"Save" = "Enregistrer";
+"Not saved" = "Non enregistré";
+"Mark all as read" = "Tout marquer comme lu";
+"Show all labels" = "Afficher tous les libellés";
+"Hide extra labels" = "Masquer les libellés en trop";
+"Send later" = "Envoyer plus tard";
+"Send at" = "Envoyer à";
+"Schedule" = "Programmer";
+"Send now" = "Envoyer maintenant";
+"Waiting until %@" = "En attente jusqu’à %@";
+"Sent at the first check after this time. Your phone has to be awake for that, so it may be a little later." = "Envoyé à la première vérification après cette heure. Votre téléphone doit être actif à ce moment-là : cela peut donc prendre un peu plus de temps.";
+"Still catching up" = "Rattrapage en cours";
+"Fetching mail from %@. Conversations appear as they arrive." = "Récupération du courrier depuis %@. Les conversations apparaissent au fur et à mesure.";
+"Nothing synced yet" = "Rien de synchronisé pour l’instant";
+"This list shows what is already on this device, and your server hasn't been reached yet." = "Cette liste montre ce qui se trouve déjà sur cet appareil ; votre serveur n’a pas encore été joint.";
+"Check now" = "Vérifier maintenant";
+"Swipe actions" = "Balayage des lignes";
+"Swipe left" = "Balayer vers la gauche";
+"Swipe right" = "Balayer vers la droite";
+"Read or unread" = "Lu ou non lu";
+"Star or unstar" = "Suivre ou ne plus suivre";
+"Nothing" = "Rien";
+"Everything a swipe does is also in the menu you get by holding a conversation, so an edge set to Nothing takes away the shortcut and not the action." = "Tout ce que fait un balayage se trouve aussi dans le menu qui s’ouvre en maintenant le doigt sur une conversation : un côté réglé sur Rien retire le raccourci, pas l’action.";
+
+/* Search. The help text was English-only until the suggestions landed; it is
+   the one place the operators are spelled out in full. The operators
+   themselves stay untranslated — they are syntax the server parses. */
+
+"Any time" = "N’importe quand";
+"Use from:, to:, cc:, subject:, label:, has:attachment, is:unread, is:starred, in:inbox and before:/after: with a date. Anything else is searched as text, and quoted words are searched as a phrase." = "Utilisez from:, to:, cc:, subject:, label:, has:attachment, is:unread, is:starred, in:inbox et before:/after: avec une date. Tout le reste est recherché comme du texte, et les mots entre guillemets comme une expression.";
+"Settings" = "Paramètres";
+"Mail" = "Courrier";
+"This device" = "Cet appareil";
+"Diagnostics" = "Diagnostic";
+"Last sync, sync cursors and your server's limits. Worth a look before filing a bug." = "Dernière synchronisation, curseurs et limites de votre serveur. À consulter avant de signaler un bug.";
+"Sign out of %@?" = "Se déconnecter de %@ ?";
+"Mail on this device is deleted. Nothing on your server changes, and you can pair again with a new app password." = "Le courrier de cet appareil est supprimé. Rien ne change sur votre serveur, et vous pourrez associer à nouveau l’app avec un nouveau mot de passe d’application.";
+"Appearance" = "Apparence";
+"Match the system" = "Comme le système";
+"Light" = "Clair";
+"Dark" = "Sombre";
+"Messages are always shown on white, whichever you pick. Mail is written for a light background, and forcing it dark gives you black text on black." = "Les messages s’affichent toujours sur fond blanc, quel que soit votre choix. Le courrier est écrit pour un fond clair ; le forcer en sombre donne du texte noir sur noir.";
+"Remote images" = "Images distantes";
+"Block" = "Bloquer";
+"Block all again" = "Tout bloquer à nouveau";
+"Block remote images from every sender?" = "Bloquer les images distantes de tous les expéditeurs ?";
+"No senders trusted" = "Aucun expéditeur de confiance";
+"Images in mail from these addresses load without asking. Everything else stays blocked until you tap Load." = "Les images des messages de ces adresses se chargent sans demander. Tout le reste est bloqué jusqu’à ce que vous touchiez Charger.";
+"Remote images are blocked everywhere. Tap Load on a message to let one sender through, and it appears here." = "Les images distantes sont bloquées partout. Touchez Charger dans un message pour autoriser un expéditeur : il apparaîtra ici.";
+"Mailboxes on this server" = "Boîtes sur ce serveur";
+"One app password covers every mailbox above, so signing out signs out of all of them. To use a different server, sign out and pair again — this app holds one at a time." = "Un seul mot de passe d’application couvre toutes les boîtes ci-dessus : se déconnecter les déconnecte toutes. Pour utiliser un autre serveur, déconnectez-vous puis associez à nouveau l’app, qui n’en garde qu’un à la fois.";
+"Read-only" = "Lecture seule";
+"Synced %@" = "Synchronisé %@";
+"Not synced yet" = "Pas encore synchronisé";
+"Connection" = "Connexion";
+"Status" = "État";
+"Checking…" = "Vérification…";
+"App password rejected" = "Mot de passe d’application refusé";
+"Last checked" = "Dernière vérification";
+"Last sync" = "Dernière synchronisation";
+"Never" = "Jamais";
+"Account id" = "Identifiant du compte";
+"Messages" = "Messages";
+"Conversations" = "Conversations";
+"Server limits" = "Limites du serveur";
+"Largest attachment" = "Pièce jointe la plus grande";
+"Largest request" = "Requête la plus grande";
+"Objects per read" = "Objets par lecture";
+"Objects per write" = "Objets par écriture";
+"Calls per request" = "Appels par requête";
+"Requests at once" = "Requêtes simultanées";
+"Your server's own numbers, not the app's. A message with a bigger attachment than this is refused before it is sent, and bulk actions are split to fit." = "Ce sont les chiffres de votre serveur, pas ceux de l’app. Un message dont la pièce jointe dépasse cette taille est refusé avant l’envoi, et les actions groupées sont découpées en conséquence.";
+"Notifications" = "Notifications";
+"This server can send push notifications" = "Ce serveur peut envoyer des notifications push";
+"Environment" = "Environnement";
+"Topic" = "Sujet";
+"No push from this server" = "Pas de push depuis ce serveur";
+"Sending push notifications to an iPhone needs an Apple developer key on the server. Without one, mail arrives when the app checks — on opening it, and in the background when iOS allows." = "Pour envoyer des notifications push à un iPhone, le serveur a besoin d’une clé de développeur Apple. Sans elle, le courrier arrive quand l’app vérifie : à l’ouverture, et en arrière-plan quand iOS le permet.";
+"Copy diagnostics" = "Copier le diagnostic";
+"Copied" = "Copié";
+"Everything on this screen as plain text, for pasting into a bug report. It contains your server's address and your mailbox names, and never your app password." = "Tout le contenu de cet écran en texte brut, à coller dans un rapport de bug. Il contient l’adresse de votre serveur et le nom de vos boîtes, jamais votre mot de passe d’application.";
+
+/* Managing labels: the screen behind the sidebar's Edit labels row, and the
+   inline create both pickers now offer. */
+
+"Create a label" = "Créer un libellé";
+"Edit labels" = "Modifier les libellés";
+"New label" = "Nouveau libellé";
+"Rename label" = "Renommer le libellé";
+"Rename" = "Renommer";
+"Label name" = "Nom du libellé";
+"Create" = "Créer";
+"Built in" = "Intégré";
+"Dismiss" = "Fermer";
+"Delete this label?" = "Supprimer ce libellé ?";
+"“%@” will be removed from this account. No mail is deleted — the messages keep every other label they carry." = "« %@ » sera retiré de ce compte. Aucun message n’est supprimé : ils gardent tous leurs autres libellés.";
+"There's already a label with that name here." = "Un libellé porte déjà ce nom ici.";
+"Filter or add a label" = "Filtrer ou ajouter un libellé";
+"Create “%@” and apply it" = "Créer « %@ » et l’appliquer";
+"Type a name above to make your first one." = "Saisissez un nom ci-dessus pour créer votre premier libellé.";
+
+/* A label across a multi-selection is on all, some or none of it. "Some" is
+   the state the old Apply/Remove buttons could not express. */
+
+"%lld of %lld" = "%1$lld sur %2$lld";
+"On all selected" = "Sur toute la sélection";
+"On some selected" = "Sur une partie de la sélection";
+"On none selected" = "Sur aucun élément sélectionné";
+
+/* Keys the code was already asking for and neither catalogue defined, so a
+   German reader saw English and nothing reported it. Found by the coverage
+   test rather than by anyone noticing. */
+
+"Delete" = "Supprimer";
+"Mark as read" = "Marquer comme lu";
+"Remove star" = "Ne plus suivre";
+"An app password starts with plmail_ and is 64 characters after that." = "Un mot de passe d’application commence par plmail_, suivi de 64 caractères.";
+
+/* Multi-select. "Select all" beside a paged list reads as the whole mailbox
+   and is not, and one write carries a limited number of objects — so a
+   mailbox with more unread than that takes two presses, and says so. */
+
+"Select all loaded" = "Sélectionner tout ce qui est chargé";
+"Not everything fitted" = "Tout n’est pas passé";
+"Your server accepts a limited number of changes per request, so %lld messages are still unread. Press Mark all as read again to continue." = "Votre serveur accepte un nombre limité de changements par requête : %lld messages sont encore non lus. Touchez à nouveau Tout marquer comme lu pour continuer.";
+
+/* Find within an open conversation, and the header detail you open when you
+   suspect a message is not from who it says. "To:" carries its colon because
+   the names beside it are drawn separately, so that a search for "to" cannot
+   match the label and put every later hit one out. */
+
+"Find in conversation" = "Rechercher dans la conversation";
+"Next match" = "Résultat suivant";
+"Previous match" = "Résultat précédent";
+"To:" = "À :";
+"Show details" = "Afficher les détails";
+"Hide details" = "Masquer les détails";
+"Date" = "Date";
+"Nothing can be both read and unread, so this finds nothing." = "Rien ne peut être à la fois lu et non lu : cette recherche ne trouve donc rien.";
+"Show unread only" = "Afficher seulement les non lus";
+"Not searched, having no matching mailbox: " = "Non recherché, faute de boîte correspondante : ";
+
+/* Onboarding: shown under the address field as soon as it parses to http,
+   before the app password can be sent. */
+"This address is unencrypted. Your app password and your mail will travel in the clear, so only use it on a network you trust." = "Cette adresse n’est pas chiffrée. Votre mot de passe d’application et votre courrier circuleront en clair : ne l’utilisez que sur un réseau de confiance.";
+
+"Show or hide the sidebar" = "Afficher ou masquer la barre latérale";
+"Go to mailbox %lld" = "Aller à la boîte %lld";
+"Next conversation" = "Conversation suivante";
+"Previous conversation" = "Conversation précédente";
+"Open conversation" = "Ouvrir la conversation";
+"Clear selection" = "Effacer la sélection";
+"Select conversation" = "Sélectionner la conversation";
+/* Labels: the nine colours plMail stores as Tailwind tokens, plus the absence
+   of one. The names are here because a swatch with no name is a control that
+   cannot be used by anyone who cannot separate two greens — and because a
+   row of "button" nine times over is not a choice. "No colour" is a third state and
+   deliberately not "Grey", which is a colour the user can actually pick. */
+"Grey" = "Gris";
+"Red" = "Rouge";
+"Orange" = "Orange";
+"Amber" = "Ambre";
+"Green" = "Vert";
+"Teal" = "Sarcelle";
+"Blue" = "Bleu";
+"Violet" = "Violet";
+"Pink" = "Rose";
+"No colour" = "Sans couleur";
+"Colour" = "Couleur";
+"Without a colour, plMail picks one from the name." = "Sans couleur choisie, plMail en prend une d’après le nom.";
+
+/* Labels: nesting. The path is drawn with a spaced slash, but spoken as a
+   phrase — VoiceOver reads "Work / Q1" as "Work slash Q1", which is
+   unparseable by ear once a name contains a slash of its own. */
+"%@, in %@" = "%1$@, dans %2$@";
+"%lld events" = "%lld événements";
+"Nested under" = "Placé sous";
+"None" = "Aucun";
+"A label can be nested under another on the same account. Its own name never contains a slash." = "Un libellé peut être placé sous un autre du même compte. Son propre nom ne contient jamais de barre oblique.";
+"Edit" = "Modifier";
+"Edit label" = "Modifier le libellé";
+
+/* Labels: the chips on a conversation row. The count stands for chips the row
+   had no width for, and is spelt out when read aloud because "+2" is not. */
+"Label: %@" = "Libellé : %@";
+"+%lld" = "+%lld";
+"%lld more labels" = "%lld autres libellés";
+"+%lld more" = "+%lld autres";
+"Accent" = "Couleur d’accent";
+"Agenda" = "Liste";
+"All day" = "Toute la journée";
+"Calendar" = "Agenda";
+"Calendars are set up in plMail on the web." = "Les agendas se configurent dans plMail sur le web.";
+"Can't reach %@" = "Impossible de joindre %@";
+"Cancelled" = "Annulé";
+"Chosen on your server, so every device you read plMail on matches." = "Choisi sur votre serveur : tous les appareils où vous lisez plMail sont donc identiques.";
+"Couldn't reach your server, so this is saved on this device only." = "Impossible de joindre votre serveur : ce choix n’est enregistré que sur cet appareil.";
+"Day" = "Jour";
+"Delete Draft" = "Supprimer le brouillon";
+"Dusk" = "Crépuscule";
+"Event" = "Événement";
+"Floating time" = "Heure flottante";
+"In %lld calendars" = "Dans %lld agendas";
+"in %lld calendars" = "dans %lld agendas";
+"List" = "Liste";
+"Location" = "Lieu";
+"Month" = "Mois";
+"Next" = "Suivant";
+"Nord" = "Nord";
+"Not an address: %@" = "Pas une adresse : %@";
+"Notes" = "Notes";
+"Nothing in this period" = "Rien sur cette période";
+"Nothing on this day" = "Rien ce jour-là";
+"Preview lines" = "Lignes d’aperçu";
+"Previous" = "Précédent";
+"Repeats" = "Se répète";
+"Save Draft" = "Enregistrer le brouillon";
+"Saved to Drafts" = "Enregistré dans les brouillons";
+"Saving…" = "Enregistrement…";
+"Sender avatars" = "Avatars des expéditeurs";
+"Set on your server" = "Défini sur votre serveur";
+"Solar" = "Solaire";
+"The server refused this request" = "Le serveur a refusé cette requête";
+"Theme" = "Thème";
+"There may be more beyond this range" = "Il peut y en avoir d’autres au-delà de cette période";
+"This app can't draw that theme yet, so it uses the system appearance. Your choice is left alone — it won't be overwritten." = "Cette app ne sait pas encore afficher ce thème et utilise donc l’apparence du système. Votre choix est conservé : il ne sera pas remplacé.";
+"This meeting reached plMail more than once." = "Cette réunion est arrivée plusieurs fois dans plMail.";
+"This message hasn't been sent" = "Ce message n’a pas été envoyé";
+"This range is outside what the server keeps" = "Cette période dépasse ce que le serveur conserve";
+"This server does not have a calendar" = "Ce serveur n’a pas d’agenda";
+"Time zone" = "Fuseau horaire";
+"Today" = "Aujourd’hui";
+"Unknown calendar" = "Agenda inconnu";
+"Untitled" = "Sans titre";
+"Use from:, to:, subject:, has:attachment, is:unread, is:starred, in:inbox and before:/after: with a date. Anything else is searched as text, and quoted words are searched as a phrase." = "Utilisez from:, to:, subject:, has:attachment, is:unread, is:starred, in:inbox et before:/after: avec une date. Tout le reste est recherché comme du texte, et les mots entre guillemets comme une expression.";
+"View" = "Vue";
+"Week" = "Semaine";
+"When" = "Quand";
+"Your appearance changed somewhere else. These are the new settings." = "Votre apparence a été modifiée ailleurs. Voici les nouveaux réglages.";
+"Your server doesn't offer themes, so this is a choice for this device." = "Votre serveur ne propose pas de thèmes : ce choix ne vaut que pour cet appareil.";
+"Your server wouldn't accept that." = "Votre serveur n’a pas accepté cela.";
+
+/* The offline banner. Three different sentences, because each sends the reader
+   somewhere different — the device, the server, or one account. The count is
+   the changes this device is still holding, said plainly because a row that
+   has already moved looks identical whether it was sent or is still waiting. */
+"Retry" = "Relancer";
+"%lld changes waiting to send" = "%lld modifications en attente d’envoi";
+"Ask my server" = "Demander à mon serveur";
+"Cancel send" = "Annuler l’envoi";
+"Couldn't call that back" = "Impossible de le rappeler";
+"Couldn't change the sending address" = "Impossible de modifier l’adresse d’envoi";
+"Keep it on this device" = "Tout garder sur cet appareil";
+
+/* The ⌘ menu bar (doc 05, P2) and P6's second window. Menu titles are exactly
+   the strings that ship untranslated — Android shipped that bug — so they go
+   through the package catalogue like everything else. */
+"Message" = "Message";
+"New window" = "Nouvelle fenêtre";
+"Open in new window" = "Ouvrir dans une nouvelle fenêtre";
+"That had already gone out. It couldn't be called back." = "C’était déjà parti. Impossible de le rappeler.";
+"This phone sends this at %@" = "Ce téléphone l’enverra à %@";
+"Your server can rank suggestions by who you actually write to. That means sending what you type here to your server as you type it — it already holds these addresses, harvested from your own mail, but not what you type or when." = "Votre serveur peut classer les suggestions selon les personnes à qui vous écrivez vraiment. Il faut pour cela lui envoyer ce que vous tapez ici, à mesure que vous le tapez : il connaît déjà ces adresses, tirées de votre courrier, mais pas ce que vous tapez ni quand.";
+"Your server has no record of that send. It's back on this phone." = "Votre serveur n’a aucune trace de cet envoi. Il est revenu sur ce téléphone.";
+"Your server holds this and sends it on time. If it won't — too far ahead, or you're offline — this phone sends it at the first check after." = "Votre serveur le garde et l’envoie à l’heure. S’il ne peut pas (date trop lointaine ou vous êtes hors ligne), ce téléphone l’envoie à la première vérification qui suit.";
+"Your server sends this at %@" = "Votre serveur l’enverra à %@";
+
+/* Wave 4C: `mailto:` links from outside the app. The dialog exists because a
+   link must never silently replace a message somebody is part way through
+   writing — see ComposeView. */
+"Keep Writing" = "Continuer à écrire";
+"Open this link in a new message?" = "Ouvrir ce lien dans un nouveau message ?";
+"Start a new message with what you shared?" = "Commencer un nouveau message avec ce que vous avez partagé ?";
+"Otherwise it waits until you are done with this one." = "Sinon, il attend que vous ayez terminé celui-ci.";
+"Connect to your server first. What you shared then opens in a new message." = "Connectez-vous d’abord à votre serveur. Ce que vous avez partagé s’ouvrira ensuite dans un nouveau message.";
+"Save Draft and Continue" = "Enregistrer le brouillon et continuer";
+"Some of that link was too long to use" = "Une partie de ce lien était trop longue";
+"That link writes to %@." = "Ce lien écrit à %@.";
+"The composer has as much of it as it could take." = "La fenêtre de rédaction en a repris autant que possible.";
+
+/* The event editor (doc 03 §2.5, §2.6). The two ordering sentences are
+   deliberately different: "after" means something different on each side of the
+   all-day toggle, and telling somebody an all-day event must end after it
+   starts describes a rule that does not exist. The delete wording says there is
+   no bin, because a calendar has none — a destroy here is a real delete, unlike
+   mail where it means Trash. Each disabled control folds its reason into the
+   accessibility label, which is why the "%@" variants exist. */
+"New event" = "Nouvel événement";
+"Edit event" = "Modifier l’événement";
+"Title" = "Titre";
+"Left blank, this is saved as Untitled" = "Laissé vide, il est enregistré comme Sans titre";
+"All-day" = "Toute la journée";
+"Starts" = "Début";
+"Ends" = "Fin";
+"Repeat" = "Répéter";
+"Every day" = "Tous les jours";
+"Every week" = "Toutes les semaines";
+"Every month" = "Tous les mois";
+"Every year" = "Tous les ans";
+"How often this repeats is left exactly as it is when you save." = "La fréquence de répétition reste exactement la même à l’enregistrement.";
+"Edit, %@" = "Modifier, %@";
+"Delete event" = "Supprimer l’événement";
+"Delete event, %@" = "Supprimer l’événement, %@";
+"New event, %@" = "Nouvel événement, %@";
+"Save, %@" = "Enregistrer, %@";
+"Deleting an event removes it for everyone it is shared with." = "Supprimer un événement le retire pour toutes les personnes avec qui il est partagé.";
+"This deletes this event on the server. There is no bin to get it back from." = "Cet événement sera supprimé du serveur. Il n’y a pas de corbeille pour le récupérer.";
+"This deletes every occurrence of this repeating event. There is no bin to get it back from." = "Toutes les occurrences de cet événement seront supprimées. Il n’y a pas de corbeille pour les récupérer.";
+"An event must end after it starts." = "Un événement doit se terminer après son début.";
+"The end date can't be before the start date." = "La date de fin ne peut pas précéder la date de début.";
+"Choose a calendar you can add events to." = "Choisissez un agenda où vous pouvez ajouter des événements.";
+"You can't add events to any calendar here" = "Vous ne pouvez ajouter d’événement à aucun agenda ici";
+"You can't change events in this calendar" = "Vous ne pouvez pas modifier les événements de cet agenda";
+"You can't delete events in this calendar" = "Vous ne pouvez pas supprimer les événements de cet agenda";
+"This calendar doesn't accept changes" = "Cet agenda n’accepte pas de modifications";
+"This wasn't saved" = "Ceci n’a pas été enregistré";
+"This wasn't deleted" = "Ceci n’a pas été supprimé";
+
+// Settings: signatures, notifications, accounts, diagnostics and the push log.
+"A mailbox added on your server later is announced without being switched on here." = "Une boîte ajoutée plus tard sur votre serveur est annoncée sans devoir être activée ici.";
+"Added below what you write, in this app and in the web interface. Leaving it empty means this address signs with nothing, even when the account itself has a signature." = "Ajoutée sous ce que vous écrivez, dans cette app comme sur le web. La laisser vide signifie que cette adresse ne signe pas, même si le compte a une signature.";
+"Announce mail from" = "Annoncer le courrier de";
+"Answered" = "Répondu";
+"Check" = "Vérifier";
+"Checked at" = "Vérifié à";
+"Clear" = "Effacer";
+"Default" = "Par défaut";
+"Furthest ahead a send can be scheduled" = "Date d’envoi programmable la plus lointaine";
+"Issue a new app password in the web interface, then sign out and pair again. Signing out is the only thing that deletes the mail already downloaded." = "Créez un nouveau mot de passe d’application sur le web, puis déconnectez-vous et associez à nouveau l’app. Seule la déconnexion supprime le courrier déjà téléchargé.";
+"Labels appear here once your mail has synced." = "Les libellés apparaissent ici une fois votre courrier synchronisé.";
+"Listed by their full path, so two labels with the same name are told apart. A label made later starts off, except your inbox." = "Affichés avec leur chemin complet, pour distinguer deux libellés de même nom. Un libellé créé plus tard est désactivé au départ, sauf votre boîte de réception.";
+"Live updates" = "Mises à jour en direct";
+"Needs attention" = "Demande votre attention";
+"No answer" = "Pas de réponse";
+"No push subscription" = "Aucun abonnement push";
+"Nothing has arrived yet." = "Rien n’est encore arrivé.";
+"Notifications are turned off for plMail" = "Les notifications sont désactivées pour plMail";
+"Notifications off" = "Notifications désactivées";
+"Off" = "Désactivé";
+"Off, by default" = "Désactivé, par défaut";
+"On" = "Activé";
+"On, by default" = "Activé, par défaut";
+"Only which mailboxes changed, never what was in them. The newest is at the top and the oldest are dropped." = "Seulement les boîtes qui ont changé, jamais leur contenu. Le plus récent est en haut et les plus anciens disparaissent.";
+"Open iOS notification settings" = "Ouvrir les réglages de notifications d’iOS";
+"Push log" = "Journal push";
+"Received" = "Reçu";
+"Registration" = "Enregistrement";
+"Remove signature" = "Retirer la signature";
+"Replace" = "Remplacer";
+"Replace this signature?" = "Remplacer cette signature ?";
+"Replace with plain text" = "Remplacer par du texte brut";
+"Result" = "Résultat";
+"Round trip" = "Aller-retour";
+"Sends the smallest request there is and times the reply. It reads no mail and changes nothing, and nothing on this screen contacts your server until you press it." = "Envoie la plus petite requête possible et chronomètre la réponse. Aucun message n’est lu ni modifié, et rien sur cet écran ne contacte votre serveur avant que vous ne touchiez ce bouton.";
+"Signed out" = "Déconnecté";
+"Sounds, banners and the lock screen are iOS's settings, not this app's. Everything below decides only which mail is worth telling you about." = "Les sons, les bannières et l’écran verrouillé dépendent des réglages d’iOS, pas de cette app. Ce qui suit décide seulement quel courrier mérite d’être signalé.";
+"Still synced, never announced" = "Toujours synchronisé, jamais annoncé";
+"The formatting, links and images in it are removed. What you write here replaces it everywhere, including in the web interface." = "Sa mise en forme, ses liens et ses images sont retirés. Ce que vous écrivez ici la remplace partout, y compris sur le web.";
+"These are the mailboxes plMail collects for you. Connecting or disconnecting one is done on the server, not here. The first one is where a new message and a new label start." = "Voici les boîtes que plMail relève pour vous. Les connecter ou les déconnecter se fait sur le serveur, pas ici. Un nouveau message ou un nouveau libellé commence dans la première.";
+"This signature was written with formatting, so it can't be edited here without losing it. Change it in the web interface, or replace it with plain text." = "Cette signature a été écrite avec une mise en forme : elle serait perdue en la modifiant ici. Changez-la sur le web, ou remplacez-la par du texte brut.";
+"Use the default" = "Utiliser la valeur par défaut";
+"While app is open" = "Tant que l’app est ouverte";
+"Your app password was rejected. Mail on this device is untouched." = "Votre mot de passe d’application a été refusé. Le courrier de cet appareil est intact.";
+"Your server keeps its own record of what it sent. Comparing it with this list line by line is what tells you which half went missing." = "Votre serveur garde sa propre trace de ce qu’il a envoyé. La comparer ligne par ligne à cette liste indique de quel côté il manque quelque chose.";
+"%lld messages on this device" = "%lld messages sur cet appareil";
+"%lld messages on this device, back to %@" = "%1$lld messages sur cet appareil, jusqu’au %2$@";
+"%@ at %@" = "%1$@ à %2$@";
+
+/* Inbox categories and the New marker. The category names themselves live in
+   PLMailCore beside the mailbox roles — they are list titles as well as
+   captions, and one word translated in two catalogues drifts. */
+
+"Categories" = "Catégories";
+"All mail" = "Tout le courrier";
+"New" = "Nouveau";
+
+// Calendar on iPad: the rail, the standing inspector, the year view and search.
+"Calendars" = "Agendas";
+"Choose an event to see it here." = "Choisissez un événement pour le voir ici.";
+"Copy title" = "Copier le titre";
+"Hidden" = "Masqué";
+"Hiding a calendar here changes nothing on the server." = "Masquer un agenda ici ne change rien sur le serveur.";
+"Next event" = "Événement suivant";
+"No event selected" = "Aucun événement sélectionné";
+"Nothing found in these dates" = "Aucun résultat à ces dates";
+"Previous event" = "Événement précédent";
+"Search only covers the dates you have loaded." = "La recherche ne couvre que les dates chargées.";
+"Search these dates" = "Rechercher à ces dates";
+"Shown" = "Affiché";
+"Year" = "Année";
+
+/* Arriving at the calendar from outside the app: a Spotlight result, a
+   Shortcut, a restored window. The index is written at one moment and tapped at
+   another, so a result can name a meeting that has since been cancelled — and
+   an indexed event that lands nowhere is worse than one that was never
+   indexed. */
+
+"That event isn't here any more" = "Cet événement n’est plus ici";
+"It may have been deleted since it was last synced." = "Il a peut-être été supprimé depuis la dernière synchronisation.";
+
+// Recolouring a built-in label, and the draft-conflict question.
+"Built-in labels can't be renamed or moved, but their colour is yours to choose." = "Les libellés intégrés ne peuvent être ni renommés ni déplacés, mais leur couleur est à vous.";
+"This draft changed somewhere else" = "Ce brouillon a été modifié ailleurs";
+"Another device saved a newer version. Nothing you have typed has been touched — keep it and it replaces theirs, or close the composer to leave theirs alone." = "Un autre appareil a enregistré une version plus récente. Ce que vous avez écrit est intact : gardez-le et il remplace l’autre version, ou fermez la fenêtre de rédaction pour la laisser telle quelle.";
+"Keep what I've written" = "Garder ce que j’ai écrit";
+"Close without saving" = "Fermer sans enregistrer";
+
+"Loading…" = "Chargement…";
+
+"Downloading %lld messages for offline" = "Téléchargement de %lld messages pour la lecture hors ligne";
+
+/* The header row inside the list card: how many conversations the feed holds. */
+"%lld conversations" = "%lld conversations";
+
+/* Spoken for the sidebar's unread capsule, which is drawn as a bare number. */
+"%lld unread" = "%lld non lus";
+
+/* Spoken for the sidebar's outlined tally — Drafts, Outbox — where the count is
+   of items rather than of new mail. */
+"%lld in total" = "%lld au total";
+
+"Clear search" = "Effacer la recherche";
+
+"Dock the calendar" = "Ancrer l’agenda";
+
+/* The calendar docked beside the mail. "Happening soon" heads the band above
+   the day, and it names events the app extracted from a message rather than
+   ones somebody typed in — so the word is about a thing arriving, not about a
+   meeting. "Open the full calendar" is the expand mark: the column shows one
+   day and cannot change range or mode, and this is the way to the screen that
+   can. */
+"Happening soon" = "Bientôt";
+"Open the full calendar" = "Ouvrir l’agenda complet";
+"Back to mail" = "Retour au courrier";
+"Close the calendar" = "Fermer l’agenda";
+
+/* The header. The dot is what the web UI's header dot is: whether the change
+   stream is open, so an edit made in a browser lands here without anybody
+   pressing anything. "Not live" is not a warning — the app still syncs when it
+   checks — so the sentence says what still happens rather than what does not.
+   The sidebar button collapses the named column to its icon rail and back; it
+   never hides it, so both labels name a width rather than an on/off. */
+"Live — changes arrive as they happen" = "En direct : les changements arrivent aussitôt";
+"Not live — mail arrives when the app checks" = "Pas en direct : le courrier arrive quand l’app vérifie";
+"Collapse the sidebar to icons" = "Réduire la barre latérale aux icônes";
+"Show mailbox names" = "Afficher le nom des boîtes";
+
+/* Pins: a conversation held at the top of its lists (#654). */
+"Pin" = "Épingler";
+"Unpin" = "Désépingler";
+"Pinned" = "Épinglées";
+"Pin anyway?" = "Épingler quand même ?";
+"You already have %lld pinned. Pins keep a conversation at the top of every list it is in." = "Vous en avez déjà épinglé %lld. Une conversation épinglée reste en haut de toutes les listes où elle se trouve.";
+
+/* Reader: folded middle of a long conversation (#11) and conversation order (#976). */
+"Shows the folded messages" = "Affiche les messages repliés";
+"Oldest first" = "Plus anciens d’abord";
+"Newest first" = "Plus récents d’abord";
+"Conversation order" = "Ordre des conversations";
+
+/* Composer: the size images are sent at (#3). */
+"Image size" = "Taille des images";
+"Original" = "Original";
+"Large (2048 px)" = "Grande (2048 px)";
+"Medium (1280 px)" = "Moyenne (1280 px)";
+"Small (800 px)" = "Petite (800 px)";
+
+/* Sidebar: the automatic unified inbox holding the accounts in no other inbox (pl_mail#265). */
+"Other" = "Autre";
+
+/* Sidebar, labels by account (#6). */
+"Shared with other accounts" = "Partagé avec d’autres comptes";
+"Rename for this account…" = "Renommer pour ce compte…";
+"Rename for this account" = "Renommer pour ce compte";
+"Only this account's label changes. A name another label already has joins that label." = "Seul le libellé de ce compte change. S’il prend le nom d’un autre libellé, il le rejoint.";
+
+/* Tasks (#10). */
+"Tasks" = "Tâches";
+"My Day" = "Ma journée";
+"Couldn't save the task" = "Impossible d’enregistrer la tâche";
+"Mark as not done" = "Marquer comme non terminée";
+"Mark as done" = "Marquer comme terminée";
+"Reminder" = "Rappel";
+"Nothing due today." = "Rien à faire pour aujourd’hui.";
+"No tasks in this list." = "Aucune tâche dans cette liste.";
+"Add a task for today" = "Ajouter une tâche pour aujourd’hui";
+"Add a task" = "Ajouter une tâche";
+"Overdue" = "En retard";
+"Due date" = "Échéance";
+"Due" = "Échéance";
+"Add a step" = "Ajouter une étape";
+"Steps" = "Étapes";
+"Delete task" = "Supprimer la tâche";
+"Task" = "Tâche";
+
+/* Tasks: the section of finished tasks (#10). */
+"Completed" = "Terminées";
+
+/* Calendar: the online meeting card in event details (#15). */
+"Meeting ID" = "ID de réunion";
+"Passcode" = "Code secret";
+"Conference ID" = "ID de conférence";
+"Online meeting" = "Réunion en ligne";
+"Full invitation text" = "Texte complet de l’invitation";
+"Join with %@" = "Rejoindre avec %@";
+"Join meeting" = "Rejoindre la réunion";
+"Dial in, %@" = "Rejoindre par téléphone, %@";
+"Copy %@" = "Copier %@";
+
+/* Sidebar: mailboxes shared with the user (pl_mail#598). */
+"Shared mailboxes" = "Boîtes partagées";
+"Shared by %@" = "Partagée par %@";
+"Read only" = "Lecture seule";
+
+/* From picker: an address of a shared mailbox and how mail from it goes out (pl_mail#598). %@ is the address as shown. */
+"%@ · on behalf" = "%@ · de la part de";
+"%@ · send as" = "%@ · envoyer en tant que";
+
+/* Identity settings: the signature comes from the organisation's policy (pl_mail#598). */
+"Your organisation sets this signature." = "Votre organisation définit cette signature.";
+
+/* A shared mailbox was taken away from the user (pl_mail#598). %@ is the mailbox name(s). */
+"No longer shared with you" = "N’est plus partagée avec vous";
+"%@ was removed from your mailboxes. Drafts you wrote there stay in the mailbox." = "%@ a été retirée de vos boîtes. Les brouillons que vous y avez écrits restent dans la boîte.";
+
+/* Reader opened from a one-email row (conversation view off, pl_mail#615): shows the rest. %lld is how many emails the conversation has. */
+"Show the whole conversation (%lld)" = "Afficher toute la conversation (%lld)";
+
+/* The header row inside the list card when the lists show single emails (pl_mail#615): how many emails the feed holds. */
+"%lld emails" = "%lld e-mails";
+
+/* End-to-end encryption, reader and settings (pl_mail#28) */
+"Unlock" = "Déverrouiller";
+"Decrypting…" = "Déchiffrement…";
+"End-to-end encrypted · Signature verified" = "Chiffré de bout en bout · Signature vérifiée";
+"End-to-end encrypted · Signed with an unknown key" = "Chiffré de bout en bout · Signé avec une clé inconnue";
+"End-to-end encrypted · Signature doesn't match" = "Chiffré de bout en bout · La signature ne correspond pas";
+"End-to-end encrypted" = "Chiffré de bout en bout";
+"Encrypted to a key you don't have" = "Chiffré pour une clé que vous n’avez pas";
+"This message couldn't be decrypted" = "Impossible de déchiffrer ce message";
+"plMail has no key for this sender yet, so it can't tell who signed it." = "plMail n’a pas encore de clé pour cet expéditeur : impossible de dire qui a signé.";
+"The message may have been changed after it was signed." = "Le message a peut-être été modifié après avoir été signé.";
+"Unlock your keys on this device to read it." = "Déverrouillez vos clés sur cet appareil pour le lire.";
+"Set up end-to-end encryption in plMail on the web to read it." = "Configurez le chiffrement de bout en bout dans plMail sur le web pour le lire.";
+"None of your keys opens this message." = "Aucune de vos clés n’ouvre ce message.";
+"It may have been changed on the way." = "Il a peut-être été modifié en route.";
+"That doesn't open your keys. Try again." = "Cela n’ouvre pas vos clés. Réessayez.";
+"Unlock your keys" = "Déverrouiller vos clés";
+"Encryption passphrase" = "Phrase secrète de chiffrement";
+"plMail password" = "Mot de passe plMail";
+"The passphrase you chose when you set up encryption. Your keys stay on this device; the passphrase is not kept." = "La phrase secrète choisie en configurant le chiffrement. Vos clés restent sur cet appareil ; la phrase secrète n’est pas conservée.";
+"The password you sign in to plMail with on the web. Your keys stay on this device; the password is not kept." = "Le mot de passe avec lequel vous vous connectez à plMail sur le web. Vos clés restent sur cet appareil ; le mot de passe n’est pas conservé.";
+"Unlock keys…" = "Déverrouiller les clés…";
+"Remove keys from this device" = "Retirer les clés de cet appareil";
+"Retired: opens older mail" = "Retirée : ouvre les anciens messages";
+"Keys" = "Clés";
+"End-to-end encryption" = "Chiffrement de bout en bout";
+"Remove keys from this device?" = "Retirer les clés de cet appareil ?";
+"Remove keys" = "Retirer les clés";
+"Encrypted mail can't be read here until you unlock again. Your keys stay safe on the server." = "Le courrier chiffré ne pourra plus être lu ici avant un nouveau déverrouillage. Vos clés restent en sécurité sur le serveur.";
+"Not offered by this server" = "Non proposé par ce serveur";
+"Not set up" = "Non configuré";
+"Locked" = "Verrouillé";
+"Unlocked" = "Déverrouillé";
+"Sign in to plMail on the web once: it makes your keys. Then unlock them here." = "Connectez-vous une fois à plMail sur le web : vos clés y sont créées. Déverrouillez-les ensuite ici.";
+"Your keys are on the server, sealed with your password. Unlock them once to read and send encrypted mail on this device." = "Vos clés sont sur le serveur, scellées par votre mot de passe. Déverrouillez-les une fois pour lire et envoyer du courrier chiffré sur cet appareil.";
+"Encrypted mail opens on this device. The keys are kept in its Keychain and never leave it." = "Le courrier chiffré s’ouvre sur cet appareil. Les clés sont conservées dans son trousseau et ne le quittent jamais.";
+"Mail only you and the people you write to can read." = "Du courrier que seules vous et les personnes à qui vous écrivez pouvez lire.";
+"Encrypted message" = "Message chiffré";
+
+/* Composer encryption lock and panel (#7, pl_mail#703) */
+"Encrypted" = "Chiffré";
+"Not encrypted" = "Non chiffré";
+"This message" = "Ce message";
+"Auto" = "Auto";
+"Encryption for these addresses" = "Chiffrement pour ces adresses";
+"Kept for future mail too. Auto encrypts whenever plMail has a key." = "Retenu aussi pour les prochains messages. Auto chiffre dès que plMail a une clé.";
+"Encryption" = "Chiffrement";
+"Couldn't save that" = "Impossible d’enregistrer cela";
+"Encryption for %@" = "Chiffrement pour %@";
+"Looking for a key…" = "Recherche d’une clé…";
+"No key for this address, so it can't be encrypted." = "Pas de clé pour cette adresse : impossible de chiffrer.";
+"The server didn't keep that choice. Try again." = "Le serveur n’a pas gardé ce choix. Réessayez.";
+"No key for %@. Remove them, or switch encryption off." = "Pas de clé pour %@. Retirez ce destinataire ou désactivez le chiffrement.";
+"Can't send this unencrypted, and there's no key for %@." = "Impossible d’envoyer ceci sans chiffrement, et il n’y a pas de clé pour %@.";
+"End-to-end encrypted and signed." = "Chiffré de bout en bout et signé.";
+"End-to-end encrypted and signed, with S/MIME." = "Chiffré de bout en bout et signé, avec S/MIME.";
+"Your From address has no key to sign with. Choose another, or switch encryption off." = "Votre adresse d’expédition n’a pas de clé pour signer. Choisissez-en une autre ou désactivez le chiffrement.";
+"S/MIME certificates" = "Certificats S/MIME";
+"Issued by %@" = "Émis par %@";
+"Valid until %@" = "Valide jusqu’au %@";
+"Expired: opens older mail" = "Expiré : ouvre les anciens messages";
+"None yet. Import one in plMail on the web, in Settings → Encryption." = "Aucun pour l’instant. Importez-en un dans plMail sur le web, sous Paramètres → Chiffrement.";
+"Import, export and remove them in plMail on the web." = "Importez-les, exportez-les et retirez-les dans plMail sur le web.";
+"End-to-end encrypted with S/MIME" = "Chiffré de bout en bout avec S/MIME";
+"End-to-end encrypted · Signer not confirmed" = "Chiffré de bout en bout · Signataire non confirmé";
+"End-to-end encrypted · Signed with a different certificate" = "Chiffré de bout en bout · Signé avec un autre certificat";
+"End-to-end encrypted · Signature not checked yet" = "Chiffré de bout en bout · Signature pas encore vérifiée";
+"Encrypted with S/MIME" = "Chiffré avec S/MIME";
+"Encrypted with a cipher plMail can't open" = "Chiffré avec un algorithme que plMail ne sait pas ouvrir";
+"The message is unchanged, but nothing confirms who signed it." = "Le message est intact, mais rien ne confirme qui l’a signé.";
+"It isn't the certificate plMail knows for this sender." = "Ce n’est pas le certificat que plMail connaît pour cet expéditeur.";
+"Your server couldn't be asked who signed it. Open the message again later." = "Impossible de demander à votre serveur qui l’a signé. Rouvrez le message plus tard.";
+"None of your certificates opens this message." = "Aucun de vos certificats n’ouvre ce message.";
+"You have no certificate that opens it. Import one in plMail on the web, in Settings → Encryption." = "Vous n’avez pas de certificat qui l’ouvre. Importez-en un dans plMail sur le web, sous Paramètres → Chiffrement.";
+"Ask the sender to use AES, which every current mail program can." = "Demandez à l’expéditeur d’utiliser AES, que tous les logiciels de messagerie actuels connaissent.";
+"Goes unencrypted: no key for %@." = "Part sans chiffrement : pas de clé pour %@.";
+
+/* Files inside an encrypted message */
+"Opens the decrypted file" = "Ouvre le fichier déchiffré";
+
+/* Templates */
+"Every account" = "Tous les comptes";
+"File under" = "Classer sous";
+"From your organisation" = "De votre organisation";
+"Insert a variable" = "Insérer une variable";
+"Insert one from Attach in the composer. Variables are filled in for each message." = "Insérez-en un depuis Joindre dans la fenêtre de rédaction. Les variables sont remplies pour chaque message.";
+"New template" = "Nouveau modèle";
+"No templates yet. Write one here and keep it with Save as template." = "Aucun modèle pour l’instant. Écrivez-en un ici et gardez-le avec Enregistrer comme modèle.";
+"Recipient's address" = "Adresse du destinataire";
+"Recipient's first name" = "Prénom du destinataire";
+"Recipient's name" = "Nom du destinataire";
+"Save as template" = "Enregistrer comme modèle";
+"Send anyway" = "Envoyer quand même";
+"Send with fields not filled in?" = "Envoyer avec des champs non remplis ?";
+"Template" = "Modèle";
+"Templates could not be loaded." = "Impossible de charger les modèles.";
+"Templates" = "Modèles";
+"That template could not be inserted." = "Impossible d’insérer ce modèle.";
+"The name is for you; it is never sent. The subject fills an empty subject line." = "Le nom est pour vous ; il n’est jamais envoyé. L’objet remplit une ligne d’objet vide.";
+"Today's date" = "Date du jour";
+"Written by an administrator. You can insert them, not change them." = "Écrits par un administrateur. Vous pouvez les insérer, pas les modifier.";
+"Your address" = "Votre adresse";
+"Your name" = "Votre nom";
+"Yours" = "Les vôtres";
+"For %@" = "Pour %@";
+"Kept as “%@”." = "Enregistré sous « %@ ».";
+"These still read as placeholders: %@." = "Ces champs ne sont pas encore remplis : %@.";
+
+/* Settings on the web */
+"Assistant" = "Assistant";
+"Calendars and contacts" = "Agendas et contacts";
+"Filters" = "Filtres";
+"Inboxes and tabs" = "Boîtes de réception et onglets";
+"Integrations" = "Intégrations";
+"Language and region" = "Langue et région";
+"Mail accounts" = "Comptes mail";
+"On the web" = "Sur le web";
+"Opens plMail on the web" = "Ouvre plMail sur le web";
+"Profile and security" = "Profil et sécurité";
+"Reading and writing" = "Lecture et rédaction";
+"Search" = "Rechercher";
+"These settings open in plMail on the web; they apply here too." = "Ces réglages s’ouvrent dans plMail sur le web ; ils s’appliquent aussi ici.";
+
+/* Notification settings kept by the server */
+"Inbox tabs" = "Onglets de la boîte de réception";
+"Kept by your server, so the web and your other devices notify for the same mail." = "Conservé par votre serveur : le web et vos autres appareils vous préviennent pour le même courrier.";
+
+/* Contacts */
+"Add address" = "Ajouter une adresse";
+"Add email" = "Ajouter un e-mail";
+"Add phone" = "Ajouter un téléphone";
+"Address book" = "Carnet d’adresses";
+"Birthday" = "Anniversaire";
+"City" = "Ville";
+"Company" = "Entreprise";
+"Contacts you add here or on the web appear on every device." = "Les contacts ajoutés ici ou sur le web apparaissent sur tous les appareils.";
+"Contacts" = "Contacts";
+"Country" = "Pays";
+"Delete contact" = "Supprimer le contact";
+"Delete this contact?" = "Supprimer ce contact ?";
+"Duplicates" = "Doublons";
+"Edit contact" = "Modifier le contact";
+"Email" = "E-mail";
+"First name" = "Prénom";
+"Home" = "Domicile";
+"It goes from every device and from the web." = "Il disparaîtra de tous les appareils et du web.";
+"Job title" = "Poste";
+"Label" = "Libellé";
+"Last name" = "Nom";
+"Merge" = "Fusionner";
+"Mobile" = "Mobile";
+"New contact" = "Nouveau contact";
+"Nickname" = "Surnom";
+"No contacts" = "Aucun contact";
+"No duplicates" = "Aucun doublon";
+"No name" = "Sans nom";
+"Phone" = "Téléphone";
+"Postcode" = "Code postal";
+"Street" = "Rue";
+"Work" = "Travail";
+"Writes to this address" = "Écrit à cette adresse";
+"%lld possible duplicates" = "%lld doublons possibles";
+"Merged into %@" = "Fusionné dans %@";
+
+/* Calendar reminders */
+"Event reminders" = "Rappels d’événements";
+"The reminders set on your events, at the times they ask for." = "Les rappels définis sur vos événements, à l’heure prévue.";
+"Today, all day" = "Aujourd’hui, toute la journée";
+"Today at %@" = "Aujourd’hui à %@";
+"Tomorrow at %@" = "Demain à %@";
+
+/* Settings kept on the server */
+"A long list of pins stops standing out; the reminder suggests tidying up." = "Trop d’épingles ne ressortent plus ; le rappel propose de faire le tri.";
+"Announce my key in every mail (Autocrypt)" = "Annoncer ma clé dans chaque message (Autocrypt)";
+"Attach my public key" = "Joindre ma clé publique";
+"Best match first" = "Meilleurs résultats d’abord";
+"Encrypted mail" = "Courrier chiffré";
+"Encryption when sending" = "Chiffrement à l’envoi";
+"Everywhere" = "Partout";
+"Group mail into conversations" = "Regrouper le courrier en conversations";
+"Hide the subject of encrypted mail" = "Masquer l’objet du courrier chiffré";
+"Inbox tabs for each account" = "Onglets de réception pour chaque compte";
+"Keep pinned" = "Garder épinglée";
+"Kept on your server: a change here shows on the web and in your other apps." = "Conservé sur votre serveur : un changement ici se voit sur le web et dans vos autres apps.";
+"Labels under their account" = "Libellés sous leur compte";
+"Language on the web" = "Langue sur le web";
+"Lists" = "Listes";
+"Look up recipients' keys on key servers" = "Chercher les clés des destinataires sur des serveurs de clés";
+"Offer Delete now beside Trash" = "Proposer Supprimer maintenant à côté de Corbeille";
+"Other mail apps can then show your profile picture next to your mail." = "D’autres apps de messagerie peuvent alors afficher votre photo de profil à côté de votre courrier.";
+"Password and sign-in" = "Mot de passe et connexion";
+"Pin or unpin" = "Épingler ou désépingler";
+"Pinned conversations" = "Conversations épinglées";
+"Profile" = "Profil";
+"Publish my picture via Libravatar" = "Publier mon image via Libravatar";
+"Reading and lists" = "Lecture et listes";
+"Reading" = "Lecture";
+"Refuse to send when not every recipient can decrypt" = "Refuser l’envoi si un destinataire ne peut pas déchiffrer";
+"Remind me at this many pins" = "Me le rappeler à partir de ce nombre d’épingles";
+"Search results" = "Résultats de recherche";
+"Server default" = "Par défaut du serveur";
+"Show folders among labels" = "Afficher les dossiers parmi les libellés";
+"Sidebar" = "Barre latérale";
+"Sign mail that is not encrypted" = "Signer le courrier non chiffré";
+"Stay pinned when moved" = "Rester épinglée après un déplacement";
+"Swipe actions are chosen from the list itself and are kept here too." = "Les balayages se choisissent depuis la liste elle-même et sont aussi conservés ici.";
+"The time zone dates are shown in on the web and in reminders sent by mail. This app follows your device's language." = "Le fuseau horaire des dates sur le web et dans les rappels envoyés par e-mail. Cette app suit la langue de votre appareil.";
+"Until unpinned" = "Jusqu’au désépinglage";
+"Used when mail is sent from the web; this app follows them where it offers the same." = "Utilisé quand le courrier est envoyé depuis le web ; cette app suit ces réglages là où elle propose la même chose.";
+"What your organisation's signatures fill in for you." = "Ce que les signatures de votre organisation remplissent pour vous.";
+"When opened" = "À l’ouverture";
+"%lld days" = "%lld jours";
+"After %lld seconds" = "Après %lld secondes";
+"This device's (%@)" = "Celui de cet appareil (%@)";
+
+/* Filters in Settings */
+"A label" = "Un libellé";
+"A tab of your own" = "Un onglet à vous";
+"Action" = "Action";
+"Add action" = "Ajouter une action";
+"Add condition" = "Ajouter une condition";
+"All of these" = "Toutes ces conditions";
+"Any of these" = "Au moins une de ces conditions";
+"Anywhere contains" = "Contient n’importe où";
+"Apply label" = "Appliquer le libellé";
+"Apply to existing mail" = "Appliquer au courrier existant";
+"Applying to existing mail stopped with an error." = "L’application au courrier existant s’est arrêtée sur une erreur.";
+"Attachment name contains" = "Le nom d’une pièce jointe contient";
+"Body contains" = "Le corps contient";
+"Cc contains" = "Cc contient";
+"Choose" = "Choisir";
+"contains" = "contient";
+"Delete filter" = "Supprimer le filtre";
+"Delete this filter?" = "Supprimer ce filtre ?";
+"Does not have label" = "N’a pas le libellé";
+"Filters are not available" = "Les filtres ne sont pas disponibles";
+"Filters further down are not tried for mail this one caught." = "Les filtres suivants ne sont pas essayés pour le courrier que celui-ci a retenu.";
+"Forums" = "Forums";
+"From address is" = "L’adresse d’expédition est";
+"From contains" = "De contient";
+"From domain is" = "Le domaine d’expédition est";
+"Has an attachment" = "A une pièce jointe";
+"Has label" = "A le libellé";
+"Mail it already acted on stays as it is." = "Le courrier déjà traité reste tel quel.";
+"Mailing list is" = "La liste de diffusion est";
+"Mark as spam" = "Marquer comme spam";
+"Match" = "Correspondance";
+"Move to" = "Déplacer vers";
+"New filter" = "Nouveau filtre";
+"No conditions: every message." = "Aucune condition : tous les messages.";
+"Not applied to existing mail yet." = "Pas encore appliqué au courrier existant.";
+"Primary" = "Principal";
+"Promotions" = "Promotions";
+"Remove label" = "Retirer le libellé";
+"Runs on" = "S’applique à";
+"Save attachments to a connection" = "Enregistrer les pièces jointes dans une connexion";
+"Show in tab" = "Afficher dans l’onglet";
+"Social" = "Réseaux sociaux";
+"Stop here when it matches" = "S’arrêter ici en cas de correspondance";
+"Subject contains" = "L’objet contient";
+"Tab" = "Onglet";
+"Then" = "Alors";
+"This server does not offer filters to apps yet." = "Ce serveur ne propose pas encore les filtres aux apps.";
+"To contains" = "À contient";
+"Unknown action" = "Action inconnue";
+"Updates" = "Mises à jour";
+"Waiting to apply to existing mail." = "En attente d’application au courrier existant.";
+"When mail" = "Quand un message";
+"Applied to existing mail: %lld messages." = "Appliqué au courrier existant : %lld messages.";
+"Applying to existing mail: %lld" = "Application au courrier existant : %lld";
+"These conditions were written on the web and are kept as they are. Change them there." = "Ces conditions ont été écrites sur le web et sont conservées telles quelles. Modifiez-les là-bas.";
+"New mail is checked against each filter from the top. Drag to change the order." = "Chaque nouveau message est comparé aux filtres en partant du haut. Faites glisser pour changer l’ordre.";
+
+/* Filters in Settings */
+"Condition" = "Condition";
+"name@example.com" = "nom@exemple.com";
+"example.com" = "example.com";
+"list.example.com" = "liste.exemple.com";
+"Text" = "Texte";
+
+/* Filters in Settings */
+"*.example.com" = "*.example.com";
+"A connection you cannot use here" = "Une connexion que vous ne pouvez pas utiliser ici";
+"A tab that no longer exists" = "Un onglet qui n’existe plus";
+"Add group" = "Ajouter un groupe";
+"Bcc contains" = "Cci contient";
+"Flag" = "Marqueur";
+"Folder (optional)" = "Dossier (facultatif)";
+"Group" = "Groupe";
+"Has header" = "A l’en-tête";
+"Header matches" = "L’en-tête correspond à";
+"Header name, e.g. X-Priority" = "Nom de l’en-tête, p. ex. X-Priority";
+"invoice-*@example.com" = "facture-*@example.com";
+"Is not" = "N’est pas";
+"Is" = "Est";
+"Kilobytes" = "Kilo-octets";
+"Larger than" = "Plus grand que";
+"Mail matches" = "Le message correspond à";
+"None of these" = "Aucune de ces conditions";
+"Order * shipped" = "Commande * expédiée";
+"Received after" = "Reçu après";
+"Received before" = "Reçu avant";
+"Run on this mailbox's mail, for everyone who reads it." = "S’applique au courrier de cette boîte, pour toutes les personnes qui la lisent.";
+"Smaller than" = "Plus petit que";
+"Starred" = "Suivis";
+"Subject matches" = "L’objet correspond à";
+"Value, * for any text" = "Valeur, * pour n’importe quel texte";
+"Yes" = "Oui";
+"All of %lld conditions" = "Les %lld conditions";
+"Any of %lld conditions" = "Au moins une des %lld conditions";
+"None of %lld conditions" = "Aucune des %lld conditions";
+"Condition %@" = "Condition %@";
+"Flag %@" = "Marqueur %@";
+"Would catch %lld messages." = "Retiendrait %lld messages.";
+"Would catch more than %lld messages." = "Retiendrait plus de %lld messages.";
+"From address matches" = "L’adresse d’expédition correspond à";
+"From domain matches" = "Le domaine d’expédition correspond à";
+
+/* Filters in Settings */
+"Contains (optional)" = "Contient (facultatif)";
+
+/* Filters in Settings */
+"All of: %@" = "Toutes : %@";
+"Any of: %@" = "Au moins une : %@";
+"None of: %@" = "Aucune : %@";
+
+/* Settings → Inboxes and tabs */
+"Inboxes" = "Boîtes de réception";
+"New inbox" = "Nouvelle boîte de réception";
+"Each inbox shows the mail of the accounts you put in it. Accounts in none of yours are in Other." = "Chaque boîte de réception montre le courrier des comptes que vous y mettez. Les comptes qui ne sont dans aucune des vôtres sont dans Autre.";
+"No accounts" = "Aucun compte";
+"Show tabs" = "Afficher les onglets";
+"Tabs" = "Onglets";
+"New tab" = "Nouvel onglet";
+"A tab you switch off sends its mail to Primary. Mail is sorted again in the background." = "Un onglet désactivé envoie son courrier dans Principal. Le courrier est trié à nouveau en arrière-plan.";
+"Sorted by" = "Trié par";
+"Before your mail provider's own sorting" = "Avant le tri de votre fournisseur de messagerie";
+"Sorting" = "Tri";
+"The assistant is not available to you, so mail is sorted by rules." = "L’assistant ne vous est pas accessible : le courrier est donc trié par des règles.";
+"Rules" = "Règles";
+"The assistant" = "L’assistant";
+"Inbox" = "Boîte de réception";
+"Icon" = "Icône";
+"Other holds the accounts that are in none of your inboxes." = "Autre contient les comptes qui ne sont dans aucune de vos boîtes de réception.";
+"An account taken out of its last inbox goes to Other." = "Un compte retiré de sa dernière boîte de réception passe dans Autre.";
+"Delete inbox" = "Supprimer la boîte de réception";
+
+/* Settings → Assistant */
+"Search by meaning" = "Recherche par le sens";
+"Sorting into tabs" = "Tri dans les onglets";
+"Writing help" = "Aide à la rédaction";
+"Conversation summaries" = "Résumés de conversations";
+"Help with contacts" = "Aide pour les contacts";
+"Translation" = "Traduction";
+"Switched off by your administrator" = "Désactivé par votre administrateur";
+"Features" = "Fonctions";
+"Writing help reads" = "L’aide à la rédaction lit";
+"My language" = "Ma langue";
+"Translate into" = "Traduire en";
+"About you" = "À propos de vous";
+"What the assistant should know about you when it helps you write." = "Ce que l’assistant doit savoir de vous quand il vous aide à écrire.";
+"Your instructions" = "Vos instructions";
+"How the assistant should write for you." = "Comment l’assistant doit écrire pour vous.";
+"%lld of %lld characters. %@" = "%1$lld caractères sur %2$lld. %3$@";
+"Nothing but what I write" = "Rien d’autre que ce que j’écris";
+"The message I answer" = "Le message auquel je réponds";
+"The whole conversation" = "Toute la conversation";
+
+/* Settings → Message list and writing */
+"How rows look" = "Aspect des lignes";
+"Fold the original in a forward" = "Replier l’original dans un transfert";
+"After Send" = "Après Envoyer";
+"Wait until it is sent" = "Attendre la fin de l’envoi";
+"Close at once" = "Fermer aussitôt";
+"Writing" = "Rédaction";
+"This app's rows have no room for these; they apply in the browser." = "Les lignes de cette app n’ont pas la place pour ceux-ci ; ils s’appliquent dans le navigateur.";
+"Preview" = "Aperçu";
+"Unread mail" = "Courrier non lu";
+"Number of messages" = "Nombre de messages";
+"Unread counts on tabs" = "Nombre de non lus sur les onglets";
+"Sender" = "Expéditeur";
+"Mark conversations you answered" = "Marquer les conversations auxquelles vous avez répondu";
+"Account colour" = "Couleur du compte";
+"Layout" = "Disposition";
+"After the subject" = "Après l’objet";
+"One line" = "Une ligne";
+"Two lines" = "Deux lignes";
+"File names" = "Noms des fichiers";
+"Beside the preview" = "À côté de l’aperçu";
+"On their own line" = "Sur leur propre ligne";
+"As dots" = "Sous forme de points";
+"Short" = "Court";
+"Full" = "Complètes";
+"Only when set" = "Seulement si définie";
+"Always" = "Toujours";
+"Subtle" = "Discret";
+"Standard" = "Standard";
+"Strong" = "Marqué";
+"Everyone in the conversation" = "Toutes les personnes de la conversation";
+"Who wrote last" = "La dernière personne à avoir écrit";
+"Wide" = "Large";
+"Fit" = "Ajusté";
+"Stacked" = "Empilé";
+"Fold" = "Replier";
+"Show" = "Afficher";
+
+/* Settings catalogue (pl_mail#1030) */
+"Server %@" = "Serveur %@";
+
+/* Settings search prompt (pl_mail#1030) */
+"Search settings" = "Rechercher dans les paramètres";
+
+/* Reactions (pl_mail#1151) */
+"React with any emoji" = "Réagir avec n’importe quel emoji";
+"Pick one from the keyboard" = "Choisissez-en un sur le clavier";
+"React" = "Réagir";
+"You" = "Vous";
+"More…" = "Plus…";
+"Add a reaction" = "Ajouter une réaction";
+"Holds a draft" = "Contient un brouillon";
+"The draft couldn't be deleted" = "Impossible de supprimer le brouillon";
+"Another address at %@" = "Autre adresse chez %@";
+"Another address" = "Autre adresse";
+"Name before the @" = "Nom avant le @";
+"Use" = "Utiliser";
+"Mail to any address at %@ reaches this account." = "Le courrier envoyé à n’importe quelle adresse de %@ arrive dans ce compte.";
+"Your organisation doesn't let you make labels of your own." = "Votre organisation ne vous permet pas de créer vos propres libellés.";
+"Buttons" = "Boutons";
+"Answer from the notification without opening the app. Applies to this device only." = "Répondez depuis la notification sans ouvrir l’app. Ne concerne que cet appareil.";
+"Reply-To" = "Répondre à";
+"Set where replies go" = "Choisir où vont les réponses";
+"Always Bcc" = "Toujours en Cci";
+"Every message also goes to these addresses, unseen. They are filled into Bcc when you start writing, and you can take one off for a single message." = "Chaque message part aussi à ces adresses, sans que cela se voie. Elles sont placées en Cci quand vous commencez à écrire, et vous pouvez en retirer une pour un seul message.";
+"Nobody" = "Personne";
+"Replies go to these addresses instead of the sender. Filled in when you start writing; you can change it for a single message." = "Les réponses vont à ces adresses au lieu de l’expéditeur. Rempli quand vous commencez à écrire, modifiable pour un seul message.";
+"None, replies go to this address" = "Aucune, les réponses vont à cette adresse";
+"Same as the account" = "Comme le compte";
+"Its own list" = "Sa propre liste";
+"Add an address…" = "Ajouter une adresse…";
+"%@ is not an address." = "%@ n’est pas une adresse.";
+"Choose a calendar" = "Choisir un agenda";
+"Show hidden calendars" = "Afficher les agendas masqués";
+"New contacts are only saved to synced address books, and none of yours takes them. Connect one on the web, or change this under Settings → Contacts." = "Les nouveaux contacts ne sont enregistrés que dans des carnets d’adresses synchronisés, et aucun des vôtres ne les accepte. Connectez-en un sur le web ou modifiez ce choix dans Paramètres → Contacts.";
+
+/* A shared mailbox: whose a conversation is, and who else is in it (#16) */
+"Assign" = "Attribuer";
+"Assign this conversation" = "Attribuer cette conversation";
+"Assign to nobody" = "N’attribuer à personne";
+"Assigned to %@" = "Attribuée à %@";
+"no access" = "sans accès";
+"The conversation could not be assigned." = "La conversation n’a pas pu être attribuée.";
+"%@ is reading this conversation." = "%@ lit cette conversation.";
+"%@ is writing a reply right now. Check before you answer too." = "%@ est en train de répondre. Vérifiez avant de répondre aussi.";
+"Started by %@" = "Commencé par %@";
+"last edited by %@" = "modifié en dernier par %@";
+"Answered by %@, on behalf of the mailbox · only members see this" = "Répondu par %@, pour le compte de la boîte · visible des seuls membres";
+"Answered by %@, as the mailbox · only members see this" = "Répondu par %@, au nom de la boîte elle-même · visible des seuls membres";
+
+/* The assistant (#25) */
+"Summarise this conversation" = "Résumer cette conversation";
+"Summary" = "Résumé";
+"AI summary" = "Résumé IA";
+"AI translation" = "Traduction IA";
+"AI draft" = "Brouillon IA";
+"Written by a model from the messages below. Read them if it matters." = "Écrit par un modèle à partir des messages ci-dessous. Lisez-les si c’est important.";
+"Summarise again" = "Résumer à nouveau";
+"Summarise the whole conversation instead — slower, and it asks more of the model host." = "Résumer plutôt toute la conversation — plus lent, et plus exigeant pour l’hôte du modèle.";
+"This conversation was too long to send in full, so the summary was written from part of it." = "Cette conversation était trop longue pour être envoyée en entier : le résumé a été rédigé à partir d’une partie.";
+"The conversation has changed since this was written." = "La conversation a changé depuis la rédaction de ce résumé.";
+"The first request after a while takes about a minute while the model loads and reads the conversation." = "La première requête après un moment prend environ une minute, le temps que le modèle se charge et lise la conversation.";
+"Reading the whole conversation. This can take several minutes on a long thread, and nothing appears until it has finished reading." = "Lecture de toute la conversation. Cela peut prendre plusieurs minutes sur une longue conversation, et rien n’apparaît avant la fin de la lecture.";
+"Summarising…" = "Résumé en cours…";
+"Stop" = "Arrêter";
+"The summary could not be written." = "Le résumé n’a pas pu être rédigé.";
+"One message. There is nothing to summarise." = "Un seul message. Il n’y a rien à résumer.";
+"Original · %@" = "Original · %@";
+"%@ · AI" = "%@ · IA";
+"Translating into %@…" = "Traduction en %@…";
+"The first request after a while waits for the model to load." = "La première requête après une pause attend le chargement du modèle.";
+"This message is already in %@. There is nothing to translate." = "Ce message est déjà dans la langue cible (%@). Il n’y a rien à traduire.";
+"This message is long, so only its beginning was translated." = "Ce message est long : seul son début a été traduit.";
+"The quoted earlier messages were left out; they can be translated on their own." = "Les messages précédents cités ont été laissés de côté ; vous pouvez les traduire séparément.";
+"The message has changed since this was translated." = "Le message a changé depuis cette traduction.";
+"Translated from %@ by AI. This is not the original text." = "Traduit depuis : %@, par une IA. Ce n’est pas le texte original.";
+"Translated by AI. This is not the original text." = "Traduit par une IA. Ce n’est pas le texte original.";
+"Translate again" = "Traduire à nouveau";
+"The message could not be translated." = "Le message n’a pas pu être traduit.";
+"There is no text in this message to translate." = "Ce message ne contient aucun texte à traduire.";
+"This message was encrypted, and its account keeps the decrypted text from the assistant." = "Ce message était chiffré, et son compte ne confie pas le texte déchiffré à l’assistant.";
+"The model host took too long to answer." = "L’hôte du modèle a mis trop de temps à répondre.";
+"The model host could not be reached." = "L’hôte du modèle est injoignable.";
+"Your server could not be reached." = "Impossible de joindre votre serveur.";
+"The model host does not have the writing model. An administrator has to pull it first." = "L’hôte du modèle n’a pas le modèle de rédaction. Un administrateur doit d’abord le télécharger.";
+"The model host refused the request." = "L’hôte du modèle a refusé la requête.";
+"The model gave no answer." = "Le modèle n’a donné aucune réponse.";
+"This is switched off." = "Ceci est désactivé.";
+"Help me write" = "Aide-moi à écrire";
+"Draft a reply" = "Rédiger une réponse";
+"Make it shorter" = "Raccourcir";
+"Make it more formal" = "Rendre plus formel";
+"Fix spelling and grammar" = "Corriger l’orthographe et la grammaire";
+"Instructions" = "Instructions";
+"How you want to be written for" = "Comment vous voulez qu’on écrive pour vous";
+"e.g. Keep it to three sentences and never open with “I hope this finds you well”." = "p. ex. Reste à trois phrases et ne commence jamais par « J’espère que vous allez bien ».";
+"For this message only. A lasting one is kept in Settings, Assistant." = "Pour ce message seulement. Une instruction durable se conserve dans Paramètres, Assistant.";
+"Suggested text, not yet in your message" = "Texte suggéré, pas encore dans votre message";
+"The first request after a while takes about fifteen seconds while the model loads." = "La première requête après un moment prend environ quinze secondes, le temps de charger le modèle.";
+"Writing…" = "Rédaction…";
+"Insert" = "Insérer";
+"Replace my text" = "Remplacer mon texte";
+"The request could not be sent." = "La requête n’a pas pu être envoyée.";
+"Write something first, or reply to a message, so there is something to work from." = "Écrivez d’abord quelque chose, ou répondez à un message, pour qu’il y ait de quoi travailler.";
+"Your text was replaced." = "Votre texte a été remplacé.";
+"Close" = "Fermer";
+"Written by a model. Read it before you send it." = "Écrit par un modèle. Relisez-le avant de l’envoyer.";
+
+/* Attachments from the list (#43) */
+"Show attachments" = "Afficher les pièces jointes";
+"The attachments could not be loaded." = "Impossible de charger les pièces jointes.";
+
+/* Connected services (#38) */
+"“%@”" = "« %@ »";
+"Clear the search" = "Effacer la recherche";
+"Search people" = "Rechercher des personnes";
+"Search your photos" = "Rechercher dans vos photos";
+"Search %@" = "Rechercher dans %@";
+"All photos" = "Toutes les photos";
+"Albums" = "Albums";
+"People" = "Personnes";
+"Nothing found for “%@”." = "Aucun résultat pour « %@ ».";
+"There is nothing here." = "Il n’y a rien ici.";
+"Attach %lld" = "Joindre %lld";
+"%lld of %lld attached" = "%1$lld sur %2$lld joints";
+"Video" = "Vidéo";
+"Go to a month" = "Aller à un mois";
+"Save to %@" = "Enregistrer dans %@";
+"Save to %@…" = "Enregistrer dans %@…";
+"Saved to %@." = "Enregistré dans %@.";
+"Used last" = "Dernier utilisé";
+"No tag" = "Sans étiquette";
+"No album" = "Sans album";
+"Save to the default place" = "Enregistrer à l’emplacement par défaut";
+"Save here" = "Enregistrer ici";
+"There are no folders in here." = "Il n’y a aucun dossier ici.";
+"From %@" = "Depuis %@";
+"Back" = "Retour";
+
+/* Signed mail (#44) */
+"Signed, and the signature checks out" = "Signé, et la signature est valide";
+"Signed. The message is intact, but nothing confirms who signed it." = "Signé. Le message est intact, mais rien ne confirme qui l’a signé.";
+"The signature doesn't match. The message was changed or isn't from the sender." = "La signature ne correspond pas. Le message a été modifié ou ne vient pas de l’expéditeur.";
+"Signed with a key plMail doesn't know yet" = "Signé avec une clé que plMail ne connaît pas encore";
+"Signed with a different key than the one plMail knows" = "Signé avec une autre clé que celle que plMail connaît";
+"Signed. The signature hasn't been checked yet." = "Signé. La signature n’a pas encore été vérifiée.";
+"Signed by %@" = "Signé par %@";
+"This message couldn't be read." = "Impossible de lire ce message.";
+"Encrypted on arrival · stored readable on this server" = "Chiffré à l’arrivée · conservé lisible sur ce serveur";
+"End-to-end encrypted · Signed with a different key" = "Chiffré de bout en bout · Signé avec une autre clé";
+"It isn't the key plMail knows for this sender." = "Ce n’est pas la clé que plMail connaît pour cet expéditeur.";
+"Sign" = "Signer";
+"Shows that the message is from you and unchanged." = "Montre que le message vient de vous et n’a pas été modifié.";
+"Signed with S/MIME, not encrypted." = "Signé avec S/MIME, non chiffré.";
+"Signed, not encrypted." = "Signé, non chiffré.";
+
+/* Shared mailboxes with a key of their own (#45) */
+"Waiting for this mailbox's key" = "En attente de la clé de cette boîte";
+"Nobody has handed you this shared mailbox's key yet. An administrator or the mailbox's owner can, in plMail on the web." = "Personne ne vous a encore remis la clé de cette boîte partagée. Un administrateur ou le propriétaire de la boîte peut le faire dans plMail sur le web.";
+"Nobody has handed you this shared mailbox's key yet. Switch encryption off, or ask an administrator or the mailbox's owner." = "Personne ne vous a encore remis la clé de cette boîte partagée. Désactivez le chiffrement, ou demandez à un administrateur ou au propriétaire de la boîte.";

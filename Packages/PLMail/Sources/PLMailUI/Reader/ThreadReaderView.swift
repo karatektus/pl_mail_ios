@@ -587,7 +587,8 @@ public struct ThreadReaderView: View {
 
                 ForEach(loader.labels) { label in
                     chip(
-                        label.name,
+                        // The server's name for a built-in one is English.
+                        label.role?.displayName ?? label.name,
                         systemImage: label.role == nil ? "tag.fill" : "tray.fill",
                         tint: MailboxSidebarView.tint(
                             for: label.role,

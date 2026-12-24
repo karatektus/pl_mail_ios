@@ -1,0 +1,263 @@
+/* Mailbox role names. The most-read words in the app: every sidebar row and
+   every list title. */
+
+"Inbox" = "받은편지함";
+"Sent" = "보낸편지함";
+"Drafts" = "임시보관함";
+"Spam" = "스팸함";
+"Trash" = "휴지통";
+"Archive" = "보관";
+"Snoozed" = "다시 알림";
+"Starred" = "별표편지함";
+"Important" = "중요";
+"All mail" = "전체 메일";
+
+/* Failures. These are the strings that show up on the worst day someone has
+   with this app, so they say what happened and, where it is knowable, what to
+   do about it. */
+
+"This account has no Drafts mailbox to send from." = "이 계정에는 메일을 보내는 데 필요한 임시보관함이 없습니다.";
+"The server wouldn't accept this message." = "서버가 이 메일을 받아들이지 않았습니다.";
+"Sign in again to send this." = "보내려면 다시 로그인하세요.";
+"Waiting for the server." = "서버를 기다리는 중입니다.";
+"Couldn't open this draft." = "이 초안을 열지 못했습니다.";
+"Couldn't save this message. Don't close the composer yet." = "이 메일을 저장하지 못했습니다. 아직 작성창을 닫지 마세요.";
+"This message has no recipients." = "받는 사람이 없습니다.";
+"This account isn't allowed to send." = "이 계정은 메일을 보낼 권한이 없습니다.";
+"The server wouldn't send this message." = "서버가 이 메일을 보내지 않았습니다.";
+"That isn't a plMail pairing code." = "plMail 연결 코드가 아닙니다.";
+"That code points at an address this app can't reach." = "코드에 있는 주소에 이 앱이 연결할 수 없습니다.";
+"That code didn't work. They last two minutes and work once — show a new one." = "코드가 작동하지 않았습니다. 코드는 2분 동안 한 번만 쓸 수 있습니다. 새 코드를 표시하세요.";
+"This server can't sign in through the browser yet; it needs plMail 0.5.1 or later. Scan a pairing code or enter an app password instead." = "이 서버는 아직 브라우저 로그인을 지원하지 않습니다. plMail 0.5.1 이상이 필요합니다. 대신 연결 코드를 스캔하거나 앱 비밀번호를 입력하세요.";
+"The server didn't accept that sign-in. Start it again." = "서버가 로그인을 받아들이지 않았습니다. 다시 시작하세요.";
+"Can't reach %@. Check you're on the same network as the server." = "%@에 연결할 수 없습니다. 서버와 같은 네트워크에 있는지 확인하세요.";
+"The server wouldn't change that snooze." = "서버에서 다시 알림을 변경하지 않았습니다.";
+"Couldn't reach the server. Nothing was changed." = "서버에 연결하지 못했습니다. 아무것도 변경되지 않았습니다.";
+"This account has no Spam mailbox." = "이 계정에는 스팸함이 없습니다.";
+"A message has to stay in at least one label, and that was the last one." = "메일에는 라벨이 하나 이상 있어야 하는데, 이것이 마지막 라벨입니다.";
+"Your app password was revoked or is no longer valid." = "앱 비밀번호가 취소되었거나 더 이상 유효하지 않습니다.";
+"Can't reach %@." = "%@에 연결할 수 없습니다.";
+"The server couldn't complete that request." = "서버가 요청을 처리하지 못했습니다.";
+"Something went wrong talking to %@." = "%@과(와) 통신하는 중 문제가 발생했습니다.";
+"Sign-in is no longer valid." = "로그인이 더 이상 유효하지 않습니다.";
+"This account didn't sync." = "이 계정이 동기화되지 않았습니다.";
+"Couldn't save to the keychain: %@" = "키체인에 저장하지 못했습니다: %@";
+"Something went wrong: %@" = "문제가 발생했습니다: %@";
+"Enter your server's address." = "서버 주소를 입력하세요.";
+"That address is missing a hostname." = "주소에 호스트 이름이 없습니다.";
+"That address couldn't be read." = "주소를 읽을 수 없습니다.";
+
+/* Sending addresses */
+"Couldn't reach the server. Showing the addresses last synced." = "서버에 연결하지 못했습니다. 마지막으로 동기화한 주소를 표시합니다.";
+"The server wouldn't save that." = "서버가 저장하지 않았습니다.";
+"Couldn't reach the server. The name wasn't saved." = "서버에 연결하지 못했습니다. 이름을 저장하지 않았습니다.";
+"This address isn't set up as an alias on the server, so its name comes from the account and can't be changed here." = "서버에 별칭으로 설정되지 않은 주소입니다. 이름은 계정에서 가져오므로 여기에서 변경할 수 없습니다.";
+"This account is read-only." = "읽기 전용 계정입니다.";
+/* The preset times, shared by snooze and send-later. */
+
+"Later today" = "오늘 늦게";
+"Tomorrow" = "내일";
+"Tomorrow evening" = "내일 저녁";
+"This weekend" = "이번 주말";
+"Next week" = "다음 주";
+
+/* Search operators, explained one line at a time in the suggestion list. These
+   are the whole reason the suggestions exist: nobody guesses "has:attachment". */
+
+"Mail from a person" = "특정 사람이 보낸 메일";
+"Mail sent to a person" = "특정 사람에게 보낸 메일";
+"Words in the subject line" = "제목에 있는 단어";
+"Only mail with a file attached" = "첨부파일이 있는 메일만";
+"Only mail you haven't read" = "읽지 않은 메일만";
+"Only mail you starred" = "별표 표시한 메일만";
+"One mailbox, such as in:inbox" = "특정 메일함(예: in:inbox)";
+"Mail since a date, like 2024-01-31" = "특정 날짜 이후의 메일(예: 2024-01-31)";
+"Mail up to a date, like 2024-01-31" = "특정 날짜까지의 메일(예: 2024-01-31)";
+
+/* The filter chips over search results. Each one writes its operator into the
+   query, so these words name the same thing the tokens below them do. */
+
+"Unread" = "읽지 않음";
+"Has attachment" = "첨부파일 있음";
+"Past week" = "지난 1주";
+"Past month" = "지난 1개월";
+"Past year" = "지난 1년";
+
+/* Creating, renaming and deleting a label. Each refusal names the rule the
+   server applied rather than saying the change failed: "there's already one
+   called that" tells you what to type next, "the server didn't accept that"
+   does not. */
+
+"A label needs a name." = "라벨 이름을 입력하세요.";
+"A label name can't contain a slash. Use a parent label to nest it." = "라벨 이름에는 슬래시를 쓸 수 없습니다. 하위 라벨로 만들려면 상위 라벨을 선택하세요.";
+"There's already a label with that name here." = "같은 이름의 라벨이 이미 있습니다.";
+"Delete the labels nested inside this one first." = "먼저 이 라벨 아래에 있는 라벨을 삭제하세요.";
+"Built-in labels like Inbox and Sent can't be changed." = "받은편지함, 보낸편지함 같은 기본 라벨은 변경할 수 없습니다.";
+"That label no longer exists." = "더 이상 없는 라벨입니다.";
+"Your labels changed elsewhere. Try again." = "다른 곳에서 라벨이 변경되었습니다. 다시 시도하세요.";
+"The server didn't make that change." = "서버가 변경하지 않았습니다.";
+"The server didn't accept that change." = "서버가 변경을 받아들이지 않았습니다.";
+/* Find within an open conversation. The count is the whole point of the bar,
+   so it is a sentence about position rather than a bare fraction. */
+
+"No matches" = "검색 결과가 없습니다.";
+"%lld of %lld" = "%2$lld 중 %1$lld";
+"Mail copied to a person" = "특정 사람을 참조한 메일";
+"One label, by its exact name" = "특정 라벨(정확한 이름)";
+
+/* Onboarding: the typed address carried user:password@, which would be baked
+   into every request and into the Keychain metadata. */
+"Leave the username and password out of the address — the app password goes in the field below." = "주소에 사용자 이름과 비밀번호를 넣지 마세요. 앱 비밀번호는 아래 입력란에 입력합니다.";
+
+/* Labels: refused locally rather than by the server, because the round trip
+   would come back as a bare invalidProperties with nothing naming the rule. */
+"A label can't be nested inside itself." = "라벨을 자기 자신 아래에 둘 수 없습니다.";
+
+/* Notifications. These are read aloud by Announce Notifications and shown on a
+   lock screen, which is the one place in the app the user cannot correct a
+   wrong language by looking somewhere else — the Android client shipped a
+   German device reading a German inbox out in English. */
+"Unknown sender" = "알 수 없는 보낸 사람";
+"(no subject)" = "(제목 없음)";
+"Mark as read" = "읽음으로 표시";
+"Reply" = "답장";
+"Send" = "보내기";
+"Reply to this message" = "이 메일에 답장";
+"Your reply hasn't been sent" = "답장을 보내지 못했습니다";
+"It's queued and will go out when the server answers." = "대기 중이며 서버가 응답하면 보냅니다.";
+"Try again" = "다시 시도";
+"%lld new messages" = "새 메일 %lld통";
+
+/* Drafts. A composer that silently saves and one that silently does not look
+   identical, so every one of these names where the text actually is. */
+"Couldn't reach the server. Showing the draft last synced." = "서버에 연결하지 못했습니다. 마지막으로 동기화한 초안을 표시합니다.";
+"The server wouldn't save this draft." = "서버가 이 초안을 저장하지 않았습니다.";
+"This draft changed somewhere else. Reopen it to see the newest copy." = "다른 곳에서 초안이 변경되었습니다. 최신 내용을 보려면 다시 여세요.";
+"Sign in again to save this." = "저장하려면 다시 로그인하세요.";
+"Couldn't reach the server. This is still on your phone." = "서버에 연결하지 못했습니다. 내용은 휴대전화에 그대로 있습니다.";
+
+/* Attachments refused at pick time, by name. A message that goes out with the
+   first 25 MB of a video looks to the sender like it worked. */
+"%@ is %@. This server accepts attachments up to %@." = "%1$@의 크기는 %2$@입니다. 이 서버는 %3$@까지 첨부할 수 있습니다.";
+"%@ is stored on %@ and can't move to another account. Remove it, or send from %@." = "%1$@은(는) %2$@에 저장되어 있어 다른 계정으로 옮길 수 없습니다. 제거하거나 %3$@에서 보내세요.";
+"Adding %@ would take this message to %@. The limit is %@." = "%1$@을(를) 추가하면 메일이 %2$@이(가) 됩니다. 제한은 %3$@입니다.";
+
+/* The quoted original and the forward header block. Hardcoded English above a
+   German thread is the failure these replace. */
+"On %@, %@ wrote:" = "%1$@에 %2$@ 님이 작성:";
+"---------- Forwarded message ----------" = "---------- 전달된 메일 ----------";
+"From:" = "보낸 사람:";
+"Date:" = "날짜:";
+"Subject:" = "제목:";
+"To:" = "받는 사람:";
+"Cc:" = "참조:";
+
+/* The offline action queue. Three sentences, deliberately distinct: the server
+   knows, the server has not been told yet, or the server said no. Collapsing
+   the middle one tells someone on a train that their mail has moved when it
+   has not. */
+"waiting for the server" = "서버를 기다리는 중";
+"Put back" = "되돌림";
+"That server's certificate no longer matches." = "서버의 인증서가 더 이상 일치하지 않습니다.";
+"You're offline." = "오프라인 상태입니다.";
+"Nothing on %@ answered." = "%@에서 응답이 없습니다.";
+"Your server won't hold mail this far ahead. This phone will send it." = "이렇게 먼 시간까지는 서버가 메일을 보관하지 않습니다. 이 휴대전화가 보냅니다.";
+
+/* Inbox categories — the Gmail tabs. The exact words the web UI's own tab bar
+   uses (translations/messages.en.yaml, `tabs:`), so the two clients cannot
+   disagree about what a slice of the inbox is called. */
+
+"Primary" = "기본";
+"Social" = "소셜";
+"Promotions" = "프로모션";
+"Updates" = "업데이트";
+"Forums" = "포럼";
+
+/* The home-screen and Lock Screen widgets. In this catalogue rather than
+   PLMailUI's because the widget extension links PLMailCore only — PLMailUI
+   reaches for UIApplication.shared, which an app extension may not — and a
+   string it cannot reach is a string that ships in English. */
+
+"Needs a paid developer account" = "유료 개발자 계정 필요";
+"Open plMail to sign in" = "plMail을 열어 로그인하세요";
+"unread message" = "읽지 않은 메일";
+"unread messages" = "읽지 않은 메일";
+"No unread mail" = "읽지 않은 메일 없음";
+"%lld unread" = "읽지 않은 메일 %lld통";
+"Today's events" = "오늘 일정";
+"What is left on your calendar today." = "오늘 캘린더에 남은 일정입니다.";
+"Nothing left today" = "오늘 남은 일정 없음";
+"No calendar loaded" = "불러온 캘린더 없음";
+"This server has no calendar" = "이 서버에는 캘린더가 없습니다";
+
+/* Draft conflicts. `ifInState` is checked against the account's Email state,
+   so this is only ever shown once the change log has confirmed that this
+   draft itself moved — not merely that mail arrived. */
+
+"This draft changed on another device. Nothing here has been lost." = "다른 기기에서 초안이 변경되었습니다. 여기에 있는 내용은 그대로 있습니다.";
+
+/* Undo bar after pinning (#654). */
+"Pinned" = "고정됨";
+"Unpinned" = "고정 해제됨";
+
+/* Shared mailboxes: an action the user's rights do not allow (pl_mail#598). */
+"You can't move or label mail in this shared mailbox." = "이 공유 메일함의 메일은 이동하거나 라벨을 지정할 수 없습니다.";
+"You can only read this shared mailbox." = "이 공유 메일함은 읽기만 할 수 있습니다.";
+
+/* Sending end-to-end encrypted mail (pl_mail#28) */
+"There is no key for %@. Remove them, or switch encryption off for this message." = "%@의 키가 없습니다. 받는 사람에서 제거하거나 이 메일의 암호화를 끄세요.";
+"Your keys are locked on this device. Unlock them in Settings, or switch encryption and signing off." = "이 기기에서 키가 잠겨 있습니다. 설정에서 잠금을 해제하거나 암호화와 서명을 끄세요.";
+"You have no key for this From address, so nothing can be signed or encrypted from it." = "이 발신 주소의 키가 없어 서명하거나 암호화할 수 없습니다.";
+"A recipient's key changed while you were writing. Nothing was sent; it will try again." = "작성하는 동안 받는 사람의 키가 바뀌었습니다. 아직 보내지 않았으며 다시 시도합니다.";
+"The message couldn't be encrypted or signed. Nothing was sent." = "메일을 암호화하거나 서명하지 못했습니다. 보내지 않았습니다.";
+
+/* Templates */
+"Templates could not be loaded." = "서식을 불러오지 못했습니다.";
+
+/* Contacts */
+"Your contacts could not be loaded." = "연락처를 불러오지 못했습니다.";
+"There is no address book to save into." = "저장할 주소록이 없습니다.";
+
+/* A tab of the user's own whose name is not known yet */
+"Tab" = "탭";
+
+/* Settings catalogue write failure */
+"Couldn't reach your server." = "서버에 연결하지 못했습니다.";
+
+/* Reactions (pl_mail#1151) */
+"The reaction was not sent." = "공감을 보내지 못했습니다.";
+"That is not a single emoji." = "이모지 하나만 입력하세요.";
+"Reaction sent" = "공감을 보냈습니다";
+"Too late: the reaction has been sent." = "이미 공감을 보내 취소할 수 없습니다.";
+"The reaction could not be taken back." = "공감을 취소하지 못했습니다.";
+"Sending…" = "보내는 중…";
+
+/* The mail widget (#29) */
+"Inbox tabs" = "받은편지함 탭";
+"Whole inboxes" = "받은편지함 전체";
+"Folders and labels" = "폴더 및 라벨";
+"Other" = "기타";
+"New message" = "새 메일";
+"Open plMail once to load this list" = "이 목록을 불러오려면 plMail을 한 번 여세요";
+"Nothing here" = "항목이 없습니다";
+"Mail" = "메일";
+"An inbox, a folder or a label of your choice." = "원하는 받은편지함, 폴더 또는 라벨입니다.";
+
+/* Connected services (#38) */
+"The service did not take the file." = "서비스가 파일을 받지 않았습니다.";
+"%@ is too large to attach." = "%@은(는) 너무 커서 첨부할 수 없습니다.";
+"%@ could not be fetched." = "%@을(를) 가져오지 못했습니다.";
+"Couldn't reach the server." = "서버에 연결하지 못했습니다.";
+
+/* The share sheet (#41) */
+"%@ couldn't be read." = "%@을(를) 읽지 못했습니다.";
+"Taking over what you share…" = "공유한 내용을 가져오는 중…";
+"Kept in plMail" = "plMail에 보관됨";
+"Open plMail to write the message." = "메일을 작성하려면 plMail을 여세요.";
+"Couldn't share that" = "공유하지 못했습니다";
+"plMail couldn't read anything in it." = "plMail이 읽을 수 있는 내용이 없습니다.";
+"Files need a build of plMail signed with a paid Apple developer account. Text and links work." = "파일을 공유하려면 유료 Apple 개발자 계정으로 서명한 plMail이 필요합니다. 텍스트와 링크는 공유할 수 있습니다.";
+"Done" = "완료";
+
+/* Shared mailboxes with a key of their own (#45) */
+"Nobody has handed you this shared mailbox's key yet, so nothing can be signed or encrypted from it." = "아직 아무도 이 공유 메일함의 키를 넘겨주지 않아 이 메일함에서는 서명하거나 암호화할 수 없습니다.";
