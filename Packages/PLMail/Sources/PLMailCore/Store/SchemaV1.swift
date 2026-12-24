@@ -477,6 +477,12 @@ public final class StoredIdentity {
     /// What a reply signs with instead, where the server says so.
     public var replyTextSignature: String?
     public var replyHtmlSignature: String?
+    /// The default Bcc and Reply-To, `[EmailAddress]` as JSON, and whether
+    /// each is the account's list rather than the address's own.
+    public var bccJSON: Data?
+    public var bccInherited: Bool?
+    public var replyToJSON: Data?
+    public var replyToInherited: Bool?
 
     public init(uid: String, accountKey: String, identityID: String, email: String) {
         self.uid = uid

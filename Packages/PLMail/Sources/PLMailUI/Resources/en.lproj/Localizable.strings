@@ -1085,3 +1085,14 @@
 "Your organisation doesn't let you make labels of your own." = "Your organisation doesn't let you make labels of your own.";
 "Buttons" = "Buttons";
 "Answer from the notification without opening the app. Applies to this device only." = "Answer from the notification without opening the app. Applies to this device only.";
+"Reply-To" = "Reply-To";
+"Set where replies go" = "Set where replies go";
+"Always Bcc" = "Always Bcc";
+"Every message also goes to these addresses, unseen. They are filled into Bcc when you start writing, and you can take one off for a single message." = "Every message also goes to these addresses, unseen. They are filled into Bcc when you start writing, and you can take one off for a single message.";
+"Nobody" = "Nobody";
+"Replies go to these addresses instead of the sender. Filled in when you start writing; you can change it for a single message." = "Replies go to these addresses instead of the sender. Filled in when you start writing; you can change it for a single message.";
+"None, replies go to this address" = "None, replies go to this address";
+"Same as the account" = "Same as the account";
+"Its own list" = "Its own list";
+"Add an address…" = "Add an address…";
+"%@ is not an address." = "%@ is not an address.";

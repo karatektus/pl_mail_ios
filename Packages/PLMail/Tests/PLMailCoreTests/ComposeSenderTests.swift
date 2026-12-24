@@ -35,19 +35,28 @@ struct ComposeSenderTests {
          {"id":"10","name":"Office","email":"office@example.org"}]
         """
 
+    /// Two addresses with default lists: the first follows the account's.
+    nonisolated private static let identitiesWithDefaults = """
+        [{"id":"9","name":"Ada","email":"ada@example.org","bccInherited":true,
+          "bcc":[{"email":"archive@example.org"}],
+          "replyToInherited":true,"replyTo":[{"name":"Team","email":"team@example.org"}]},
+         {"id":"10","name":"Office","email":"office@example.org","bccInherited":false,
+          "bcc":[{"email":"boss@example.org"}],"replyToInherited":false,"replyTo":null}]
+        """
+
     private struct SilentContacts: ContactSource {
         func addresses(matching fragment: String) async -> [EmailAddress] { [] }
     }
 
     private func model(
-        _ kind: ComposeModel.Kind = .new
+        _ kind: ComposeModel.Kind = .new, identities: String = Self.identities
     ) async throws -> (ComposeModel, MockTransport) {
         let store = SyncStore(modelContainer: MailStack.makeContainer(inMemory: true))
         try await store.syncAccounts(
             session: try JSONDecoder().decode(Session.self, from: Data(Self.session.utf8)),
             serverID: "nas.local")
         try await store.replaceIdentities(
-            try JSONDecoder().decode([Identity].self, from: Data(Self.identities.utf8)),
+            try JSONDecoder().decode([Identity].self, from: Data(identities.utf8)),
             accountKey: "nas.local/1")
         var drafts = Mailbox(id: MailboxID("d"))
         drafts.name = "Drafts"
@@ -62,11 +71,11 @@ struct ComposeSenderTests {
             let body = String(decoding: request.httpBody ?? Data(), as: UTF8.self)
             let answer =
                 if body.contains("Email/get") {
-                    #"{"methodResponses":[["Email/get",{"accountId":"1","state":"1","notFound":[],"list":[{"id":"7","threadId":"t","subject":"Hi","from":[{"name":"Night","email":"ada@example.org"}],"replyAllCc":[],"replyFrom":{"id":"9-nTmlnaHQ","name":"Night","email":"ada@example.org"}}]},"c0"]]}"#
+                    #"{"methodResponses":[["Email/get",{"accountId":"1","state":"1","notFound":[],"list":[{"id":"7","threadId":"t","subject":"Hi","from":[{"name":"Night","email":"ada@example.org"}],"replyTo":[{"email":"desk@example.org"}],"replyAllCc":[],"replyFrom":{"id":"9-nTmlnaHQ","name":"Night","email":"ada@example.org"}}]},"c0"]]}"#
                 } else if body.contains("Email/set") {
                     #"{"methodResponses":[["Email/set",{"accountId":"1","newState":"2","created":{"draft":{"id":"7"}}},"c0"]]}"#
                 } else {
-                    #"{"methodResponses":[["Identity/get",{"accountId":"1","state":"s1","list":\#(Self.identities),"notFound":[]},"c0"]]}"#
+                    #"{"methodResponses":[["Identity/get",{"accountId":"1","state":"s1","list":\#(identities),"notFound":[]},"c0"]]}"#
                 }
             return (Data(answer.utf8), MockTransport.response(for: request))
         }
@@ -158,5 +167,78 @@ struct ComposeSenderTests {
 
         let (reopened, _) = try await model(.editDraft(emailID: "7"))
         #expect(reopened.selectedIdentity?.identity.name == "Night")
+    }
+
+    @Test("The address's default Bcc and Reply-To are filled in, and swapped with From")
+    func defaultsFollowFrom() async throws {
+        let (model, _) = try await model(identities: Self.identitiesWithDefaults)
+
+        #expect(model.takesReplyTo)
+        #expect(RecipientParsing.addresses(in: model.bcc).map(\.email) == ["archive@example.org"])
+        #expect(RecipientParsing.addresses(in: model.replyTo).map(\.email) == ["team@example.org"])
+        // Nothing the user did: not a draft to keep, and nothing to send.
+        #expect(model.isEmpty)
+        #expect(model.canSend == false)
+
+        model.replyTo += "mine@example.org"
+        model.to = "boss@example.org"
+        let office = try #require(model.identities.first { $0.identity.name == "Office" })
+        model.selectIdentity(office)
+
+        // Office's Bcc already gets the mail, and its Reply-To is none.
+        #expect(RecipientParsing.addresses(in: model.bcc).isEmpty)
+        #expect(RecipientParsing.addresses(in: model.replyTo).map(\.email) == ["mine@example.org"])
+        #expect(model.canSend)
+    }
+
+    @Test("A default taken out stays out")
+    func removedDefault() async throws {
+        let (model, transport) = try await model(identities: Self.identitiesWithDefaults)
+        model.replyTo = ""
+        model.selectIdentity(model.selectedIdentity)
+        model.subject = "Hi"
+        await model.saveDraft()
+
+        #expect(model.replyTo.isEmpty)
+        let save = transport.recorded.compactMap(\.body)
+            .map { String(decoding: $0, as: UTF8.self) }.last { $0.contains("Email/set") }
+        #expect(save?.contains("replyTo") == false)
+        #expect(save?.contains("archive@example.org") == true)
+    }
+
+    @Test("A typed address follows the account's lists, not another address's exception")
+    func typedAddressDefaults() async throws {
+        let (model, _) = try await model(identities: Self.identitiesWithDefaults)
+        let domain = try #require(model.catchAllDomains.first)
+
+        #expect(model.selectTypedAddress("shop", at: domain))
+        #expect(RecipientParsing.addresses(in: model.replyTo).map(\.email) == ["team@example.org"])
+    }
+
+    @Test("A draft reopens with its own Reply-To, and saves it")
+    func draftKeepsItsReplyTo() async throws {
+        let (model, transport) = try await model(
+            .editDraft(emailID: "7"), identities: Self.identitiesWithDefaults)
+
+        #expect(RecipientParsing.addresses(in: model.replyTo).map(\.email) == ["desk@example.org"])
+        #expect(model.bcc.isEmpty)
+
+        model.replyTo = ""
+        await model.saveDraft()
+        let save = transport.recorded.compactMap(\.body)
+            .map { String(decoding: $0, as: UTF8.self) }.last { $0.contains("Email/set") }
+        #expect(save?.contains(#""replyTo":null"#) == true)
+    }
+
+    @Test("A server without Reply-To is never sent one")
+    func oldServer() async throws {
+        let (model, transport) = try await model(.editDraft(emailID: "7"))
+        #expect(model.takesReplyTo == false)
+
+        model.subject = "Changed"
+        await model.saveDraft()
+        let save = transport.recorded.compactMap(\.body)
+            .map { String(decoding: $0, as: UTF8.self) }.last { $0.contains("Email/set") }
+        #expect(save?.contains("replyTo") == false)
     }
 }

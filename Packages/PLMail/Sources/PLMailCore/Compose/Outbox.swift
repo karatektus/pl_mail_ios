@@ -241,6 +241,8 @@ public actor Outbox {
         var to: [EmailAddress]
         var cc: [EmailAddress]
         var bcc: [EmailAddress]
+        /// Optional so a queue written before Reply-To still decodes.
+        var replyTo: [EmailAddress]?
         var subject: String
         var body: String
         /// Optional so a queue written before formatting existed still
@@ -296,6 +298,7 @@ public actor Outbox {
             to = message.to
             cc = message.cc
             bcc = message.bcc
+            replyTo = message.replyTo
             subject = message.subject
             body = message.body
             html = message.html
@@ -337,6 +340,7 @@ public actor Outbox {
                 editingEmailID: editingEmailID,
                 attachments: attachments
             )
+            message.replyTo = replyTo
             message.queuedAt = queuedAt
             message.sendAfter = sendAfter
             message.undoGraceSeconds = undoGrace
@@ -401,6 +405,9 @@ extension Outbox {
         public var to: [EmailAddress]
         public var cc: [EmailAddress] = []
         public var bcc: [EmailAddress] = []
+        /// Where answers go instead of the sender. Nil where the server takes
+        /// none, so the send does not name it.
+        public var replyTo: [EmailAddress]?
         public var subject: String
         /// The plain-text alternative.
         public var body: String

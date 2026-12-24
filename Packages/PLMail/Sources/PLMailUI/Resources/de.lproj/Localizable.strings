@@ -1079,3 +1079,14 @@
 "Your organisation doesn't let you make labels of your own." = "Deine Organisation lässt keine eigenen Labels zu.";
 "Buttons" = "Knöpfe";
 "Answer from the notification without opening the app. Applies to this device only." = "Antworte direkt in der Mitteilung, ohne die App zu öffnen. Gilt nur für dieses Gerät.";
+"Reply-To" = "Antwort an";
+"Set where replies go" = "Antwortadresse festlegen";
+"Always Bcc" = "Immer Bcc an";
+"Every message also goes to these addresses, unseen. They are filled into Bcc when you start writing, and you can take one off for a single message." = "Jede Nachricht geht unsichtbar auch an diese Adressen. Sie stehen beim Schreiben schon im Bcc, und du kannst eine für einzelne Nachrichten herausnehmen.";
+"Nobody" = "Niemand";
+"Replies go to these addresses instead of the sender. Filled in when you start writing; you can change it for a single message." = "Antworten gehen an diese Adressen statt an den Absender. Wird beim Schreiben eingetragen und lässt sich für eine einzelne Nachricht ändern.";
+"None, replies go to this address" = "Keine, Antworten gehen an diese Adresse";
+"Same as the account" = "Wie das Konto";
+"Its own list" = "Eigene Liste";
+"Add an address…" = "Adresse hinzufügen…";
+"%@ is not an address." = "%@ ist keine Adresse.";

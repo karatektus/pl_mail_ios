@@ -50,7 +50,7 @@
 
 /* Absenderadressen */
 "Couldn't reach the server. Showing the addresses last synced." = "Server nicht erreichbar. Angezeigt werden die zuletzt synchronisierten Adressen.";
-"The server wouldn't save that name." = "Der Server hat diesen Namen nicht gespeichert.";
+"The server wouldn't save that." = "Der Server hat das nicht gespeichert.";
 "Couldn't reach the server. The name wasn't saved." = "Server nicht erreichbar. Der Name wurde nicht gespeichert.";
 "This address isn't set up as an alias on the server, so its name comes from the account and can't be changed here." = "Diese Adresse ist auf dem Server nicht als Alias angelegt; ihr Name stammt vom Konto und lässt sich hier nicht ändern.";
 "This account is read-only." = "Dieses Konto ist schreibgeschützt.";

@@ -44,6 +44,8 @@ public enum OutgoingMail {
         public var to: [Address] = []
         public var cc: [Address] = []
         public var bcc: [Address] = []
+        /// On the outside only: it says where to answer, and is no secret.
+        public var replyTo: [Address] = []
         public var subject = ""
         public var html: String?
         public var text = ""
@@ -203,6 +205,9 @@ public enum OutgoingMail {
         if let to = addressList(content.to.map(address)) { lines.append("To: \(to)") }
         if let cc = addressList(content.cc.map(address)) { lines.append("Cc: \(cc)") }
         if let bcc = addressList(content.bcc.map(address)) { lines.append("Bcc: \(bcc)") }
+        if let replyTo = addressList(content.replyTo.map(address)) {
+            lines.append("Reply-To: \(replyTo)")
+        }
         lines.append("Subject: \(protectedSubject)")
         lines.append("Date: \(rfc5322Date(content.date))")
         lines.append("Message-ID: \(content.messageID)")

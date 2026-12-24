@@ -674,6 +674,7 @@ public final class OutboxSender {
             to: message.to,
             cc: message.cc,
             bcc: message.bcc,
+            replyTo: message.replyTo,
             subject: message.subject,
             text: message.body,
             html: message.html,
@@ -882,6 +883,7 @@ public final class OutboxSender {
         content.to = message.to.map(address)
         content.cc = message.cc.map(address)
         content.bcc = message.bcc.map(address)
+        content.replyTo = (message.replyTo ?? []).map(address)
         content.subject = message.subject
         content.html = message.html
         content.text = message.body

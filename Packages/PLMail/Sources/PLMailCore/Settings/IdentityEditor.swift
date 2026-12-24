@@ -13,8 +13,7 @@ import Observation
 /// **Signatures are editable, and this used to say they were not.** The claim
 /// was read from a stale checkout of the server; the current `IdentitySetMethod`
 /// stores `htmlSignature` in the same per-alias setting the web composer reads,
-/// so a signature written here is the one the browser signs with. `replyTo` and
-/// `bcc` genuinely are refused, and are still not offered.
+/// so a signature written here is the one the browser signs with.
 ///
 /// Signatures are saved and cleared through two separate calls on purpose —
 /// ``save(signature:for:in:)`` and ``clearSignature(for:in:)`` — because the
@@ -185,6 +184,30 @@ public final class IdentityEditor {
             IdentitySet.setHTMLSignature("", for: identity.id, accountID: group.accountID))
     }
 
+    /// Stores where the default Bcc and Reply-To of one address come from.
+    ///
+    /// Together, because they are one Save on screen, and one of them refused
+    /// after the other was kept would leave it half done.
+    ///
+    /// - Parameters:
+    ///   - bcc: The new default Bcc; nil leaves it alone.
+    ///   - replyTo: The new default Reply-To; nil leaves it alone.
+    ///   - identity: The address whose defaults they are.
+    ///   - group: The account it belongs to.
+    /// - Returns: Whether it was saved.
+    @discardableResult
+    public func save(
+        bcc: IdentitySet.DefaultList?, replyTo: IdentitySet.DefaultList?,
+        for identity: IdentitySnapshot, in group: Group
+    ) async -> Bool {
+        guard bcc != nil || replyTo != nil else { return true }
+
+        return await apply(
+            IdentitySet(
+                accountID: group.accountID,
+                update: [identity.id: IdentitySet.IdentityPatch(bcc: bcc, replyTo: replyTo)]))
+    }
+
     /// Sends one `Identity/set` and reports honestly on what came back.
     ///
     /// Factored out because a 200 is not success: `Identity/set` reports
@@ -247,7 +270,7 @@ public final class IdentityEditor {
         case "forbidden", "accountReadOnly":
             String(localized: "This account is read-only.", bundle: .module)
         default:
-            String(localized: "The server wouldn't save that name.", bundle: .module)
+            String(localized: "The server wouldn't save that.", bundle: .module)
         }
     }
 
@@ -268,7 +291,10 @@ public final class IdentityEditor {
                     accountKey: account.accountKey,
                     accountID: account.accountID,
                     accountName: account.displayName,
-                    identities: identities.sorted { $0.email < $1.email }
+                    // The server's order, as in the From menu: an address
+                    // can be listed once per name, and sorting by address
+                    // alone shuffled those.
+                    identities: identities
                 ))
         }
 

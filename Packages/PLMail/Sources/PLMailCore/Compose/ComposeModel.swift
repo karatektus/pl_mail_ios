@@ -68,6 +68,9 @@ public final class ComposeModel {
     public var to: String = "" { didSet { noteEdited(recipientsChanged: true) } }
     public var cc: String = "" { didSet { noteEdited(recipientsChanged: true) } }
     public var bcc: String = "" { didSet { noteEdited(recipientsChanged: true) } }
+    /// Where answers go instead of From. Not a recipient: nothing is sent
+    /// there, and it needs no key.
+    public var replyTo: String = "" { didSet { noteEdited() } }
     public var subject: String = "" { didSet { noteEdited() } }
     /// What someone actually typed, formatting and all.
     ///
@@ -116,7 +119,20 @@ public final class ComposeModel {
     /// four.
     public var invalidRecipients: [String] {
         RecipientParsing.invalid(in: to) + RecipientParsing.invalid(in: cc)
-            + RecipientParsing.invalid(in: bcc)
+            + RecipientParsing.invalid(in: bcc) + RecipientParsing.invalid(in: replyTo)
+    }
+
+    /// Whether the server keeps a draft's Reply-To. An older one refuses the
+    /// whole save over it, so there it is neither offered nor sent.
+    public var takesReplyTo: Bool {
+        identities.contains {
+            $0.accountKey == accountKey && $0.identity.replyToInherited != nil
+        }
+    }
+
+    /// The field as it goes to the server; nil where it takes none.
+    private var writtenReplyTo: [EmailAddress]? {
+        takesReplyTo ? RecipientParsing.addresses(in: replyTo) : nil
     }
 
     /// Everyone this account has corresponded with, for autocomplete.
@@ -261,6 +277,7 @@ public final class ComposeModel {
 
         selectedIdentity = identity
         applySignature(of: identity)
+        applyDefaults(of: identity, replacing: previous)
         scheduleKeyLookup(after: .zero)
 
         // From is part of the draft: a change of nothing else still has to
@@ -269,6 +286,81 @@ public final class ComposeModel {
             hasUnsavedChanges = true
             scheduleAutosave()
         }
+    }
+
+    // MARK: - Default Bcc and Reply-To
+
+    /// Trades the old address's default Bcc and Reply-To for the new one's.
+    ///
+    /// Only what the old one put there is taken out: an address typed for this
+    /// message was meant for it, whoever sends it.
+    private func applyDefaults(of identity: SendingIdentity?, replacing previous: SendingIdentity?)
+    {
+        // A draft carries what it was written with, its emptied fields
+        // included. Only choosing another address changes that.
+        if isContinuing, previous == nil || previous?.id == identity?.id { return }
+
+        let old = previous?.identity
+        let new = identity?.identity
+
+        // A refresh that brings the same lists again must not put back what
+        // the user has just taken out.
+        if old?.id == new?.id, old?.bcc == new?.bcc, old?.replyTo == new?.replyTo { return }
+
+        let reached = RecipientParsing.addresses(in: to) + RecipientParsing.addresses(in: cc)
+        let wasEdited = hasEditedRecipients
+        let wasUnsaved = hasUnsavedChanges
+
+        let newBcc = Self.swapping(
+            old?.bcc ?? [], for: new?.bcc ?? [], in: bcc, notIn: reached)
+        let newReplyTo = Self.swapping(old?.replyTo ?? [], for: new?.replyTo ?? [], in: replyTo)
+        if newBcc != bcc { bcc = newBcc }
+        if newReplyTo != replyTo { replyTo = newReplyTo }
+
+        hasEditedRecipients = wasEdited
+        hasUnsavedChanges = wasUnsaved
+    }
+
+    /// `field` without `old` and with `new`, leaving everything else as typed.
+    /// Whoever is in `reached` gets the mail anyway and is not named twice.
+    static func swapping(
+        _ old: [EmailAddress], for new: [EmailAddress], in field: String,
+        notIn reached: [EmailAddress] = []
+    ) -> String {
+        func keys(_ addresses: [EmailAddress]) -> Set<String> {
+            Set(addresses.map { $0.email.lowercased() })
+        }
+
+        let dropped = keys(old).subtracting(keys(new))
+        let entries = RecipientParsing.entries(in: field)
+        let kept = entries.filter { entry in
+            entry.address.map { dropped.contains($0.email.lowercased()) == false } ?? true
+        }
+        let present = keys(kept.compactMap(\.address)).union(keys(reached))
+        let added = RecipientParsing.deduplicated(new).filter {
+            present.contains($0.email.lowercased()) == false
+        }
+
+        guard kept.count != entries.count || added.isEmpty == false else { return field }
+
+        let tokens = kept.map(\.raw) + added.map(RecipientParsing.display)
+
+        // Closed with a separator, so the last one is an address in the field
+        // and not text somebody is still typing.
+        return tokens.isEmpty ? "" : tokens.joined(separator: ", ") + ", "
+    }
+
+    /// Whether somebody other than the address's own default Bcc is written
+    /// to. Without the difference an untouched composer could be sent, and
+    /// would leave a draft behind when closed.
+    private var hasChosenRecipients: Bool {
+        let own = Set((selectedIdentity?.identity.bcc ?? []).map { $0.email.lowercased() })
+
+        return RecipientParsing.addresses(in: to).isEmpty == false
+            || RecipientParsing.addresses(in: cc).isEmpty == false
+            || RecipientParsing.addresses(in: bcc).contains {
+                own.contains($0.email.lowercased()) == false
+            }
     }
 
     // MARK: - Typed addresses
@@ -307,6 +399,13 @@ public final class ComposeModel {
             textSignature: base.identity.textSignature, htmlSignature: base.identity.htmlSignature,
             replyTextSignature: base.identity.replyTextSignature,
             replyHtmlSignature: base.identity.replyHtmlSignature)
+        // The account's own lists, which any address still following them has:
+        // an exception made for the first address is not one for this.
+        let own = identities.filter { $0.accountKey == domain.accountKey }.map(\.identity)
+        typed.identity.bcc = own.first { $0.bccInherited == true }?.bcc ?? []
+        typed.identity.bccInherited = base.identity.bccInherited.map { _ in true }
+        typed.identity.replyTo = own.first { $0.replyToInherited == true }?.replyTo ?? []
+        typed.identity.replyToInherited = base.identity.replyToInherited.map { _ in true }
 
         offer(typed)
         selectIdentity(typed)
@@ -617,7 +716,7 @@ public final class ComposeModel {
     /// addresses, which is the entire purpose of Bcc — could not be sent at
     /// all, with a disabled button and no explanation.
     public var canSend: Bool {
-        allRecipients.isEmpty == false && status == .editing && encryptionPlan.blocked == nil
+        hasChosenRecipients && status == .editing && encryptionPlan.blocked == nil
             && isMovingAccount == false
     }
 
@@ -680,6 +779,7 @@ public final class ComposeModel {
             savedAttachmentBlobs = []
             selectedIdentity = identity
             applySignature(of: identity)
+            applyDefaults(of: identity, replacing: previous)
             scheduleKeyLookup(after: .zero)
             hasUnsavedChanges = true
             scheduleAutosave()
@@ -1176,7 +1276,8 @@ public final class ComposeModel {
     /// Everything a full `Email/get` gives back.
     private func apply(_ email: Email) {
         setRecipients(
-            to: email.to ?? [], cc: email.cc ?? [], bcc: email.bcc ?? [])
+            to: email.to ?? [], cc: email.cc ?? [], bcc: email.bcc ?? [],
+            replyTo: email.replyTo ?? [])
 
         subject = email.subject ?? ""
         namedSender = email.replyFrom
@@ -1209,7 +1310,7 @@ public final class ComposeModel {
 
     /// The cached snapshot: everything except the blind copies and the files.
     private func applyPartial(_ draft: MessageSnapshot) {
-        setRecipients(to: draft.to, cc: draft.cc)
+        setRecipients(to: draft.to, cc: draft.cc, replyTo: draft.replyTo)
         subject = draft.subject ?? ""
         namedSender = draft.replyFrom
         draftSender = draft.fromAddress.map { EmailAddress(name: draft.fromName, email: $0) }
@@ -1243,7 +1344,8 @@ public final class ComposeModel {
     private func setRecipients(
         to newTo: [EmailAddress]? = nil,
         cc newCc: [EmailAddress]? = nil,
-        bcc newBcc: [EmailAddress]? = nil
+        bcc newBcc: [EmailAddress]? = nil,
+        replyTo newReplyTo: [EmailAddress]? = nil
     ) {
         let wasEdited = hasEditedRecipients
         let wasUnsaved = hasUnsavedChanges
@@ -1251,6 +1353,7 @@ public final class ComposeModel {
         if let newTo { to = RecipientParsing.field(from: newTo) }
         if let newCc { cc = RecipientParsing.field(from: newCc) }
         if let newBcc { bcc = RecipientParsing.field(from: newBcc) }
+        if let newReplyTo { replyTo = RecipientParsing.field(from: newReplyTo) }
 
         hasEditedRecipients = wasEdited
         hasUnsavedChanges = wasUnsaved
@@ -1282,7 +1385,12 @@ public final class ComposeModel {
 
         if mailto.to.isEmpty == false { to = MailtoRequest.field(from: mailto.to) }
         if mailto.cc.isEmpty == false { cc = MailtoRequest.field(from: mailto.cc) }
-        if mailto.bcc.isEmpty == false { bcc = MailtoRequest.field(from: mailto.bcc) }
+        if mailto.bcc.isEmpty == false {
+            // Beside the address's own default Bcc, not instead of it.
+            bcc = Self.swapping(
+                [], for: selectedIdentity?.identity.bcc ?? [],
+                in: MailtoRequest.field(from: mailto.bcc))
+        }
         if mailto.subject.isEmpty == false { subject = mailto.subject }
         if mailto.body.isEmpty == false { body = AttributedString(mailto.body) + body }
 
@@ -1356,7 +1464,8 @@ public final class ComposeModel {
     }
 
     private func prefill(from message: Outbox.PendingMessage) {
-        setRecipients(to: message.to, cc: message.cc, bcc: message.bcc)
+        setRecipients(
+            to: message.to, cc: message.cc, bcc: message.bcc, replyTo: message.replyTo ?? [])
         subject = message.subject
         var sender = Identity(id: message.identityID)
         sender.name = message.from?.name
@@ -1421,7 +1530,7 @@ public final class ComposeModel {
     /// mailbox containing nothing but your own sign-off under somebody else's
     /// message — once per abandoned composer, on every device.
     public var isEmpty: Bool {
-        guard allRecipients.isEmpty, invalidRecipients.isEmpty else { return false }
+        guard hasChosenRecipients == false, invalidRecipients.isEmpty else { return false }
         guard subject.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return false }
         guard attachments.isEmpty else { return false }
 
@@ -1542,6 +1651,7 @@ public final class ComposeModel {
             to: RecipientParsing.addresses(in: to),
             cc: RecipientParsing.addresses(in: cc),
             bcc: RecipientParsing.addresses(in: bcc),
+            replyTo: writtenReplyTo,
             subject: subject,
             text: MailHTML.plainText(from: body),
             html: outgoingHTML,
@@ -1934,6 +2044,7 @@ public final class ComposeModel {
             }
         )
 
+        queued.replyTo = writtenReplyTo
         queued.sendAfter = sendAfter
         queued.undoGraceSeconds = undoGrace
         queued.encrypts = encryptionPlan.encrypt

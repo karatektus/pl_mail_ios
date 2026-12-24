@@ -10,6 +10,14 @@ public struct Identity: Hashable, Sendable, Codable {
     public var email: String?
     public var replyTo: [EmailAddress]?
     public var bcc: [EmailAddress]?
+    /// Whether `bcc` is the account's list rather than one of the address's
+    /// own (pl_mail#931): an empty list alone could be either "the account has
+    /// none" or "this address deliberately none". Nil is a server that cannot
+    /// say, and that refuses `bcc` in an `Identity/set`.
+    public var bccInherited: Bool?
+    /// The same for `replyTo` (pl_mail#1237). Nil is also a server that
+    /// refuses a draft's `replyTo`, and with it the whole save.
+    public var replyToInherited: Bool?
     public var textSignature: String?
     public var htmlSignature: String?
     /// What a reply from this identity signs with (pl_mail#695); the same as

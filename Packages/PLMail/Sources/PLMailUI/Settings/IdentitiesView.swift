@@ -119,6 +119,8 @@ private struct IdentityDetailView: View {
     /// destroy. The field is then not offered at all — see ``SignatureText``.
     @State private var isEditable: Bool
     private let isSignatureManaged: Bool
+    @State private var bcc: DefaultListDraft
+    @State private var replyTo: DefaultListDraft
     @State private var isSaving = false
     @State private var isConfirmingReplace = false
     @Environment(\.dismiss) private var dismiss
@@ -139,6 +141,12 @@ private struct IdentityDetailView: View {
         _signature = State(initialValue: text)
         _originalSignature = State(initialValue: text)
         _isEditable = State(initialValue: editable)
+        _bcc = State(
+            initialValue: DefaultListDraft(
+                inherited: identity.bccInherited, addresses: identity.bcc))
+        _replyTo = State(
+            initialValue: DefaultListDraft(
+                inherited: identity.replyToInherited, addresses: identity.replyTo))
     }
 
     private var nameChanged: Bool {
@@ -149,7 +157,9 @@ private struct IdentityDetailView: View {
         isEditable && signature != originalSignature
     }
 
-    private var hasChanges: Bool { nameChanged || signatureChanged }
+    private var hasChanges: Bool {
+        nameChanged || signatureChanged || bcc.hasChanges || replyTo.hasChanges
+    }
 
     var body: some View {
         Form {
@@ -172,6 +182,28 @@ private struct IdentityDetailView: View {
             }
 
             signatureSection
+
+            // Absent on a server that cannot say whose list it is, and that
+            // takes no change to it.
+            if identity.bccInherited != nil {
+                DefaultListSection(
+                    title: .ui("Always Bcc"),
+                    hint: .ui(
+                        "Every message also goes to these addresses, unseen. They are filled into Bcc when you start writing, and you can take one off for a single message."
+                    ),
+                    none: .ui("Nobody"),
+                    draft: $bcc)
+            }
+
+            if identity.replyToInherited != nil {
+                DefaultListSection(
+                    title: .ui("Reply-To"),
+                    hint: .ui(
+                        "Replies go to these addresses instead of the sender. Filled in when you start writing; you can change it for a single message."
+                    ),
+                    none: .ui("None, replies go to this address"),
+                    draft: $replyTo)
+            }
         }
         .navigationTitle(Text(verbatim: identity.email))
         .navigationBarTitleDisplayMode(.inline)
@@ -278,6 +310,10 @@ private struct IdentityDetailView: View {
     // MARK: - Saving
 
     private func save() {
+        let bccIsComplete = bcc.addTyped()
+
+        guard replyTo.addTyped(), bccIsComplete else { return }
+
         isSaving = true
 
         Task {
@@ -292,6 +328,11 @@ private struct IdentityDetailView: View {
 
             if saved && signatureChanged {
                 saved = await editor.save(signature: signature, for: identity, in: group)
+            }
+
+            if saved {
+                saved = await editor.save(
+                    bcc: bcc.change, replyTo: replyTo.change, for: identity, in: group)
             }
 
             isSaving = false

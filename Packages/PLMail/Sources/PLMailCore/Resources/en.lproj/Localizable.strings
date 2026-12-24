@@ -49,7 +49,7 @@
 
 /* Sending addresses */
 "Couldn't reach the server. Showing the addresses last synced." = "Couldn't reach the server. Showing the addresses last synced.";
-"The server wouldn't save that name." = "The server wouldn't save that name.";
+"The server wouldn't save that." = "The server wouldn't save that.";
 "Couldn't reach the server. The name wasn't saved." = "Couldn't reach the server. The name wasn't saved.";
 "This address isn't set up as an alias on the server, so its name comes from the account and can't be changed here." = "This address isn't set up as an alias on the server, so its name comes from the account and can't be changed here.";
 "This account is read-only." = "This account is read-only.";

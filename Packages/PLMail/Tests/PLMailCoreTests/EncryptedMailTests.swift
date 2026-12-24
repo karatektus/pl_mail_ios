@@ -110,6 +110,7 @@ struct EncryptedMailTests {
         var content = OutgoingMail.Content(
             from: .init(email: "mailbox@e2e.test", name: "E2E Mailbox"), messageID: "<x@e2e.test>")
         content.to = [.init(email: "Mailbox@E2E.test", name: "Jörg Öster")]
+        content.replyTo = [.init(email: "office@e2e.test", name: "Office")]
         content.subject = "Grüße aus dem Zug, ein ganz langer Betreff der umbrochen werden muss"
         content.text = "Hallo\nzusammen"
         content.html = "<p>Hallo</p><img src=\"cid:pic@plmail\">"
@@ -121,6 +122,7 @@ struct EncryptedMailTests {
         let sealed = try OutgoingMail.seal(content, to: [publicKey], signer: key)
         let raw = String(decoding: sealed, as: UTF8.self)
         #expect(raw.contains("Subject: ...\r\n"))
+        #expect(raw.contains("\r\nReply-To: \"Office\" <office@e2e.test>\r\n"))
         #expect(raw.contains("Grüße") == false)
         #expect(raw.contains("multipart/encrypted"))
 

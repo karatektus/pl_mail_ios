@@ -220,6 +220,15 @@ public struct IdentitySnapshot: Hashable, Sendable, Identifiable {
     /// What a reply signs with, where that differs or is known at all.
     public var replyTextSignature: String? = nil
     public var replyHtmlSignature: String? = nil
+    /// Who gets a blind copy of everything this address sends.
+    public var bcc: [EmailAddress] = []
+    /// Whether that is the account's list; nil where the server cannot say,
+    /// and then it cannot be changed either.
+    public var bccInherited: Bool? = nil
+    /// Where answers go instead of this address.
+    public var replyTo: [EmailAddress] = []
+    /// As ``bccInherited``; nil also means a draft takes no `replyTo`.
+    public var replyToInherited: Bool? = nil
 
     public init(
         id: IdentityID, name: String? = nil, email: String, textSignature: String? = nil,
@@ -244,6 +253,10 @@ public struct IdentitySnapshot: Hashable, Sendable, Identifiable {
             textSignature: identity.textSignature, htmlSignature: identity.htmlSignature,
             replyTextSignature: identity.replyTextSignature,
             replyHtmlSignature: identity.replyHtmlSignature)
+        bcc = identity.bcc ?? []
+        bccInherited = identity.bccInherited
+        replyTo = identity.replyTo ?? []
+        replyToInherited = identity.replyToInherited
     }
 
     /// Whether this identity has a signature with anything in it.

@@ -89,8 +89,13 @@ final class TemplatesSmokeTests: XCTestCase {
         let back = app.buttons["BackButton"]
         if back.waitForExistence(timeout: 5) { back.tap() }
         app.buttons["Settings"].firstMatch.tap()
-        let templates = app.buttons["Templates"]
+        // Under Reading and writing, where the server's catalogue puts them.
+        let area = app.buttons["catalogue-area-reading_writing"]
+        for _ in 0..<6 where area.isHittable == false { app.swipeUp() }
+        area.tap()
+        let templates = app.buttons["catalogue-page-templates"]
         XCTAssertTrue(templates.waitForExistence(timeout: timeout), "No Templates in Settings.")
+        for _ in 0..<4 where templates.isHittable == false { app.swipeUp() }
         templates.tap()
 
         XCTAssertTrue(

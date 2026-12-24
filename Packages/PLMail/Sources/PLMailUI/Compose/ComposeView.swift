@@ -23,13 +23,17 @@ public struct ComposeView: View {
     @Environment(\.colorScheme) private var colorScheme
     @FocusState private var focus: Field?
 
-    private enum Field: Hashable { case to, cc, bcc, subject, body }
+    private enum Field: Hashable { case replyTo, to, cc, bcc, subject, body }
 
     @State private var bodySelection = AttributedTextSelection()
     @State private var isPickingTemplate = false
     @State private var isConfirmingOpenFields = false
     @State private var pendingSend: (() -> Void)?
     @State private var showsMoreRecipients = false
+    /// Open once there is a Reply-To or somebody asked for one, and then for
+    /// good: a row that vanished with its last address could not show that
+    /// answers now go to From.
+    @State private var showsReplyTo = false
     /// The catch-all domain an address is being typed at.
     @State private var typingAddressAt: ComposeModel.CatchAllDomain?
     @State private var typedLocalPart = ""
@@ -372,6 +376,14 @@ public struct ComposeView: View {
 
                 arrivingMailto = mailto
             }
+            // A default that arrives with the identities, or with another
+            // From: what the message says is on screen before it is sent.
+            .onChange(of: model.replyTo.isEmpty, initial: true) { _, isEmpty in
+                if isEmpty == false { showsReplyTo = true }
+            }
+            .onChange(of: model.bcc.isEmpty) { _, isEmpty in
+                if isEmpty == false { showsMoreRecipients = true }
+            }
             .onChange(of: model.status) { _, status in
                 if status == .sent || status == .closed {
                     dismiss()
@@ -402,6 +414,8 @@ public struct ComposeView: View {
             } label: {
                 Text(.ui("Send"))
                     .font(.subheadline.weight(.semibold))
+                    // The bar shrinks what it can, and made this "S…".
+                    .fixedSize()
                     // Not assumed white: the accent is the user's, and a pale
                     // one wants black on it — what `accentInk` is derived for.
                     .foregroundStyle(palette.accentInk.color)
@@ -585,12 +599,38 @@ public struct ComposeView: View {
 
     private var recipients: some View {
         Section {
-            // Always shown, even with one identity: sending as the wrong
-            // alias is invisible until someone replies to the wrong place.
-            if model.identities.count > 1 || model.catchAllDomains.isEmpty == false {
-                senderMenu
-            } else if let identity = model.selectedIdentity {
-                LabeledContent(.ui("From"), value: subtitle(of: identity))
+            HStack(spacing: 12) {
+                // Always shown, even with one identity: sending as the wrong
+                // alias is invisible until someone replies to the wrong place.
+                if model.identities.count > 1 || model.catchAllDomains.isEmpty == false {
+                    senderMenu
+                } else if let identity = model.selectedIdentity {
+                    LabeledContent(.ui("From"), value: subtitle(of: identity))
+                }
+
+                if model.takesReplyTo, showsReplyTo == false {
+                    Button(.ui("Reply-To")) {
+                        showsReplyTo = true
+                        focus = .replyTo
+                    }
+                    .font(.footnote)
+                    // Its own target: the default style makes the whole row
+                    // the button, the From menu included.
+                    .buttonStyle(.borderless)
+                    .fixedSize()
+                    .accessibilityLabel(Text(.ui("Set where replies go")))
+                    .accessibilityIdentifier("compose-add-reply-to")
+                }
+            }
+
+            if model.takesReplyTo, showsReplyTo {
+                RecipientField(
+                    label: .ui("Reply-To"), text: $model.replyTo, model: model,
+                    askingFragment: $askingFragment,
+                    placeholder: model.selectedIdentity?.identity.email ?? "",
+                    identifier: "compose-reply-to"
+                )
+                .focused($focus, equals: .replyTo)
             }
 
             RecipientField(
@@ -640,7 +680,12 @@ public struct ComposeView: View {
     /// A `Menu` around a picker rather than the picker alone, which has no
     /// room for a row that is an action instead of a choice.
     private var senderMenu: some View {
-        LabeledContent(.ui("From")) {
+        // Not a `LabeledContent`: beside a second control it stacks its label
+        // over its value, and the menu in it no longer opens.
+        HStack(spacing: 8) {
+            Text(.ui("From"))
+            Spacer(minLength: 0)
+
             Menu {
                 Picker(.ui("From"), selection: identitySelection) {
                     // On one line: a menu shows only a row's first text, so a
@@ -663,12 +708,15 @@ public struct ComposeView: View {
                 HStack(spacing: 4) {
                     Text(model.selectedIdentity.map(subtitle(of:)) ?? "")
                         .lineLimit(1)
+                        // Both ends count: whose it is, and where from.
+                        .truncationMode(.middle)
                     Image(systemName: "chevron.up.chevron.down")
                         .imageScale(.small)
                         .accessibilityHidden(true)
                 }
                 .foregroundStyle(.secondary)
             }
+            .buttonStyle(.borderless)
             .accessibilityLabel(Text(.ui("From")))
             .accessibilityValue(model.selectedIdentity.map(subtitle(of:)) ?? "")
             .accessibilityIdentifier("compose-from")
@@ -1011,21 +1059,28 @@ private struct RecipientField: View {
     @Binding var text: String
     let model: ComposeModel
     @Binding var askingFragment: String
+    /// What stands in the empty field: for Reply-To, where answers go while
+    /// nothing is set.
+    var placeholder = ""
+    var identifier = ""
     /// What the text field shows: its own state, so a commit can clear it.
     /// Bound straight to the fragment of `text`, a typed "a@b.c," was
     /// committed while the field kept showing it, and the next redraw wrote
     /// it back as a second recipient.
     @State private var draft = ""
+    /// ``text`` as this field last wrote it: anything else was set around it.
+    @State private var typedText: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(alignment: .top, spacing: 8) {
                 Text(label)
                     .foregroundStyle(.secondary)
-                    .frame(width: 36, alignment: .leading)
+                    .fixedSize()
+                    .frame(minWidth: 36, alignment: .leading)
                     // The label sits on the first line of chips rather than
                     // centred against a stack of them.
-                    .padding(.top, 6)
+                    .padding(.top, committed.isEmpty ? 0 : 6)
 
                 VStack(alignment: .leading, spacing: 6) {
                     if committed.isEmpty == false {
@@ -1039,10 +1094,15 @@ private struct RecipientField: View {
                         }
                     }
 
-                    TextField("", text: $draft)
-                        .keyboardType(.emailAddress)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
+                    TextField(
+                        "", text: $draft,
+                        prompt: Text(verbatim: committed.isEmpty ? placeholder : "")
+                    )
+                    .accessibilityLabel(Text(label))
+                    .accessibilityIdentifier(identifier)
+                    .keyboardType(.emailAddress)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
                 }
             }
 
@@ -1051,7 +1111,10 @@ private struct RecipientField: View {
             .onChange(of: current) { _, fragment in
                 askingFragment = fragment
                 model.lookUpContacts(for: fragment)
-                if fragment != draft { draft = fragment }
+                // Only for what came from elsewhere. This can run a keystroke
+                // late, and putting the field's own words back then took the
+                // space out of "Dana Whitfield".
+                if text != typedText { draft = fragment }
             }
             .onChange(of: draft) { _, typed in type(typed) }
             .onAppear { draft = current }
@@ -1097,6 +1160,7 @@ private struct RecipientField: View {
         guard typed != current else { return }
 
         let joined = RecipientTokens.joined(committed, typing: typed)
+        typedText = joined
         if RecipientTokens.endsWithSeparator(typed) {
             text = joined
             draft = ""

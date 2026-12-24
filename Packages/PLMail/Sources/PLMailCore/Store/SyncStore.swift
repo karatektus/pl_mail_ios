@@ -928,6 +928,12 @@ public actor SyncStore {
             stored.htmlSignature = identity.htmlSignature
             stored.replyTextSignature = identity.replyTextSignature
             stored.replyHtmlSignature = identity.replyHtmlSignature
+            stored.bccJSON = identity.bcc.flatMap { try? JSONEncoder().encode($0) }
+            stored.bccInherited = identity.bccInherited
+            stored.replyToJSON = identity.replyTo.flatMap {
+                try? JSONEncoder().encode($0)
+            }
+            stored.replyToInherited = identity.replyToInherited
             modelContext.insert(stored)
         }
 
@@ -952,13 +958,24 @@ public actor SyncStore {
                 predicate: #Predicate { $0.accountKey == accountKey },
                 sortBy: [SortDescriptor(\.position)])
         )
-        .map {
-            IdentitySnapshot(
-                id: IdentityID(rawValue: $0.identityID), name: $0.name, email: $0.email,
-                textSignature: $0.textSignature, htmlSignature: $0.htmlSignature,
-                replyTextSignature: $0.replyTextSignature,
-                replyHtmlSignature: $0.replyHtmlSignature)
+        .map { stored in
+            var identity = IdentitySnapshot(
+                id: IdentityID(rawValue: stored.identityID), name: stored.name,
+                email: stored.email, textSignature: stored.textSignature,
+                htmlSignature: stored.htmlSignature,
+                replyTextSignature: stored.replyTextSignature,
+                replyHtmlSignature: stored.replyHtmlSignature)
+            identity.bcc = addresses(from: stored.bccJSON)
+            identity.bccInherited = stored.bccInherited
+            identity.replyTo = addresses(from: stored.replyToJSON)
+            identity.replyToInherited = stored.replyToInherited
+
+            return identity
         }
+    }
+
+    private func addresses(from json: Data?) -> [EmailAddress] {
+        json.flatMap { try? JSONDecoder().decode([EmailAddress].self, from: $0) } ?? []
     }
 
     /// What this device actually holds for one account.
