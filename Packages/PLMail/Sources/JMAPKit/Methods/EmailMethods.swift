@@ -136,12 +136,24 @@ public struct EmailGet: JMAPMethod {
 }
 
 extension EmailGet {
+    /// What a row has to know about *every* message of a conversation, not only
+    /// about the one the list draws: who wrote, how it started, and whether a
+    /// draft is waiting in it.
+    ///
+    /// Bodies and previews are left out on purpose. A page of fifty chatty
+    /// conversations names several hundred messages, and this rides along with
+    /// a request that was going out anyway.
+    public static let memberProperties = [
+        "id", "mailboxIds", "keywords", "receivedAt", "subject", "from", "reactionTo",
+    ]
+
     /// Enough to draw a list row, and no more — bodies are fetched only when a
     /// thread is opened, so that list sync never faults a 400KB HTML string
     /// into memory.
     public static let listRowProperties = [
         "id", "threadId", "mailboxIds", "keywords", "receivedAt", "sentAt",
-        "subject", "from", "to", "preview", "hasAttachment", "size", "cryptoType", "senderPicture",
+        "subject", "from", "to", "preview", "hasAttachment", "size", "cryptoType",
+        "signatureState", "signer", "decryptedOnServer", "senderPicture",
         // Reactions (pl_mail#1151). In the list's set because a reaction
         // arriving changes the email it reacts to, and the delta sync refetches
         // changed emails with this set.
@@ -153,7 +165,9 @@ extension EmailGet {
         "id", "blobId", "threadId", "mailboxIds", "keywords", "receivedAt", "sentAt",
         "subject", "from", "to", "cc", "bcc", "messageId", "inReplyTo", "references",
         "hasAttachment", "size", "textBody", "htmlBody", "attachments", "bodyValues", "cryptoType",
-        "senderPicture", "reaction", "reactionTo", "reactions", "canReact",
+        "signatureState", "signer", "decryptedOnServer", "senderPicture", "reaction", "reactionTo",
+        "reactions", "canReact",
+        "replyTo", "replyAllCc", "replyFrom",
     ]
 }
 

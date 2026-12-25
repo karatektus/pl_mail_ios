@@ -48,20 +48,20 @@ struct SnoozeMenu: View {
 
     static func shortTime(_ date: Date) -> String {
         if Calendar.current.isDateInToday(date) {
-            return date.formatted(date: .omitted, time: .shortened)
+            return date.onClock(date: .omitted, time: .shortened)
         }
 
         if Calendar.current.isDateInTomorrow(date) {
-            return "tomorrow " + date.formatted(date: .omitted, time: .shortened)
+            return "tomorrow " + date.onClock(date: .omitted, time: .shortened)
         }
 
-        return date.formatted(.dateTime.weekday(.abbreviated).hour().minute())
+        return date.onClock(.dateTime.weekday(.abbreviated).hour().minute())
     }
 
     /// How a snoozed row says when it is due back.
     static func badge(for date: Date) -> String {
         if Calendar.current.isDateInToday(date) {
-            return date.formatted(date: .omitted, time: .shortened)
+            return date.onClock(date: .omitted, time: .shortened)
         }
 
         if Calendar.current.isDateInTomorrow(date) {

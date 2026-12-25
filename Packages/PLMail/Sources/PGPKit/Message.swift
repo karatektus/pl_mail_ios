@@ -258,6 +258,16 @@ public enum OpenPGP {
         return Armor.encode(Packet.serialize(packets), as: .message)
     }
 
+    /// A detached, armored signature over `data` (RFC 3156), by `signer`
+    /// (unlocked).
+    public static func sign(
+        _ data: [UInt8], by signer: SecretKey, date: Date = .now
+    ) throws -> String {
+        guard let key = signer.signingKey else { throw PGPError.noMatchingKey }
+        let body = try Signature.make(document: data, by: key, at: date)
+        return Armor.encode(Packet.serialize([Packet(.signature, body: body)]), as: .signature)
+    }
+
     private static func encryptSessionKey(
         _ sessionKey: [UInt8], to key: PublicKeyPacket, hidden: Bool
     ) throws -> [UInt8] {

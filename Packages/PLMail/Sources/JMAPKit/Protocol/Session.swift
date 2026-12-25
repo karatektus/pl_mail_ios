@@ -163,6 +163,12 @@ extension Session {
         /// Inbox tabs as the user arranged them (pl_mail#1124); only its
         /// presence is read.
         public var inboxTabs: JSONValue?
+        /// What the assistant may do for the user (#25); absent on a server
+        /// without one.
+        public var ai: AICapability?
+        /// Connected services (pl_mail#936); absent on a server without them,
+        /// and for a person who may not use them.
+        public var integrations: IntegrationsCapability?
 
         private enum CodingKeys: String, CodingKey {
             case keys = "urn:plmail:params:jmap:keys"
@@ -175,6 +181,8 @@ extension Session {
             case policies = "urn:plmail:params:jmap:policies"
             case unifiedInboxes = "urn:plmail:params:jmap:unifiedinboxes"
             case inboxTabs = "urn:plmail:params:jmap:inboxtabs"
+            case ai = "urn:plmail:params:jmap:ai"
+            case integrations = "urn:plmail:params:jmap:integrations"
             case pins = "urn:plmail:params:jmap:pins"
             case listView = "urn:plmail:params:jmap:listview"
             case core = "urn:ietf:params:jmap:core"
@@ -450,10 +458,12 @@ public struct SessionAccount: Hashable, Sendable, Decodable {
         /// Present on a mailbox shared with the user, with what they may do.
         public var sharedMailbox: SharedMailboxRights?
         public var presentation: AccountPresentation?
+        public var keys: KeysAccountCapability?
 
         private enum CodingKeys: String, CodingKey {
             case sharedMailbox = "urn:plmail:params:jmap:shared-mailbox"
             case presentation = "urn:plmail:params:jmap:account"
+            case keys = "urn:plmail:params:jmap:keys"
             case tasks = "urn:ietf:params:jmap:tasks"
             case contacts = "urn:ietf:params:jmap:contacts"
             case mail = "urn:ietf:params:jmap:mail"
@@ -558,6 +568,12 @@ public struct SessionAccount: Hashable, Sendable, Decodable {
         public var maxSizeAttachmentsPerEmail: Int?
         public var emailQuerySortOptions: [String]?
         public var mayCreateTopLevelMailbox: Bool?
+        /// Domains at which any address belongs to this account
+        /// (pl_mail#1173); From offers to type one.
+        public var catchAllDomains: [String]?
+        /// Whether a draft may say which identity it is written from. A server
+        /// without it refuses the whole save for naming the property.
+        public var draftIdentity: Bool?
     }
 }
 

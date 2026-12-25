@@ -90,6 +90,8 @@ struct FoundText: View {
     let ranges: [Range<String.Index>]
     /// Which of them is the current match, if it is in this string at all.
     let currentOccurrence: Int?
+    /// For a message's own text, where an address written out is a link (#34).
+    var linksAddresses = false
 
     var body: some View {
         Text(attributed)
@@ -97,6 +99,17 @@ struct FoundText: View {
 
     private var attributed: AttributedString {
         var result = AttributedString(text)
+
+        if linksAddresses {
+            for address in BareAddresses.find(in: text) {
+                guard let range = Range(address.range, in: text),
+                    let scoped = Range(range, in: result)
+                else { continue }
+
+                result[scoped].link = address.url
+                result[scoped].underlineStyle = .single
+            }
+        }
 
         for (occurrence, range) in ranges.enumerated() {
             guard let scoped = Range(range, in: result) else { continue }

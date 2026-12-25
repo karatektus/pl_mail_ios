@@ -12,6 +12,8 @@ public final class ThreadLoader {
     /// store rather than tracked here, so the reader agrees with the row that
     /// opened it.
     public private(set) var snoozedUntil: Date?
+    /// Whom it is given to in a shared mailbox, by user id.
+    public private(set) var assigneeID: String?
     /// This account's own addresses, so "reply all" can tell whether there is
     /// anyone else to include — replying to everyone on a message addressed
     /// only to you is the same as replying.
@@ -74,14 +76,15 @@ public final class ThreadLoader {
     }
 
     private func readCache() async {
-        // Now that the whole thread is here, the row's guess at who is in it
-        // can be replaced with the answer.
-        try? await store.refreshParticipants(threadID: threadID, accountKey: accountKey)
+        // The whole conversation may be in the store by now, which is more
+        // than the list's page knew when it wrote the row.
+        try? await store.refreshSummary(threadID: threadID, accountKey: accountKey)
 
         messages = ((try? await store.messages(threadID: threadID, accountKey: accountKey)) ?? [])
             .map(overlaid)
         snoozedUntil = try? await store.snoozedUntil(
             threadID: threadID, accountKey: accountKey)
+        assigneeID = try? await store.assigneeID(threadID: threadID, accountKey: accountKey)
         ownAddresses = ((try? await store.identities(accountKey: accountKey)) ?? [])
             .map(\.email)
 
@@ -106,20 +109,28 @@ public final class ThreadLoader {
     /// An encrypted message with what the device opened of it laid over the
     /// stored copy, which has no body. Nothing of it is written back.
     private func overlaid(_ message: MessageSnapshot) -> MessageSnapshot {
-        guard message.isEncrypted else { return message }
+        guard message.needsOpening else { return message }
         guard let encryption else {
+            // The server's word on the signature stands without the text.
+            guard message.isEncrypted else { return message }
             var locked = message
             locked.encryption = .notSetUp
             return locked
         }
-        let (state, mail) = encryption.state(of: message)
+        let (state, mail) = encryption.state(of: message, in: accountID)
         var result = message
-        result.encryption = state
+        // Of a signed one only a failure is worth a notice: what it says
+        // about itself is the server's word on the signature.
+        result.encryption = message.isEncrypted || mail == nil ? state : nil
+        if message.isEncrypted == false, mail?.signature == .invalid {
+            result.signatureState = MailSignature.State.invalid.rawValue
+        }
         if let mail {
             result.subject = mail.subject ?? message.subject
             result.htmlBody = mail.html
             result.textBody = mail.text
             result.hasBody = true
+            result.isOpenedHere = true
             result.openedFiles = mail.attachments
             // Inline images by a part id no server knows: the reader serves
             // them from `openedFiles`, never from a download.
@@ -136,9 +147,16 @@ public final class ThreadLoader {
 
     /// Opens every encrypted message of the conversation not opened yet.
     private func openEncrypted() async {
-        guard let encryption, messages.contains(where: { $0.isEncrypted }) else { return }
-        if encryption.state == .unknown { await encryption.refresh() }
-        let waiting = messages.filter { $0.isEncrypted && $0.encryption == .opening }
+        guard let encryption, messages.contains(where: \.needsOpening) else { return }
+        // Somebody may have handed the mailbox's key over since.
+        if encryption.state == .unknown || encryption.isWaitingForKey(accountID) {
+            await encryption.refresh()
+        }
+        // An unchecked signature is one the server could not be asked about.
+        let waiting = messages.filter {
+            $0.needsOpening
+                && ($0.encryption == .opening || $0.encryption == .opened(.unchecked))
+        }
         guard waiting.isEmpty == false else {
             messages = messages.map(overlaid)
             return
@@ -193,6 +211,46 @@ public final class ThreadLoader {
         try await store.upsert(
             emails: list, threads: threads, accountKey: accountKey, emailState: nil)
         try await store.storeReaderContent(list, accountKey: accountKey)
+    }
+
+    // MARK: - Drafts
+
+    /// The message a reply answers: the newest one that was actually sent.
+    /// Answering one's own unsent draft would quote it and reply to oneself.
+    public var newestToAnswer: MessageSnapshot? {
+        messages.last { $0.isDraft == false } ?? messages.last
+    }
+
+    /// Throws away a draft listed in this conversation, to Trash like the
+    /// composer's own discard.
+    ///
+    /// Not optimistic: a card that vanished and came back at the next sync
+    /// would look like the app resurrecting it.
+    ///
+    /// - Returns: Whether the server took it.
+    @discardableResult
+    public func discardDraft(_ message: MessageSnapshot) async -> Bool {
+        guard message.isDraft else { return false }
+
+        do {
+            var builder = RequestBuilder(session: try await client.session())
+            let trash = builder.add(
+                EmailSet.trash(ids: [EmailID(message.emailID)], accountID: accountID))
+            let results = try await client.send(builder)
+            let result = try results.result(of: trash)
+
+            guard result.notDestroyed?.isEmpty != false else { return false }
+
+            try await store.discardDraft(emailID: message.emailID, accountKey: accountKey)
+        } catch {
+            logger.error("Draft discard failed: \(error, privacy: .public)")
+
+            return false
+        }
+
+        await readCache()
+
+        return true
     }
 
     // MARK: - Read state

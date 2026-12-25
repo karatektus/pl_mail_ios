@@ -28,6 +28,8 @@
 "That isn't a plMail pairing code." = "That isn't a plMail pairing code.";
 "That code points at an address this app can't reach." = "That code points at an address this app can't reach.";
 "That code didn't work. They last two minutes and work once — show a new one." = "That code didn't work. They last two minutes and work once — show a new one.";
+"This server can't sign in through the browser yet; it needs plMail 0.5.1 or later. Scan a pairing code or enter an app password instead." = "This server can't sign in through the browser yet; it needs plMail 0.5.1 or later. Scan a pairing code or enter an app password instead.";
+"The server didn't accept that sign-in. Start it again." = "The server didn't accept that sign-in. Start it again.";
 "Can't reach %@. Check you're on the same network as the server." = "Can't reach %@. Check you're on the same network as the server.";
 "The server wouldn't change that snooze." = "The server wouldn't change that snooze.";
 "Couldn't reach the server. Nothing was changed." = "Couldn't reach the server. Nothing was changed.";
@@ -39,9 +41,7 @@
 "Something went wrong talking to %@." = "Something went wrong talking to %@.";
 "Sign-in is no longer valid." = "Sign-in is no longer valid.";
 "This account didn't sync." = "This account didn't sync.";
-"That pairing code couldn't be read." = "That pairing code couldn't be read.";
 "Couldn't save to the keychain: %@" = "Couldn't save to the keychain: %@";
-"That pairing code didn't work." = "That pairing code didn't work.";
 "Something went wrong: %@" = "Something went wrong: %@";
 "Enter your server's address." = "Enter your server's address.";
 "That address is missing a hostname." = "That address is missing a hostname.";
@@ -49,7 +49,7 @@
 
 /* Sending addresses */
 "Couldn't reach the server. Showing the addresses last synced." = "Couldn't reach the server. Showing the addresses last synced.";
-"The server wouldn't save that name." = "The server wouldn't save that name.";
+"The server wouldn't save that." = "The server wouldn't save that.";
 "Couldn't reach the server. The name wasn't saved." = "Couldn't reach the server. The name wasn't saved.";
 "This address isn't set up as an alias on the server, so its name comes from the account and can't be changed here." = "This address isn't set up as an alias on the server, so its name comes from the account and can't be changed here.";
 "This account is read-only." = "This account is read-only.";
@@ -184,8 +184,6 @@
 "unread messages" = "unread messages";
 "No unread mail" = "No unread mail";
 "%lld unread" = "%lld unread";
-"Unread mail" = "Unread mail";
-"How much unread mail is waiting." = "How much unread mail is waiting.";
 "Today's events" = "Today's events";
 "What is left on your calendar today." = "What is left on your calendar today.";
 "Nothing left today" = "Nothing left today";
@@ -208,10 +206,10 @@
 
 /* Sending end-to-end encrypted mail (pl_mail#28) */
 "There is no key for %@. Remove them, or switch encryption off for this message." = "There is no key for %@. Remove them, or switch encryption off for this message.";
-"Your keys are locked on this device. Unlock them in Settings, or switch encryption off." = "Your keys are locked on this device. Unlock them in Settings, or switch encryption off.";
-"You have no key for this From address, so nothing can be encrypted from it." = "You have no key for this From address, so nothing can be encrypted from it.";
+"Your keys are locked on this device. Unlock them in Settings, or switch encryption and signing off." = "Your keys are locked on this device. Unlock them in Settings, or switch encryption and signing off.";
+"You have no key for this From address, so nothing can be signed or encrypted from it." = "You have no key for this From address, so nothing can be signed or encrypted from it.";
 "A recipient's key changed while you were writing. Nothing was sent; it will try again." = "A recipient's key changed while you were writing. Nothing was sent; it will try again.";
-"The message couldn't be encrypted. Nothing was sent." = "The message couldn't be encrypted. Nothing was sent.";
+"The message couldn't be encrypted or signed. Nothing was sent." = "The message couldn't be encrypted or signed. Nothing was sent.";
 
 /* Templates */
 "Templates could not be loaded." = "Templates could not be loaded.";
@@ -232,3 +230,34 @@
 "Reaction sent" = "Reaction sent";
 "Too late: the reaction has been sent." = "Too late: the reaction has been sent.";
 "The reaction could not be taken back." = "The reaction could not be taken back.";
+"Sending…" = "Sending…";
+
+/* The mail widget (#29) */
+"Inbox tabs" = "Inbox tabs";
+"Whole inboxes" = "Whole inboxes";
+"Folders and labels" = "Folders and labels";
+"Other" = "Other";
+"New message" = "New message";
+"Open plMail once to load this list" = "Open plMail once to load this list";
+"Nothing here" = "Nothing here";
+"Mail" = "Mail";
+"An inbox, a folder or a label of your choice." = "An inbox, a folder or a label of your choice.";
+
+/* Connected services (#38) */
+"The service did not take the file." = "The service did not take the file.";
+"%@ is too large to attach." = "%@ is too large to attach.";
+"%@ could not be fetched." = "%@ could not be fetched.";
+"Couldn't reach the server." = "Couldn't reach the server.";
+
+/* The share sheet (#41) */
+"%@ couldn't be read." = "%@ couldn't be read.";
+"Taking over what you share…" = "Taking over what you share…";
+"Kept in plMail" = "Kept in plMail";
+"Open plMail to write the message." = "Open plMail to write the message.";
+"Couldn't share that" = "Couldn't share that";
+"plMail couldn't read anything in it." = "plMail couldn't read anything in it.";
+"Files need a build of plMail signed with a paid Apple developer account. Text and links work." = "Files need a build of plMail signed with a paid Apple developer account. Text and links work.";
+"Done" = "Done";
+
+/* Shared mailboxes with a key of their own (#45) */
+"Nobody has handed you this shared mailbox's key yet, so nothing can be signed or encrypted from it." = "Nobody has handed you this shared mailbox's key yet, so nothing can be signed or encrypted from it.";

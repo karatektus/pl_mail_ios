@@ -37,6 +37,18 @@ struct AgendaView: View {
     }
 
     var body: some View {
+        // Asked of the days drawn, not of `clusters`: more than the window is
+        // loaded, for the week strip's dots, so an event yesterday would leave
+        // a blank page that says nothing.
+        let days = days
+        if days.isEmpty {
+            ContentUnavailableView(.ui("Nothing in this period"), systemImage: "calendar")
+        } else {
+            list(of: days)
+        }
+    }
+
+    private func list(of days: [(day: CalendarDay, clusters: [EventCluster])]) -> some View {
         List {
             ForEach(days, id: \.day) { entry in
                 Section {

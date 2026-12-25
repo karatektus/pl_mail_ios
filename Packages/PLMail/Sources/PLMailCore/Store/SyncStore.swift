@@ -39,6 +39,10 @@ public actor SyncStore {
             account.isPersonal = entry.account.isPersonal
             account.isReadOnly = entry.account.isReadOnly
             account.sharedSendMode = entry.account.accountCapabilities.sharedMailbox?.send
+            let shared = entry.account.accountCapabilities.sharedMailbox
+            account.peopleJSON = shared.flatMap { try? JSONEncoder().encode($0.people) }
+            account.hasTeam =
+                shared != nil || entry.account.accountCapabilities.presentation?.shared == true
             account.sortIndex = index
         }
 
@@ -182,26 +186,38 @@ public actor SyncStore {
     ///     full email-id list per thread. Fetched in the same round trip via a
     ///     chained back-reference, so the message count on a row is correct
     ///     without an extra request.
+    ///   - members: Every message of those threads with
+    ///     ``EmailGet/memberProperties``, where the caller fetched them. Read
+    ///     for the row's summary and not stored: a cached message missing its
+    ///     preview would be drawn as an empty one.
     ///   - accountKey: Which account these belong to.
     ///   - emailState: The state token to resume `Email/changes` from, if the
     ///     caller has one.
+    ///   - threadState: The same for `Thread/changes`. Kept only when nothing
+    ///     is followed yet.
     /// - Throws: Whatever the underlying `ModelContext` save throws.
     public func upsert(
         emails: [Email],
         threads: [MailThread],
+        members: [Email] = [],
         accountKey: String,
-        emailState: StateToken?
+        emailState: StateToken?,
+        threadState: StateToken? = nil
     ) throws {
+        let membersByID = Dictionary(
+            members.map { ($0.id.rawValue, $0) }, uniquingKeysWith: { first, _ in first })
         var threadEmailIDs: [String: [String]] = [:]
         var snoozedUntil: [String: Date] = [:]
         var category: [String: MessageCategory] = [:]
         var isNew: [String: Bool] = [:]
+        var assigneeID: [String: String] = [:]
 
         for thread in threads {
             threadEmailIDs[thread.id.rawValue] = thread.emailIDs.map(\.rawValue)
             snoozedUntil[thread.id.rawValue] = thread.snoozedUntil?.date
             category[thread.id.rawValue] = thread.category
             isNew[thread.id.rawValue] = thread.isNew
+            assigneeID[thread.id.rawValue] = thread.assigneeID
         }
 
         var touchedThreads: Set<String> = []
@@ -228,7 +244,8 @@ public actor SyncStore {
                 // their threads must not be read as the classifier having
                 // changed its mind and emptied every tab.
                 category: threadEmailIDs[threadID] != nil ? .some(category[threadID]) : nil,
-                isNew: isNew[threadID]
+                isNew: isNew[threadID],
+                assigneeID: threadEmailIDs[threadID] != nil ? .some(assigneeID[threadID]) : nil
             )
         }
 
@@ -236,10 +253,17 @@ public actor SyncStore {
         // move between emails, so it is recomputed over the whole thread.
         for threadID in touchedThreads {
             try recomputePinned(threadID: threadID, accountKey: accountKey)
+            try repairRow(threadID: threadID, accountKey: accountKey)
+            try summarise(threadID: threadID, accountKey: accountKey, members: membersByID)
         }
 
         if let emailState, let account = try account(accountKey) {
             account.emailState = emailState.rawValue
+        }
+        // Only where nothing is followed yet: a later page is newer than the
+        // conversations already held, whose changes up to it are still to come.
+        if let threadState, let account = try account(accountKey), account.threadState == nil {
+            account.threadState = threadState.rawValue
         }
 
         try modelContext.save()
@@ -306,8 +330,15 @@ public actor SyncStore {
         if let messageID = email.messageID?.first { stored.messageID = messageID }
         if let references = email.references { stored.references = references }
         if let preview = email.preview { stored.preview = preview }
-        if email.cryptoType != nil || stored.cryptoType != nil {
+        if let decryptedOnServer = email.decryptedOnServer {
+            // The four are asked for together, and this one is never null, so
+            // a nil beside it is an answer: a signature not checked yet.
+            stored.isKeptReadable = decryptedOnServer
             stored.cryptoType = email.cryptoType
+            stored.signatureState = email.signatureState
+            stored.signer = email.signer
+        } else if let cryptoType = email.cryptoType {
+            stored.cryptoType = cryptoType
         }
         if email.senderPicture != nil || stored.senderPicture != nil {
             stored.senderPicture = email.senderPicture
@@ -321,6 +352,12 @@ public actor SyncStore {
             stored.reactionsJSON = email.reactions.flatMap {
                 $0.isEmpty ? nil : try? JSONEncoder().encode($0)
             }
+        }
+        if let replyTo = email.replyTo { stored.replyToJSON = try? JSONEncoder().encode(replyTo) }
+        if let replyAllCc = email.replyAllCc {
+            stored.replyAllCcJSON = try? JSONEncoder().encode(replyAllCc)
+            // Asked for together, so a missing identity here is an answer.
+            stored.replyFromJSON = email.replyFrom.flatMap { try? JSONEncoder().encode($0) }
         }
         if let size = email.size { stored.size = size }
         if let hasAttachment = email.hasAttachment { stored.hasAttachment = hasAttachment }
@@ -367,7 +404,9 @@ public actor SyncStore {
         /// conversation. Never written back to true from a page that did not
         /// mention it, because a locally-retired marker would otherwise
         /// reappear on the next page that happened to omit the thread.
-        isNew: Bool? = nil
+        isNew: Bool? = nil,
+        /// Double optional like the snooze: `.some(nil)` is "given to nobody".
+        assigneeID: String?? = nil
     ) throws {
         let uid = StoreKey.object(accountKey: accountKey, id: threadID)
 
@@ -405,6 +444,10 @@ public actor SyncStore {
             thread.isNew = isNew
         }
 
+        if let assigneeID {
+            thread.assigneeID = assigneeID
+        }
+
         // A Gmail reaction is a chip under the message it answers, not a
         // message of its own (pl_mail#1151): it must not become the row's
         // snippet and sender, nor move the conversation up the list.
@@ -427,20 +470,18 @@ public actor SyncStore {
         guard incoming >= thread.latestReceivedAt else { return }
 
         thread.latestReceivedAt = incoming
-        thread.subject = email.subject
         thread.snippet = email.preview
         thread.hasAttachment = email.hasAttachment
-        thread.cryptoType = email.cryptoType
+        thread.isReplied = email.isAnswered
+        // Text the server holds is no secret to hide from the row.
+        thread.cryptoType = email.isKeptReadable ? nil : email.cryptoType
         thread.senderPicture = email.senderPicture
         thread.isFlagged = email.isFlagged
         thread.isUnread = email.isSeen == false
 
-        // Participants should be everyone who has written, oldest first — the
-        // web UI is deliberate about that, because using the newest sender
-        // made every thread you had answered look like it came from you.
-        // Until the reader fetches whole threads, this is the newest sender,
-        // which is right for the single-message threads that dominate a list.
-        thread.participantsSummary = email.fromName ?? email.fromAddress ?? ""
+        // Who took part and how it started are the whole conversation's to
+        // say, not the newest message's: see `summarise`.
+        thread.latestSender = email.fromName ?? email.fromAddress
         thread.participantsAddress = email.fromAddress
         // A reaction the user sent is a draft until it has gone out, and a
         // draft row opens the composer: never on an emoji (pl_mail#1151).
@@ -454,20 +495,23 @@ public actor SyncStore {
     /// faults a body into memory: a page of fifty messages with their HTML is
     /// megabytes, and none of it is on screen.
     public func storeReaderContent(_ emails: [Email], accountKey: String) throws {
+        var renamed: Set<String> = []
+
         for email in emails {
             let uid = StoreKey.object(accountKey: accountKey, id: email.id.rawValue)
 
             guard let stored = try existing(StoredEmail.self, uid: uid) else { continue }
 
-            if let text = email.textBodyValue ?? email.htmlBodyValue {
+            // Asked for and empty is an answer too: without a body the reader
+            // would wait for one that never comes.
+            if email.bodyValues != nil {
                 let body = stored.body ?? StoredEmailBody(uid: uid)
                 body.textBody = email.textBodyValue
                 body.htmlBody = email.htmlBodyValue
                 body.fetchedAt = .now
-                stored.body = body
                 // Not inserted separately: assigning through the relationship
                 // is what makes the cascade delete rule apply.
-                _ = text
+                stored.body = body
             }
 
             if let attachments = email.attachments {
@@ -492,10 +536,54 @@ public actor SyncStore {
 
                     return attachment
                 }
+
+                let names = Self.fileNames(stored.attachments)
+                if names != stored.attachmentNames {
+                    stored.attachmentNames = names
+                    if let threadID = stored.threadID { renamed.insert(threadID) }
+                }
             }
         }
 
+        for threadID in renamed { try gatherFileNames(threadID: threadID, accountKey: accountKey) }
+
         try modelContext.save()
+    }
+
+    /// The files somebody attached, by name: not the pictures a mail is laid
+    /// out with, and not a part that came without a name.
+    private static func fileNames(_ attachments: [StoredAttachment]) -> String {
+        attachments
+            .filter { $0.isInline == false }
+            .sorted { $0.partID.localizedStandardCompare($1.partID) == .orderedAscending }
+            .compactMap(\.name)
+            .filter { $0.isEmpty == false }
+            .map { $0.replacing("\n", with: " ") }
+            .joined(separator: "\n")
+    }
+
+    /// Puts together what the row says of a conversation's files.
+    private func gatherFileNames(threadID: String, accountKey: String) throws {
+        let uid = StoreKey.object(accountKey: accountKey, id: threadID)
+
+        guard let thread = try existing(StoredThread.self, uid: uid) else { return }
+
+        let names = try thread.emailIDs
+            .compactMap {
+                try existing(
+                    StoredEmail.self, uid: StoreKey.object(accountKey: accountKey, id: $0))
+            }
+            .sorted { ($0.receivedAt ?? .distantPast) < ($1.receivedAt ?? .distantPast) }
+            .map { email in
+                if email.hasAttachment, email.attachmentNames.isEmpty {
+                    email.attachmentNames = Self.fileNames(email.attachments)
+                }
+                return email.attachmentNames
+            }
+            .filter { $0.isEmpty == false }
+            .joined(separator: "\n")
+
+        if thread.attachmentNames != names { thread.attachmentNames = names }
     }
 
     /// Marks emails read or unread locally.
@@ -542,48 +630,200 @@ public actor SyncStore {
         thread.isUnread = emails.contains { $0.isSeen == false }
     }
 
-    /// Every message in a thread, oldest first, as values.
-    /// Recomputes a thread's participant summary from every message of it the
-    /// store actually holds.
+    /// What a row says about its conversation as a whole.
+    private struct ConversationFact {
+        var receivedAt: Date
+        var subject: String?
+        var senderName: String?
+        var senderAddress: String?
+        var isReaction: Bool
+        var isDraft: Bool
+        var isStarred: Bool
+        var isUnread: Bool
+    }
+
+    /// Writes the parts of a row that only the whole conversation can answer:
+    /// the subject it started with, and everyone who wrote, oldest first.
     ///
-    /// The list sync only ever sees the newest message per thread — that is
-    /// what `collapseThreads` returns — so the row is initially summarised by
-    /// its newest sender, which makes every conversation you have answered look
-    /// like it came from you. The web UI shows participants oldest-first, and
-    /// the reader is the first moment this client has the whole thread.
-    ///
-    /// So it corrects on read rather than guessing on write: open a
-    /// conversation once and its row is right from then on. That is a
-    /// deliberate trade against fetching every sender up front, which would
-    /// cost an `Email/get` per thread on a list nobody may scroll.
-    public func refreshParticipants(threadID: String, accountKey: String) throws {
+    /// A page stores one message per conversation, so the cache alone would
+    /// name every conversation after its newest reply. `members` fills the
+    /// gap where the caller fetched them; without them the cached messages
+    /// answer, and only as far as they reach — a partial answer never replaces
+    /// a fuller one already on the row.
+    private func summarise(
+        threadID: String, accountKey: String, members: [String: Email] = [:]
+    ) throws {
         let uid = StoreKey.object(accountKey: accountKey, id: threadID)
 
         guard let thread = try existing(StoredThread.self, uid: uid) else { return }
 
+        let known = try thread.emailIDs.compactMap { emailID in
+            try fact(emailID: emailID, accountKey: accountKey, member: members[emailID])
+        }
+        let isWhole = known.count == thread.emailIDs.count
+
+        // A reaction's sender has not written in the conversation.
+        let written =
+            known.filter { $0.isReaction == false }.sorted { $0.receivedAt < $1.receivedAt }
+
+        // Unlike the subject this has no date to weigh a partial answer by, so
+        // one that finds no draft leaves the mark alone: the draft may be the
+        // message it does not know.
+        if isWhole || written.contains(where: \.isDraft) {
+            thread.hasDraft = written.contains(where: \.isDraft)
+        }
+
+        // The same for the star and the unread mark, which any message gives
+        // the whole conversation: a page stores only the newest one, and a
+        // star on an older one was drawn as none (#28).
+        if isWhole || known.contains(where: \.isStarred) {
+            thread.isFlagged = known.contains(where: \.isStarred)
+        }
+        if isWhole || known.contains(where: \.isUnread) {
+            thread.isUnread = known.contains(where: \.isUnread)
+        }
+
+        // A store from before the names were kept has the files all the same.
+        if thread.hasAttachment, thread.attachmentNames.isEmpty {
+            try gatherFileNames(threadID: threadID, accountKey: accountKey)
+        }
+
+        guard let first = written.first else { return }
+        guard isWhole || first.receivedAt <= thread.startedAt else { return }
+
+        thread.subject = first.subject ?? written.last?.subject
+        thread.startedAt = first.receivedAt
+
         var names: [String] = []
         var seen: Set<String> = []
 
-        for emailID in thread.emailIDs {
-            let uid = StoreKey.object(accountKey: accountKey, id: emailID)
-
-            // A reaction's sender has not written in the conversation.
-            guard let email = try existing(StoredEmail.self, uid: uid),
-                email.reactionTo == nil,
-                let address = email.fromAddress
-            else { continue }
-
+        for message in written {
             // Keyed on the address so one person who has changed how their
             // client spells their name is still one participant.
-            guard seen.insert(address.lowercased()).inserted else { continue }
+            guard let address = message.senderAddress,
+                seen.insert(address.lowercased()).inserted
+            else { continue }
 
-            names.append(email.fromName ?? address)
+            names.append(message.senderName ?? address)
         }
 
-        guard names.isEmpty == false else { return }
+        if names.isEmpty == false { thread.participantsSummary = names.joined(separator: ", ") }
+    }
 
-        thread.participantsSummary = names.joined(separator: ", ")
+    /// One message's share of the summary: the server's word where it was just
+    /// asked, the cache's otherwise, nil when neither has the message.
+    private func fact(
+        emailID: String, accountKey: String, member: Email?
+    ) throws -> ConversationFact? {
+        if let member {
+            return ConversationFact(
+                receivedAt: member.receivedAt?.date ?? .distantPast,
+                subject: member.subject,
+                senderName: member.from?.first?.name,
+                senderAddress: member.from?.first?.email,
+                isReaction: member.reactionTo != nil,
+                isDraft: try member.keywords?.contains(.draft) == true
+                    && isBinned(
+                        member.mailboxIDs?.elements.map(\.rawValue) ?? [], accountKey: accountKey)
+                        == false,
+                isStarred: member.keywords?.contains(.flagged) == true,
+                isUnread: member.keywords?.contains(.seen) == false
+            )
+        }
 
+        let uid = StoreKey.object(accountKey: accountKey, id: emailID)
+
+        return try existing(StoredEmail.self, uid: uid).map { email in
+            ConversationFact(
+                receivedAt: email.receivedAt ?? .distantPast,
+                subject: email.subject,
+                senderName: email.fromName,
+                senderAddress: email.fromAddress,
+                isReaction: email.reactionTo != nil,
+                isDraft: try email.isDraft
+                    && isBinned(email.mailboxIDs, accountKey: accountKey) == false,
+                isStarred: email.isFlagged,
+                isUnread: email.isSeen == false)
+        }
+    }
+
+    /// Whether a message lies in Trash. One that is in the Inbox as well was
+    /// put back, so it is not.
+    private func isBinned(_ mailboxIDs: [String], accountKey: String) throws -> Bool {
+        guard mailboxIDs.isEmpty == false,
+            let bin = try mailbox(role: .trash, accountKey: accountKey)?.rawValue,
+            mailboxIDs.contains(bin)
+        else { return false }
+
+        let inbox = try mailbox(role: .inbox, accountKey: accountKey)?.rawValue
+
+        return inbox.map(mailboxIDs.contains) != true
+    }
+
+    /// Whether a message may give its conversation's row the snippet, sender
+    /// and date: not a reaction, and not a draft somebody threw away.
+    private func standsForRow(_ email: StoredEmail) throws -> Bool {
+        guard email.reactionTo == nil else { return false }
+        guard email.isDraft else { return true }
+
+        return try isBinned(email.mailboxIDs, accountKey: email.accountKey) == false
+    }
+
+    /// Gives the row back to the newest message that may stand for it.
+    ///
+    /// Needed when the message it was written from stops qualifying, a
+    /// discarded draft above all: the row would go on reading like the reply
+    /// that was never sent. Nothing happens while no other message is cached,
+    /// so a conversation that is only a discarded draft keeps its row in Trash.
+    private func repairRow(threadID: String, accountKey: String) throws {
+        let uid = StoreKey.object(accountKey: accountKey, id: threadID)
+
+        guard let thread = try existing(StoredThread.self, uid: uid),
+            let newestID = thread.newestEmailID,
+            let newest = try existing(
+                StoredEmail.self, uid: StoreKey.object(accountKey: accountKey, id: newestID)),
+            try standsForRow(newest) == false
+        else { return }
+
+        let heirs = try thread.emailIDs.compactMap { emailID in
+            try existing(
+                StoredEmail.self, uid: StoreKey.object(accountKey: accountKey, id: emailID))
+        }.filter(standsForRow)
+
+        guard
+            let heir = heirs.max(by: {
+                ($0.receivedAt ?? .distantPast) < ($1.receivedAt ?? .distantPast)
+            })
+        else { return }
+
+        thread.latestReceivedAt = .distantPast
+        try updateThread(
+            threadID, accountKey: accountKey, from: heir, emailIDs: nil, snoozedUntil: nil)
+    }
+
+    /// Records a draft thrown away on this device: it lies in Trash now, so it
+    /// leaves the conversation, the row's mark and the row's snippet.
+    public func discardDraft(emailID: String, accountKey: String) throws {
+        let uid = StoreKey.object(accountKey: accountKey, id: emailID)
+
+        guard let email = try existing(StoredEmail.self, uid: uid),
+            let bin = try mailbox(role: .trash, accountKey: accountKey)?.rawValue
+        else { return }
+
+        email.mailboxIDs = [bin]
+
+        if let threadID = email.threadID {
+            try repairRow(threadID: threadID, accountKey: accountKey)
+            try summarise(threadID: threadID, accountKey: accountKey)
+        }
+
+        try modelContext.save()
+    }
+
+    /// Summarises a conversation again from what the store holds, once the
+    /// reader has fetched all of it.
+    public func refreshSummary(threadID: String, accountKey: String) throws {
+        try summarise(threadID: threadID, accountKey: accountKey)
         try modelContext.save()
     }
 
@@ -594,6 +834,7 @@ public actor SyncStore {
         return try existing(StoredEmail.self, uid: uid).map(snapshot(of:))
     }
 
+    /// Every message in a thread, oldest first, as values.
     public func messages(threadID: String, accountKey: String) throws -> [MessageSnapshot] {
         let uid = StoreKey.object(accountKey: accountKey, id: threadID)
 
@@ -608,9 +849,14 @@ public actor SyncStore {
         // A Gmail reaction is drawn as a chip under the email it reacts to
         // (pl_mail#1151), not as a message with an emoji for its text. The
         // server names that email only when it is in this conversation.
+        let shown = emails.filter { $0.reactionTo == nil }
+
+        // A draft thrown away is not part of the conversation any more, though
+        // the server keeps naming it. Opened from Trash it is all there is.
+        let kept = try shown.filter(standsForRow)
+
         return
-            emails
-            .filter { $0.reactionTo == nil }
+            (kept.isEmpty ? shown : kept)
             .sorted { ($0.receivedAt ?? .distantPast) < ($1.receivedAt ?? .distantPast) }
             .map(snapshot(of:))
     }
@@ -646,10 +892,21 @@ public actor SyncStore {
         )
         snapshot.isPinned = email.isPinned
         snapshot.cryptoType = email.cryptoType
+        snapshot.signatureState = email.signatureState
+        snapshot.signer = email.signer
+        snapshot.isKeptReadable = email.isKeptReadable
         snapshot.senderPicture = email.senderPicture
         snapshot.reactions =
             email.reactionsJSON.flatMap { try? decoder.decode([ReactionChip].self, from: $0) } ?? []
         snapshot.canReact = email.canReact
+        snapshot.replyTo =
+            email.replyToJSON.flatMap { try? decoder.decode([EmailAddress].self, from: $0) } ?? []
+        snapshot.replyFrom = email.replyFromJSON.flatMap {
+            try? decoder.decode(Identity.self, from: $0)
+        }
+        snapshot.replyAllCc = email.replyAllCcJSON.flatMap {
+            try? decoder.decode([EmailAddress].self, from: $0)
+        }
         return snapshot
     }
 
@@ -684,7 +941,7 @@ public actor SyncStore {
         try modelContext.delete(
             model: StoredIdentity.self, where: #Predicate { $0.accountKey == accountKey })
 
-        for identity in identities {
+        for (position, identity) in identities.enumerated() {
             guard let email = identity.email else { continue }
 
             let stored = StoredIdentity(
@@ -693,6 +950,7 @@ public actor SyncStore {
                 identityID: identity.id.rawValue,
                 email: email
             )
+            stored.position = position
             stored.name = identity.name
             stored.textSignature = identity.textSignature
             // Stored verbatim, empty string included: `Identity/get` reports
@@ -701,6 +959,14 @@ public actor SyncStore {
             // offer to "inherit the account's" on an address that has already
             // said it does not.
             stored.htmlSignature = identity.htmlSignature
+            stored.replyTextSignature = identity.replyTextSignature
+            stored.replyHtmlSignature = identity.replyHtmlSignature
+            stored.bccJSON = identity.bcc.flatMap { try? JSONEncoder().encode($0) }
+            stored.bccInherited = identity.bccInherited
+            stored.replyToJSON = identity.replyTo.flatMap {
+                try? JSONEncoder().encode($0)
+            }
+            stored.replyToInherited = identity.replyToInherited
             modelContext.insert(stored)
         }
 
@@ -722,13 +988,27 @@ public actor SyncStore {
     public func identities(accountKey: String) throws -> [IdentitySnapshot] {
         try modelContext.fetch(
             FetchDescriptor<StoredIdentity>(
-                predicate: #Predicate { $0.accountKey == accountKey })
+                predicate: #Predicate { $0.accountKey == accountKey },
+                sortBy: [SortDescriptor(\.position)])
         )
-        .map {
-            IdentitySnapshot(
-                id: IdentityID(rawValue: $0.identityID), name: $0.name, email: $0.email,
-                textSignature: $0.textSignature, htmlSignature: $0.htmlSignature)
+        .map { stored in
+            var identity = IdentitySnapshot(
+                id: IdentityID(rawValue: stored.identityID), name: stored.name,
+                email: stored.email, textSignature: stored.textSignature,
+                htmlSignature: stored.htmlSignature,
+                replyTextSignature: stored.replyTextSignature,
+                replyHtmlSignature: stored.replyHtmlSignature)
+            identity.bcc = addresses(from: stored.bccJSON)
+            identity.bccInherited = stored.bccInherited
+            identity.replyTo = addresses(from: stored.replyToJSON)
+            identity.replyToInherited = stored.replyToInherited
+
+            return identity
         }
+    }
+
+    private func addresses(from json: Data?) -> [EmailAddress] {
+        json.flatMap { try? JSONDecoder().decode([EmailAddress].self, from: $0) } ?? []
     }
 
     /// What this device actually holds for one account.
@@ -885,6 +1165,28 @@ public actor SyncStore {
         }
 
         try modelContext.save()
+        try reconcileStarred(threadIDs: Array(threads), accountKey: accountKey)
+    }
+
+    /// Puts conversations into the Starred list or takes them out (#28), at
+    /// the moment of the tap rather than with the next sync.
+    ///
+    /// By the projection's own rules, so only into a list that has been opened
+    /// and paged that far: a lone row in one that was not would claim to be all
+    /// there is.
+    public func reconcileStarred(threadIDs: [String], accountKey: String) throws {
+        let starred = FeedID.unified(.flagged)
+        let cursor = try cursor(feedID: starred.rawValue, accountKey: accountKey)
+        let changes = try threadProjections(threadIDs: threadIDs, accountKey: accountKey)
+            .flatMap {
+                FeedProjection.changes(
+                    threadID: $0.threadID, accountKey: accountKey, mailboxIDs: $0.mailboxIDs,
+                    sortDate: $0.sortDate, newestEmailID: $0.newestEmailID,
+                    feeds: [(starred, cursor)], mailboxes: [], pendingTargets: [],
+                    isStarred: $0.isStarred)
+            }
+
+        try applyProjection(changes)
     }
 
     /// Records a label having been applied to or taken off messages.
@@ -925,6 +1227,66 @@ public actor SyncStore {
         return try existing(StoredEmail.self, uid: uid)?.mailboxIDs ?? []
     }
 
+    /// Takes what the server says about conversations as a whole — snooze, tab,
+    /// New marker, assignee — onto the ones this device holds.
+    ///
+    /// For changes that touch no email, which `Email/changes` never mentions.
+    ///
+    /// - Returns: The ids of the conversations held here.
+    @discardableResult
+    public func applyThreads(_ threads: [MailThread], accountKey: String) throws -> [String] {
+        var held: [String] = []
+
+        for thread in threads {
+            let uid = StoreKey.object(accountKey: accountKey, id: thread.id.rawValue)
+            guard let stored = try existing(StoredThread.self, uid: uid) else { continue }
+
+            stored.snoozedUntil = thread.snoozedUntil?.date
+            stored.category = thread.category?.rawValue
+            stored.isNew = thread.isNew
+            stored.assigneeID = thread.assigneeID
+            held.append(thread.id.rawValue)
+        }
+
+        try modelContext.save()
+
+        return held
+    }
+
+    /// Which of these conversations this device holds.
+    public func heldThreads(_ threadIDs: [String], accountKey: String) throws -> [String] {
+        try threadIDs.filter {
+            try existing(
+                StoredThread.self, uid: StoreKey.object(accountKey: accountKey, id: $0)) != nil
+        }
+    }
+
+    /// Whom a conversation is given to, or nil for nobody.
+    public func assigneeID(threadID: String, accountKey: String) throws -> String? {
+        let uid = StoreKey.object(accountKey: accountKey, id: threadID)
+
+        return try existing(StoredThread.self, uid: uid)?.assigneeID
+    }
+
+    public func setAssignee(_ personID: String?, threadID: String, accountKey: String) throws {
+        let uid = StoreKey.object(accountKey: accountKey, id: threadID)
+        // Unchanged is the common answer of a beat, and saving would redraw
+        // every list every ten seconds.
+        guard let thread = try existing(StoredThread.self, uid: uid),
+            thread.assigneeID != personID
+        else { return }
+
+        thread.assigneeID = personID
+        try modelContext.save()
+    }
+
+    /// The conversation an email belongs to, or nil when it is not held here.
+    public func threadID(emailID: String, accountKey: String) throws -> String? {
+        let uid = StoreKey.object(accountKey: accountKey, id: emailID)
+
+        return try existing(StoredEmail.self, uid: uid)?.threadID
+    }
+
     /// When a conversation is due back, or nil when it is not snoozed.
     public func snoozedUntil(threadID: String, accountKey: String) throws -> Date? {
         let uid = StoreKey.object(accountKey: accountKey, id: threadID)
@@ -961,6 +1323,17 @@ public actor SyncStore {
         guard let account = try account(accountKey) else { return }
 
         account.emailState = state.rawValue
+        try modelContext.save()
+    }
+
+    public func threadState(accountKey: String) throws -> StateToken? {
+        try account(accountKey)?.threadState.map(StateToken.init(rawValue:))
+    }
+
+    public func setThreadState(_ state: StateToken, accountKey: String) throws {
+        guard let account = try account(accountKey) else { return }
+
+        account.threadState = state.rawValue
         try modelContext.save()
     }
 
@@ -1284,6 +1657,80 @@ public actor SyncStore {
         }
     }
 
+    /// The first rows of a list as a widget draws them (#29), or nil for a
+    /// list nothing has paged yet: that one has not been seen to be empty.
+    public func listHead(feedID: String, limit: Int) throws -> [SharedMailRow]? {
+        guard try isPaged(feedID: feedID) else { return nil }
+
+        var head = FetchDescriptor<StoredFeedEntry>(
+            predicate: #Predicate { $0.feedID == feedID },
+            sortBy: [SortDescriptor(\.sortDate, order: .reverse)])
+        head.fetchLimit = limit
+
+        return try modelContext.fetch(head).compactMap { entry in
+            let key = entry.accountKey
+            let thread = try existing(
+                StoredThread.self, uid: StoreKey.object(accountKey: key, id: entry.threadID))
+            // One row per email while the lists show single emails (#615).
+            let email =
+                listsEmails
+                ? try existing(
+                    StoredEmail.self, uid: StoreKey.object(accountKey: key, id: entry.emailID))
+                : nil
+            guard listsEmails ? email != nil : thread != nil else { return nil }
+
+            return SharedMailRow(
+                accountKey: entry.accountKey, threadID: entry.threadID, emailID: entry.emailID,
+                sender: email.map { $0.fromName ?? $0.fromAddress ?? "" }
+                    ?? thread?.participantsSummary ?? "",
+                subject: (email.map(\.subject) ?? thread?.subject) ?? "",
+                snippet: email?.preview ?? thread?.snippet ?? "",
+                receivedAt: entry.sortDate,
+                isUnread: email.map { $0.isSeen == false } ?? thread?.isUnread ?? false)
+        }
+    }
+
+    /// Whether any account has loaded a page of this list.
+    public func isPaged(feedID: String) throws -> Bool {
+        try modelContext.fetchCount(
+            FetchDescriptor<StoredFeedCursor>(predicate: #Predicate { $0.feedID == feedID })) > 0
+    }
+
+    /// Unread conversations by tab, for each account, since several inboxes
+    /// each need their own accounts' share. From what this device holds: the
+    /// server counts mailboxes, not tabs.
+    public func unreadByTab(
+        _ tabs: [MessageCategory], accountKeys: [String]
+    ) throws -> [MessageCategory: [String: Int]] {
+        var counts: [MessageCategory: [String: Int]] = [:]
+        for key in accountKeys {
+            let threads = try modelContext.fetch(
+                FetchDescriptor<StoredThread>(
+                    predicate: #Predicate {
+                        $0.isUnread && $0.accountKey == key && $0.category != nil
+                    }))
+            guard threads.isEmpty == false else { continue }
+
+            // A tab is a part of the inbox, and a conversation keeps its
+            // category in the bin: counted by the category alone, Primary
+            // said more unread than the whole inbox had.
+            let inbox = try mailbox(role: .inbox, accountKey: key)?.rawValue
+            let unread = try modelContext.fetch(
+                FetchDescriptor<StoredEmail>(
+                    predicate: #Predicate { $0.isSeen == false && $0.accountKey == key }))
+            let listed = Set(
+                unread.filter { inbox.map($0.mailboxIDs.contains) ?? true }.map(\.threadID))
+
+            for thread in threads where listed.contains(thread.threadID) {
+                guard let tab = tabs.first(where: { $0.rawValue == thread.category }) else {
+                    continue
+                }
+                counts[tab, default: [:]][key, default: 0] += 1
+            }
+        }
+        return counts
+    }
+
     // MARK: - Feed projection
 
     /// Every list this account has actually paged, with how deep.
@@ -1320,6 +1767,10 @@ public actor SyncStore {
         threadIDs: [String], accountKey: String
     ) throws -> [ThreadProjection] {
         var projections: [ThreadProjection] = []
+        let bin = try mailbox(role: .trash, accountKey: accountKey)?.rawValue
+        let isStarred = { (email: StoredEmail) in
+            email.isFlagged && email.mailboxIDs.contains { $0 == bin } == false
+        }
 
         for threadID in threadIDs {
             let uid = StoreKey.object(accountKey: accountKey, id: threadID)
@@ -1341,20 +1792,28 @@ public actor SyncStore {
                             mailboxIDs: Set(email.mailboxIDs),
                             sortDate: email.receivedAt ?? .distantPast,
                             newestEmailID: emailID,
-                            category: MessageCategory(wire: thread.category)
+                            category: MessageCategory(wire: thread.category),
+                            isStarred: isStarred(email)
                         ))
                 }
                 continue
             }
 
             var mailboxIDs: Set<String> = []
+            // The row knows of a star on a message this device never stored.
+            var hasStar = false
+            var isWhole = true
 
             for emailID in thread.emailIDs {
                 let emailUID = StoreKey.object(accountKey: accountKey, id: emailID)
 
-                guard let email = try existing(StoredEmail.self, uid: emailUID) else { continue }
+                guard let email = try existing(StoredEmail.self, uid: emailUID) else {
+                    isWhole = false
+                    continue
+                }
 
                 mailboxIDs.formUnion(email.mailboxIDs)
+                hasStar = hasStar || isStarred(email)
             }
 
             projections.append(
@@ -1363,7 +1822,8 @@ public actor SyncStore {
                     mailboxIDs: mailboxIDs,
                     sortDate: thread.latestReceivedAt,
                     newestEmailID: thread.newestEmailID ?? thread.emailIDs.last ?? threadID,
-                    category: MessageCategory(wire: thread.category)
+                    category: MessageCategory(wire: thread.category),
+                    isStarred: hasStar || (isWhole == false && thread.isFlagged)
                 ))
         }
 
@@ -1441,37 +1901,6 @@ public actor SyncStore {
         descriptor.fetchLimit = 1
 
         return try modelContext.fetchCount(descriptor) > 0
-    }
-
-    /// How many unread conversations this device holds under each category.
-    ///
-    /// **What this device holds**, and the tab says so by being a count rather
-    /// than a claim about the server. There is no server-side figure to ask
-    /// for: `Mailbox/get` counts a mailbox, and a category is not one — the
-    /// classifier writes it onto the conversation. So the number is exactly
-    /// what the list beneath the strip would show if you tapped the tab, which
-    /// is the one definition that can never disagree with what is on screen.
-    ///
-    /// A `fetchCount` per category — four small indexed counts — rather than
-    /// fetching the rows and grouping them in Swift. This runs whenever the
-    /// feed changes, and on a sixty-thousand-message mailbox the difference
-    /// between counting and materialising is the difference between a query
-    /// and a stall.
-    public func unreadCountsByCategory(
-        _ categories: [MessageCategory] = MessageCategory.allCases
-    ) throws -> [MessageCategory: Int] {
-        var counts: [MessageCategory: Int] = [:]
-
-        for category in categories {
-            let raw = category.rawValue
-            let descriptor = FetchDescriptor<StoredThread>(
-                predicate: #Predicate { $0.isUnread && $0.category == raw })
-            let count = try modelContext.fetchCount(descriptor)
-
-            if count > 0 { counts[category] = count }
-        }
-
-        return counts
     }
 
     /// Applies a whole batch of projection decisions in one transaction.
@@ -1741,6 +2170,10 @@ public actor SyncStore {
             isReadOnly: account.isReadOnly,
             isPersonal: account.isPersonal,
             sharedSendMode: account.sharedSendMode,
+            people: account.peopleJSON.flatMap {
+                try? JSONDecoder().decode([Teammate].self, from: $0)
+            } ?? [],
+            hasTeam: account.hasTeam,
             lastSyncedAt: account.lastSyncedAt,
             lastSyncError: account.lastSyncError
         )
@@ -1815,14 +2248,19 @@ public struct ThreadProjection: Hashable, Sendable {
     /// saw. Carried here so the projection can reconcile the category feeds
     /// without a second read per list — the whole reason this type exists.
     public var category: MessageCategory?
+    /// Whether any message wears a star outside the bin, which is what the
+    /// server's own Starred query asks (#28).
+    public var isStarred: Bool
 
     public init(
         threadID: String,
         mailboxIDs: Set<String>,
         sortDate: Date,
         newestEmailID: String,
-        category: MessageCategory? = nil
+        category: MessageCategory? = nil,
+        isStarred: Bool = false
     ) {
+        self.isStarred = isStarred
         self.threadID = threadID
         self.mailboxIDs = mailboxIDs
         self.sortDate = sortDate

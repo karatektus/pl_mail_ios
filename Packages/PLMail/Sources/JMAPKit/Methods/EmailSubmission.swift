@@ -15,6 +15,8 @@ public struct EmailCreate: JMAPMethod {
         public var to: [EmailAddress]?
         public var cc: [EmailAddress]?
         public var bcc: [EmailAddress]?
+        /// Where answers go instead of `from`; see ``DraftContent/replyTo``.
+        public var replyTo: [EmailAddress]?
         public var subject: String?
         /// Threading is by RFC Message-ID, so a reply that omits these starts
         /// a new conversation instead of continuing one.
@@ -41,10 +43,13 @@ public struct EmailCreate: JMAPMethod {
         /// entirely when there are none — an empty array is a different thing
         /// to say than nothing.
         public var attachments: [Attachment]?
+        /// Who the draft is written from; see ``DraftContent/identityID``.
+        public var identityID: IdentityID?
 
         private enum CodingKeys: String, CodingKey {
             case mailboxIDs = "mailboxIds"
-            case keywords, from, to, cc, bcc, subject, inReplyTo, references
+            case identityID = "identityId"
+            case keywords, from, to, cc, bcc, replyTo, subject, inReplyTo, references
             case textBody, htmlBody, bodyValues, attachments
         }
 
@@ -220,6 +225,10 @@ public struct DraftContent: Sendable {
     public var to: [EmailAddress]
     public var cc: [EmailAddress]
     public var bcc: [EmailAddress]
+    /// Where answers go instead of the sender; empty is the sender. Nil says
+    /// nothing, for a server that does not take it: that one refuses the whole
+    /// save over an unknown property.
+    public var replyTo: [EmailAddress]?
     public var subject: String
     /// The plain-text alternative. plMail regenerates its own from the HTML,
     /// so this is for other JMAP clients that might read the draft.
@@ -228,27 +237,35 @@ public struct DraftContent: Sendable {
     public var inReplyTo: [String]?
     public var references: [String]?
     public var attachments: DraftAttachmentWrite
+    /// The identity the draft is written from, so it reopens on that address
+    /// and name on every device. Only for a server that takes it
+    /// (`draftIdentity`): any other refuses the whole save.
+    public var identityID: IdentityID?
 
     public init(
         to: [EmailAddress] = [],
         cc: [EmailAddress] = [],
         bcc: [EmailAddress] = [],
+        replyTo: [EmailAddress]? = nil,
         subject: String = "",
         text: String = "",
         html: String? = nil,
         inReplyTo: [String]? = nil,
         references: [String]? = nil,
-        attachments: DraftAttachmentWrite = .unchanged
+        attachments: DraftAttachmentWrite = .unchanged,
+        identityID: IdentityID? = nil
     ) {
         self.to = to
         self.cc = cc
         self.bcc = bcc
+        self.replyTo = replyTo
         self.subject = subject
         self.text = text
         self.html = html
         self.inReplyTo = inReplyTo
         self.references = references
         self.attachments = attachments
+        self.identityID = identityID
     }
 }
 
@@ -281,8 +298,8 @@ public struct DraftUpdate: JMAPMethod {
     /// broke the last implementation: `from` is not here, and an update naming
     /// it is refused whole.
     public static let patchProperties: Set<String> = [
-        "subject", "to", "cc", "bcc", "textBody", "htmlBody", "bodyValues",
-        "inReplyTo", "references", "attachments",
+        "subject", "to", "cc", "bcc", "replyTo", "textBody", "htmlBody", "bodyValues",
+        "inReplyTo", "references", "attachments", "identityId",
     ]
 
     public struct Arguments: Encodable, Sendable {
@@ -317,6 +334,14 @@ public struct DraftUpdate: JMAPMethod {
             try patch.encode(nilIfEmpty(content.to), forKey: JMAPCodingKey("to"))
             try patch.encode(nilIfEmpty(content.cc), forKey: JMAPCodingKey("cc"))
             try patch.encode(nilIfEmpty(content.bcc), forKey: JMAPCodingKey("bcc"))
+
+            if let replyTo = content.replyTo {
+                try patch.encode(nilIfEmpty(replyTo), forKey: JMAPCodingKey("replyTo"))
+            }
+
+            if let identityID = content.identityID {
+                try patch.encode(identityID, forKey: JMAPCodingKey("identityId"))
+            }
 
             if let inReplyTo = content.inReplyTo {
                 try patch.encode(inReplyTo, forKey: JMAPCodingKey("inReplyTo"))
@@ -401,6 +426,8 @@ extension EmailCreate.Draft {
                 }
             }()
         )
+        identityID = content.identityID
+        replyTo = content.replyTo.flatMap { $0.isEmpty ? nil : $0 }
     }
 }
 

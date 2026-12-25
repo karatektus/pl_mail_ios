@@ -2,7 +2,7 @@ import XCTest
 
 /// The fold of a long conversation (#11) and newest first (#13), against a
 /// real server holding a conversation of five or more messages whose subject
-/// contains `PLMAIL_TEST_LONG_SUBJECT` (default "E2E Conversation").
+/// contains `PLMAIL_TEST_LONG_SUBJECT`, or without one a conversation of its own.
 final class ReaderFoldSmokeTests: XCTestCase {
     private let timeout: TimeInterval = 30
     private var env: [String: String] { ProcessInfo.processInfo.environment }
@@ -39,6 +39,9 @@ final class ReaderFoldSmokeTests: XCTestCase {
         try XCTSkipIf(
             env["PLMAIL_TEST_SERVER"] == nil || env["PLMAIL_TEST_TOKEN"] == nil,
             "Set PLMAIL_TEST_SERVER and PLMAIL_TEST_TOKEN to run the reader test.")
+        if env["PLMAIL_TEST_LONG_SUBJECT"] == nil {
+            try TestServer().deliverConversation("Six messages long", messages: 6)
+        }
         let app = XCUIApplication()
         app.launchArguments += ["-plmail.resetForUITests", "YES"]
         app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_GB"]
@@ -49,7 +52,7 @@ final class ReaderFoldSmokeTests: XCTestCase {
     }
 
     private func openLongConversation(_ app: XCUIApplication) throws {
-        let subject = env["PLMAIL_TEST_LONG_SUBJECT"] ?? "E2E Conversation"
+        let subject = env["PLMAIL_TEST_LONG_SUBJECT"] ?? "Six messages long"
         let row = app.collectionViews.firstMatch.buttons.matching(
             NSPredicate(format: "label CONTAINS %@", subject)
         ).firstMatch

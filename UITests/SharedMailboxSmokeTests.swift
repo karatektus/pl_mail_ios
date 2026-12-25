@@ -49,11 +49,14 @@ final class SharedMailboxSmokeTests: XCTestCase {
             app.staticTexts["Order 4411 never arrived"].exists,
             "The shared mailbox's mail is in the user's own Inbox.")
 
-        let back = app.buttons["BackButton"]
-        if back.waitForExistence(timeout: 5) { back.tap() }
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(app.buttons["Contacts"].waitForExistence(timeout: timeout), "No sidebar.")
+        // Below the user's own folders and the other workspaces.
+        app.swipeUp()
 
         XCTAssertTrue(
-            app.staticTexts["SHARED MAILBOXES"].waitForExistence(timeout: timeout),
+            app.staticTexts.matching(NSPredicate(format: "label ==[c] 'Shared mailboxes'"))
+                .firstMatch.waitForExistence(timeout: timeout),
             "No Shared mailboxes section.")
         let support = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Support'"))
             .firstMatch
@@ -98,8 +101,7 @@ final class SharedMailboxSmokeTests: XCTestCase {
 
         app.buttons["New message"].tap()
         XCTAssertTrue(app.buttons["Cancel"].waitForExistence(timeout: 10), "No composer.")
-        // "From, <address>": a list row reads "From <sender>, …" without the comma.
-        let from = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'From,'")).firstMatch
+        let from = app.buttons["compose-from"]
         XCTAssertTrue(from.waitForExistence(timeout: 10), "No From picker.")
         from.tap()
         XCTAssertTrue(

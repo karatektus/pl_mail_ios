@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import os
 
 @testable import PLMailCore
 
@@ -136,5 +137,24 @@ struct NotificationPreferenceRoundTripTests {
         defaults.set(42, forKey: "de.plmail.notify.enabledScopes")
 
         #expect(reread(defaults).choice(forScope: "label:Inbox") == .unset)
+    }
+
+    @Test("The Reply button is there until it is switched off, and says when it changes")
+    func replyButton() throws {
+        let defaults = try defaults()
+        let preferences = NotificationPreferences(defaults: defaults)
+        #expect(preferences.offersReply)
+
+        let changes = OSAllocatedUnfairLock(initialState: 0)
+        let observer = NotificationCenter.default.addObserver(
+            forName: NotificationPreferences.buttonsChanged, object: nil, queue: nil
+        ) { _ in changes.withLock { $0 += 1 } }
+        defer { NotificationCenter.default.removeObserver(observer) }
+
+        preferences.offersReply = false
+        preferences.offersReply = false
+
+        #expect(reread(defaults).offersReply == false)
+        #expect(changes.withLock { $0 } == 1)
     }
 }

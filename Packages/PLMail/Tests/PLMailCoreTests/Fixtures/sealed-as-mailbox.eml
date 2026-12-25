@@ -1,0 +1,45 @@
+From: "Support" <support@plmail.test>
+To: support@plmail.test
+Subject: ...
+Date: Thu, 24 Dec 2026 22:44:32 +0000
+Message-ID: <1f7b8d53-681c-4282-bc27-46bb86afc66e@plmail.test>
+MIME-Version: 1.0
+Content-Type: multipart/encrypted; protocol="application/pgp-encrypted";
+ boundary="----=_plmail_0da76d0787b54f6b90ee60ca7d3c10fd"
+
+This is an OpenPGP/MIME encrypted message (RFC 4880 and 3156)
+------=_plmail_0da76d0787b54f6b90ee60ca7d3c10fd
+Content-Type: application/pgp-encrypted
+Content-Description: PGP/MIME version identification
+
+Version: 1
+
+------=_plmail_0da76d0787b54f6b90ee60ca7d3c10fd
+Content-Type: application/octet-stream; name="encrypted.asc"
+Content-Description: OpenPGP encrypted message
+Content-Disposition: inline; filename="encrypted.asc"
+
+-----BEGIN PGP MESSAGE-----
+
+wV4D0Xw/WaO+vxYSAQdAt2BIDlF3K0SgmisMKAeinhDc1fgjpOi7J29q1AD56DEw
+n9mOtPSk1m6s5aBu8LPHkPUD2FVkBwUrV+dgFjpX5YC2pkmVPBpvED37hm33jC8o
+0sI9ATIJ+l4ih3z3kCWrrnSGYyXBNZqvPLZ5+xxXqFZ/iQ+ftfjYMm5xlIzls9+B
+TARKTsu3O4btk9OMYbwon/LOOzdceAAB5b9tjhX9fZetyPRg86fdZ5R7nTk5Bsh7
+DuZBHX5OSRHPEcamZkTHvI56NyjCnEYFdxcukTTAXFStrlFJdShCpOos2Pawl5vs
+quZrMBZxxx4oHMTJra7Jkoq6jwD2lytWXV2QwgaA7NgFkkYWcXY1s5A5QfTD96Ml
+FSt6qQ8xIfJIeqF3dHdJexR6KCfsNy9mC94eHtgVruGzu4Q2HzbEzZoEZahbMcm0
+SK7UbbdF3GNbaW/cIuH/a2yI4ffIlvHXMkAgP72qOU4SSVy3uyjcB4GPztvIoLWs
+ViV0gTrZ/EQbvymgUiHli3h+mcH/SWoMEJAjLYG6zPSlA88GyoIg2vrM1dpWExLR
+fzSne4rlsNua9pVr1T3+LgLtPGh2MHCLl7ZgYZHb8yFShAPLjG+7Fc4kUZnFiVWB
+2FFQOC498+V5q4zAdPG022JJMxkD7Dc4IdxF/Sp0R099Mv35LaaP9S/6sipKnqsM
+755x+dkYVh9r8XwrKgepCpWGVnerAxfkeDIcEGuutRpOqbpZ1QZnBBk0C+usHfxa
+NIBLrs4BoyBJi0trTNngLX1aTPiOaDyMq1vR4nzpDoezDJjcyuGqTXqHJwCxkOvE
+q1snMhvxGfOdBNnMTdZndUiwwW/F3f0GqF0ddL6RGRo+BYnX1NWB4aU+RVQFd54D
+BMku+53/pUP9u3OxiIgLrpKI5ol9WGtIkGl4GCaFZkI1rmKI/gMFMXf9wzhKv9Bl
+8infeVIjOFwvwb4SYk7Mc8o5GwNAqxknUiDQfnid+jqcU6OGB11K2bOUFlUG7Zea
+PUIWQG5PjTd9MSQ5WlvVAZwnW9CGfQ4/P9sUA3+4Cu2bzddmRnVGtCMiygd1ZVJC
+tLvBpkr8jm9BUOHJepSd8q4JhDr183jAs2Df+PG4UZ96uzRsRP83y7rTWZpghP0z
+=ci8o
+-----END PGP MESSAGE-----
+
+------=_plmail_0da76d0787b54f6b90ee60ca7d3c10fd--

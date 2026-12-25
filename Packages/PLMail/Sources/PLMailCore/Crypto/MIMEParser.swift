@@ -71,6 +71,15 @@ public struct MIMEEntity: Sendable {
         parts.isEmpty ? [self] : parts.flatMap(\.leaves)
     }
 
+    /// The first part of a multipart, byte for byte as it was sent: what a
+    /// detached signature is over. The line break before a delimiter belongs
+    /// to the delimiter.
+    static func firstPart(of data: Data, boundary: String) -> Data? {
+        let bytes = [UInt8](data)
+        let (_, bodyStart) = splitHeaders(bytes)
+        return split(Array(bytes[bodyStart...]), boundary: boundary).first.map { Data($0) }
+    }
+
     // MARK: - Parsing
 
     private static func splitHeaders(_ bytes: [UInt8]) -> (Int, Int) {

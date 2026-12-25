@@ -495,7 +495,7 @@ public final class MailActions {
     private static func describe(_ until: Date?) -> String {
         guard let until else { return "" }
 
-        return "until " + until.formatted(.dateTime.weekday(.abbreviated).hour().minute())
+        return "until " + until.onClock(.dateTime.weekday(.abbreviated).hour().minute())
     }
 
     /// What the undo bar says about a snooze.
@@ -914,6 +914,18 @@ public final class MailActions {
         await pending.undo()
     }
 
+    /// Offers to call a held send back, for as long as the server allows.
+    public func offerRecall(
+        window: Duration, _ undo: @escaping @MainActor @Sendable () async -> Void
+    ) {
+        offerUndo(String(localized: "Sending…", bundle: .module), window: window, undo)
+    }
+
+    /// Says that something did not work, where a refused action says it.
+    public func report(_ message: String) {
+        failure = message
+    }
+
     public func dismissUndo() {
         pending = nil
         dismissal?.cancel()
@@ -1265,9 +1277,11 @@ public final class MailActions {
             logger.error("Taking a reaction back failed: \(error, privacy: .public)")
 
             if case .methodFailed(.other("cannotUnsend"), _, _) = error as? JMAPError {
-                failure = String(localized: "Too late: the reaction has been sent.", bundle: .module)
+                failure = String(
+                    localized: "Too late: the reaction has been sent.", bundle: .module)
             } else {
-                failure = String(localized: "The reaction could not be taken back.", bundle: .module)
+                failure = String(
+                    localized: "The reaction could not be taken back.", bundle: .module)
             }
 
             return false
@@ -1338,14 +1352,27 @@ public final class MailActions {
                 )
             )
 
+            // Every message of those conversations, reduced to what a row says
+            // about all of them. Same round trip, one more back-reference.
+            let members = builder.add(
+                EmailGet(
+                    accountID: target.accountID,
+                    ids: .reference(threads.reference(path: "/list/*/emailIds")),
+                    properties: EmailGet.memberProperties
+                )
+            )
+
             let results = try await client.send(builder)
 
             try await store.upsert(
                 emails: try results.result(of: get).list,
                 threads: try results.result(of: threads).list,
+                members: (try? results.result(of: members).list) ?? [],
                 accountKey: target.accountKey,
                 emailState: nil
             )
+            try await store.reconcileStarred(
+                threadIDs: [target.threadID], accountKey: target.accountKey)
         } catch {
             logger.error("Could not refetch after undo: \(error, privacy: .public)")
         }

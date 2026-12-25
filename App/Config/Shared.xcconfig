@@ -38,4 +38,5 @@ CODE_SIGN_STYLE = Automatic
 // tier so a fresh clone builds onto a device without a paid account.
 PLMAIL_ENTITLEMENTS = App/plMail-free.entitlements
 CODE_SIGN_ENTITLEMENTS = $(PLMAIL_ENTITLEMENTS)
+// Used by both extensions, the widget and the share sheet.
 PLMAIL_WIDGET_ENTITLEMENTS = Widget/PLMailWidget-free.entitlements

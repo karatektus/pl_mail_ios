@@ -89,8 +89,13 @@ final class TemplatesSmokeTests: XCTestCase {
         let back = app.buttons["BackButton"]
         if back.waitForExistence(timeout: 5) { back.tap() }
         app.buttons["Settings"].firstMatch.tap()
-        let templates = app.buttons["Templates"]
+        // Under Reading and writing, where the server's catalogue puts them.
+        let area = app.buttons["catalogue-area-reading_writing"]
+        for _ in 0..<6 where area.isHittable == false { app.swipeUp() }
+        area.tap()
+        let templates = app.buttons["catalogue-page-templates"]
         XCTAssertTrue(templates.waitForExistence(timeout: timeout), "No Templates in Settings.")
+        for _ in 0..<4 where templates.isHittable == false { app.swipeUp() }
         templates.tap()
 
         XCTAssertTrue(
@@ -106,12 +111,12 @@ final class TemplatesSmokeTests: XCTestCase {
         let editor = app.textViews["template-body"]
         editor.tap()
         editor.typeText("Thank you, ")
-        app.buttons["template-variables-keyboard"].firstMatch.tap()
+        app.buttons["template-variables-keyboard"].firstMatch.tapWhenStill()
         let variable = app.buttons["Recipient's first name"].firstMatch
         if variable.waitForExistence(timeout: 5) == false { attach("menu") }
         XCTAssertTrue(
             variable.exists, "The variables are not offered. Tree:\n\(app.debugDescription)")
-        variable.tap()
+        variable.tapWhenStill()
         XCTAssertTrue(
             waitUntil { (editor.value as? String)?.contains("{{recipient.first_name}}") == true },
             "The variable did not go in at the caret: \(String(describing: editor.value))")
@@ -132,16 +137,6 @@ final class TemplatesSmokeTests: XCTestCase {
             Thread.sleep(forTimeInterval: 0.5)
         }
         return condition()
-    }
-
-    private func allowContactsIfAsked() {
-        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-        let share = springboard.buttons.matching(
-            NSPredicate(
-                format:
-                    "label BEGINSWITH 'Share All' OR label BEGINSWITH 'Alle' OR label == 'Allow'")
-        ).firstMatch
-        if share.waitForExistence(timeout: 2) { share.tap() }
     }
 
     private func attach(_ name: String) {

@@ -6,9 +6,10 @@
 /// create accepts `email`, `name`, `htmlSignature` and `textSignature`, and an
 /// update accepts `name`, `htmlSignature` and `textSignature`; the signature is
 /// written into the same per-alias account setting the web composer reads, so a
-/// signature written on a phone is the one the browser signs with. `replyTo`
-/// and `bcc` are still refused — plMail has nowhere to keep them, and a client
-/// that thought it had saved a per-identity Bcc would silently send without it.
+/// signature written on a phone is the one the browser signs with. `bcc` and
+/// `replyTo`, the address's default lists, are taken on an update only, and
+/// only by a server whose identities carry `bccInherited` and
+/// `replyToInherited`.
 ///
 /// Two server rules the patch shape here exists to honour:
 ///
@@ -63,16 +64,25 @@ public struct IdentitySet: JMAPMethod {
         /// set**, which is why the two helpers below never set both.
         public var textSignature: String?
 
+        /// Who gets a blind copy of everything this address sends.
+        public var bcc: DefaultList?
+        /// Where answers to this address go.
+        public var replyTo: DefaultList?
+
         public init(
-            name: String? = nil, htmlSignature: String? = nil, textSignature: String? = nil
+            name: String? = nil, htmlSignature: String? = nil, textSignature: String? = nil,
+            bcc: DefaultList? = nil, replyTo: DefaultList? = nil
         ) {
             self.name = name
             self.htmlSignature = htmlSignature
             self.textSignature = textSignature
+            self.bcc = bcc
+            self.replyTo = replyTo
         }
 
         private enum CodingKeys: String, CodingKey {
             case name, htmlSignature, textSignature
+            case bcc, bccInherited, replyTo, replyToInherited
         }
 
         /// Written out rather than synthesised, so that "absent" is a decision
@@ -86,7 +96,29 @@ public struct IdentitySet: JMAPMethod {
             } else if let textSignature {
                 try container.encode(textSignature, forKey: .textSignature)
             }
+            try encode(bcc, in: &container, list: .bcc, inherited: .bccInherited)
+            try encode(replyTo, in: &container, list: .replyTo, inherited: .replyToInherited)
         }
+
+        private func encode(
+            _ value: DefaultList?, in container: inout KeyedEncodingContainer<CodingKeys>,
+            list: CodingKeys, inherited: CodingKeys
+        ) throws {
+            switch value {
+            case .account: try container.encode(true, forKey: inherited)
+            case .own(let addresses): try container.encode(addresses, forKey: list)
+            case nil: break
+            }
+        }
+    }
+
+    /// Where an address's default Bcc or Reply-To comes from.
+    public enum DefaultList: Sendable, Hashable {
+        /// The account's list, whatever it is or becomes.
+        case account
+        /// A list of the address's own. Empty is a statement too: none, even
+        /// where the account has one.
+        case own([EmailAddress])
     }
 
     public struct Result: Decodable, Sendable {

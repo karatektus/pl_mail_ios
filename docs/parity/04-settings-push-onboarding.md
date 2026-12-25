@@ -148,7 +148,7 @@ capability.
 | Background refresh | Android WorkManager 15 min | **Present, ahead** | No | `App/BackgroundRefresh.swift`. |
 | Retry / backoff / circuit breaking | Android sync layer | **Present, ahead** | No | `PLMailCore/Sync/RetryPolicy.swift`. |
 | Widget data | — | **Built, gated** | **Yes** | `Widget/PLMailWidget.swift:81-86` says "Needs a paid developer account" rather than faking a zero. |
-| Share extension | — | **Not built** | Yes, and unwritten | No extension target exists in the project. |
+| Share extension | — | **Built (#41), files gated** | **Yes** | `Share/`. Text and links work on a free build. |
 
 ## Detailed gap notes
 

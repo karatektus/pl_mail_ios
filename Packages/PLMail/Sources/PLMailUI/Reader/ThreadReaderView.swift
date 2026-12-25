@@ -73,6 +73,13 @@ public struct ThreadReaderView: View {
     @State private var isPickingLabels = false
     @State private var isUnlocking = false
     @State private var isPickingSnoozeDate = false
+    @State private var discardFailed = false
+    @State private var assignFailed = false
+    /// Which of a shared mailbox's people wrote what, by email id.
+    @State private var writers: [String: EmailWriters] = [:]
+    @State private var assistant: ReaderAssistant
+    @Environment(\.scenePhase) private var scenePhase
+    @AppStorage(ServerPreferences.replyAllFirstKey) private var replyAllFirst = false
     @State private var find = ThreadFindModel()
     @State private var isFinding = false
     @Environment(\.dismiss) private var dismiss
@@ -100,6 +107,9 @@ public struct ThreadReaderView: View {
     private let actions: MailActions
     private let outbox: OutboxSender
     private let threadID: String
+    /// Asks the shell for what comes after this conversation. Nil in a window
+    /// of its own, where nothing does.
+    private let onLeave: (() -> Void)?
     /// The one email a row stood for when the lists show single emails
     /// (pl_mail#615): shown alone until the user opens the whole
     /// conversation, and what the reader's actions act on.
@@ -117,8 +127,10 @@ public struct ThreadReaderView: View {
         blobs: BlobCache,
         actions: MailActions,
         outbox: OutboxSender,
-        credential: Credential
+        credential: Credential,
+        onLeave: (() -> Void)? = nil
     ) {
+        self.onLeave = onLeave
         self.subject = subject
         self.blobs = blobs
         self.accountKey = accountKey
@@ -132,6 +144,10 @@ public struct ThreadReaderView: View {
         _focusedEmailID = State(initialValue: focusedEmailID)
         downloadContext = DownloadContext(
             accountID: accountID, client: client, credential: credential)
+        _assistant = State(
+            wrappedValue: ReaderAssistant(
+                assistant: Assistant(client: client), threadID: threadID, accountID: accountID,
+                language: MessageTranslation.appLanguage))
         _loader = State(
             wrappedValue: ThreadLoader(
                 threadID: threadID,
@@ -154,6 +170,99 @@ public struct ThreadReaderView: View {
                     guard let match else { return }
                     reveal(match, with: scroller)
                 }
+        }
+        // Out here rather than among the reader's other modifiers: that chain
+        // is as long as the compiler will type-check.
+        .alert(.ui("The draft couldn't be deleted"), isPresented: $discardFailed) {
+            Button(.ui("OK"), role: .cancel) {}
+        }
+        .alert(.ui("The conversation could not be assigned."), isPresented: $assignFailed) {
+            Button(.ui("OK"), role: .cancel) {}
+        }
+        // Only while it is in front: a conversation left open in a pocket is
+        // being read by nobody.
+        .task(id: BeingHere(threadID: threadID, isActive: scenePhase != .background)) {
+            guard scenePhase != .background else { return }
+            await sync.team.hold(accountKey: accountKey, threadID: threadID, as: .reading)
+        }
+        .task(id: loader.messages.map(\.emailID)) {
+            let found = await sync.team.writers(
+                of: loader.messages.map(\.emailID), accountKey: accountKey)
+            // Nothing found is as often "not reachable" as "nobody": what is
+            // already said stays.
+            if found.isEmpty == false { writers = found }
+        }
+        // Again with every message that comes or goes: a summary the server
+        // has kept says whether the conversation has moved on since.
+        .task(id: summarisable) {
+            guard summarisable > 0 else { return }
+            await assistant.open(messages: summarisable)
+        }
+        .onDisappear { assistant.leave() }
+    }
+
+    /// The server summarises messages, and an unfinished reply is not one.
+    private var summarisable: Int {
+        loader.messages.count { $0.isDraft == false }
+    }
+
+    @ViewBuilder
+    private var summary: some View {
+        if assistant.offersSummary(ofMessages: summarisable) {
+            ConversationSummaryView(
+                summary: assistant.summary, isReadingAll: assistant.isReadingAll,
+                onSummarise: { assistant.summarise(all: $0) },
+                onStop: { assistant.stopSummary() }
+            )
+            .padding(.top, 10)
+        }
+    }
+
+    /// Not for the user's own drafts, and not for encrypted mail, whose words
+    /// the server does not hand to a model.
+    private func translation(of message: MessageSnapshot) -> MessageTranslation? {
+        guard assistant.capability?.translation != nil, message.isDraft == false,
+            message.isEncrypted == false, message.encryption == nil, message.isOpenedHere == false
+        else { return nil }
+
+        let id = message.emailID
+        return MessageTranslation(
+            answer: assistant.translation(of: id), isShown: assistant.isTranslated(id),
+            target: MessageTranslation.name(of: assistant.targetLanguage),
+            onOriginal: { assistant.showOriginal(id) },
+            onTranslate: { assistant.translate(id) })
+    }
+
+    private var account: AccountSnapshot? {
+        sync.accounts.first { $0.accountKey == accountKey }
+    }
+
+    private var assignment: ConversationAssignment? {
+        guard let account else { return nil }
+        return ConversationAssignment(
+            account: account,
+            assigneeID: sync.team.assigneeID(
+                accountKey: accountKey, threadID: threadID, stored: loader.assigneeID))
+    }
+
+    /// Whose the conversation is and who else has it open, in a shared mailbox.
+    @ViewBuilder
+    private var teamLines: some View {
+        let others = sync.team.others(accountKey: accountKey, threadID: threadID)
+
+        if let assignment {
+            AssigneeMenu(assignment: assignment) { personID in
+                Task {
+                    let isTaken = await sync.team.assign(
+                        threadID, to: personID, accountKey: accountKey)
+                    if isTaken == false { assignFailed = true }
+                }
+            }
+            .padding(.top, 8)
+        }
+        if others.isEmpty == false {
+            PresenceLines(others: others)
+                .padding(.top, 8)
         }
     }
 
@@ -248,10 +357,12 @@ public struct ThreadReaderView: View {
                     .transition(.move(edge: .top).combined(with: .opacity))
             }
         }
-        .sheet(item: $composing) { kind in
+        // Read again on the way out: a draft edited or sent from here is
+        // otherwise still drawn as it was before.
+        .sheet(item: $composing, onDismiss: { Task { await loader.load() } }) { kind in
             ComposeView(
                 kind: kind, accountKey: accountKey, accountID: accountID,
-                client: client, store: store, outbox: outbox
+                client: client, store: store, outbox: outbox, team: sync.team
             )
             // **Injected explicitly**, for the reason spelled out where the
             // shell presents the same sheet: a sheet is its own hosting
@@ -272,7 +383,7 @@ public struct ThreadReaderView: View {
         .sheet(isPresented: $isPickingSnoozeDate) {
             SnoozeDatePicker { until in
                 Task { await actions.snooze(target, until: until) }
-                dismiss()
+                leave()
             }
         }
         .sheet(isPresented: $isUnlocking) {
@@ -381,6 +492,12 @@ public struct ThreadReaderView: View {
             onShowSource: { sourceMessage = message },
             onUnlock: { isUnlocking = true },
             onReact: { emoji in react(emoji, to: message) },
+            onDiscardDraft: { discardDraft(message) },
+            offersReplyAll: offersReplyAll(message),
+            writtenBy: writersLine(
+                writers[message.emailID], people: account?.people ?? [],
+                isDraft: message.isDraft),
+            translation: translation(of: message),
             find: isFinding ? find : nil,
             onCurrentMatchPositioned: { fraction in
                 settle(on: message, at: fraction, with: scroller)
@@ -423,27 +540,35 @@ public struct ThreadReaderView: View {
     @ViewBuilder
     private var header: some View {
         if loader.messages.isEmpty == false {
-            HStack(alignment: .top, spacing: 8) {
-                VStack(alignment: .leading, spacing: 10) {
-                    Text(shownSubject)
-                        .font(.title2.weight(.semibold))
-                        .foregroundStyle(palette.ink.color)
-                        .fixedSize(horizontal: false, vertical: true)
-
-                    metaLine
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityElement(children: .combine)
-
-                // The star, where the mock draws it. It is in the More menu
-                // too, and that is not a duplicate worth removing: the menu
-                // entry is what carries the ⌘S shortcut, and this is what
-                // makes the state visible without opening anything.
-                headerStar
+            VStack(alignment: .leading, spacing: 0) {
+                subjectLine
+                teamLines
+                summary
             }
             .padding(.horizontal, 16)
             .padding(.top, 8)
             .padding(.bottom, 14)
+        }
+    }
+
+    private var subjectLine: some View {
+        HStack(alignment: .top, spacing: 8) {
+            VStack(alignment: .leading, spacing: 10) {
+                Text(shownSubject)
+                    .font(.title2.weight(.semibold))
+                    .foregroundStyle(palette.ink.color)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                metaLine
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .combine)
+
+            // The star, where the mock draws it. It is in the More menu
+            // too, and that is not a duplicate worth removing: the menu
+            // entry is what carries the ⌘S shortcut, and this is what
+            // makes the state visible without opening anything.
+            headerStar
         }
     }
 
@@ -462,7 +587,8 @@ public struct ThreadReaderView: View {
 
                 ForEach(loader.labels) { label in
                     chip(
-                        label.name,
+                        // The server's name for a built-in one is English.
+                        label.role?.displayName ?? label.name,
                         systemImage: label.role == nil ? "tag.fill" : "tray.fill",
                         tint: MailboxSidebarView.tint(
                             for: label.role,
@@ -547,34 +673,26 @@ public struct ThreadReaderView: View {
     /// next to it at the same height.
     @ViewBuilder
     private var replyBar: some View {
-        if let newest = loader.messages.last {
+        if let newest = loader.newestToAnswer {
             let isRow = layout.isSeparated
 
             HStack(spacing: 8) {
-                Button {
-                    composing = .reply(to: newest, all: false)
-                } label: {
-                    Label(.ui("Reply"), systemImage: "arrowshape.turn.up.left")
-                        .iconOnly(when: compactActions)
-                        .font(.subheadline.weight(.semibold))
-                        // Not assumed white: a pale user accent wants black on
-                        // it, which is what `accentInk` is derived to answer.
-                        .foregroundStyle(palette.accentInk.color)
-                        .padding(.horizontal, isRow ? 16 : 0)
-                        .frame(maxWidth: isRow ? nil : .infinity, minHeight: isRow ? 34 : 44)
-                        .background(
-                            palette.accent.color,
-                            in: .rect(cornerRadius: isRow ? 8 : 22, style: .continuous))
-                }
+                // Reply all only where it adds someone: on a message with one
+                // recipient it does the same thing as Reply. Which of the two
+                // is the large one is the person's setting (#20).
+                let offersAll = offersReplyAll(newest)
+                let allFirst = offersAll && replyAllFirst
 
-                // Only when there is someone else to include. On a message
-                // with one recipient it does the same thing as Reply, and
-                // an affordance that duplicates its neighbour is noise.
-                if hasOtherRecipients(newest) {
+                primaryReply(newest, all: allFirst, isRow: isRow)
+
+                if offersAll {
                     secondaryAction(
-                        .ui("Reply all"), systemImage: "arrowshape.turn.up.left.2", isRow: isRow
+                        allFirst ? .ui("Reply") : .ui("Reply all"),
+                        systemImage: allFirst
+                            ? "arrowshape.turn.up.left" : "arrowshape.turn.up.left.2",
+                        isRow: isRow
                     ) {
-                        composing = .reply(to: newest, all: true)
+                        composing = .reply(to: newest, all: allFirst == false)
                     }
                 }
 
@@ -628,16 +746,31 @@ public struct ThreadReaderView: View {
         }
     }
 
-    /// Whether replying to everyone would reach anyone the plain reply misses.
-    private func hasOtherRecipients(_ message: MessageSnapshot) -> Bool {
-        let sender = message.fromAddress ?? ""
-        let mine = Set(loader.ownAddresses.map { $0.lowercased() })
+    /// The one filled button of the bar.
+    private func primaryReply(_ message: MessageSnapshot, all: Bool, isRow: Bool) -> some View {
+        Button {
+            composing = .reply(to: message, all: all)
+        } label: {
+            Label(
+                all ? .ui("Reply all") : .ui("Reply"),
+                systemImage: all ? "arrowshape.turn.up.left.2" : "arrowshape.turn.up.left"
+            )
+            .iconOnly(when: compactActions)
+            .font(.subheadline.weight(.semibold))
+            // Not assumed white: a pale user accent wants black on it, which
+            // is what `accentInk` is derived to answer.
+            .foregroundStyle(palette.accentInk.color)
+            .padding(.horizontal, isRow ? 16 : 0)
+            .frame(maxWidth: isRow ? nil : .infinity, minHeight: isRow ? 34 : 44)
+            .background(
+                palette.accent.color,
+                in: .rect(cornerRadius: isRow ? 8 : 22, style: .continuous))
+        }
+    }
 
-        return (message.to + message.cc)
-            .map { $0.email.lowercased() }
-            .contains {
-                $0 != sender.lowercased() && mine.contains($0) == false
-            }
+    /// Whether replying to everyone would reach anyone the plain reply misses.
+    private func offersReplyAll(_ message: MessageSnapshot) -> Bool {
+        message.offersReplyAll(own: loader.ownAddresses)
     }
 
     /// The actions a thread affords, in the order Gmail puts them.
@@ -713,12 +846,14 @@ public struct ThreadReaderView: View {
             // now. They stay here as hidden shortcut targets only: a
             // `.keyboardShortcut` needs a control to hang off, and the bar's
             // buttons are not in a menu the shortcut system can reach.
-            if let newest = loader.messages.last {
+            if let newest = loader.newestToAnswer {
                 Section {
                     Button(.ui("Reply")) { composing = .reply(to: newest, all: false) }
                         .keyboardShortcut("r", modifiers: [])
-                    Button(.ui("Reply all")) { composing = .reply(to: newest, all: true) }
-                        .keyboardShortcut("a", modifiers: [])
+                    if offersReplyAll(newest) {
+                        Button(.ui("Reply all")) { composing = .reply(to: newest, all: true) }
+                            .keyboardShortcut("a", modifiers: [])
+                    }
                     Button(.ui("Forward")) { composing = .forward(newest) }
                         .keyboardShortcut("f", modifiers: [])
                 }
@@ -726,7 +861,7 @@ public struct ThreadReaderView: View {
 
             Button {
                 Task { await actions.setSpam(true, target) }
-                dismiss()
+                leave()
             } label: {
                 Label(.ui("Report spam"), systemImage: "exclamationmark.shield")
             }
@@ -751,7 +886,7 @@ public struct ThreadReaderView: View {
                         Task { await actions.snooze(target, until: until) }
                         // Snoozing takes the thread out of the inbox, so
                         // there is nothing left here to look at.
-                        if until != nil { dismiss() }
+                        if until != nil { leave() }
                     },
                     onPickExact: { isPickingSnoozeDate = true }
                 )
@@ -802,14 +937,19 @@ public struct ThreadReaderView: View {
     /// a second implementation, and the day one of them stopped dismissing
     /// nobody would know which.
 
+    /// For what takes the conversation out of its list.
+    private func leave() {
+        if let onLeave { onLeave() } else { dismiss() }
+    }
+
     private func archiveThread() {
         Task { await actions.archive(target) }
-        dismiss()
+        leave()
     }
 
     private func trashThread() {
         Task { await actions.trash(target) }
-        dismiss()
+        leave()
     }
 
     private func markUnread() {
@@ -871,14 +1011,14 @@ public struct ThreadReaderView: View {
         var replyAll: (() -> Void)?
         var forward: (() -> Void)?
 
-        if let newest = loader.messages.last {
+        if let newest = loader.newestToAnswer {
             reply = { composing = .reply(to: newest, all: false) }
             forward = { composing = .forward(newest) }
 
             // The same test the reply bar uses to decide whether to draw Reply
             // all at all: on a message with one recipient it does what Reply
             // does, and an item that duplicates its neighbour is noise.
-            if hasOtherRecipients(newest) {
+            if offersReplyAll(newest) {
                 replyAll = { composing = .reply(to: newest, all: true) }
             }
         }
@@ -954,6 +1094,19 @@ public struct ThreadReaderView: View {
                 emoji, emailID: EmailID(message.emailID), accountKey: message.accountKey,
                 accountID: accountID, onUndone: { await loader.reload() })
             if sent { await loader.reload() }
+        }
+    }
+
+    /// Without asking first, as the composer's own discard: Trash keeps it.
+    private func discardDraft(_ message: MessageSnapshot) {
+        let isOnlyMessage = loader.messages.count == 1
+
+        Task {
+            guard await loader.discardDraft(message) else {
+                discardFailed = true
+                return
+            }
+            if isOnlyMessage { dismiss() }
         }
     }
 

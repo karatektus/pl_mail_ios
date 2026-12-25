@@ -17,6 +17,7 @@ final class ForwardAndSendWaitSmokeTests: XCTestCase {
             server == nil || token == nil,
             "Set PLMAIL_TEST_SERVER and PLMAIL_TEST_TOKEN to run the forward test.")
         try TestServer().preferences(["forwardQuoteFolded": false, "sendFeedback": "hold"])
+        try TestServer().deliverConversation("Forward me", messages: 1)
 
         app = XCUIApplication()
         app.launchArguments += ["-plmail.resetForUITests", "YES"]
@@ -37,9 +38,9 @@ final class ForwardAndSendWaitSmokeTests: XCTestCase {
         XCTAssertTrue(list.waitForExistence(timeout: timeout), "The list never appeared.")
         // A message no other test looks at: the forward joins its
         // conversation for good (the server keeps trashed mail in a thread).
-        let row = list.buttons.matching(NSPredicate(format: "label CONTAINS %@", "E2E Attachment"))
+        let row = list.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Forward me"))
             .firstMatch
-        XCTAssertTrue(row.waitForExistence(timeout: timeout), "No E2E Attachment message.")
+        XCTAssertTrue(row.waitForExistence(timeout: timeout), "No message to forward.")
         row.tap()
         let forward = app.buttons["Forward"]
         XCTAssertTrue(forward.waitForExistence(timeout: timeout), "The reader never opened.")
@@ -85,18 +86,6 @@ final class ForwardAndSendWaitSmokeTests: XCTestCase {
                 "limit": 1,
             ], using: ["urn:ietf:params:jmap:mail"])
         return answer["total"] as? Int ?? 0
-    }
-
-    /// The composer's address-book suggestions ask for Contacts once; the
-    /// system sheet would sit over everything this test taps.
-    private func allowContactsIfAsked() {
-        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-        let share = springboard.buttons.matching(
-            NSPredicate(
-                format:
-                    "label BEGINSWITH 'Share All' OR label BEGINSWITH 'Alle' OR label == 'Allow'")
-        ).firstMatch
-        if share.waitForExistence(timeout: 2) { share.tap() }
     }
 
     private func putBack() throws {

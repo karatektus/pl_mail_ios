@@ -97,7 +97,7 @@ parity, and ~10 % is iOS ahead.
 | "Saving…/Saved" indicator | `ComposeScreen.kt:471` `SaveState` | **Missing** | Nothing tells the user where their text is. |
 | `ifInState` on draft writes | not used by either | **Missing (both)** | Honoured server-side; the fix for two devices editing one draft. |
 | `mailto:` URL handling | `Mailto.kt`; manifest `VIEW mailto` filter | **Missing** | No URL type registered; `RootView.swift:41` drops URLs when signed in. |
-| Share-sheet intake | `ShareIntake.kt`; manifest `SEND`/`SEND_MULTIPLE` | **Missing** | No Share Extension target. App Group `group.de.plmail` already provisioned. |
+| Share-sheet intake | `ShareIntake.kt`; manifest `SEND`/`SEND_MULTIPLE` | Done (#41) | `Share/` hands over through the App Group; `ShareInbox`, `ShareIntake`. Without the group, text and links only. |
 | Shared-file staging, size refusal by name | `SharedAttachments.kt` | **Missing** | Constraints carry over to a Share Extension. |
 | Attachment size ceiling | `SharedAttachments.kt:295` `MAX_BYTES`, size per chip | **Missing** | iOS shows a total only (`ComposeView.swift:352`); nothing refuses a 300 MB video. |
 | Session upload limits honoured | neither reads them | **Missing (both)** | 50 MB upload, 50 MB attachments/email, 4 concurrent uploads. |

@@ -29,6 +29,24 @@ struct EncryptionRecipientsView: View {
                     EncryptionNote(plan: model.encryptionPlan, offered: model.offersEncryption)
                 }
 
+                // Encrypted mail is always signed, so there is nothing to
+                // choose then.
+                if model.offersSigning, model.encryptionPlan.encrypt == false {
+                    Section {
+                        Picker(.ui("Sign"), selection: $model.signingMode) {
+                            Text(.ui("Auto")).tag(EncryptionMode.auto)
+                            Text(.ui("On")).tag(EncryptionMode.on)
+                            Text(.ui("Off")).tag(EncryptionMode.off)
+                        }
+                        .pickerStyle(.segmented)
+                        .accessibilityIdentifier("signing-mode")
+                    } header: {
+                        Text(.ui("Sign"))
+                    } footer: {
+                        Text(.ui("Shows that the message is from you and unchanged."))
+                    }
+                }
+
                 if model.recipientEmails.isEmpty == false {
                     Section {
                         ForEach(model.recipientEmails, id: \.self) { email in
@@ -69,7 +87,7 @@ struct EncryptionRecipientsView: View {
             Text(email)
                 .lineLimit(1)
                 .truncationMode(.middle)
-            if info?.key != nil || info?.own == true {
+            if info?.key != nil || info?.smime != nil || info?.own == true {
                 Picker(.ui("Encryption for \(email)"), selection: rule(for: email)) {
                     Text(.ui("On")).tag(RecipientEncryption.always)
                     Text(.ui("Off")).tag(RecipientEncryption.never)
@@ -132,6 +150,16 @@ struct EncryptionNote: View {
                         .ui(
                             "Can't send this unencrypted, and there's no key for \(Self.list(emails))."
                         ))
+                case .noMailboxKey:
+                    Text(
+                        .ui(
+                            "Nobody has handed you this shared mailbox's key yet. Switch encryption off, or ask an administrator or the mailbox's owner."
+                        ))
+                case .noOwnKey:
+                    Text(
+                        .ui(
+                            "Your From address has no key to sign with. Choose another, or switch encryption off."
+                        ))
                 }
             } icon: {
                 Image(systemName: "exclamationmark.lock")
@@ -139,13 +167,27 @@ struct EncryptionNote: View {
             .foregroundStyle(.orange)
             .accessibilityIdentifier("encryption-note")
         } else if plan.encrypt {
-            Label(.ui("End-to-end encrypted and signed."), systemImage: "lock.fill")
-                .foregroundStyle(.green)
-                .accessibilityIdentifier("encryption-note")
+            Label(
+                plan.scheme == .smime
+                    ? .ui("End-to-end encrypted and signed, with S/MIME.")
+                    : .ui("End-to-end encrypted and signed."), systemImage: "lock.fill"
+            )
+            .foregroundStyle(.green)
+            .accessibilityIdentifier("encryption-note")
         } else if plan.partial.isEmpty == false {
+            // Says who keeps it from being encrypted, which matters more than
+            // that it is signed.
             Label(
                 .ui("Goes unencrypted: no key for \(Self.list(plan.partial))."),
                 systemImage: "lock.open"
+            )
+            .foregroundStyle(.secondary)
+            .accessibilityIdentifier("encryption-note")
+        } else if plan.sign {
+            Label(
+                plan.scheme == .smime
+                    ? .ui("Signed with S/MIME, not encrypted.") : .ui("Signed, not encrypted."),
+                systemImage: "signature"
             )
             .foregroundStyle(.secondary)
             .accessibilityIdentifier("encryption-note")

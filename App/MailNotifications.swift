@@ -58,7 +58,8 @@ enum MailNotifications {
 
     // MARK: - Registration
 
-    /// Registers the categories once, at launch.
+    /// Registers the categories, at launch and when the user changes which
+    /// buttons they want (#37).
     ///
     /// Before any notification is posted, and not lazily beside the first
     /// post: a request whose `categoryIdentifier` names a category that is not
@@ -88,7 +89,8 @@ enum MailNotifications {
 
         let conversation = UNNotificationCategory(
             identifier: Identifier.conversation,
-            actions: [reply, archive, markRead],
+            actions: NotificationPreferences.shared.offersReply
+                ? [reply, archive, markRead] : [archive, markRead],
             intentIdentifiers: [],
             options: [])
 
@@ -99,6 +101,8 @@ enum MailNotifications {
             textInputButtonTitle: NotificationText.send,
             textInputPlaceholder: NotificationText.replyPlaceholder)
 
+        // Kept with the quick reply switched off: this one belongs to an
+        // answer already written.
         let failure = UNNotificationCategory(
             identifier: Identifier.replyFailure,
             actions: [retry],

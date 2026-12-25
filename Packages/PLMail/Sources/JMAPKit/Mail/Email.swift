@@ -51,6 +51,16 @@ public struct Email: Hashable, Sendable, Codable {
     /// encrypted or signed mail (pl_mail#28); nil for ordinary mail. The body
     /// of an encrypted one is empty: the device opens the raw message.
     public var cryptoType: String?
+    /// What the server found when it checked a signed message: `valid`,
+    /// `untrusted`, `invalid`, `unknown_key`, `key_changed`, or nil while it
+    /// has not looked yet.
+    public var signatureState: String?
+    /// Who signed: a fingerprint in hex, or an address.
+    public var signer: String?
+    /// Whether an encrypted message's text is on the server after all, as an
+    /// account that keeps decrypted mail has it. Never null from a server that
+    /// was asked, so nil means the crypto properties were not asked for.
+    public var decryptedOnServer: Bool?
     /// The picture the web shows beside the sender, as a path on the server
     /// (plMail extension, asked for by name); nil for initials.
     public var senderPicture: String?
@@ -68,6 +78,17 @@ public struct Email: Hashable, Sendable, Codable {
     /// person's setting, the mailbox's send right and Gmail's limits — so the
     /// app adds no rule of its own.
     public var canReact: Bool?
+    /// Whom Reply all copies in (pl_mail#1251), the server's whole answer:
+    /// empty when it would add nobody, nil from a server that does not say.
+    public var replyAllCc: [EmailAddress]?
+    /// Who answers this mail: the identity it was sent to, or for a draft the
+    /// one it is written from. The only place a catch-all address is named,
+    /// since `Identity/get` cannot list them. Nil stays on the primary.
+    public var replyFrom: Identity?
+
+    /// Which of a shared mailbox's people wrote it. Nil for mail that came
+    /// in, and unless asked for by name.
+    public var writers: EmailWriters?
 
     public var textBody: [BodyPart]?
     public var htmlBody: [BodyPart]?
@@ -89,8 +110,35 @@ public struct Email: Hashable, Sendable, Codable {
         case messageID = "messageId"
         case inReplyTo, references, subject
         case from, sender, to, cc, bcc, replyTo
+        case signatureState, signer, decryptedOnServer
         case hasAttachment, preview, cryptoType, senderPicture, textBody, htmlBody, attachments,
-            bodyValues, reaction, reactionTo, reactions, canReact
+            bodyValues, reaction, reactionTo, reactions, canReact, replyAllCc,
+            replyFrom, writers
+    }
+}
+
+/// Who wrote a message in plMail, by user id, as the mailbox's members see it.
+public struct EmailWriters: Hashable, Sendable, Codable {
+    /// Who began the draft.
+    public var startedBy: String?
+    /// Who saved or sent it last.
+    public var sentBy: String?
+    /// Whether it went out in the mailbox's name with the writer in `Sender`.
+    public var onBehalf: Bool
+
+    public init(startedBy: String? = nil, sentBy: String? = nil, onBehalf: Bool = false) {
+        self.startedBy = startedBy
+        self.sentBy = sentBy
+        self.onBehalf = onBehalf
+    }
+
+    private enum CodingKeys: String, CodingKey { case startedBy, sentBy, onBehalf }
+
+    public init(from decoder: any Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        startedBy = try? c.decodeIfPresent(String.self, forKey: .startedBy)
+        sentBy = try? c.decodeIfPresent(String.self, forKey: .sentBy)
+        onBehalf = (try? c.decodeIfPresent(Bool.self, forKey: .onBehalf)) ?? false
     }
 }
 

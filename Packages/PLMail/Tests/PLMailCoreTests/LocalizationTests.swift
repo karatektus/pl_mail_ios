@@ -44,7 +44,7 @@ struct LocalizationTests {
         arguments: [
             ("Waiting for the server.", "Warte auf den Server."),
             ("Sign-in is no longer valid.", "Die Anmeldung ist nicht mehr gültig."),
-            ("This account has no Spam mailbox.", "Dieses Konto hat kein Werbung-Postfach."),
+            ("This account has no Spam mailbox.", "Dieses Konto hat keinen Spam-Ordner."),
             ("That isn't a plMail pairing code.", "Das ist kein plMail-Kopplungscode."),
             (
                 "Couldn't reach the server. Nothing was changed.",
@@ -75,7 +75,7 @@ struct LocalizationTests {
     @Test("Mailbox roles resolve in German")
     func rolesInGerman() throws {
         #expect(String(localized: "Inbox", bundle: try germanBundle) == "Posteingang")
-        #expect(String(localized: "Spam", bundle: try germanBundle) == "Werbung")
+        #expect(String(localized: "Spam", bundle: try germanBundle) == "Spam")
     }
 
     /// The bug this app actually shipped: `String(localized:)` without
@@ -189,19 +189,27 @@ struct LocalizationTests {
         #expect(de["Deselect all"] == "Auswahl aufheben")
     }
 
+    /// French and Korean use the web's and the Android app's words, so the
+    /// apps on one person's devices name a thing the same way.
+    @Test("UI strings are actually in French and Korean")
+    func uiStringsAreFrenchAndKorean() throws {
+        let fr = try uiTable(language: "fr")
+        let ko = try uiTable(language: "ko")
+
+        #expect(fr["Subject"] == "Objet")
+        #expect(fr["Labels"] == "Libellés")
+        #expect(fr["Reply all"] == "Répondre à tous")
+        #expect(ko["Subject"] == "제목")
+        #expect(ko["Labels"] == "라벨")
+        #expect(ko["Reply all"] == "전체 답장")
+    }
+
     /// Dutch follows the Android client's terms (pl_mail_android#260), so the
     /// two apps on one person's phones name a mailbox the same way.
-    @Test("UI strings have Dutch, and are actually in Dutch")
+    @Test("UI strings are actually in Dutch")
     func uiStringsAreDutch() throws {
-        let en = try uiKeys(language: "en")
         let nl = try uiTable(language: "nl")
 
-        #expect(
-            en.subtracting(nl.keys).isEmpty,
-            "Missing Dutch: \(en.subtracting(nl.keys).sorted().joined(separator: ", "))")
-        #expect(
-            Set(nl.keys).subtracting(en).isEmpty,
-            "Missing English: \(Set(nl.keys).subtracting(en).sorted().joined(separator: ", "))")
         #expect(nl["Subject"] == "Onderwerp")
         #expect(nl["Outbox"] == "Postvak UIT")
         #expect(nl["Reply all"] == "Allen beantwoorden")

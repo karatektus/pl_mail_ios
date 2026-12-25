@@ -24,12 +24,16 @@ public struct SharedMailboxRights: Hashable, Sendable, Decodable {
     /// The mailbox's addresses the user may write from.
     public var addresses: [String]
 
+    /// Everyone on the mailbox: the owner first, then the members.
+    public var people: [Teammate]
+
     public var mayOrganize: Bool { manage || mail == "organize" }
 
     public init(
         owner: Owner? = nil, isOrganisation: Bool = false, mail: String = "read",
         send: String = "none", manage: Bool = false, mayFlag: Bool = false,
-        mayDraft: Bool = false, maySend: Bool = false, addresses: [String] = []
+        mayDraft: Bool = false, maySend: Bool = false, addresses: [String] = [],
+        people: [Teammate] = []
     ) {
         self.owner = owner
         self.isOrganisation = isOrganisation
@@ -40,10 +44,11 @@ public struct SharedMailboxRights: Hashable, Sendable, Decodable {
         self.mayDraft = mayDraft
         self.maySend = maySend
         self.addresses = addresses
+        self.people = people
     }
 
     private enum CodingKeys: String, CodingKey {
-        case owner, mail, send, manage, mayFlag, mayDraft, maySend, addresses
+        case owner, mail, send, manage, mayFlag, mayDraft, maySend, addresses, people
         case isOrganisation = "organisation"
     }
 
@@ -58,6 +63,32 @@ public struct SharedMailboxRights: Hashable, Sendable, Decodable {
         mayDraft = (try? c.decodeIfPresent(Bool.self, forKey: .mayDraft)) ?? false
         maySend = (try? c.decodeIfPresent(Bool.self, forKey: .maySend)) ?? false
         addresses = (try? c.decodeIfPresent([String].self, forKey: .addresses)) ?? []
+        people = (try? c.decodeIfPresent([Teammate].self, forKey: .people)) ?? []
+    }
+}
+
+/// One person on a shared mailbox, as its conversations name them.
+public struct Teammate: Hashable, Sendable, Codable, Identifiable {
+    /// Their user id, which `Thread.assigneeId` and `Email.writers` use.
+    public var id: String
+    public var name: String
+    /// Whether a conversation can be given to them: only to somebody who may
+    /// answer it.
+    public var mayBeAssigned: Bool
+
+    public init(id: String, name: String, mayBeAssigned: Bool = false) {
+        self.id = id
+        self.name = name
+        self.mayBeAssigned = mayBeAssigned
+    }
+
+    private enum CodingKeys: String, CodingKey { case id, name, mayBeAssigned }
+
+    public init(from decoder: any Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(String.self, forKey: .id)
+        name = (try? c.decodeIfPresent(String.self, forKey: .name)) ?? ""
+        mayBeAssigned = (try? c.decodeIfPresent(Bool.self, forKey: .mayBeAssigned)) ?? false
     }
 }
 
@@ -67,13 +98,17 @@ public struct AccountPresentation: Hashable, Sendable, Decodable {
     public var hidden: Bool
     /// Managed by an administrator (shared and organisation mailboxes).
     public var managed: Bool
+    /// The user's own mailbox, shared by them with somebody else: others can
+    /// have its conversations open too.
+    public var shared: Bool
 
-    private enum CodingKeys: String, CodingKey { case hidden, managed }
+    private enum CodingKeys: String, CodingKey { case hidden, managed, shared }
 
     public init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         hidden = (try? c.decodeIfPresent(Bool.self, forKey: .hidden)) ?? false
         managed = (try? c.decodeIfPresent(Bool.self, forKey: .managed)) ?? false
+        shared = (try? c.decodeIfPresent(Bool.self, forKey: .shared)) ?? false
     }
 }
 

@@ -5,28 +5,28 @@ import XCTest
 /// ticked off, and a row opens the editor with its steps. Deletes the task it
 /// made.
 ///
-/// Needs a task due today titled "Seed task" with a step.
-///
 ///     TEST_RUNNER_PLMAIL_TEST_SERVER=http://127.0.0.1:8001 \
 ///     TEST_RUNNER_PLMAIL_TEST_TOKEN=plmail_… \
 ///     xcodebuild test -only-testing:plMailUITests/TasksSmokeTests …
-final class TasksSmokeTests: XCTestCase {
-    private var app: XCUIApplication!
-    private let timeout: TimeInterval = 30
-
-    private var server: String? { ProcessInfo.processInfo.environment["PLMAIL_TEST_SERVER"] }
-    private var token: String? { ProcessInfo.processInfo.environment["PLMAIL_TEST_TOKEN"] }
-
-    override func setUpWithError() throws {
-        continueAfterFailure = false
-        try XCTSkipIf(
-            server == nil || token == nil,
-            "Set PLMAIL_TEST_SERVER and PLMAIL_TEST_TOKEN to run the tasks test.")
-
-        app = XCUIApplication()
-        app.launchArguments += ["-plmail.resetForUITests", "YES"]
-        app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_GB"]
-        app.launch()
+final class TasksSmokeTests: ServerTestCase {
+    override func prepareServer(_ api: TestServer) throws {
+        let title: ([String: Any]) -> String? = { $0["title"] as? String }
+        let tasks = "urn:ietf:params:jmap:tasks"
+        for left in ["UI test task", "First step"] {
+            try api.replace("Task", titled: title, left, using: tasks)
+        }
+        let id = try api.replace(
+            "Task", titled: title, "Seed task", using: tasks,
+            with: [
+                "@type": "Task", "taskListIds": ["1": true], "title": "Seed task",
+                "due": "\(TestServer.today)T00:00:00", "showWithoutTime": true,
+            ])
+        try api.replace(
+            "Task", titled: title, "First step", using: tasks,
+            with: [
+                "@type": "Task", "taskListIds": ["1": true], "title": "First step",
+                "plmail.org:parentId": try XCTUnwrap(id),
+            ])
     }
 
     func testMyDayAddTickAndEdit() throws {
@@ -77,30 +77,5 @@ final class TasksSmokeTests: XCTestCase {
             let delete = app.buttons["Delete"]
             if delete.waitForExistence(timeout: 3) { delete.tap() }
         }
-    }
-
-    private func attach(_ name: String) {
-        let shot = XCTAttachment(screenshot: app.screenshot())
-        shot.name = name
-        shot.lifetime = .keepAlways
-        add(shot)
-    }
-
-    private func signIn() throws {
-        let address = app.textFields.element(boundBy: 0)
-        XCTAssertTrue(address.waitForExistence(timeout: timeout), "Onboarding never appeared.")
-        address.tap()
-        address.typeText(try XCTUnwrap(server))
-
-        let secret = app.secureTextFields.element(boundBy: 0)
-        let field = secret.exists ? secret : app.textFields.element(boundBy: 1)
-        field.tap()
-        field.typeText(try XCTUnwrap(token))
-
-        app.buttons["Connect"].tap()
-
-        let use = app.buttons["Use this server"]
-        XCTAssertTrue(use.waitForExistence(timeout: timeout), "The server was never verified.")
-        use.tap()
     }
 }

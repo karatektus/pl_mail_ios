@@ -6,6 +6,7 @@ import PLMailUI
 import SwiftData
 import SwiftUI
 import UIKit
+import WidgetKit
 
 /// Owns what outlives any one screen: the connection, the store, and the
 /// decision about when the app is allowed to hold a live connection open.
@@ -132,6 +133,13 @@ final class AppModel {
             // previous test left behind would otherwise go out, or sit in
             // the sidebar, during whichever test launches next.
             Outbox.removeAll()
+            SharedMailStore.forgetEverything()
+            ShareIntake.shared.forgetEverything()
+            // What somebody folded, sorted or answered: the sidebar's More
+            // left open by one test hid nothing in the next.
+            if let bundle = Bundle.main.bundleIdentifier {
+                UserDefaults.standard.removePersistentDomain(forName: bundle)
+            }
 
             let container = container
             let semaphore = DispatchSemaphore(value: 0)
@@ -233,6 +241,11 @@ final class AppModel {
         // next person to sign in must unlock their own.
         KeychainVault().forgetAll()
 
+        // And the mail on the home screen.
+        SharedMailStore.forgetEverything()
+        ShareIntake.shared.forgetEverything()
+        WidgetCenter.shared.reloadAllTimelines()
+
         // System search belonged to that credential too. An item left behind
         // is the previous account's subject and sender sitting in Spotlight
         // for whoever holds the device next, with no app left to explain it.
@@ -288,6 +301,9 @@ final class AppModel {
         // made an expired app password delete the offline mailbox.
         service.onReauthenticationNeeded = { [weak self] in
             self?.needsReauthentication = true
+        }
+        service.onSharedStateChanged = {
+            WidgetCenter.shared.reloadTimelines(ofKind: SharedMailStore.widgetKind)
         }
         sync = service
 
@@ -415,16 +431,18 @@ final class AppModel {
             // the web gets planned here. Throttled inside.
             Task { await scheduleReminders(fetch: true) }
 
-            // Nothing is opened here: the live stream belongs to whichever
-            // list is on screen, and opening it before one exists would hold a
-            // server worker to show nothing.
-            break
+            // Only where a list was on screen: the stream belongs to it, and
+            // opening one before that would hold a server worker to show
+            // nothing.
+            await sync?.resumeLiveUpdates()
+            await sync?.refreshWidgets()
 
         case .inactive, .background:
             // Torn down immediately. The worker this holds is not the app's to
             // keep while it is not being looked at, and the server's pool is
             // small enough that one idle client is a real cost.
             await sync?.endLiveUpdates()
+            await sync?.publishSharedState()
 
             // Mail held for a time is the one thing that makes an earlier
             // wake-up worth asking for. The system decides whether to grant
@@ -481,6 +499,12 @@ final class AppModel {
         MailNotifications.registerCategories()
 
         NotificationCenter.default.addObserver(
+            forName: NotificationPreferences.buttonsChanged, object: nil, queue: .main
+        ) { _ in
+            Task { @MainActor in MailNotifications.registerCategories() }
+        }
+
+        NotificationCenter.default.addObserver(
             forName: EventReminderText.changed, object: nil, queue: .main
         ) { [weak self] _ in
             Task { @MainActor in await self?.scheduleReminders(fetch: false) }
@@ -494,6 +518,8 @@ final class AppModel {
         if sync == nil { load() }
 
         await sync?.refreshInBackground()
+
+        await keepDecryptedMail()
 
         // Only ever behind a background wake. Pull-to-refresh and the visible
         // sync are already competing for the server's single PHP worker pool,
@@ -602,6 +628,11 @@ final class AppModel {
         // Whatever the outcome. Counters left standing after a failure show
         // progress that has stopped moving.
         PrefetchActivity.shared.finish()
+    }
+
+    /// Hands encrypted mail over, opened, to a server that is to keep it.
+    func keepDecryptedMail() async {
+        await sync?.decryptedMail.run()
     }
 
     func refreshBadge() async {

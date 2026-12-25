@@ -1,5 +1,6 @@
 import Foundation
 import PGPKit
+import SMIMEKit
 
 /// Builds an end-to-end encrypted message on the device: the inner MIME
 /// entity, signed and encrypted with OpenPGP, inside a PGP/MIME message
@@ -37,6 +38,14 @@ public enum OutgoingMail {
             self.data = data
             self.contentID = contentID
         }
+
+        /// The sender's public key as a file, named as every OpenPGP program
+        /// names it.
+        static func publicKey(_ armored: String, fingerprint: String) -> File {
+            File(
+                name: "OpenPGP_0x\(fingerprint.suffix(16).uppercased()).asc",
+                type: "application/pgp-keys", data: Data(armored.utf8))
+        }
     }
 
     public struct Content: Sendable {
@@ -44,6 +53,8 @@ public enum OutgoingMail {
         public var to: [Address] = []
         public var cc: [Address] = []
         public var bcc: [Address] = []
+        /// On the outside only: it says where to answer, and is no secret.
+        public var replyTo: [Address] = []
         public var subject = ""
         public var html: String?
         public var text = ""
@@ -52,6 +63,9 @@ public enum OutgoingMail {
         public var date = Date.now
         public var inReplyTo: [String] = []
         public var references: [String] = []
+        /// Whether encryption hides the subject too. Signed mail is readable
+        /// anyway and always carries it outside.
+        public var protectsSubject = true
 
         public init(from: Address, messageID: String) {
             self.from = from
@@ -66,11 +80,97 @@ public enum OutgoingMail {
     public static func seal(
         _ content: Content, to recipients: [PublicKey], signer: SecretKey
     ) throws -> Data {
-        let inner = entity(content)
+        let inner = content.protectsSubject ? entity(content) : body(content)
         let armored = try OpenPGP.encrypt(
             Array(inner.utf8), to: recipients + [signer.publicKey], signedBy: signer,
             hideRecipients: content.bcc.isEmpty == false, date: content.date)
         return Data(envelope(content, armored: armored).utf8)
+    }
+
+    /// The same with S/MIME, as the web's `assets/crypto/smime.js` does it:
+    /// signed inside, then an envelope for `recipients` and the signer.
+    public static func seal(
+        _ content: Content, to recipients: [Certificate], signer: SMIMEIdentity
+    ) throws -> Data {
+        let signed = try signedEntity(
+            content.protectsSubject ? entity(content) : body(content), as: signer,
+            date: content.date)
+        let envelope = try CMSEnvelope.seal(
+            Array(signed.utf8), to: recipients + [signer.certificate])
+        let lines =
+            outerHeaders(content) + [
+                "Content-Type: application/pkcs7-mime; smime-type=enveloped-data;\(crlf) name=\"smime.p7m\"",
+                "Content-Transfer-Encoding: base64",
+                "Content-Disposition: attachment; filename=\"smime.p7m\"",
+                "",
+                base64Lines(Data(envelope)),
+                "",
+            ]
+        return Data(lines.joined(separator: crlf).utf8)
+    }
+
+    /// The whole message, readable, beside an OpenPGP signature over it.
+    public static func sign(_ content: Content, as signer: SecretKey) throws -> Data {
+        let inner = withoutLastBreak(body(content))
+        let signature = try OpenPGP.sign(Array(inner.utf8), by: signer, date: content.date)
+        let boundary = newBoundary()
+        let entity = [
+            "Content-Type: multipart/signed; protocol=\"application/pgp-signature\";\(crlf) micalg=pgp-sha256; boundary=\"\(boundary)\"",
+            "",
+            "This is an OpenPGP/MIME signed message (RFC 4880 and 3156)",
+            "--\(boundary)",
+            inner,
+            "--\(boundary)",
+            "Content-Type: application/pgp-signature; name=\"signature.asc\"",
+            "Content-Description: OpenPGP digital signature",
+            "Content-Disposition: attachment; filename=\"signature.asc\"",
+            "",
+            normalised(signature).trimmingCharacters(in: .whitespacesAndNewlines),
+            "",
+            "--\(boundary)--",
+            "",
+        ]
+        return readable(content, entity.joined(separator: crlf))
+    }
+
+    /// The same beside an S/MIME signature.
+    public static func sign(_ content: Content, as signer: SMIMEIdentity) throws -> Data {
+        readable(content, try signedEntity(body(content), as: signer, date: content.date))
+    }
+
+    private static func readable(_ content: Content, _ entity: String) -> Data {
+        let headers = outerHeaders(content, subject: encodedText(content.subject))
+        return Data((headers.joined(separator: crlf) + crlf + entity).utf8)
+    }
+
+    /// The line break before a delimiter is the delimiter's, so it must not be
+    /// among the signed bytes.
+    private static func withoutLastBreak(_ entity: String) -> String {
+        entity.hasSuffix(crlf) ? String(entity.dropLast()) : entity
+    }
+
+    private static func signedEntity(
+        _ entity: String, as signer: SMIMEIdentity, date: Date
+    ) throws -> String {
+        let inner = withoutLastBreak(entity)
+        let signature = try CMSSignature.sign(Array(inner.utf8), as: signer, date: date)
+        let boundary = newBoundary()
+        return [
+            "Content-Type: multipart/signed; protocol=\"application/pkcs7-signature\";\(crlf) micalg=sha-256; boundary=\"\(boundary)\"",
+            "",
+            "This is a cryptographically signed message in MIME format.",
+            "",
+            "--\(boundary)",
+            inner,
+            "--\(boundary)",
+            "Content-Type: application/pkcs7-signature; name=\"smime.p7s\"",
+            "Content-Transfer-Encoding: base64",
+            "Content-Disposition: attachment; filename=\"smime.p7s\"",
+            "",
+            base64Lines(Data(signature)),
+            "--\(boundary)--",
+            "",
+        ].joined(separator: crlf)
     }
 
     /// A Message-ID on the sender's domain.
@@ -150,8 +250,7 @@ public enum OutgoingMail {
     private static func multipart(
         _ subtype: String, _ parts: [String], extra: String? = nil
     ) -> String {
-        let boundary =
-            "----=_plmail_\(UUID().uuidString.replacingOccurrences(of: "-", with: "").lowercased())"
+        let boundary = newBoundary()
         var lines = [
             "Content-Type: multipart/\(subtype); boundary=\"\(boundary)\"\(extra.map { "; \($0)" } ?? "")",
             "",
@@ -196,14 +295,23 @@ public enum OutgoingMail {
 
     // MARK: - The envelope
 
-    private static func envelope(_ content: Content, armored: String) -> String {
-        let boundary =
-            "----=_plmail_\(UUID().uuidString.replacingOccurrences(of: "-", with: "").lowercased())"
+    private static func newBoundary() -> String {
+        "----=_plmail_\(UUID().uuidString.replacingOccurrences(of: "-", with: "").lowercased())"
+    }
+
+    /// What plMail files the draft by: addresses, date and threading, and a
+    /// subject, which gives nothing away where it is protected.
+    private static func outerHeaders(_ content: Content, subject: String? = nil) -> [String] {
+        let subject =
+            subject ?? (content.protectsSubject ? protectedSubject : encodedText(content.subject))
         var lines = ["From: \(address(content.from))"]
         if let to = addressList(content.to.map(address)) { lines.append("To: \(to)") }
         if let cc = addressList(content.cc.map(address)) { lines.append("Cc: \(cc)") }
         if let bcc = addressList(content.bcc.map(address)) { lines.append("Bcc: \(bcc)") }
-        lines.append("Subject: \(protectedSubject)")
+        if let replyTo = addressList(content.replyTo.map(address)) {
+            lines.append("Reply-To: \(replyTo)")
+        }
+        lines.append("Subject: \(subject)")
         lines.append("Date: \(rfc5322Date(content.date))")
         lines.append("Message-ID: \(content.messageID)")
         if content.inReplyTo.isEmpty == false {
@@ -212,27 +320,33 @@ public enum OutgoingMail {
         if content.references.isEmpty == false {
             lines.append("References: \(folded(content.references, " "))")
         }
-        lines += [
-            "MIME-Version: 1.0",
-            "Content-Type: multipart/encrypted; protocol=\"application/pgp-encrypted\";\(crlf) boundary=\"\(boundary)\"",
-            "",
-            "This is an OpenPGP/MIME encrypted message (RFC 4880 and 3156)",
-            "--\(boundary)",
-            "Content-Type: application/pgp-encrypted",
-            "Content-Description: PGP/MIME version identification",
-            "",
-            "Version: 1",
-            "",
-            "--\(boundary)",
-            "Content-Type: application/octet-stream; name=\"encrypted.asc\"",
-            "Content-Description: OpenPGP encrypted message",
-            "Content-Disposition: inline; filename=\"encrypted.asc\"",
-            "",
-            normalised(armored).trimmingCharacters(in: .whitespacesAndNewlines),
-            "",
-            "--\(boundary)--",
-            "",
-        ]
+        lines.append("MIME-Version: 1.0")
+        return lines
+    }
+
+    private static func envelope(_ content: Content, armored: String) -> String {
+        let boundary = newBoundary()
+        let lines =
+            outerHeaders(content) + [
+                "Content-Type: multipart/encrypted; protocol=\"application/pgp-encrypted\";\(crlf) boundary=\"\(boundary)\"",
+                "",
+                "This is an OpenPGP/MIME encrypted message (RFC 4880 and 3156)",
+                "--\(boundary)",
+                "Content-Type: application/pgp-encrypted",
+                "Content-Description: PGP/MIME version identification",
+                "",
+                "Version: 1",
+                "",
+                "--\(boundary)",
+                "Content-Type: application/octet-stream; name=\"encrypted.asc\"",
+                "Content-Description: OpenPGP encrypted message",
+                "Content-Disposition: inline; filename=\"encrypted.asc\"",
+                "",
+                normalised(armored).trimmingCharacters(in: .whitespacesAndNewlines),
+                "",
+                "--\(boundary)--",
+                "",
+            ]
         return lines.joined(separator: crlf)
     }
 

@@ -4,34 +4,17 @@ import XCTest
 /// row per email, a row opens that email alone with a way to the rest, and
 /// starring a row stars that email only.
 ///
-/// Switches conversation view off for the run and back on afterwards. Needs a
-/// seeded multi-message conversation
-/// (`app:test:seed-conversation`), which is "E2E Conversation".
-final class OneRowPerEmailSmokeTests: XCTestCase {
-    private var app: XCUIApplication!
-    private let timeout: TimeInterval = 30
-
-    private var server: String? { ProcessInfo.processInfo.environment["PLMAIL_TEST_SERVER"] }
-    private var token: String? { ProcessInfo.processInfo.environment["PLMAIL_TEST_TOKEN"] }
-
-    override func setUpWithError() throws {
-        continueAfterFailure = false
-        try XCTSkipIf(
-            server == nil || token == nil,
-            "Set PLMAIL_TEST_SERVER and PLMAIL_TEST_TOKEN to run the one-row-per-email test.")
-
-        try TestServer().preferences(["conversationView": false])
-
-        app = XCUIApplication()
-        app.launchArguments += ["-plmail.resetForUITests", "YES"]
-        app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_GB"]
-        app.launch()
+/// Switches conversation view off for the run and back on afterwards.
+final class OneRowPerEmailSmokeTests: ServerTestCase {
+    override func prepareServer(_ api: TestServer) throws {
+        try api.deliverConversation("One row per email", messages: 3)
+        try api.preferences(["conversationView": false])
     }
 
     func testEachEmailIsARow() throws {
         try signIn()
 
-        let rows = app.buttons.matching(NSPredicate(format: "label CONTAINS 'E2E Conversation'"))
+        let rows = app.buttons.matching(NSPredicate(format: "label CONTAINS 'One row per email'"))
         XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: timeout), "No conversation rows.")
         XCTAssertGreaterThan(rows.count, 1, "The conversation is still one row.")
         XCTAssertFalse(
@@ -51,32 +34,7 @@ final class OneRowPerEmailSmokeTests: XCTestCase {
     }
 
     override func tearDownWithError() throws {
-        guard server != nil, token != nil else { return }
+        guard app != nil else { return }
         try TestServer().preferences(["conversationView": true])
-    }
-
-    private func attach(_ name: String) {
-        let shot = XCTAttachment(screenshot: app.screenshot())
-        shot.name = name
-        shot.lifetime = .keepAlways
-        add(shot)
-    }
-
-    private func signIn() throws {
-        let address = app.textFields.element(boundBy: 0)
-        XCTAssertTrue(address.waitForExistence(timeout: timeout), "Onboarding never appeared.")
-        address.tap()
-        address.typeText(try XCTUnwrap(server))
-
-        let secret = app.secureTextFields.element(boundBy: 0)
-        let field = secret.exists ? secret : app.textFields.element(boundBy: 1)
-        field.tap()
-        field.typeText(try XCTUnwrap(token))
-
-        app.buttons["Connect"].tap()
-
-        let use = app.buttons["Use this server"]
-        XCTAssertTrue(use.waitForExistence(timeout: timeout), "The server was never verified.")
-        use.tap()
     }
 }

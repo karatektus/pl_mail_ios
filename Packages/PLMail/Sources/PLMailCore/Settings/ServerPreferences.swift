@@ -1,6 +1,24 @@
 import Foundation
-import JMAPKit
+public import JMAPKit
 import Observation
+
+/// What opens in place of a conversation that has just left its list.
+public enum AutoAdvance: String, Sendable {
+    case list, next, previous
+
+    /// The list where nothing is set, or something this version does not know.
+    init(wire: String?) { self = wire.flatMap(Self.init(rawValue:)) ?? .list }
+
+    /// Which row of a list opens as the one at `index` leaves it; nil for the
+    /// list itself, which is also what the last row gives for the next.
+    public func index(from index: Int, count: Int) -> Int? {
+        switch self {
+        case .list: nil
+        case .next: index + 1 < count ? index + 1 : nil
+        case .previous: index > 0 ? index - 1 : nil
+        }
+    }
+}
 
 /// The rest of Settings, kept on the server so the web and every app agree
 /// (pl_mail#1119). Changes are shown at once and taken back if refused.
@@ -20,6 +38,11 @@ public final class ServerPreferences {
     /// knows when to look again.
     public private(set) var revision = 0
 
+    /// What opens once the open conversation has left its list.
+    public private(set) var autoAdvance = AutoAdvance.list
+    /// The folders the person keeps behind "More" in the sidebar.
+    public private(set) var foldersBehindMore: Set<MailboxRole> = []
+
     @ObservationIgnored private let client: JMAPClient
     @ObservationIgnored private let defaults: UserDefaults
 
@@ -28,6 +51,22 @@ public final class ServerPreferences {
     /// Where the composer finds the two writing choices (pl_mail#1128).
     public static let forwardFoldedKey = "plmail.compose.forwardQuoteFolded"
     public static let holdSendKey = "plmail.compose.holdSend"
+    /// Where the reader finds which of the two answers comes first.
+    public static let replyAllFirstKey = "plmail.reading.replyAllFirst"
+    /// Where the composer finds how long a send is held for Undo.
+    public static let undoSendKey = "plmail.compose.undoSendSeconds"
+    /// Kept here so the sidebar does not rearrange itself after every launch.
+    static let autoAdvanceKey = "plmail.reading.autoAdvance"
+    static let behindMoreKey = "plmail.sidebar.behindMore"
+
+    /// How long the server holds a send so it can be called back (#26), as
+    /// the person set it; nil when they switched it off. Ten seconds until the
+    /// server has said, which is its own default.
+    public static func undoSendHold(defaults: UserDefaults = .standard) -> Int? {
+        let seconds = defaults.object(forKey: undoSendKey) as? Int ?? Preferences().undoSendSeconds
+
+        return seconds > 0 ? seconds : nil
+    }
 
     /// Whether a forward opens with its original folded; folded until said.
     public static func forwardQuoteFolded(defaults: UserDefaults = .standard) -> Bool {
@@ -42,6 +81,9 @@ public final class ServerPreferences {
     public init(client: JMAPClient, defaults: UserDefaults = .standard) {
         self.client = client
         self.defaults = defaults
+        autoAdvance = AutoAdvance(wire: defaults.string(forKey: Self.autoAdvanceKey))
+        foldersBehindMore = Set(
+            (defaults.stringArray(forKey: Self.behindMoreKey) ?? []).compactMap(Self.role))
     }
 
     /// The delay the reader waits before marking a message read; nil never.
@@ -58,12 +100,64 @@ public final class ServerPreferences {
         }
         isAvailable = true
         capability = advertised
+        await refreshDescribed(session: session)
         var builder = RequestBuilder(session: session)
         let get = builder.add(PreferencesGet())
         guard let fetched = try? await client.send(builder).result(of: get).list.first else {
             return
         }
         adopt(fetched)
+    }
+
+    /// The settings only `UserSettings/get` has (#36), so nothing is known of
+    /// them on a server older than v0.6.0 and the app keeps its own ways. A
+    /// failure leaves everything as it was read last.
+    private func refreshDescribed(session: Session) async {
+        guard session.capabilities.userSettings != nil else {
+            adopt(described: [:])
+            return
+        }
+        var builder = RequestBuilder(session: session)
+        let get = builder.add(UserSettingsGet(ids: Self.describedIDs))
+        guard let list = try? await client.send(builder).result(of: get).list else { return }
+
+        var values: [String: JSONValue] = [:]
+        for setting in list { values[setting.id] = setting.value }
+        adopt(described: values)
+    }
+
+    private static let morePrefix = "sidebarMore."
+    /// The rows the web can put behind "More", less Unread, which the app has
+    /// no row for.
+    private static let folders = [
+        "starred", "sent", "drafts", "snoozed", "archive", "spam", "trash",
+    ]
+    static let describedIDs = ["autoAdvance", "clock"] + folders.map { morePrefix + $0 }
+
+    /// The web's name for a sidebar row, as the role it stands for.
+    private static func role(ofFolder name: String) -> MailboxRole? {
+        switch name {
+        case "starred": .flagged
+        case "sent": .sent
+        case "drafts": .drafts
+        case "snoozed": .snoozed
+        case "archive": .archive
+        case "spam": .junk
+        case "trash": .trash
+        default: nil
+        }
+    }
+
+    func adopt(described values: [String: JSONValue]) {
+        let advance = values["autoAdvance"]?.stringValue
+        autoAdvance = AutoAdvance(wire: advance)
+        defaults.set(advance, forKey: Self.autoAdvanceKey)
+
+        let behind = Self.folders.filter { values[Self.morePrefix + $0] == .bool(true) }
+        foldersBehindMore = Set(behind.compactMap(Self.role))
+        defaults.set(behind, forKey: Self.behindMoreKey)
+
+        AppClock.shared.adopt(values["clock"]?.stringValue, defaults: defaults)
     }
 
     /// Changes some preferences; returns whether the server took them.
@@ -98,6 +192,9 @@ public final class ServerPreferences {
         defaults.set(preferences.markReadAfter ?? -1, forKey: Self.markReadKey)
         defaults.set(preferences.forwardQuoteFolded, forKey: Self.forwardFoldedKey)
         defaults.set(preferences.sendFeedback == "hold", forKey: Self.holdSendKey)
+        defaults.set(preferences.replyAllByDefault, forKey: Self.replyAllFirstKey)
+        defaults.set(preferences.undoSendSeconds, forKey: Self.undoSendKey)
+        EncryptionRules(preferences).keep(in: defaults)
     }
 
     /// The properties that differ, in the server's spelling.
@@ -126,6 +223,7 @@ public final class ServerPreferences {
         put("searchSort", \.searchSort) { .string($0) }
         put("pinDurationDays", \.pinDurationDays, number)
         put("pinReminderAt", \.pinReminderAt) { .int($0) }
+        put("undoSendSeconds", \.undoSendSeconds) { .int($0) }
         put("tabSorting", \.tabSorting) { .string($0) }
         put("assistantAboutMe", \.assistantAboutMe) { .string($0) }
         put("assistantInstructions", \.assistantInstructions) { .string($0) }
@@ -153,6 +251,7 @@ public final class ServerPreferences {
             ("publishLibravatar", \.publishLibravatar), ("inboxTabs", \.inboxTabs),
             ("tabSortingOverridesProvider", \.tabSortingOverridesProvider),
             ("forwardQuoteFolded", \.forwardQuoteFolded),
+            ("replyAllByDefault", \.replyAllByDefault),
         ]
         for (key, path) in switches { put(key, path) { .bool($0) } }
         return patch

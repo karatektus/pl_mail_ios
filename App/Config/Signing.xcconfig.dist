@@ -17,4 +17,5 @@ CODE_SIGN_IDENTITY = Apple Development
 // The app behaves correctly either way — push registration already handles
 // "not available" as an ordinary state.
 PLMAIL_ENTITLEMENTS = App/plMail-free.entitlements
+// Used by both extensions, the widget and the share sheet.
 PLMAIL_WIDGET_ENTITLEMENTS = Widget/PLMailWidget-free.entitlements

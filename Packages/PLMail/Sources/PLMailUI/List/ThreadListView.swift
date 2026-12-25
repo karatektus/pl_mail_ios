@@ -197,6 +197,8 @@ public struct ThreadListView: View {
     /// every list on a server that classifies nothing.
     /// The list look's tab counts switch (pl_mail#1128).
     @Environment(\.listLook) private var listLook
+    @Environment(\.openListOrder) private var openListOrder
+    @Environment(\.leaveConversation) private var leaveConversation
     private var categorySelection: Binding<MessageCategory?>?
 
     /// Shows or hides the mailbox column, where this list draws its own header
@@ -242,6 +244,9 @@ public struct ThreadListView: View {
     /// The conversation whose labels are being edited. A target rather than a
     /// Bool, so the sheet cannot outlive the row that opened it.
     @State private var labelling: ActionTarget?
+    /// The row whose files are shown over the list, and which of them.
+    @State private var shownFiles: RowFiles?
+    private let blobs: BlobCache
 
     public init(
         feed: FeedID,
@@ -249,6 +254,7 @@ public struct ThreadListView: View {
         actions: MailActions,
         labelActions: LabelActions? = nil,
         outbox: OutboxSender,
+        blobs: BlobCache,
         selection: Binding<ThreadRef?>,
         isSelectionActive: Binding<Bool> = .constant(false),
         categorySelection: Binding<MessageCategory?>? = nil,
@@ -260,6 +266,7 @@ public struct ThreadListView: View {
         self.actions = actions
         self.labelActions = labelActions
         self.outbox = outbox
+        self.blobs = blobs
         self.categorySelection = categorySelection
         self.onToggleSidebar = onToggleSidebar
         self.onCompose = onCompose
@@ -324,8 +331,29 @@ public struct ThreadListView: View {
         }
     }
 
+    /// The rows in order, less those that open the composer.
+    private var readableRefs: [ThreadRef] {
+        rows.map(\.thread)
+            .filter { $0.opensComposer(inDrafts: feedRole == .drafts) == false }
+            .map(ThreadRef.init(row:))
+    }
+
+    /// Acts on a conversation that leaves this list by it. The one the reader
+    /// has open beside the list gives its place up first, while the list still
+    /// knows what stands next to it.
+    private func actLeaving(_ thread: ListRow, _ work: @escaping @MainActor () async -> Void) {
+        let ref = ThreadRef(row: thread)
+        if selection?.id == ref.id { leaveConversation(ref) }
+        act(work)
+    }
+
     private var list: some View {
         pinnedHandling(plainList)
+            .sheet(item: $shownFiles) { files in
+                if let account = sync.accounts.first(where: { $0.accountKey == files.accountKey }) {
+                    AttachmentSheet(files: files, account: account, sync: sync, blobs: blobs)
+                }
+            }
     }
 
     /// Pins: the pinned set kept current, and the "pin anyway?" question.
@@ -360,7 +388,11 @@ public struct ThreadListView: View {
     }
 
     private var plainList: some View {
-        List {
+        // Handed over anew with each draw, because a closure over this view
+        // keeps answering with the rows it was made with.
+        openListOrder?.rows = { readableRefs }
+
+        return List {
             ForEach(rows, id: \.entry.uid) { row in
                 // Widen the window as the end comes into view. Cheap: it fires
                 // once per row, and only the last few rows do anything.
@@ -382,7 +414,9 @@ public struct ThreadListView: View {
                         // unread — the badge is what tells them which those
                         // were.
                         toggle(ref)
-                    } else if row.thread.isDraft, let emailID = row.thread.newestEmailID {
+                    } else if row.thread.opensComposer(inDrafts: feedRole == .drafts),
+                        let emailID = row.thread.newestEmailID
+                    {
                         spendBadge(for: row.thread)
                         // A draft is unfinished writing, not something to read.
                         // The web UI opens the composer here too.
@@ -435,7 +469,15 @@ public struct ThreadListView: View {
                 // Whatever is ticked travels together, so dragging one row out
                 // of a bulk selection carries the selection rather than
                 // silently acting on one of it.
-                .draggable(dragPayload(for: row.thread))
+                //
+                // Only beside the sidebar, the one place a row can be dropped.
+                // On a phone there is nowhere to take it, and a drag on a row
+                // that also has a menu keeps UIKit reporting an animation for
+                // as long as the menu is up, a minute's wait per tap in every
+                // UI test (#17).
+                .modifier(
+                    DraggableRow(isOn: layout.isSeparated) { dragPayload(for: row.thread) }
+                )
                 // The pointer morphs over a row, as it does over every other
                 // list on the platform. `.buttonStyle(.plain)` opts out of the
                 // system's own hover treatment, so it has to be asked for.
@@ -485,7 +527,11 @@ public struct ThreadListView: View {
         // from where the finger left off rather than from wherever the
         // keyboard last was.
         .onChange(of: selection) { _, ref in
-            if let ref { cursor = ref }
+            guard let ref else { return }
+            cursor = ref
+            // Opened from outside, as the next one is once a conversation has
+            // left: seen is seen, whoever opened it.
+            badgedNew.remove("\(ref.accountKey)#\(ref.threadID)")
         }
         // A cursor pointing at a conversation that is no longer in this list —
         // the mailbox changed, or the thread was archived from another device —
@@ -558,7 +604,8 @@ public struct ThreadListView: View {
                     accountID: account.accountID,
                     client: sync.jmapClient,
                     store: sync.store,
-                    outbox: outbox
+                    outbox: outbox,
+                    team: sync.team
                 )
             }
         }
@@ -988,7 +1035,9 @@ public struct ThreadListView: View {
         // Moving the cursor *is* reading where the reader is the next column
         // over. Collapsed it is not, and following the cursor would push a
         // message on the first press and leave nothing to move through.
-        if layout.isSeparated, isSelecting == false, row.thread.isDraft == false {
+        if layout.isSeparated, isSelecting == false,
+            row.thread.opensComposer(inDrafts: feedRole == .drafts) == false
+        {
             spendBadge(for: row.thread)
             immediately { selection = ref }
         }
@@ -1003,12 +1052,27 @@ public struct ThreadListView: View {
 
         if isSelecting {
             toggle(ref)
-        } else if row.thread.isDraft, let emailID = row.thread.newestEmailID {
+        } else if row.thread.opensComposer(inDrafts: feedRole == .drafts),
+            let emailID = row.thread.newestEmailID
+        {
             spendBadge(for: row.thread)
             editingDraft = DraftRef(emailID: emailID, accountKey: row.thread.accountKey)
         } else {
             spendBadge(for: row.thread)
             immediately { selection = ref }
+        }
+    }
+
+    /// The role this list shows, when it shows one: the merged list of a role,
+    /// or one account's own mailbox of it.
+    private var feedRole: MailboxRole? {
+        switch feed {
+        case .unified(let role): role
+        case .mailbox(let accountKey, let mailboxID):
+            sync.mailboxes.first {
+                $0.accountKey == accountKey && $0.mailboxID == mailboxID
+            }?.role
+        default: nil
         }
     }
 
@@ -1163,13 +1227,20 @@ public struct ThreadListView: View {
             // sent, and a badge bound to it would flicker away while somebody
             // was reading it.
             isNew: badgedNew.contains(Self.key(of: row.thread)),
+            // Not in Drafts, where every row is one, nor in Trash, where a
+            // draft is thrown away.
+            showsDraft: row.thread.hasDraft && feedRole != .drafts && feedRole != .trash,
+            namesEveryone: feedRole == .sent || feedRole == .drafts,
+            assignee: assignee(of: row.thread),
             onToggleStar: {
                 act {
                     await actions.setFlagged(
                         row.thread.isFlagged == false, target(for: row.thread))
                 }
             },
-            onToggleSelection: { toggle(ref) }
+            onToggleSelection: { toggle(ref) },
+            onShowFiles: isSelecting
+                ? nil : { shownFiles = RowFiles(row: row.thread, name: $0) }
         )
     }
 
@@ -1250,12 +1321,12 @@ public struct ThreadListView: View {
         let target = target(for: thread)
 
         switch action {
-        case .archive: act { await actions.archive(target) }
-        case .trash: act { await actions.trash(target) }
+        case .archive: actLeaving(thread) { await actions.archive(target) }
+        case .trash: actLeaving(thread) { await actions.trash(target) }
         case .readState: act { await actions.setSeen(thread.isUnread, target) }
         case .star: act { await actions.setFlagged(thread.isFlagged == false, target) }
         case .pin: pin(thread)
-        case .spam: act { await actions.setSpam(isJunkFeed == false, target) }
+        case .spam: actLeaving(thread) { await actions.setSpam(isJunkFeed == false, target) }
         case .nothing: break
         }
     }
@@ -1292,7 +1363,10 @@ public struct ThreadListView: View {
             SnoozeMenu(
                 isSnoozed: thread.snoozedUntil != nil,
                 onPick: { until in
-                    act { await actions.snooze(target(for: thread), until: until) }
+                    let work = { @MainActor in
+                        await actions.snooze(target(for: thread), until: until)
+                    }
+                    if until == nil { act(work) } else { actLeaving(thread, work) }
                 },
                 onPickExact: { snoozing = target(for: thread) }
             )
@@ -1301,19 +1375,21 @@ public struct ThreadListView: View {
         }
 
         Button {
-            act { await actions.setSpam(isJunkFeed == false, target(for: thread)) }
+            actLeaving(thread) {
+                await actions.setSpam(isJunkFeed == false, target(for: thread))
+            }
         } label: {
             spamLabel
         }
 
         Button {
-            act { await actions.archive(target(for: thread)) }
+            actLeaving(thread) { await actions.archive(target(for: thread)) }
         } label: {
             Label(.ui("Archive"), systemImage: "archivebox")
         }
 
         Button(role: .destructive) {
-            act { await actions.trash(target(for: thread)) }
+            actLeaving(thread) { await actions.trash(target(for: thread)) }
         } label: {
             Label(.ui("Move to Trash"), systemImage: "trash")
         }
@@ -1740,7 +1816,7 @@ public struct ThreadListView: View {
             return
         }
 
-        categoryCounts = (try? await sync.store.unreadCountsByCategory(sync.stripTabs)) ?? [:]
+        categoryCounts = await sync.unreadByTab(around: feed)
     }
 
     private func loadChips() async {
@@ -1806,6 +1882,14 @@ public struct ThreadListView: View {
 
     private func act(_ work: @escaping @MainActor () async -> Void) {
         Task { await work() }
+    }
+
+    /// Whom the conversation is given to, where the mailbox still names them.
+    private func assignee(of row: ListRow) -> String? {
+        guard let id = row.assigneeID else { return nil }
+
+        return sync.accounts.first { $0.accountKey == row.accountKey }?
+            .people.first { $0.id == id }?.name
     }
 
     private func accountTag(for entry: StoredFeedEntry) -> ThreadRowView.AccountTag? {
@@ -2127,6 +2211,20 @@ public struct ThreadListView: View {
 extension View {
     fileprivate func bulkButtonTitle() -> some View {
         lineLimit(1).minimumScaleFactor(0.7)
+    }
+}
+
+/// A row that can be dragged, where there is somewhere to drop it.
+private struct DraggableRow: ViewModifier {
+    let isOn: Bool
+    let payload: () -> ThreadTransfer
+
+    func body(content: Content) -> some View {
+        if isOn {
+            content.draggable(payload())
+        } else {
+            content
+        }
     }
 }
 

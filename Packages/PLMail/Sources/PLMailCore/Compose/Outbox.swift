@@ -241,6 +241,8 @@ public actor Outbox {
         var to: [EmailAddress]
         var cc: [EmailAddress]
         var bcc: [EmailAddress]
+        /// Optional so a queue written before Reply-To still decodes.
+        var replyTo: [EmailAddress]?
         var subject: String
         var body: String
         /// Optional so a queue written before formatting existed still
@@ -270,6 +272,8 @@ public actor Outbox {
         var attachments: [AttachmentRecord]
         /// Optional so an older queue decodes: nil is a plain message.
         var encrypts: Bool?
+        /// Optional for the same reason.
+        var signs: Bool?
 
         struct HandoverRecord: Codable {
             var submissionID: String
@@ -296,6 +300,7 @@ public actor Outbox {
             to = message.to
             cc = message.cc
             bcc = message.bcc
+            replyTo = message.replyTo
             subject = message.subject
             body = message.body
             html = message.html
@@ -309,6 +314,7 @@ public actor Outbox {
             lastFailure = message.lastFailure
             lastAttemptAt = message.lastAttemptAt
             encrypts = message.encrypts ? true : nil
+            signs = message.signs ? true : nil
             handover = message.handover.map {
                 HandoverRecord(
                     submissionID: $0.submissionID, sendAt: $0.sendAt, acceptedAt: $0.acceptedAt)
@@ -337,6 +343,7 @@ public actor Outbox {
                 editingEmailID: editingEmailID,
                 attachments: attachments
             )
+            message.replyTo = replyTo
             message.queuedAt = queuedAt
             message.sendAfter = sendAfter
             message.undoGraceSeconds = undoGrace
@@ -344,6 +351,7 @@ public actor Outbox {
             message.lastFailure = lastFailure
             message.lastAttemptAt = lastAttemptAt
             message.encrypts = encrypts ?? false
+            message.signs = signs ?? false
             message.handover = handover.map {
                 PendingMessage.Handover(
                     submissionID: $0.submissionID, sendAt: $0.sendAt, acceptedAt: $0.acceptedAt)
@@ -401,6 +409,9 @@ extension Outbox {
         public var to: [EmailAddress]
         public var cc: [EmailAddress] = []
         public var bcc: [EmailAddress] = []
+        /// Where answers go instead of the sender. Nil where the server takes
+        /// none, so the send does not name it.
+        public var replyTo: [EmailAddress]?
         public var subject: String
         /// The plain-text alternative.
         public var body: String
@@ -442,6 +453,11 @@ extension Outbox {
         /// goes, so the queue on disk holds what the composer held and no
         /// ciphertext made with keys that may change before it leaves.
         public var encrypts = false
+        /// Signed and not encrypted, sealed at the same moment for the same
+        /// reason.
+        public var signs = false
+        /// Built on this device, and imported rather than written as a draft.
+        var isSealed: Bool { encrypts || signs }
         public var attempts = 0
         public var lastFailure: String?
         public var lastAttemptAt: Date?

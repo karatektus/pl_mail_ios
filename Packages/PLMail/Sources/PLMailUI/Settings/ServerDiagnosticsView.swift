@@ -371,7 +371,7 @@ struct ServerDiagnosticsView: View {
     /// differently look like two different kinds of fact, and the whole use of
     /// this screen is comparing them against each other and against a log.
     private func absolute(_ date: Date) -> String {
-        date.formatted(date: .numeric, time: .shortened)
+        date.onClock(date: .numeric, time: .shortened)
     }
 
     // MARK: - Loading

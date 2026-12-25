@@ -238,8 +238,12 @@ public final class MailSyncService {
     public let store: SyncStore
     /// End-to-end encryption's keys on this device (pl_mail#28).
     public let encryption: EncryptionService
+    /// Hands opened mail to a server that is to keep it readable.
+    public let decryptedMail: DecryptedMailKeeper
     /// Sender pictures, fetched with this account's credentials.
     public let senderPictures: SenderPictures
+    /// The connected services attachments can be saved to (#38).
+    public let connections: Connections
     /// Whose remote images load, kept in step with the web.
     public let trustedSenders: TrustedSenders
     /// The notification switches the server keeps (pl_mail#369).
@@ -252,6 +256,8 @@ public final class MailSyncService {
     public let inboxSettings: InboxSettings
     /// Every setting of the web, described by the server (pl_mail#1030).
     public let settingsCatalogue: SettingsCatalogue
+    /// Who else is in an open conversation of a shared mailbox, and whose it is.
+    public let team: ConversationTeam
     private let delta: DeltaSync
     private let breaker: CircuitBreaker
     private let events: EventSourceClient
@@ -283,13 +289,16 @@ public final class MailSyncService {
         self.client = client
         self.store = store
         encryption = EncryptionService(client: client, server: connection.host)
+        decryptedMail = DecryptedMailKeeper(client: client, encryption: encryption)
         senderPictures = SenderPictures(client: client)
+        connections = Connections(client: client)
         trustedSenders = TrustedSenders(client: client)
         notificationSettings = ServerNotificationSettings(client: client)
         preferences = ServerPreferences(client: client)
         filters = FilterRules(client: client)
         inboxSettings = InboxSettings(client: client)
         settingsCatalogue = SettingsCatalogue(client: client)
+        team = ConversationTeam(client: client, store: store)
         let queue = ActionQueue.shared(serverID: connection.host)
         self.queue = queue
         drain = ActionDrain(queue: queue)
@@ -499,6 +508,15 @@ public final class MailSyncService {
         #endif
     }
 
+    /// Listens again for the list that was on screen, on coming back to the app.
+    ///
+    /// Also what catches up: the server's first word on connecting is every
+    /// token it has, and those that moved meanwhile are pulled.
+    public func resumeLiveUpdates() async {
+        guard let visibleFeed else { return }
+        await beginLiveUpdates(feed: visibleFeed)
+    }
+
     /// Stops listening. Called the moment the app stops being frontmost.
     public func endLiveUpdates() async {
         await events.stop()
@@ -537,7 +555,17 @@ public final class MailSyncService {
         // dead exactly when somebody is trying to find out whether it is.
         await PushActivityLog.shared.record(change, route: .stream)
 
-        let moved = Self.accountsThatMoved(change, accounts: accounts)
+        // The conversations' cursor as stored: ``accounts`` is as old as the
+        // last full pass, and every event after an assignment would pull again.
+        let cursors = Dictionary(
+            ((try? await store.accounts()) ?? []).map { ($0.accountKey, $0.threadState) },
+            uniquingKeysWith: { first, _ in first })
+        let current = accounts.map { account in
+            var account = account
+            account.threadState = cursors[account.accountKey] ?? account.threadState
+            return account
+        }
+        let moved = Self.accountsThatMoved(change, accounts: current)
 
         guard moved.isEmpty == false else {
             // Still evidence the server is up and answering, which is worth
@@ -566,20 +594,25 @@ public final class MailSyncService {
 
     /// Which accounts a state change actually concerns.
     ///
-    /// An account the event does not name at all is included: plMail sends the
-    /// full map today, but a server that omitted an account would otherwise
-    /// have its mail silently never pulled, and missing mail is a far worse
-    /// failure than one extra request. An account the event names with the
-    /// token this device already holds is skipped — that is the whole saving.
+    /// Only what the event names. The server sends the full map once, on
+    /// connecting, and from then on the accounts and types that changed: asking
+    /// about all the others on every event would be the polling this replaces.
+    /// A token this device already holds is skipped — that is the whole saving.
     nonisolated static func accountsThatMoved(
         _ change: StateChange, accounts: [AccountSnapshot]
     ) -> [AccountSnapshot] {
         accounts.filter { account in
-            guard let announced = change.changed[account.accountID.rawValue]?["Email"] else {
+            let changed = change.changed[account.accountID.rawValue]
+
+            // A conversation given to somebody, or snoozed on the web, moves
+            // only its own token.
+            if let thread = changed?["Thread"], thread != account.threadState?.rawValue {
                 return true
             }
 
-            return announced != account.emailState?.rawValue
+            guard let email = changed?["Email"] else { return false }
+
+            return email != account.emailState?.rawValue
         }
     }
 
@@ -602,6 +635,14 @@ public final class MailSyncService {
             // screen again and look like the gesture had been undone.
             await drainQueuedActions()
             _ = await delta.pull(accounts: accounts)
+            // Only for a widget: its heading says these counts, and with none
+            // on the home screen nobody is looking.
+            if SharedMailStore.shownFeeds().isEmpty == false {
+                for account in accounts { await syncMailboxes(for: account) }
+                mailboxes = (try? await allMailboxes()) ?? mailboxes
+                await loadShownLists()
+            }
+            await publishSharedState()
             // Before announcing: the switches are the web's, and may have
             // changed there since the last pass.
             await notificationSettings.refresh()
@@ -923,7 +964,7 @@ public final class MailSyncService {
             accounts = try await store.accounts()
             mailboxes = try await allMailboxes()
             hasCategories = try await store.hasCategorisedThreads()
-            publishSharedState()
+            await publishSharedState()
         } catch {
             logger.error("Could not read the cache: \(error, privacy: .public)")
         }
@@ -933,8 +974,10 @@ public final class MailSyncService {
     ///
     /// Written on every cache load rather than on a timer, so it is refreshed
     /// by exactly the things that change it — a sync, a foreground, a delta
-    /// pull — and never by anything else.
-    private func publishSharedState() {
+    /// pull — and never by anything else. The app calls it as it leaves the
+    /// screen too, which is when what was read and archived in it starts to
+    /// matter on the home screen.
+    public func publishSharedState() async {
         // Unread across every inbox, which is what the app's own badge means
         // and therefore what a widget saying "unread" has to agree with.
         let unread =
@@ -949,6 +992,67 @@ public final class MailSyncService {
 
         SharedMailStore.write(
             SharedMailState(unreadCount: unread, totalCount: total, updatedAt: .now))
+
+        var lists = await widgetLists()
+        for index in lists.indices {
+            lists[index].rows =
+                (try? await store.listHead(
+                    feedID: lists[index].id, limit: SharedMailStore.rowsPerList)) ?? nil
+        }
+        let changed = SharedMailStore.readLists()?.lists != lists
+        SharedMailStore.write(SharedMailLists(lists: lists))
+        // The system draws a widget again only so often: not for nothing.
+        if changed { onSharedStateChanged?() }
+    }
+
+    /// Called when what the widgets draw has changed. The app's, because
+    /// telling them is WidgetKit's business.
+    public var onSharedStateChanged: (() -> Void)?
+
+    private func widgetLists() async -> [SharedMailList] {
+        guard accounts.isEmpty == false else { return [] }
+
+        let tabs = hasCategories && showsTabs ? stripTabs : []
+        return WidgetListSource(
+            accounts: accounts, mailboxes: mailboxes,
+            inboxes: showsUnifiedInboxes
+                ? unifiedInboxes.map { ($0, accountKeys(ofInbox: $0.id)) } : [],
+            mainInboxAccountKeys: mainInboxAccountKeys, tabs: tabs,
+            unreadByTab: (try? await store.unreadByTab(
+                tabs, accountKeys: accounts.map(\.accountKey))) ?? [:]
+        ).lists()
+    }
+
+    /// The strip's numbers: unread conversations under each tab of the inbox
+    /// `feed` is, or is a tab of.
+    public func unreadByTab(around feed: FeedID) async -> [MessageCategory: Int] {
+        let keys =
+            switch feed {
+            case .unifiedInbox(let id), .inboxCategory(let id, _): accountKeys(ofInbox: id)
+            default: mainInboxAccountKeys
+            }
+        let counts = try? await store.unreadByTab(stripTabs, accountKeys: Array(keys))
+        return (counts ?? [:]).mapValues { $0.values.reduce(0, +) }
+    }
+
+    /// For a widget set to another list while the app was away: coming back
+    /// to one that is still running syncs nothing by itself.
+    public func refreshWidgets() async {
+        guard accounts.isEmpty == false else { return }
+
+        await loadShownLists()
+        await publishSharedState()
+    }
+
+    /// Loads the lists widgets show that nobody has opened in the app: with
+    /// no page of theirs in the store there is nothing to hand over, and
+    /// nothing for a sync to keep right.
+    private func loadShownLists() async {
+        for feed in SharedMailStore.shownFeeds() {
+            guard (try? await store.isPaged(feedID: feed.rawValue)) == false else { continue }
+
+            await merge(for: feed).loadMore()
+        }
     }
 
     /// After conversation view or labels by account changed in Settings: the
@@ -1043,6 +1147,9 @@ public final class MailSyncService {
         // the server classifies nothing and hide the control until the next
         // launch.
         hasCategories = (try? await store.hasCategorisedThreads()) ?? hasCategories
+
+        await loadShownLists()
+        await publishSharedState()
     }
 
     // MARK: - Whole-list actions
@@ -1431,6 +1538,19 @@ public final class MailSyncService {
         }
 
         switch feed {
+        case .unified(.flagged):
+            // Starred is a flag, so there is no mailbox to ask for (#28). The
+            // bin is left out as on the web: mail thrown away is dealt with,
+            // whatever star it still wears.
+            let bin = try? await store.mailbox(role: .trash, accountKey: account.accountKey)
+
+            filter =
+                if let bin {
+                    .and([.hasKeyword(.flagged), .not([.inMailbox(bin)])])
+                } else {
+                    .hasKeyword(.flagged)
+                }
+
         case .unified(let role):
             guard
                 let mailboxID = try? await store.mailbox(

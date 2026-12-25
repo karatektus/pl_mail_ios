@@ -18,12 +18,22 @@ public struct DevicePairing: Sendable {
     public struct Request: Hashable, Sendable {
         public var address: ServerAddress
         public var code: String
+        /// Behind the link's `#k=`, when the browser that made it had the
+        /// keyring open: what opens the keys in the answer. A fragment is
+        /// never sent, so the server does not know it.
+        public var transferKey: [UInt8]?
+        /// For a code from ``BrowserSignIn``, which is refused without.
+        public var verifier: String?
     }
 
     public struct Paired: Hashable, Sendable {
         public var address: ServerAddress
         public var credential: Credential
         public var username: String
+        /// The user keys the browser sealed for this device, by id. Empty is
+        /// no reason to fail: the mailbox works, and the keys can still be
+        /// unlocked in Settings.
+        public var userKeys: [Int: [UInt8]] = [:]
     }
 
     public enum Failure: Error, Sendable {
@@ -74,7 +84,8 @@ public struct DevicePairing: Sendable {
             throw .badServerAddress
         }
 
-        return Request(address: address, code: code)
+        return Request(
+            address: address, code: code, transferKey: Self.transferKey(in: components.fragment))
     }
 
     /// Exchanges the code for an app password.
@@ -104,7 +115,7 @@ public struct DevicePairing: Sendable {
         post.setValue("application/json", forHTTPHeaderField: "Content-Type")
         post.setValue("application/json", forHTTPHeaderField: "Accept")
         post.httpBody = try? JSONEncoder().encode(
-            Body(code: request.code, deviceName: deviceName))
+            Body(code: request.code, deviceName: deviceName, verifier: request.verifier))
 
         let data: Data
         let response: HTTPURLResponse
@@ -131,18 +142,52 @@ public struct DevicePairing: Sendable {
         return Paired(
             address: request.address,
             credential: .appPassword(paired.secret),
-            username: paired.username
+            username: paired.username,
+            userKeys: Self.userKeys(in: paired.keys, openedWith: request.transferKey)
         )
+    }
+
+    private static func transferKey(in fragment: String?) -> [UInt8]? {
+        guard let fragment, fragment.hasPrefix("k="),
+            let key = Data(base64URL: String(fragment.dropFirst(2))), key.count == 32
+        else { return nil }
+        return [UInt8](key)
+    }
+
+    private static func userKeys(
+        in sealed: String?, openedWith key: [UInt8]?
+    ) -> [Int: [UInt8]] {
+        guard let sealed, let key,
+            let clear = try? KeyWrapping.open(
+                sealed, with: key, purpose: "plmail/pairing-transfer"),
+            let bundle = try? JSONDecoder().decode(Bundle.self, from: Data(clear))
+        else { return [:] }
+        let keys = bundle.userKeys.compactMap { entry in
+            Data(base64Encoded: entry.key).map { (entry.id, [UInt8]($0)) }
+        }
+        return Dictionary(keys, uniquingKeysWith: { first, _ in first })
+    }
+
+    /// What the browser seals: the user keys, readable.
+    private struct Bundle: Decodable {
+        struct Key: Decodable {
+            var id: Int
+            var key: String
+        }
+
+        var userKeys: [Key]
     }
 
     private struct Body: Encodable {
         var code: String
         var deviceName: String
+        var verifier: String?
     }
 
     private struct Response: Decodable {
         var secret: String
         var username: String
+        var keys: String?
     }
 }
 

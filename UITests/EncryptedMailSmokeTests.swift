@@ -5,34 +5,16 @@ import XCTest
 /// asks for the keys, and once the plMail password unlocks them opens with
 /// its protected subject, its body and a verified signature.
 ///
-/// Needs the seeded user's keyring (sign in once on the web) and a message
-/// made with Packages/PLMail/Tools/pgp-vectors/make-mail.mjs (`--files`),
-/// subject "Secret plans", imported into the inbox. The seeded user's password is
-/// its address, which `PLMAIL_TEST_PASSWORD` overrides.
-///
-///     TEST_RUNNER_PLMAIL_TEST_SERVER=http://127.0.0.1:8001 \
-///     TEST_RUNNER_PLMAIL_TEST_TOKEN=plmail_… \
-///     xcodebuild test -only-testing:plMailUITests/EncryptedMailSmokeTests …
-final class EncryptedMailSmokeTests: XCTestCase {
-    private var app: XCUIApplication!
-    private let timeout: TimeInterval = 30
+/// Needs a user with a keyring (sign in once on the web) and a message made
+/// with Packages/PLMail/Tools/pgp-vectors/make-mail.mjs (`--files`), subject
+/// "Secret plans", in the inbox. Skips without: the plain test user has no
+/// keys, and tests that write to their own address would go encrypted if it
+/// had. `PLMAIL_TEST_PASSWORD` is the user's.
+final class EncryptedMailSmokeTests: ServerTestCase {
+    private let password = ProcessInfo.processInfo.environment["PLMAIL_TEST_PASSWORD"] ?? ""
 
-    private var server: String? { ProcessInfo.processInfo.environment["PLMAIL_TEST_SERVER"] }
-    private var token: String? { ProcessInfo.processInfo.environment["PLMAIL_TEST_TOKEN"] }
-    private var password: String {
-        ProcessInfo.processInfo.environment["PLMAIL_TEST_PASSWORD"] ?? "e2e@plmail.test"
-    }
-
-    override func setUpWithError() throws {
-        continueAfterFailure = false
-        try XCTSkipIf(
-            server == nil || token == nil,
-            "Set PLMAIL_TEST_SERVER and PLMAIL_TEST_TOKEN to run the encrypted mail test.")
-
-        app = XCUIApplication()
-        app.launchArguments += ["-plmail.resetForUITests", "YES"]
-        app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_GB"]
-        app.launch()
+    override func prepareServer(_ api: TestServer) throws {
+        try XCTSkipIf(password.isEmpty, "Set PLMAIL_TEST_PASSWORD to a user with keys.")
     }
 
     func testAnEncryptedMessageOpensOnceTheKeysAreUnlocked() throws {
@@ -93,31 +75,8 @@ final class EncryptedMailSmokeTests: XCTestCase {
 
     func testAnEncryptedMessageIsSealedAndSent() throws {
         try signIn()
-        XCTAssertTrue(
-            app.collectionViews.firstMatch.waitForExistence(timeout: timeout),
-            "The list never appeared.")
-
         // The keys first, from Settings, as someone would before writing.
-        let back = app.buttons["BackButton"]
-        if back.waitForExistence(timeout: 5) { back.tap() }
-        app.buttons["Settings"].firstMatch.tap()
-        let encryption = app.buttons["End-to-end encryption"]
-        XCTAssertTrue(
-            encryption.waitForExistence(timeout: timeout), "No encryption page in Settings.")
-        encryption.tap()
-        let unlockKeys = app.buttons["Unlock keys…"]
-        XCTAssertTrue(
-            unlockKeys.waitForExistence(timeout: timeout), "The keys do not show as locked.")
-        unlockKeys.tap()
-        let secret = app.secureTextFields["unlock-secret"]
-        XCTAssertTrue(secret.waitForExistence(timeout: timeout), "No password field.")
-        secret.typeText(password + "\n")
-        XCTAssertTrue(
-            app.staticTexts["mailbox@e2e.test"].waitForExistence(timeout: timeout),
-            "The address key is not listed.")
-        attach("settings-unlocked")
-        app.navigationBars.buttons.element(boundBy: 0).tap()
-        app.buttons["Done"].firstMatch.tap()
+        unlockKeys(with: password)
 
         let compose = app.buttons["New message"]
         if compose.waitForExistence(timeout: 5) == false, app.cells.firstMatch.exists {
@@ -130,6 +89,8 @@ final class EncryptedMailSmokeTests: XCTestCase {
         XCTAssertTrue(to.waitForExistence(timeout: timeout), "The composer never opened.")
         to.tap()
         to.typeText("mailbox@e2e.test")
+        // At once: until it is answered, every further step waits a minute.
+        allowContactsIfAsked()
         let subject = app.textFields["Subject"]
         if subject.exists {
             subject.tap()
@@ -138,8 +99,6 @@ final class EncryptedMailSmokeTests: XCTestCase {
         let body = app.textViews.element(boundBy: 0)
         body.tap()
         app.typeText("Encrypted on the phone.")
-
-        allowContactsIfAsked()
 
         // The note under the recipients has scrolled away with the body;
         // the lock says the same.
@@ -169,42 +128,5 @@ final class EncryptedMailSmokeTests: XCTestCase {
             app.collectionViews.firstMatch.waitForExistence(timeout: timeout),
             "The composer did not close on send.")
         attach("sent")
-    }
-
-    /// The composer's address-book suggestions ask for Contacts once; the
-    /// system sheet would sit over everything this test taps.
-    private func allowContactsIfAsked() {
-        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-        let share = springboard.buttons.matching(
-            NSPredicate(
-                format:
-                    "label BEGINSWITH 'Share All' OR label BEGINSWITH 'Alle' OR label == 'Allow'")
-        ).firstMatch
-        if share.waitForExistence(timeout: 2) { share.tap() }
-    }
-
-    private func attach(_ name: String) {
-        let shot = XCTAttachment(screenshot: app.screenshot())
-        shot.name = name
-        shot.lifetime = .keepAlways
-        add(shot)
-    }
-
-    private func signIn() throws {
-        let address = app.textFields.element(boundBy: 0)
-        XCTAssertTrue(address.waitForExistence(timeout: timeout), "Onboarding never appeared.")
-        address.tap()
-        address.typeText(try XCTUnwrap(server))
-
-        let secret = app.secureTextFields.element(boundBy: 0)
-        let field = secret.exists ? secret : app.textFields.element(boundBy: 1)
-        field.tap()
-        field.typeText(try XCTUnwrap(token))
-
-        app.buttons["Connect"].tap()
-
-        let use = app.buttons["Use this server"]
-        XCTAssertTrue(use.waitForExistence(timeout: timeout), "The server was never verified.")
-        use.tap()
     }
 }

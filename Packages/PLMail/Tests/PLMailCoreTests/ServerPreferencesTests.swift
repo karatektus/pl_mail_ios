@@ -102,4 +102,63 @@ struct ServerPreferencesTests {
                 "forwardQuoteFolded": .bool(false), "sendFeedback": .string("hold"),
             ])
     }
+
+    @MainActor
+    @Test("the described settings are followed, and still hold at the next launch")
+    func described() throws {
+        let name = "described-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        let client = JMAPClient(
+            discoveryURL: try #require(URL(string: "https://mail.example/.well-known/jmap")),
+            credential: .appPassword("plmail_test"),
+            transport: URLSessionTransport(host: "mail.example"))
+
+        let preferences = ServerPreferences(client: client, defaults: defaults)
+        #expect(preferences.autoAdvance == .list)
+        #expect(preferences.foldersBehindMore.isEmpty)
+
+        preferences.adopt(described: [
+            "autoAdvance": .string("previous"), "clock": .null,
+            "sidebarMore.spam": .bool(true), "sidebarMore.starred": .bool(true),
+            "sidebarMore.sent": .bool(false), "sidebarMore.unread": .bool(true),
+        ])
+        #expect(preferences.autoAdvance == .previous)
+        #expect(preferences.foldersBehindMore == [.junk, .flagged])
+
+        let relaunched = ServerPreferences(client: client, defaults: defaults)
+        #expect(relaunched.autoAdvance == .previous)
+        #expect(relaunched.foldersBehindMore == [.junk, .flagged])
+
+        // An older server describes nothing.
+        relaunched.adopt(described: [:])
+        #expect(relaunched.autoAdvance == .list)
+        #expect(relaunched.foldersBehindMore.isEmpty)
+    }
+
+    @Test("the clock changes the hours and leaves the rest to the language")
+    func clock() {
+        let date = Date(timeIntervalSince1970: 1_766_588_700)
+        func text(_ language: String, _ choice: String?) -> String {
+            var style = Date.FormatStyle(date: .omitted, time: .shortened)
+            style.timeZone = .gmt
+            return date.formatted(
+                style.locale(AppClock.locale(Locale(identifier: language), choice: choice)))
+        }
+        #expect(text("en_US", "24") == "15:05")
+        #expect(text("de_DE", nil) == "15:05")
+        #expect(text("de_DE", "24") == "15:05")
+        #expect(text("de_DE", "12").hasPrefix("3:05"))
+        #expect(text("en_US", "sundial") == text("en_US", nil), "unknown follows the language")
+    }
+
+    @Test("the row above, the row below, or the list where there is none")
+    func neighbours() {
+        #expect(AutoAdvance.next.index(from: 0, count: 3) == 1)
+        #expect(AutoAdvance.next.index(from: 2, count: 3) == nil)
+        #expect(AutoAdvance.previous.index(from: 2, count: 3) == 1)
+        #expect(AutoAdvance.previous.index(from: 0, count: 3) == nil)
+        #expect(AutoAdvance.list.index(from: 1, count: 3) == nil)
+        #expect(AutoAdvance(wire: "sideways") == .list)
+    }
 }

@@ -51,7 +51,11 @@ public struct MailView: View {
     /// unreachable and mail predating the classifier would vanish from the
     /// phone while still sitting in the browser's inbox.
     @State private var inboxCategory: MessageCategory?
+    /// The tab a widget's heading asked for (#29), until the change of list it
+    /// comes with has been through: that one takes the tab away.
+    @State private var requestedTab: MessageCategory?
     @State private var selectedThread: ThreadRef?
+    @State private var openListOrder = OpenListOrder()
     /// Three columns by default on iPad. Left to the system on iPhone, where
     /// the split view is collapsed and this is ignored.
     ///
@@ -87,6 +91,8 @@ public struct MailView: View {
     @State private var isShowingLabelManager = false
     @State private var isSelectionActive = false
     @State private var composing: ComposeModel.Kind?
+    /// A send that was called back, open in the composer again.
+    @State private var recalled: OutboxSender.Recalled?
     /// What an intent asked us to fill in, consumed when the composer opens.
     @State private var prefilled: (recipient: String?, subject: String?)?
     @State private var searchText = ""
@@ -171,6 +177,13 @@ public struct MailView: View {
         _selectedFeed = State(wrappedValue: .unified(.inbox))
     }
 
+    /// Puts the next thing in the reader's place as `ref` leaves its list:
+    /// another conversation or none, as the person chose (#36).
+    private func leave(_ ref: ThreadRef) {
+        guard selectedThread?.id == ref.id else { return }
+        selectedThread = openListOrder.neighbour(of: ref, going: sync.preferences.autoAdvance)
+    }
+
     /// The reader for one thread.
     ///
     /// Built here rather than in the row so it gets the sync service's own
@@ -190,7 +203,8 @@ public struct MailView: View {
                 blobs: blobs,
                 actions: actions,
                 outbox: outbox,
-                credential: connection.credential
+                credential: connection.credential,
+                onLeave: { leave(ref) }
             )
         } else {
             // The account went away between the row rendering and the push —
@@ -239,6 +253,33 @@ public struct MailView: View {
 
         case .thread(let accountKey, let threadID):
             open(accountKey: accountKey, threadID: threadID)
+
+        case .list(let feed):
+            open(feed)
+        }
+    }
+
+    /// Puts one list on screen, a tab of an inbox included.
+    private func open(_ feed: FeedID) {
+        let list: FeedID
+        switch feed {
+        case .category:
+            // With several inboxes there is no plain one to stand on.
+            list =
+                sync.showsUnifiedInboxes
+                ? sync.unifiedInboxes.first.map { .unifiedInbox($0.id) } ?? .unified(.inbox)
+                : .unified(.inbox)
+        case .inboxCategory(let inbox, _): list = .unifiedInbox(inbox)
+        default: list = feed
+        }
+
+        searchText = ""
+        selectedThread = nil
+        if selectedFeed == list {
+            inboxCategory = feed.category
+        } else {
+            requestedTab = feed.category
+            selectedFeed = list
         }
     }
 
@@ -391,7 +432,10 @@ public struct MailView: View {
     /// sidebar's own ordering function so the numbering matches what is on
     /// screen for an account whose Archive is hidden.
     private var numberedFeeds: [MailboxRole] {
-        Array(MailboxSidebarView.unifiedRoles(in: sync.mailboxes).prefix(9))
+        let roles = MailboxSidebarView.unifiedRoles(
+            in: sync.mailboxes, behindMore: sync.preferences.foldersBehindMore)
+
+        return Array((roles.shown + roles.more).prefix(9))
     }
 
     /// How many panes this window is wide enough for, and everything that
@@ -402,6 +446,26 @@ public struct MailView: View {
     /// not be right about all of them at once. See ``MailLayout``.
     private var layout: MailLayout {
         MailLayout.resolve(width: containerWidth, isCompactSizeClass: sizeClass == .compact)
+    }
+
+    /// Undo over the mail while the server holds a send (#26).
+    private func offerRecall() {
+        guard let held = outbox.recallable else { return }
+
+        actions.offerRecall(window: held.window) {
+            let answer = await outbox.recall(held.id)
+
+            switch answer.outcome {
+            case .cancelled:
+                recalled = answer.reopening
+            case .failed(let reason):
+                actions.report(reason)
+            case .alreadySent, .notFound:
+                actions.report(
+                    String(
+                        localized: .ui("That had already gone out. It couldn't be called back.")))
+            }
+        }
     }
 
     private var isUndoBarShowing: Bool {
@@ -452,7 +516,7 @@ public struct MailView: View {
     private var sidebarContent: some View {
         if isSearching, layout.placesSearchResultsInSidebar {
             SearchResultsView(
-                raw: settledSearch, sync: sync, actions: actions, outbox: outbox,
+                raw: settledSearch, sync: sync, actions: actions, outbox: outbox, blobs: blobs,
                 selection: $selectedThread, queryText: $searchText)
         } else {
             // Nil everywhere but the resident sidebar, so the compose control
@@ -521,7 +585,7 @@ public struct MailView: View {
     private var listContent: some View {
         if isSearching, layout.placesSearchResultsInSidebar == false {
             SearchResultsView(
-                raw: settledSearch, sync: sync, actions: actions, outbox: outbox,
+                raw: settledSearch, sync: sync, actions: actions, outbox: outbox, blobs: blobs,
                 selection: $selectedThread, queryText: $searchText,
                 // The middle column hides its navigation bar on a separated
                 // layout, so the results list carries the only visible way back
@@ -534,7 +598,7 @@ public struct MailView: View {
             // bug.
             ThreadListView(
                 feed: listFeed, sync: sync, actions: actions, labelActions: labels,
-                outbox: outbox,
+                outbox: outbox, blobs: blobs,
                 selection: $selectedThread, isSelectionActive: $isSelectionActive,
                 categorySelection: offersCategories ? $inboxCategory : nil,
                 // The list draws its own header bar on a separated layout, so
@@ -1128,6 +1192,7 @@ public struct MailView: View {
             // initialiser argument.
             .environment(\.mailLayout, layout)
             .environment(\.senderPictures, sync.senderPictures)
+            .environment(\.connections, sync.connections)
             .shortcuts {
                 // Every one of these has a visible equivalent: the sidebar rows,
                 // the sidebar toggle in the split view's own chrome, the search
@@ -1264,7 +1329,8 @@ public struct MailView: View {
                 // Leaving the inbox drops the narrowing with it. Keeping it would
                 // put the user back on Promotions the next time they pressed
                 // Inbox — a filter they set once and cannot see from Sent.
-                inboxCategory = nil
+                inboxCategory = requestedTab
+                requestedTab = nil
             }
             // Keyed on the *effective* feed, not the selected mailbox: picking a
             // category changes which list is on screen, and a task that ignored
@@ -1307,6 +1373,7 @@ public struct MailView: View {
                         client: sync.jmapClient,
                         store: store,
                         outbox: outbox,
+                        team: sync.team,
                         prefill: prefilled
                     )
                     // **Injected explicitly.** A sheet is presented in its own
@@ -1325,6 +1392,16 @@ public struct MailView: View {
                     .presentationSizing(.page)
                 }
             }
+            .sheet(item: $recalled) { message in
+                ComposeView(
+                    kind: message.kind, accountKey: message.accountKey,
+                    accountID: message.accountID, client: sync.jmapClient, store: store,
+                    outbox: outbox, team: sync.team
+                )
+                .themedSheet(theme, reduceMotion: reduceMotion)
+                .presentationSizing(.page)
+            }
+            .onChange(of: outbox.recallable?.id) { _, _ in offerRecall() }
             .onChange(of: composing) { _, kind in
                 // Consumed when the sheet closes, so opening the composer by hand
                 // afterwards does not resurrect a dictated recipient.
@@ -1354,6 +1431,12 @@ public struct MailView: View {
             // The list's look from Settings (pl_mail#1128), once the server
             // has said; until then the rows read the theme.
             .environment(\.listLook, listLook)
+            .environment(\.openListOrder, openListOrder)
+            .environment(\.leaveConversation, leave)
+            // The clock (#36), for the pickers and the calendar, which take
+            // their hours from here. A sheet that sets its own environment
+            // still inherits this one.
+            .environment(\.locale, AppClock.shared.locale)
     }
 
     private var listLook: ListLook? {

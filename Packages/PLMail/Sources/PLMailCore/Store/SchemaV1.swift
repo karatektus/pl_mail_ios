@@ -75,6 +75,12 @@ public final class StoredAccount {
     /// How the user may send from a mailbox shared with them (`none`,
     /// `draft`, `on_behalf`, `as`; pl_mail#598). Nil for their own accounts.
     public var sharedSendMode: String?
+    /// Everyone on a mailbox shared with the user, as JSON: names for whom a
+    /// conversation is given to, offline too. Nil for their own accounts.
+    public var peopleJSON: Data?
+    /// Whether others can have this mailbox's conversations open: one shared
+    /// with the user, or one of theirs they share.
+    public var hasTeam: Bool = false
     public var sortIndex: Int = 0
 
     // One sync cursor per JMAP object type. `"0"` is always answerable, so a
@@ -175,8 +181,19 @@ public final class StoredThread {
     // these on write is cheap; deriving them on read for fifty rows at 120fps
     // is not.
     public var latestReceivedAt: Date = Date.distantPast
+    /// The subject the conversation **started** with. The newest message's
+    /// would rename the row to "Re: …" the moment somebody answered.
     public var subject: String?
+    /// When the message ``subject`` came from arrived. Later writes that know
+    /// only part of the conversation are measured against it, so that a page
+    /// holding just the newest reply cannot undo what a fuller one said.
+    public var startedAt: Date = Date.distantFuture
+    /// Everyone who has written, oldest first, one name per address.
     public var participantsSummary: String = ""
+    /// The newest writer's name, which is whose avatar the row draws. The
+    /// summary above starts with the *oldest*, so its initials would be
+    /// somebody else's.
+    public var latestSender: String?
     /// The newest sender's address, kept beside the display name because the
     /// list draws an avatar whose colour is hashed from it. Hashing the display
     /// name instead would recolour the same person whenever they changed how
@@ -189,15 +206,25 @@ public final class StoredThread {
     /// Pinned when any email of the conversation carries `$pinned` (#654).
     public var isPinned: Bool = false
     public var hasAttachment: Bool = false
+    /// Whether the newest message has been answered.
+    public var isReplied: Bool = false
+    /// The names of the conversation's files, oldest message first, one to a
+    /// line — as far as this device holds them, which is the messages whose
+    /// content it has fetched. One string because an array column costs an
+    /// unarchiving per row drawn.
+    public var attachmentNames: String = ""
     /// The newest message's `cryptoType` (pl_mail#28): its subject is then
     /// the server's placeholder, and the row says so.
     public var cryptoType: String?
     /// The newest message's sender picture path; nil for initials.
     public var senderPicture: String?
     /// Whether the newest message is an unsent draft. Drives where a tap goes:
-    /// a draft opens the composer, not the reader, which is also what the web
-    /// UI does.
+    /// see ``ListRow/opensComposer(inDrafts:)``.
     public var isDraft: Bool = false
+    /// Whether *any* message of the conversation is an unsent draft, which is
+    /// what the row says in red (#23). A draft in Trash was thrown away and
+    /// does not count.
+    public var hasDraft: Bool = false
     /// The newest message's id, so a draft row can open exactly that message
     /// without the list having to reason about thread ordering.
     public var newestEmailID: String?
@@ -205,6 +232,8 @@ public final class StoredThread {
     /// extension. The server nils an elapsed snooze, so a value here is always
     /// still pending — nothing has to re-check the clock to know that.
     public var snoozedUntil: Date?
+    /// Whom a shared mailbox's conversation was given to, by user id.
+    public var assigneeID: String?
     /// The classifier's tab for this conversation, as a raw wire token.
     ///
     /// **Nil means no tab, not Primary.** A conversation the classifier never
@@ -274,6 +303,11 @@ public final class StoredEmail {
     /// The server's `cryptoType`: set for end-to-end encrypted mail, whose
     /// body is never stored here.
     public var cryptoType: String?
+    /// The server's word on a signature, whose it is, and whether it holds an
+    /// encrypted message's text all the same: see `Email`.
+    public var signatureState: String?
+    public var signer: String?
+    public var isKeptReadable: Bool = false
     /// The sender's picture, as a path on the server; nil for initials.
     public var senderPicture: String?
     /// Gmail reactions (pl_mail#1151), as `Email/get` reports them: the emoji
@@ -284,6 +318,13 @@ public final class StoredEmail {
     public var reactionTo: String?
     public var reactionsJSON: Data?
     public var canReact: Bool = false
+    /// Where a reply goes when the sender named an address for it, and whom
+    /// Reply all copies in. The latter is nil until a server that answers it
+    /// has been asked, which is not the same as adding nobody.
+    public var replyToJSON: Data?
+    public var replyAllCcJSON: Data?
+    /// Who answers this mail, as the identity the server named.
+    public var replyFromJSON: Data?
 
     public var isSeen: Bool = false
     public var isFlagged: Bool = false
@@ -291,6 +332,8 @@ public final class StoredEmail {
     public var isAnswered: Bool = false
     public var isPinned: Bool = false
     public var hasAttachment: Bool = false
+    /// This email's own files, as ``StoredThread/attachmentNames``.
+    public var attachmentNames: String = ""
 
     /// Mailbox (binding) ids this message is in.
     public var mailboxIDs: [String] = []
@@ -421,6 +464,9 @@ public final class StoredIdentity {
     public var uid: String = ""
     public var accountKey: String = ""
     public var identityID: String = ""
+    /// Where the server listed it: the primary first, the one a composer opens
+    /// on. A fetch without an order may answer in any.
+    public var position: Int = 0
     public var name: String?
     public var email: String = ""
     /// The plain-text signature, as the server holds it. Stored because the
@@ -441,6 +487,15 @@ public final class StoredIdentity {
     /// own signature is different from having said nothing; nil is only ever
     /// "this row predates the column" and re-syncs away.
     public var htmlSignature: String?
+    /// What a reply signs with instead, where the server says so.
+    public var replyTextSignature: String?
+    public var replyHtmlSignature: String?
+    /// The default Bcc and Reply-To, `[EmailAddress]` as JSON, and whether
+    /// each is the account's list rather than the address's own.
+    public var bccJSON: Data?
+    public var bccInherited: Bool?
+    public var replyToJSON: Data?
+    public var replyToInherited: Bool?
 
     public init(uid: String, accountKey: String, identityID: String, email: String) {
         self.uid = uid

@@ -12,6 +12,8 @@
 		AA0000000000000000000103 /* PLMailUI in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000000000000000000203 /* PLMailUI */; };
 		AA0000000000000000000104 /* PLMailCore in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000000000000000000204 /* PLMailCore */; };
 		AA0000000000000000000105 /* PLMailWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000305 /* PLMailWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		AA0000000000000000000106 /* PLMailCore in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000000000000000000205 /* PLMailCore */; };
+		AA0000000000000000000107 /* PLMailShare.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000306 /* PLMailShare.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -29,6 +31,13 @@
 			remoteGlobalIDString = AA0000000000000000000603;
 			remoteInfo = PLMailWidget;
 		};
+		AA0000000000000000000F06 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = AA0000000000000000000D01 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = AA0000000000000000000604;
+			remoteInfo = PLMailShare;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -39,6 +48,7 @@
 			dstSubfolderSpec = 13;
 			files = (
 				AA0000000000000000000105 /* PLMailWidget.appex in Embed Foundation Extensions */,
+				AA0000000000000000000107 /* PLMailShare.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -51,6 +61,7 @@
 		AA0000000000000000000303 /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Release.xcconfig; path = App/Config/Release.xcconfig; sourceTree = "<group>"; };
 		AA0000000000000000000304 /* plMailUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = plMailUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		AA0000000000000000000305 /* PLMailWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = PLMailWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		AA0000000000000000000306 /* PLMailShare.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = PLMailShare.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -72,6 +83,13 @@
 				Info.plist,
 			);
 			target = AA0000000000000000000603 /* PLMailWidget */;
+		};
+		AA0000000000000000000503 /* Exceptions for "Share" folder in "PLMailShare" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = AA0000000000000000000604 /* PLMailShare */;
 		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
@@ -97,6 +115,14 @@
 			path = Widget;
 			sourceTree = "<group>";
 		};
+		AA0000000000000000000404 /* Share */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				AA0000000000000000000503 /* Exceptions for "Share" folder in "PLMailShare" target */,
+			);
+			path = Share;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -118,6 +144,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		AA0000000000000000000704 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AA0000000000000000000106 /* PLMailCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -127,6 +161,7 @@
 				AA0000000000000000000401 /* App */,
 				AA0000000000000000000402 /* UITests */,
 				AA0000000000000000000403 /* Widget */,
+				AA0000000000000000000404 /* Share */,
 				AA0000000000000000000804 /* Configurations */,
 				AA0000000000000000000802 /* Products */,
 			);
@@ -138,6 +173,7 @@
 				AA0000000000000000000301 /* plMail.app */,
 				AA0000000000000000000304 /* plMailUITests.xctest */,
 				AA0000000000000000000305 /* PLMailWidget.appex */,
+				AA0000000000000000000306 /* PLMailShare.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -167,6 +203,7 @@
 			);
 			dependencies = (
 				AA0000000000000000000F03 /* PBXTargetDependency */,
+				AA0000000000000000000F05 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				AA0000000000000000000401 /* App */,
@@ -225,6 +262,29 @@
 			productReference = AA0000000000000000000305 /* PLMailWidget.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
+		AA0000000000000000000604 /* PLMailShare */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AA0000000000000000000A05 /* Build configuration list for PBXNativeTarget "PLMailShare" */;
+			buildPhases = (
+				AA0000000000000000000B04 /* Sources */,
+				AA0000000000000000000704 /* Frameworks */,
+				AA0000000000000000000C05 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				AA0000000000000000000404 /* Share */,
+			);
+			name = PLMailShare;
+			packageProductDependencies = (
+				AA0000000000000000000205 /* PLMailCore */,
+			);
+			productName = PLMailShare;
+			productReference = AA0000000000000000000306 /* PLMailShare.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -250,6 +310,9 @@
 			knownRegions = (
 				en,
 				Base,
+				de,
+				fr,
+				ko,
 			);
 			mainGroup = AA0000000000000000000801;
 			minimizedProjectReferenceProxies = 1;
@@ -264,6 +327,7 @@
 				AA0000000000000000000601 /* plMail */,
 				AA0000000000000000000602 /* plMailUITests */,
 				AA0000000000000000000603 /* PLMailWidget */,
+				AA0000000000000000000604 /* PLMailShare */,
 			);
 		};
 /* End PBXProject section */
@@ -277,6 +341,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		AA0000000000000000000C03 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AA0000000000000000000C05 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -307,6 +378,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		AA0000000000000000000B04 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -319,6 +397,11 @@
 			isa = PBXTargetDependency;
 			target = AA0000000000000000000603 /* PLMailWidget */;
 			targetProxy = AA0000000000000000000F04 /* PBXContainerItemProxy */;
+		};
+		AA0000000000000000000F05 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = AA0000000000000000000604 /* PLMailShare */;
+			targetProxy = AA0000000000000000000F06 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -435,6 +518,44 @@
 			};
 			name = Release;
 		};
+		AA0000000000000000000E09 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = AA0000000000000000000302 /* Debug.xcconfig */;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = "$(PLMAIL_WIDGET_ENTITLEMENTS)";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = 5R6A89U2SZ;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Share/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = plMail;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				PRODUCT_BUNDLE_IDENTIFIER = de.plmail.Share;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			};
+			name = Debug;
+		};
+		AA0000000000000000000E10 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = AA0000000000000000000303 /* Release.xcconfig */;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = "$(PLMAIL_WIDGET_ENTITLEMENTS)";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = 5R6A89U2SZ;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Share/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = plMail;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				PRODUCT_BUNDLE_IDENTIFIER = de.plmail.Share;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -474,6 +595,15 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		AA0000000000000000000A05 /* Build configuration list for PBXNativeTarget "PLMailShare" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AA0000000000000000000E09 /* Debug */,
+				AA0000000000000000000E10 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
@@ -497,6 +627,10 @@
 			productName = PLMailUI;
 		};
 		AA0000000000000000000204 /* PLMailCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = PLMailCore;
+		};
+		AA0000000000000000000205 /* PLMailCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = PLMailCore;
 		};

@@ -42,6 +42,16 @@ struct MessageView: View {
     var onUnlock: () -> Void = {}
     /// Reacts to this message with an emoji (pl_mail#1151).
     var onReact: (String) -> Void = { _ in }
+    /// Throws this message away, when it is a draft.
+    var onDiscardDraft: () -> Void = {}
+    /// Whether Reply all would add anybody; the thread knows whose addresses
+    /// are the reader's own.
+    var offersReplyAll = false
+    /// Which of a shared mailbox's people wrote it, as a sentence.
+    var writtenBy: String?
+    /// The message in the reader's own language, where that is offered.
+    var translation: MessageTranslation?
+    @AppStorage(ServerPreferences.replyAllFirstKey) private var replyAllFirst = false
 
     /// The open find, or nil when the bar is closed.
     var find: ThreadFindModel?
@@ -69,32 +79,43 @@ struct MessageView: View {
         VStack(alignment: .leading, spacing: 0) {
             header
 
+            if let writtenBy, isExpanded || message.isDraft {
+                Text(writtenBy)
+                    .font(.footnote)
+                    .foregroundStyle(palette.inkMuted.color)
+                    .padding(.horizontal, 16)
+                    .padding(.top, 6)
+            }
+
+            if message.isDraft { draftActions }
+
             if isExpanded {
                 if showsDetails {
                     MessageDetailsView(message: message)
                 }
 
-                if let encryption = message.encryption {
-                    EncryptionNotice(state: encryption, onUnlock: onUnlock)
+                if message.isKeptReadable {
+                    KeptReadableNotice()
+                } else if message.isEncrypted, let encryption = message.encryption {
+                    EncryptionNotice(
+                        state: encryption, isSMIME: message.isSMIME, onUnlock: onUnlock)
+                } else if let signature = message.signature {
+                    SignatureNotice(
+                        signature: signature, isUnreadable: message.encryption == .failed)
                 }
 
-                if wasRemoteContentBlocked && isRemoteContentAllowed == false {
-                    remoteContentNotice
+                if let translation {
+                    TranslationSwitch(translation: translation)
+                        .padding(.horizontal, 16)
+                        .padding(.top, 8)
                 }
 
-                if message.isEncrypted == false || message.hasDecryptedBody {
-                    body(for: message)
-                }
-
-                // Hidden while a find is live: the body is forced open for the
-                // search, so the toggle would be a control with nothing to
-                // toggle.
-                if trimmed.quoted != nil, find?.hasQuery != true {
-                    quotedHistoryToggle
-                }
-
-                if renderStyle(for: message).isTransformed || prefersOriginalColors {
-                    originalColorsToggle
+                if let translation, isTranslated {
+                    TranslationView(translation: translation)
+                        .padding(.horizontal, 16)
+                        .padding(.top, 8)
+                } else {
+                    original
                 }
 
                 if message.attachments.isEmpty == false {
@@ -116,6 +137,61 @@ struct MessageView: View {
             }
         }
         .padding(.vertical, isExpanded ? 12 : 8)
+    }
+
+    /// Not while a find is live: it counts the matches in what was sent, and
+    /// would lead to words that are not on screen.
+    private var isTranslated: Bool {
+        translation?.isShown == true && find?.hasQuery != true
+    }
+
+    /// The message as it was sent, and what belongs to seeing it that way.
+    @ViewBuilder
+    private var original: some View {
+        if wasRemoteContentBlocked && isRemoteContentAllowed == false {
+            remoteContentNotice
+        }
+
+        if message.isEncrypted == false || message.hasDecryptedBody {
+            body(for: message)
+        }
+
+        // Hidden while a find is live: the body is forced open for the
+        // search, so the toggle would be a control with nothing to
+        // toggle.
+        if trimmed.quoted != nil, find?.hasQuery != true {
+            quotedHistoryToggle
+        }
+
+        if renderStyle(for: message).isTransformed || prefersOriginalColors {
+            originalColorsToggle
+        }
+    }
+
+    // MARK: - Draft
+
+    /// Edit and Delete on the card itself, collapsed or open: they are what a
+    /// draft is looked up for, and a menu that only an open card has would
+    /// hide them (#23).
+    private var draftActions: some View {
+        HStack(spacing: 8) {
+            Button(.ui("Edit"), systemImage: "pencil", action: editDraft)
+                .accessibilityIdentifier("draft-edit")
+            Button(
+                .ui("Delete"), systemImage: "trash", role: .destructive, action: onDiscardDraft
+            )
+            .foregroundStyle(palette.danger.color)
+            .accessibilityIdentifier("draft-delete")
+        }
+        .buttonStyle(.bordered)
+        .controlSize(.small)
+        .font(.subheadline)
+        .padding(.horizontal, 16)
+        .padding(.top, 8)
+    }
+
+    private func editDraft() {
+        onCompose(.editDraft(emailID: message.emailID))
     }
 
     // MARK: - Header
@@ -212,18 +288,25 @@ struct MessageView: View {
     /// which is which.
     private var actions: some View {
         Menu {
-            Button(.ui("Reply"), systemImage: "arrowshape.turn.up.left") {
-                onCompose(.reply(to: message, all: false))
-            }
-
-            if hasOtherRecipients {
-                Button(.ui("Reply all"), systemImage: "arrowshape.turn.up.left.2") {
-                    onCompose(.reply(to: message, all: true))
+            if message.isDraft {
+                // Answering or forwarding one's own unsent words is nothing
+                // anybody means; writing on or throwing them away is.
+                Button(.ui("Edit"), systemImage: "pencil", action: editDraft)
+                Button(
+                    .ui("Delete"), systemImage: "trash", role: .destructive,
+                    action: onDiscardDraft)
+            } else {
+                if offersReplyAll, replyAllFirst {
+                    replyAllButton
+                    replyButton
+                } else {
+                    replyButton
+                    if offersReplyAll { replyAllButton }
                 }
-            }
 
-            Button(.ui("Forward"), systemImage: "arrowshape.turn.up.right") {
-                onCompose(.forward(message))
+                Button(.ui("Forward"), systemImage: "arrowshape.turn.up.right") {
+                    onCompose(.forward(message))
+                }
             }
 
             // Hidden rather than disabled when the server has no blob for this
@@ -249,9 +332,16 @@ struct MessageView: View {
         .accessibilityLabel(Text(.ui("Actions for this message")))
     }
 
-    /// Whether replying to everyone would reach anybody new.
-    private var hasOtherRecipients: Bool {
-        message.to.count + message.cc.count > 1
+    private var replyButton: some View {
+        Button(.ui("Reply"), systemImage: "arrowshape.turn.up.left") {
+            onCompose(.reply(to: message, all: false))
+        }
+    }
+
+    private var replyAllButton: some View {
+        Button(.ui("Reply all"), systemImage: "arrowshape.turn.up.left.2") {
+            onCompose(.reply(to: message, all: true))
+        }
     }
 
     /// Who this went to, and the way into the full detail.
@@ -320,7 +410,7 @@ struct MessageView: View {
             // 380pt reading pane it was enough to truncate the date **and** the
             // sender's name in the same row.
             if Calendar.current.isDateInToday(receivedAt) {
-                return receivedAt.formatted(date: .omitted, time: .shortened)
+                return receivedAt.onClock(date: .omitted, time: .shortened)
             }
 
             let day =
@@ -328,10 +418,10 @@ struct MessageView: View {
                 ? receivedAt.formatted(.dateTime.day().month(.abbreviated))
                 : receivedAt.formatted(.dateTime.day().month(.abbreviated).year())
 
-            return day + ", " + receivedAt.formatted(date: .omitted, time: .shortened)
+            return day + ", " + receivedAt.onClock(date: .omitted, time: .shortened)
         }
 
-        return receivedAt.formatted(date: .omitted, time: .shortened)
+        return receivedAt.onClock(date: .omitted, time: .shortened)
     }
 
     // MARK: - Body
@@ -374,7 +464,7 @@ struct MessageView: View {
                 findMatches: find?.bodyMatches(in: message.id) ?? [],
                 currentFindOccurrence: find?.currentOccurrence(in: message.id, field: .body),
                 onCurrentMatchPositioned: onCurrentMatchPositioned,
-                isSanitised: message.isEncrypted == false
+                isSanitised: message.isOpenedHere == false
             )
             // **The one thing in the reader that is not paper.** A message body
             // renders on white — deliberately, and in every appearance, because
@@ -399,12 +489,24 @@ struct MessageView: View {
         } else if let text = message.textBody, text.isEmpty == false {
             // Plain text stays native: no renderer needed, and it inherits
             // Dynamic Type and the app's theme for free.
-            found(.body, in: text)
-                .font(.body)
-                .textSelection(.enabled)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 16)
-                .padding(.top, 8)
+            FoundText(
+                text: text,
+                ranges: find?.ranges(in: text) ?? [],
+                currentOccurrence: find?.currentOccurrence(in: message.id, field: .body),
+                linksAddresses: true
+            )
+            .environment(
+                \.openURL,
+                OpenURLAction { url in
+                    MessageLink.open(url)
+                    return .handled
+                }
+            )
+            .font(.body)
+            .textSelection(.enabled)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 16)
+            .padding(.top, 8)
         } else if message.hasBody == false {
             ProgressView()
                 .frame(maxWidth: .infinity)
@@ -529,6 +631,7 @@ extension MessageSnapshot {
 /// signed, or why it is not open.
 struct EncryptionNotice: View {
     let state: MessageEncryption
+    let isSMIME: Bool
     let onUnlock: () -> Void
 
     @Environment(\.theme) private var theme
@@ -567,7 +670,8 @@ struct EncryptionNotice: View {
 
     private var symbol: String {
         switch state {
-        case .opened(.invalid), .failed: "exclamationmark.lock"
+        case .opened(.invalid), .opened(.keyChanged), .failed, .unsupportedCipher:
+            "exclamationmark.lock"
         case .opened: "lock.fill"
         default: "lock"
         }
@@ -576,7 +680,7 @@ struct EncryptionNotice: View {
     private var tint: Color {
         switch state {
         case .opened(.verified): .green
-        case .opened(.invalid), .failed: .orange
+        case .opened(.invalid), .opened(.keyChanged), .failed, .unsupportedCipher: .orange
         default: .secondary
         }
     }
@@ -587,10 +691,20 @@ struct EncryptionNotice: View {
         case .opened(.verified): .ui("End-to-end encrypted · Signature verified")
         case .opened(.unknownKey): .ui("End-to-end encrypted · Signed with an unknown key")
         case .opened(.invalid): .ui("End-to-end encrypted · Signature doesn't match")
-        case .opened(.none): .ui("End-to-end encrypted")
+        case .opened(.untrusted): .ui("End-to-end encrypted · Signer not confirmed")
+        case .opened(.keyChanged):
+            isSMIME
+                ? .ui("End-to-end encrypted · Signed with a different certificate")
+                : .ui("End-to-end encrypted · Signed with a different key")
+        case .opened(.unchecked): .ui("End-to-end encrypted · Signature not checked yet")
+        case .opened(.none):
+            isSMIME ? .ui("End-to-end encrypted with S/MIME") : .ui("End-to-end encrypted")
         case .locked: .ui("End-to-end encrypted")
         case .notSetUp: .ui("End-to-end encrypted")
         case .noKey: .ui("Encrypted to a key you don't have")
+        case .waitingForKey: .ui("Waiting for this mailbox's key")
+        case .noCertificate: .ui("Encrypted with S/MIME")
+        case .unsupportedCipher: .ui("Encrypted with a cipher plMail can't open")
         case .failed: .ui("This message couldn't be decrypted")
         }
     }
@@ -601,9 +715,30 @@ struct EncryptionNotice: View {
             .ui("plMail has no key for this sender yet, so it can't tell who signed it.")
         case .opened(.invalid):
             .ui("The message may have been changed after it was signed.")
+        case .opened(.untrusted):
+            .ui("The message is unchanged, but nothing confirms who signed it.")
+        case .opened(.keyChanged):
+            isSMIME
+                ? .ui("It isn't the certificate plMail knows for this sender.")
+                : .ui("It isn't the key plMail knows for this sender.")
+        case .opened(.unchecked):
+            .ui("Your server couldn't be asked who signed it. Open the message again later.")
         case .locked: .ui("Unlock your keys on this device to read it.")
         case .notSetUp: .ui("Set up end-to-end encryption in plMail on the web to read it.")
-        case .noKey: .ui("None of your keys opens this message.")
+        case .noKey:
+            isSMIME
+                ? .ui("None of your certificates opens this message.")
+                : .ui("None of your keys opens this message.")
+        case .waitingForKey:
+            .ui(
+                "Nobody has handed you this shared mailbox's key yet. An administrator or the mailbox's owner can, in plMail on the web."
+            )
+        case .noCertificate:
+            .ui(
+                "You have no certificate that opens it. Import one in plMail on the web, in Settings → Encryption."
+            )
+        case .unsupportedCipher:
+            .ui("Ask the sender to use AES, which every current mail program can.")
         case .failed: .ui("It may have been changed on the way.")
         default: nil
         }

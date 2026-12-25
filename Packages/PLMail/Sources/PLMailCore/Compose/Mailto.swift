@@ -1,4 +1,4 @@
-import Foundation
+public import Foundation
 
 /// The message a `mailto:` link asks for.
 ///
@@ -25,6 +25,22 @@ public struct MailtoRequest: Equatable, Sendable {
     /// composer wedged on an editor holding a novel — but a user who watches
     /// text disappear with no explanation learns that the app loses mail.
     public var wasTrimmed: Bool
+    /// Set when another app shared this rather than linked to it (#41). No link
+    /// can: ``Mailto`` never fills it in.
+    public var share: Share?
+
+    /// What came through the share sheet.
+    public struct Share: Equatable, Sendable {
+        public struct File: Equatable, Sendable {
+            public var name: String
+            public var type: String
+            public var url: URL
+        }
+
+        public var id: UUID
+        public var files: [File]
+        public var unreadable: [String]
+    }
 
     public init(
         to: [String] = [],
@@ -32,8 +48,10 @@ public struct MailtoRequest: Equatable, Sendable {
         bcc: [String] = [],
         subject: String = "",
         body: String = "",
-        wasTrimmed: Bool = false
+        wasTrimmed: Bool = false,
+        share: Share? = nil
     ) {
+        self.share = share
         self.to = to
         self.cc = cc
         self.bcc = bcc
@@ -48,6 +66,7 @@ public struct MailtoRequest: Equatable, Sendable {
     /// normal state rather than a parse failure.
     public var isEmpty: Bool {
         to.isEmpty && cc.isEmpty && bcc.isEmpty && subject.isEmpty && body.isEmpty
+            && share == nil
     }
 
     /// Whether the composer has to show Cc and Bcc for this link to be honest.

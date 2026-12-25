@@ -78,4 +78,19 @@ struct IdentitySignatureTests {
 
         #expect(try encoded(patch)["htmlSignature"] as? String == "")
     }
+
+    private func written(_ patch: IdentitySet.IdentityPatch) throws -> String {
+        String(decoding: try JSONEncoder().encode(patch), as: UTF8.self)
+    }
+
+    @Test("A default list is the account's, the address's own, or none")
+    func defaultLists() throws {
+        #expect(
+            try written(IdentitySet.IdentityPatch(bcc: .account)) == #"{"bccInherited":true}"#)
+        #expect(
+            try written(
+                IdentitySet.IdentityPatch(replyTo: .own([EmailAddress(name: nil, email: "a@b.c")])))
+                == #"{"replyTo":[{"email":"a@b.c"}]}"#)
+        #expect(try written(IdentitySet.IdentityPatch(replyTo: .own([]))) == #"{"replyTo":[]}"#)
+    }
 }

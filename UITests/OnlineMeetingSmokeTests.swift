@@ -4,29 +4,28 @@ import XCTest
 /// with a Zoom invitation shows Join, the meeting ID and passcode, a dial-in,
 /// the organiser's own text, and the invitation behind a disclosure.
 ///
-/// Needs an event "Budget call" in the coming days with a Zoom invitation
-/// whose own text is "Agenda: budget.".
-///
 ///     TEST_RUNNER_PLMAIL_TEST_SERVER=http://127.0.0.1:8001 \
 ///     TEST_RUNNER_PLMAIL_TEST_TOKEN=plmail_… \
 ///     xcodebuild test -only-testing:plMailUITests/OnlineMeetingSmokeTests …
-final class OnlineMeetingSmokeTests: XCTestCase {
-    private var app: XCUIApplication!
-    private let timeout: TimeInterval = 30
+final class OnlineMeetingSmokeTests: ServerTestCase {
+    override func prepareServer(_ api: TestServer) throws {
+        try api.replace(
+            "CalendarEvent", titled: { $0["title"] as? String }, "Budget call",
+            using: "urn:ietf:params:jmap:calendars",
+            with: [
+                "@type": "Event", "calendarIds": ["1": true], "title": "Budget call",
+                "start": "\(TestServer.today)T23:15:00", "duration": "PT30M",
+                "timeZone": "Europe/Berlin",
+                "description": """
+                Agenda: budget.
 
-    private var server: String? { ProcessInfo.processInfo.environment["PLMAIL_TEST_SERVER"] }
-    private var token: String? { ProcessInfo.processInfo.environment["PLMAIL_TEST_TOKEN"] }
+                Join Zoom Meeting
+                https://us02web.zoom.us/j/123456789?pwd=abc
 
-    override func setUpWithError() throws {
-        continueAfterFailure = false
-        try XCTSkipIf(
-            server == nil || token == nil,
-            "Set PLMAIL_TEST_SERVER and PLMAIL_TEST_TOKEN to run the online meeting test.")
-
-        app = XCUIApplication()
-        app.launchArguments += ["-plmail.resetForUITests", "YES"]
-        app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_GB"]
-        app.launch()
+                Meeting ID: 123 456 789
+                Passcode: 4711
+                """,
+            ])
     }
 
     func testAnEventWithACallShowsTheCard() throws {
@@ -58,30 +57,5 @@ final class OnlineMeetingSmokeTests: XCTestCase {
                 || app.buttons["Full invitation text"].exists,
             "No disclosure for the whole invitation.")
         attach("meeting-card")
-    }
-
-    private func attach(_ name: String) {
-        let shot = XCTAttachment(screenshot: app.screenshot())
-        shot.name = name
-        shot.lifetime = .keepAlways
-        add(shot)
-    }
-
-    private func signIn() throws {
-        let address = app.textFields.element(boundBy: 0)
-        XCTAssertTrue(address.waitForExistence(timeout: timeout), "Onboarding never appeared.")
-        address.tap()
-        address.typeText(try XCTUnwrap(server))
-
-        let secret = app.secureTextFields.element(boundBy: 0)
-        let field = secret.exists ? secret : app.textFields.element(boundBy: 1)
-        field.tap()
-        field.typeText(try XCTUnwrap(token))
-
-        app.buttons["Connect"].tap()
-
-        let use = app.buttons["Use this server"]
-        XCTAssertTrue(use.waitForExistence(timeout: timeout), "The server was never verified.")
-        use.tap()
     }
 }

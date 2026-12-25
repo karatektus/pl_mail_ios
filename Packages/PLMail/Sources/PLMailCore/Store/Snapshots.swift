@@ -25,6 +25,10 @@ public struct AccountSnapshot: Hashable, Sendable, Identifiable {
     /// How the user may send from a shared mailbox (`none`, `draft`,
     /// `on_behalf`, `as`); nil for their own accounts.
     public var sharedSendMode: String?
+    /// Everyone on a mailbox shared with the user; empty for their own.
+    public var people: [Teammate] = []
+    /// Whether somebody else can have its conversations open too.
+    public var hasTeam: Bool = false
 
     /// Whether mail may go out from this account at all. A shared mailbox's
     /// own right decides; for the user's own accounts, read-only does.
@@ -124,14 +128,29 @@ public struct MessageSnapshot: Hashable, Sendable, Identifiable {
     public var isPinned: Bool = false
     /// The server's `cryptoType` (pl_mail#28).
     public var cryptoType: String?
+    /// The server's word on the signature, and whose it is; see `signature`.
+    public var signatureState: String?
+    public var signer: String?
+    /// Encrypted when it came, and stored readable on the server since, as
+    /// the account's owner chose.
+    public var isKeptReadable = false
     /// The sender's picture, as a path on the server.
     public var senderPicture: String?
     /// The emoji under this message (pl_mail#1151).
     public var reactions: [ReactionChip] = []
     /// Whether to offer reacting: the server's answer, nothing added.
     public var canReact: Bool = false
+    /// The original's `Reply-To`; empty when it has none.
+    public var replyTo: [EmailAddress] = []
+    /// Whom Reply all copies in, by the server; nil where it did not say.
+    public var replyAllCc: [EmailAddress]?
+    /// The identity that answers this mail, by the server; nil for the
+    /// primary one.
+    public var replyFrom: Identity?
     /// Where opening an encrypted message stands; nil for ordinary mail.
     public var encryption: MessageEncryption?
+    /// Whether the text was opened on this device, so nobody has sanitised it.
+    public var isOpenedHere = false
     /// The files inside an opened encrypted message, in memory only.
     public var openedFiles: [OpenedMail.Attachment] = []
 
@@ -145,8 +164,35 @@ public struct MessageSnapshot: Hashable, Sendable, Identifiable {
         return openedFiles.first { $0.id == id }?.data
     }
 
-    /// End-to-end encrypted with OpenPGP: the body is opened on the device.
-    public var isEncrypted: Bool { cryptoType == "pgp_encrypted" }
+    /// End-to-end encrypted, and only a device with the keys can read it.
+    public var isEncrypted: Bool { isKeptReadable == false && Self.isEncrypted(cryptoType) }
+
+    /// Whether the text has to be opened here: encrypted, or signed with the
+    /// text inside the signature (S/MIME's opaque form), which leaves the
+    /// server without a body. The second shows only once the body was fetched.
+    public var needsOpening: Bool { isEncrypted || isOpaqueSigned }
+
+    var isOpaqueSigned: Bool {
+        cryptoType == "smime_signed" && hasBody
+            && (htmlBody ?? "").allSatisfy(\.isWhitespace)
+            && (textBody ?? "").allSatisfy(\.isWhitespace)
+    }
+
+    /// What the reader says about a message that is signed and not encrypted;
+    /// nil for any other.
+    public var signature: MailSignature? {
+        guard ["pgp_signed", "pgp_inline_signed", "smime_signed"].contains(cryptoType) else {
+            return nil
+        }
+        return MailSignature(state: signatureState, signer: signer)
+    }
+
+    public var isSMIME: Bool { cryptoType?.hasPrefix("smime") == true }
+
+    /// Whether a `cryptoType` is one whose text the server cannot read.
+    public static func isEncrypted(_ cryptoType: String?) -> Bool {
+        ["pgp_encrypted", "pgp_inline_encrypted", "smime_encrypted"].contains(cryptoType)
+    }
 
     /// Always the server's sanitised HTML. Render on a permanently light
     /// background regardless of theme.
@@ -165,6 +211,17 @@ public struct MessageSnapshot: Hashable, Sendable, Identifiable {
     public var displayName: String {
         if let fromName, fromName.isEmpty == false { return fromName }
         return fromAddress ?? "(unknown sender)"
+    }
+
+    /// Whether Reply all would reach anybody Reply does not.
+    ///
+    /// The server's answer where there is one. Without it, exactly what the
+    /// composer would fill in, so the button never opens a plain reply.
+    public func offersReplyAll(own: some Sequence<String>) -> Bool {
+        let filled = ReplyDrafting.recipients(
+            answering: self, all: true, own: Set(own.map { $0.lowercased() }))
+
+        return filled.cc.isEmpty == false
     }
 }
 
@@ -199,6 +256,47 @@ public struct IdentitySnapshot: Hashable, Sendable, Identifiable {
     /// caller deciding whether to append a signature wants
     /// ``hasStoredSignature``, which distinguishes them.
     public var htmlSignature: String?
+    /// What a reply signs with, where that differs or is known at all.
+    public var replyTextSignature: String? = nil
+    public var replyHtmlSignature: String? = nil
+    /// Who gets a blind copy of everything this address sends.
+    public var bcc: [EmailAddress] = []
+    /// Whether that is the account's list; nil where the server cannot say,
+    /// and then it cannot be changed either.
+    public var bccInherited: Bool? = nil
+    /// Where answers go instead of this address.
+    public var replyTo: [EmailAddress] = []
+    /// As ``bccInherited``; nil also means a draft takes no `replyTo`.
+    public var replyToInherited: Bool? = nil
+
+    public init(
+        id: IdentityID, name: String? = nil, email: String, textSignature: String? = nil,
+        htmlSignature: String? = nil, replyTextSignature: String? = nil,
+        replyHtmlSignature: String? = nil
+    ) {
+        self.id = id
+        self.name = name
+        self.email = email
+        self.textSignature = textSignature
+        self.htmlSignature = htmlSignature
+        self.replyTextSignature = replyTextSignature
+        self.replyHtmlSignature = replyHtmlSignature
+    }
+
+    /// The identity as the server sent it; nil without an address.
+    public init?(_ identity: Identity) {
+        guard let email = identity.email else { return nil }
+
+        self.init(
+            id: identity.id, name: identity.name, email: email,
+            textSignature: identity.textSignature, htmlSignature: identity.htmlSignature,
+            replyTextSignature: identity.replyTextSignature,
+            replyHtmlSignature: identity.replyHtmlSignature)
+        bcc = identity.bcc ?? []
+        bccInherited = identity.bccInherited
+        replyTo = identity.replyTo ?? []
+        replyToInherited = identity.replyToInherited
+    }
 
     /// Whether this identity has a signature with anything in it.
     ///

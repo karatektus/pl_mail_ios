@@ -23,19 +23,32 @@ public struct ComposeView: View {
     @Environment(\.colorScheme) private var colorScheme
     @FocusState private var focus: Field?
 
-    private enum Field: Hashable { case to, cc, bcc, subject, body }
+    private enum Field: Hashable { case replyTo, to, cc, bcc, subject, body }
 
     @State private var bodySelection = AttributedTextSelection()
     @State private var isPickingTemplate = false
+    @State private var isGettingHelp = false
     @State private var isConfirmingOpenFields = false
     @State private var pendingSend: (() -> Void)?
     @State private var showsMoreRecipients = false
+    /// Open once there is a Reply-To or somebody asked for one, and then for
+    /// good: a row that vanished with its last address could not show that
+    /// answers now go to From.
+    @State private var showsReplyTo = false
+    /// The catch-all domain an address is being typed at.
+    @State private var typingAddressAt: ComposeModel.CatchAllDomain?
+    @State private var typedLocalPart = ""
     @State private var isPickingFiles = false
     @State private var pickedPhotos: [PhotosPickerItem] = []
     @State private var isPickingPhotos = false
     @State private var isPickingSendTime = false
     @State private var isShowingEncryption = false
     @State private var attachmentError: String?
+    /// The connected service files are being chosen from (#38).
+    @State private var pickingFrom: IntegrationInfo?
+    /// Why files chosen there were not attached, until its sheet is gone: an
+    /// alert asked for while a sheet is closing is never shown.
+    @State private var leftOut: [String] = []
     @State private var isConfirmingClose = false
     /// The recipient fragment the privacy question was raised over, so saying
     /// yes fills the list rather than needing another keystroke.
@@ -60,8 +73,17 @@ public struct ComposeView: View {
     /// app loses text.
     @State private var mailtoWasTrimmed = false
 
+    /// What the share sheet brought, until it is safe elsewhere.
+    @State private var share: MailtoRequest.Share?
+
     /// A forward's original, open when Settings says not to fold it.
     @State private var isQuoteOpen = ServerPreferences.forwardQuoteFolded() == false
+
+    /// Tells the others in a shared mailbox that a reply is being written.
+    private let team: ConversationTeam?
+    /// The conversation being answered, once the model knows it.
+    @State private var answering: String?
+    @Environment(\.scenePhase) private var scenePhase
 
     /// Filled in by Shortcuts or Siri, applied once the model exists.
     private let prefill: (recipient: String?, subject: String?)?
@@ -73,9 +95,11 @@ public struct ComposeView: View {
         client: JMAPClient,
         store: SyncStore,
         outbox: OutboxSender,
+        team: ConversationTeam? = nil,
         prefill: (recipient: String?, subject: String?)? = nil
     ) {
         self.prefill = prefill
+        self.team = team
 
         _model = State(
             wrappedValue: ComposeModel(
@@ -133,6 +157,13 @@ public struct ComposeView: View {
 
                         Button(.ui("File"), systemImage: "folder") { isPickingFiles = true }
 
+                        ForEach(model.connections.sources) { source in
+                            Button(
+                                .ui("From \(source.name)"),
+                                systemImage: source.isMediaLibrary ? "photo.stack" : "cloud"
+                            ) { pickingFrom = source }
+                        }
+
                         if model.offersTemplates {
                             Divider()
                             Button(.ui("Template"), systemImage: "doc.text") {
@@ -173,6 +204,15 @@ public struct ComposeView: View {
             ) { result in
                 attach(result)
             }
+            .sheet(item: $pickingFrom, onDismiss: tellWhatWasLeftOut) { source in
+                ConnectionPickerSheet(
+                    source: source, connections: model.connections,
+                    accountID: model.accountIDOfComposer
+                ) { fetched in
+                    leftOut = fetched.failures + model.attach(fetched: fetched.files)
+                }
+                .environment(\.theme, theme)
+            }
             .photosPicker(
                 isPresented: $isPickingPhotos,
                 selection: $pickedPhotos,
@@ -186,6 +226,17 @@ public struct ComposeView: View {
                 guard items.isEmpty == false else { return }
 
                 Task { await attach(items) }
+            }
+            .sheet(isPresented: $isGettingHelp) {
+                if let help = model.writingHelp {
+                    WritingHelpSheet(help: help) {
+                        // Offsets into the words that were there: none of them
+                        // means anything in the ones that take their place.
+                        bodySelection = AttributedTextSelection()
+                        model.acceptWritingHelp()
+                    }
+                    .environment(\.theme, theme)
+                }
             }
             .sheet(isPresented: $isPickingTemplate) {
                 TemplatePickerView(model: model) { insertion in
@@ -305,7 +356,10 @@ public struct ComposeView: View {
             // to tap outside. A question raised by something *outside* the app
             // has to show both answers.
             .alert(
-                Text(.ui("Open this link in a new message?")),
+                Text(
+                    arrivingMailto?.share == nil
+                        ? .ui("Open this link in a new message?")
+                        : .ui("Start a new message with what you shared?")),
                 isPresented: Binding(
                     get: { arrivingMailto != nil },
                     set: { if $0 == false { arrivingMailto = nil } }),
@@ -318,9 +372,16 @@ public struct ComposeView: View {
                     Task { await model.saveAndClose() }
                 }
 
-                Button(.ui("Keep Writing"), role: .cancel) { arrivingMailto = nil }
+                Button(.ui("Keep Writing"), role: .cancel) {
+                    if let share = mailto.share { ShareIntake.shared.postpone(share.id) }
+                    arrivingMailto = nil
+                }
             } message: { mailto in
-                Text(.ui("That link writes to \(Self.naming(mailto.to))."))
+                if mailto.share == nil {
+                    Text(.ui("That link writes to \(Self.naming(mailto.to))."))
+                } else {
+                    Text(.ui("Otherwise it waits until you are done with this one."))
+                }
             }
             .alert(
                 Text(.ui("Some of that link was too long to use")),
@@ -345,6 +406,20 @@ public struct ComposeView: View {
                 }
 
                 await model.load()
+                // Now, when the server's limits are known.
+                attachShared()
+                Task { await model.connections.refresh() }
+                answering = await model.answeredThreadID()
+
+                // Whoever is copied in is seen before Send, not found out from
+                // the answers: a reply to everybody, or a draft with a Cc.
+                if model.cc.isEmpty == false || model.bcc.isEmpty == false {
+                    showsMoreRecipients = true
+                }
+            }
+            .task(id: BeingHere(threadID: answering, isActive: scenePhase != .background)) {
+                guard let team, let answering, scenePhase != .background else { return }
+                await team.hold(accountKey: model.openedIn, threadID: answering, as: .replying)
             }
             // A link tapped while this composer is already on screen. The shell
             // re-uses the sheet rather than replacing it, so `.task` above does
@@ -357,11 +432,29 @@ public struct ComposeView: View {
                 // Nothing to lose: an empty composer takes the link outright.
                 guard model.isEmpty == false else {
                     apply(mailto)
+                    attachShared()
 
                     return
                 }
 
                 arrivingMailto = mailto
+            }
+            // A default that arrives with the identities, or with another
+            // From: what the message says is on screen before it is sent.
+            .onChange(of: model.replyTo.isEmpty, initial: true) { _, isEmpty in
+                if isEmpty == false { showsReplyTo = true }
+            }
+            .onChange(of: model.bcc.isEmpty) { _, isEmpty in
+                if isEmpty == false { showsMoreRecipients = true }
+            }
+            // The server has the text and the files: a second offer, after the
+            // app was ended here, would only make a second draft.
+            .onChange(of: model.draftID) { _, draft in
+                if draft != nil { finishShare() }
+            }
+            .onDisappear {
+                finishShare()
+                ShareIntake.shared.composerClosed()
             }
             .onChange(of: model.status) { _, status in
                 if status == .sent || status == .closed {
@@ -374,6 +467,20 @@ public struct ComposeView: View {
         // somebody has written has to go through the same question Cancel
         // asks, or the gesture becomes the way drafts are lost.
         .interactiveDismissDisabled(model.isSending || model.needsCloseConfirmation)
+    }
+
+    private var rewriteNotice: some View {
+        HStack(spacing: 8) {
+            Text(.ui("Your text was replaced."))
+            Spacer(minLength: 8)
+            Button(.ui("Undo")) { model.undoRewrite() }
+                .fontWeight(.medium)
+                .accessibilityIdentifier("compose-undo-rewrite")
+        }
+        .font(.footnote)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .background(.bar)
     }
 
     // MARK: - Send
@@ -393,6 +500,8 @@ public struct ComposeView: View {
             } label: {
                 Text(.ui("Send"))
                     .font(.subheadline.weight(.semibold))
+                    // The bar shrinks what it can, and made this "S…".
+                    .fixedSize()
                     // Not assumed white: the accent is the user's, and a pale
                     // one wants black on it — what `accentInk` is derived for.
                     .foregroundStyle(palette.accentInk.color)
@@ -470,6 +579,19 @@ public struct ComposeView: View {
 
         if mailto.needsMoreRecipients { showsMoreRecipients = true }
         if mailto.wasTrimmed { mailtoWasTrimmed = true }
+        share = mailto.share
+    }
+
+    private func attachShared() {
+        guard let share else { return }
+        leftOut = model.attach(shared: share)
+        tellWhatWasLeftOut()
+    }
+
+    private func finishShare() {
+        guard let share else { return }
+        ShareIntake.shared.finish(share.id)
+        self.share = nil
     }
 
     /// Re-asks for a composer on a link that arrived while this one was open.
@@ -505,6 +627,12 @@ public struct ComposeView: View {
 
     /// Reads each picked file inside its security scope, which is the only
     /// window in which the URL resolves.
+    private func tellWhatWasLeftOut() {
+        guard leftOut.isEmpty == false else { return }
+        attachmentError = leftOut.joined(separator: "\n")
+        leftOut = []
+    }
+
     private func attach(_ result: Result<[URL], any Error>) {
         guard case .success(let urls) = result else {
             attachmentError = String(localized: .ui("That file couldn't be opened."))
@@ -576,34 +704,38 @@ public struct ComposeView: View {
 
     private var recipients: some View {
         Section {
-            // Always shown, even with one identity: sending as the wrong
-            // alias is invisible until someone replies to the wrong place.
-            if model.identities.count > 1 {
-                Picker(.ui("From"), selection: identitySelection) {
-                    ForEach(model.identities) { identity in
-                        // The account name only where it disambiguates. On the
-                        // common single-account setup it is noise; across
-                        // accounts it is the difference between two identical
-                        // display names fronting two different mailboxes.
-                        // On one line: a menu picker shows only a row's first
-                        // text, so a subtitle saying "on behalf" never showed.
-                        if identity.sharedSendMode != nil {
-                            Text(subtitle(of: identity)).tag(Optional(identity))
-                        } else if spansAccounts {
-                            VStack(alignment: .leading, spacing: 1) {
-                                Text(identity.displayName)
-                                Text(identity.accountName)
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                            }
-                            .tag(Optional(identity))
-                        } else {
-                            Text(identity.displayName).tag(Optional(identity))
-                        }
-                    }
+            HStack(spacing: 12) {
+                // Always shown, even with one identity: sending as the wrong
+                // alias is invisible until someone replies to the wrong place.
+                if model.identities.count > 1 || model.catchAllDomains.isEmpty == false {
+                    senderMenu
+                } else if let identity = model.selectedIdentity {
+                    LabeledContent(.ui("From"), value: subtitle(of: identity))
                 }
-            } else if let identity = model.selectedIdentity {
-                LabeledContent(.ui("From"), value: subtitle(of: identity))
+
+                if model.takesReplyTo, showsReplyTo == false {
+                    Button(.ui("Reply-To")) {
+                        showsReplyTo = true
+                        focus = .replyTo
+                    }
+                    .font(.footnote)
+                    // Its own target: the default style makes the whole row
+                    // the button, the From menu included.
+                    .buttonStyle(.borderless)
+                    .fixedSize()
+                    .accessibilityLabel(Text(.ui("Set where replies go")))
+                    .accessibilityIdentifier("compose-add-reply-to")
+                }
+            }
+
+            if model.takesReplyTo, showsReplyTo {
+                RecipientField(
+                    label: .ui("Reply-To"), text: $model.replyTo, model: model,
+                    askingFragment: $askingFragment,
+                    placeholder: model.selectedIdentity?.identity.email ?? "",
+                    identifier: "compose-reply-to"
+                )
+                .focused($focus, equals: .replyTo)
             }
 
             RecipientField(
@@ -628,23 +760,101 @@ public struct ComposeView: View {
                     .font(.footnote)
             }
         } footer: {
-            serverSuggestionChoice
+            // One stack that is always there: a line added to a footer that had
+            // none of it when it was first drawn is not laid out.
+            VStack(alignment: .leading, spacing: 8) {
+                serverSuggestionChoice
 
-            EncryptionNote(plan: model.encryptionPlan, offered: model.offersEncryption)
+                EncryptionNote(plan: model.encryptionPlan, offered: model.offersEncryption)
 
-            // Named rather than dropped. A typed address without an `@` used
-            // to be filtered out at send with nothing said, so the composer
-            // listed five people and the message went to four.
-            if model.invalidRecipients.isEmpty == false {
-                Label {
-                    Text(.ui("Not an address: \(model.invalidRecipients.joined(separator: ", "))"))
-                } icon: {
-                    Image(systemName: "exclamationmark.triangle.fill")
+                // Named rather than dropped. A typed address without an `@` used
+                // to be filtered out at send with nothing said, so the composer
+                // listed five people and the message went to four.
+                if model.invalidRecipients.isEmpty == false {
+                    Label {
+                        Text(
+                            .ui(
+                                "Not an address: \(model.invalidRecipients.joined(separator: ", "))"
+                            ))
+                    } icon: {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                    }
+                    .foregroundStyle(.orange)
+                    .accessibilityElement(children: .combine)
                 }
-                .foregroundStyle(.orange)
-                .accessibilityElement(children: .combine)
             }
         }
+    }
+
+    /// Every address and name, then a way to type one where the account has a
+    /// catch-all domain (#21).
+    ///
+    /// A `Menu` around a picker rather than the picker alone, which has no
+    /// room for a row that is an action instead of a choice.
+    private var senderMenu: some View {
+        // Not a `LabeledContent`: beside a second control it stacks its label
+        // over its value, and the menu in it no longer opens.
+        HStack(spacing: 8) {
+            Text(.ui("From"))
+            Spacer(minLength: 0)
+
+            Menu {
+                Picker(.ui("From"), selection: identitySelection) {
+                    // On one line: a menu shows only a row's first text, so a
+                    // subtitle saying "on behalf" never showed. The account
+                    // stands in the row only where there is more than one.
+                    ForEach(model.identities) { identity in
+                        Text(rowTitle(of: identity)).tag(Optional(identity))
+                    }
+                }
+                .pickerStyle(.inline)
+                .labelsHidden()
+
+                ForEach(model.catchAllDomains) { domain in
+                    Button(.ui("Another address at \(domain.domain)"), systemImage: "at") {
+                        typedLocalPart = ""
+                        typingAddressAt = domain
+                    }
+                }
+            } label: {
+                HStack(spacing: 4) {
+                    Text(model.selectedIdentity.map(subtitle(of:)) ?? "")
+                        .lineLimit(1)
+                        // Both ends count: whose it is, and where from.
+                        .truncationMode(.middle)
+                    Image(systemName: "chevron.up.chevron.down")
+                        .imageScale(.small)
+                        .accessibilityHidden(true)
+                }
+                .foregroundStyle(.secondary)
+            }
+            .buttonStyle(.borderless)
+            .accessibilityLabel(Text(.ui("From")))
+            .accessibilityValue(model.selectedIdentity.map(subtitle(of:)) ?? "")
+            .accessibilityIdentifier("compose-from")
+        }
+        .alert(
+            .ui("Another address"),
+            isPresented: Binding(
+                get: { typingAddressAt != nil },
+                set: { if $0 == false { typingAddressAt = nil } }),
+            presenting: typingAddressAt
+        ) { domain in
+            TextField(.ui("Name before the @"), text: $typedLocalPart)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .keyboardType(.emailAddress)
+            Button(.ui("Use")) { model.selectTypedAddress(typedLocalPart, at: domain) }
+            Button(.ui("Cancel"), role: .cancel) {}
+        } message: { domain in
+            Text(.ui("Mail to any address at \(domain.domain) reaches this account."))
+        }
+    }
+
+    private func rowTitle(of identity: ComposeModel.SendingIdentity) -> String {
+        guard identity.sharedSendMode == nil, spansAccounts else { return subtitle(of: identity) }
+
+        return "\(identity.displayName) · \(identity.accountName)"
     }
 
     /// A binding that routes through ``ComposeModel/selectIdentity(_:)``.
@@ -734,8 +944,12 @@ public struct ComposeView: View {
             // is attached — which is every iPad with a Magic Keyboard, and
             // exactly the setup where someone is most likely to be writing
             // something worth formatting.
-            FormattingBar(text: $model.body, selection: $bodySelection)
-                .listRowInsets(.init(top: 4, leading: 12, bottom: 4, trailing: 12))
+            FormattingBar(
+                text: $model.body, selection: $bodySelection,
+                onHelp: model.offersWritingHelp && model.isSending == false
+                    ? { isGettingHelp = true } : nil
+            )
+            .listRowInsets(.init(top: 4, leading: 12, bottom: 4, trailing: 12))
         }
     }
 
@@ -900,7 +1114,9 @@ public struct ComposeView: View {
             .background(.bar)
 
         case .editing:
-            saveIndicator
+            // Above the keyboard: under the text it would be behind it, and
+            // somebody whose words have just gone looks where they were.
+            if model.canUndoRewrite { rewriteNotice } else { saveIndicator }
 
         case .sent, .closed:
             EmptyView()
@@ -961,21 +1177,28 @@ private struct RecipientField: View {
     @Binding var text: String
     let model: ComposeModel
     @Binding var askingFragment: String
+    /// What stands in the empty field: for Reply-To, where answers go while
+    /// nothing is set.
+    var placeholder = ""
+    var identifier = ""
     /// What the text field shows: its own state, so a commit can clear it.
     /// Bound straight to the fragment of `text`, a typed "a@b.c," was
     /// committed while the field kept showing it, and the next redraw wrote
     /// it back as a second recipient.
     @State private var draft = ""
+    /// ``text`` as this field last wrote it: anything else was set around it.
+    @State private var typedText: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(alignment: .top, spacing: 8) {
                 Text(label)
                     .foregroundStyle(.secondary)
-                    .frame(width: 36, alignment: .leading)
+                    .fixedSize()
+                    .frame(minWidth: 36, alignment: .leading)
                     // The label sits on the first line of chips rather than
                     // centred against a stack of them.
-                    .padding(.top, 6)
+                    .padding(.top, committed.isEmpty ? 0 : 6)
 
                 VStack(alignment: .leading, spacing: 6) {
                     if committed.isEmpty == false {
@@ -989,10 +1212,15 @@ private struct RecipientField: View {
                         }
                     }
 
-                    TextField("", text: $draft)
-                        .keyboardType(.emailAddress)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
+                    TextField(
+                        "", text: $draft,
+                        prompt: Text(verbatim: committed.isEmpty ? placeholder : "")
+                    )
+                    .accessibilityLabel(Text(label))
+                    .accessibilityIdentifier(identifier)
+                    .keyboardType(.emailAddress)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
                 }
             }
 
@@ -1001,7 +1229,10 @@ private struct RecipientField: View {
             .onChange(of: current) { _, fragment in
                 askingFragment = fragment
                 model.lookUpContacts(for: fragment)
-                if fragment != draft { draft = fragment }
+                // Only for what came from elsewhere. This can run a keystroke
+                // late, and putting the field's own words back then took the
+                // space out of "Dana Whitfield".
+                if text != typedText { draft = fragment }
             }
             .onChange(of: draft) { _, typed in type(typed) }
             .onAppear { draft = current }
@@ -1047,6 +1278,7 @@ private struct RecipientField: View {
         guard typed != current else { return }
 
         let joined = RecipientTokens.joined(committed, typing: typed)
+        typedText = joined
         if RecipientTokens.endsWithSeparator(typed) {
             text = joined
             draft = ""

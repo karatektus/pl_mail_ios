@@ -26,6 +26,10 @@ public final class ComposeModel {
         /// composer that opened with an empty body and filled in a moment
         /// later would look like it had lost the text.
         case editDraft(emailID: String)
+        /// A send called back while the server held it, written on from what
+        /// the outbox kept. For an encrypted message only: its draft on the
+        /// server is ciphertext this composer cannot read back.
+        case recalled(Outbox.PendingMessage)
     }
 
     public enum Status: Equatable, Sendable {
@@ -64,6 +68,9 @@ public final class ComposeModel {
     public var to: String = "" { didSet { noteEdited(recipientsChanged: true) } }
     public var cc: String = "" { didSet { noteEdited(recipientsChanged: true) } }
     public var bcc: String = "" { didSet { noteEdited(recipientsChanged: true) } }
+    /// Where answers go instead of From. Not a recipient: nothing is sent
+    /// there, and it needs no key.
+    public var replyTo: String = "" { didSet { noteEdited() } }
     public var subject: String = "" { didSet { noteEdited() } }
     /// What someone actually typed, formatting and all.
     ///
@@ -112,7 +119,20 @@ public final class ComposeModel {
     /// four.
     public var invalidRecipients: [String] {
         RecipientParsing.invalid(in: to) + RecipientParsing.invalid(in: cc)
-            + RecipientParsing.invalid(in: bcc)
+            + RecipientParsing.invalid(in: bcc) + RecipientParsing.invalid(in: replyTo)
+    }
+
+    /// Whether the server keeps a draft's Reply-To. An older one refuses the
+    /// whole save over it, so there it is neither offered nor sent.
+    public var takesReplyTo: Bool {
+        identities.contains {
+            $0.accountKey == accountKey && $0.identity.replyToInherited != nil
+        }
+    }
+
+    /// The field as it goes to the server; nil where it takes none.
+    private var writtenReplyTo: [EmailAddress]? {
+        takesReplyTo ? RecipientParsing.addresses(in: replyTo) : nil
     }
 
     /// Everyone this account has corresponded with, for autocomplete.
@@ -257,7 +277,182 @@ public final class ComposeModel {
 
         selectedIdentity = identity
         applySignature(of: identity)
+        applyDefaults(of: identity, replacing: previous)
         scheduleKeyLookup(after: .zero)
+
+        // From is part of the draft: a change of nothing else still has to
+        // reach it, or it reopens on the address it was moved off.
+        if isLoaded, previous != nil {
+            hasUnsavedChanges = true
+            scheduleAutosave()
+        }
+    }
+
+    // MARK: - Default Bcc and Reply-To
+
+    /// Trades the old address's default Bcc and Reply-To for the new one's.
+    ///
+    /// Only what the old one put there is taken out: an address typed for this
+    /// message was meant for it, whoever sends it.
+    private func applyDefaults(of identity: SendingIdentity?, replacing previous: SendingIdentity?)
+    {
+        // A draft carries what it was written with, its emptied fields
+        // included. Only choosing another address changes that.
+        if isContinuing, previous == nil || previous?.id == identity?.id { return }
+
+        let old = previous?.identity
+        let new = identity?.identity
+
+        // A refresh that brings the same lists again must not put back what
+        // the user has just taken out.
+        if old?.id == new?.id, old?.bcc == new?.bcc, old?.replyTo == new?.replyTo { return }
+
+        let reached = RecipientParsing.addresses(in: to) + RecipientParsing.addresses(in: cc)
+        let wasEdited = hasEditedRecipients
+        let wasUnsaved = hasUnsavedChanges
+
+        let newBcc = Self.swapping(
+            old?.bcc ?? [], for: new?.bcc ?? [], in: bcc, notIn: reached)
+        let newReplyTo = Self.swapping(old?.replyTo ?? [], for: new?.replyTo ?? [], in: replyTo)
+        if newBcc != bcc { bcc = newBcc }
+        if newReplyTo != replyTo { replyTo = newReplyTo }
+
+        hasEditedRecipients = wasEdited
+        hasUnsavedChanges = wasUnsaved
+    }
+
+    /// `field` without `old` and with `new`, leaving everything else as typed.
+    /// Whoever is in `reached` gets the mail anyway and is not named twice.
+    static func swapping(
+        _ old: [EmailAddress], for new: [EmailAddress], in field: String,
+        notIn reached: [EmailAddress] = []
+    ) -> String {
+        func keys(_ addresses: [EmailAddress]) -> Set<String> {
+            Set(addresses.map { $0.email.lowercased() })
+        }
+
+        let dropped = keys(old).subtracting(keys(new))
+        let entries = RecipientParsing.entries(in: field)
+        let kept = entries.filter { entry in
+            entry.address.map { dropped.contains($0.email.lowercased()) == false } ?? true
+        }
+        let present = keys(kept.compactMap(\.address)).union(keys(reached))
+        let added = RecipientParsing.deduplicated(new).filter {
+            present.contains($0.email.lowercased()) == false
+        }
+
+        guard kept.count != entries.count || added.isEmpty == false else { return field }
+
+        let tokens = kept.map(\.raw) + added.map(RecipientParsing.display)
+
+        // Closed with a separator, so the last one is an address in the field
+        // and not text somebody is still typing.
+        return tokens.isEmpty ? "" : tokens.joined(separator: ", ") + ", "
+    }
+
+    /// Whether somebody other than the address's own default Bcc is written
+    /// to. Without the difference an untouched composer could be sent, and
+    /// would leave a draft behind when closed.
+    private var hasChosenRecipients: Bool {
+        let own = Set((selectedIdentity?.identity.bcc ?? []).map { $0.email.lowercased() })
+
+        return RecipientParsing.addresses(in: to).isEmpty == false
+            || RecipientParsing.addresses(in: cc).isEmpty == false
+            || RecipientParsing.addresses(in: bcc).contains {
+                own.contains($0.email.lowercased()) == false
+            }
+    }
+
+    // MARK: - Typed addresses
+
+    /// A domain at which any address belongs to an account.
+    public struct CatchAllDomain: Hashable, Identifiable, Sendable {
+        public var accountKey: String
+        public var domain: String
+
+        public var id: String { "\(accountKey)#\(domain)" }
+    }
+
+    /// Where From may offer to type an address, in the picker's own order.
+    public private(set) var catchAllDomains: [CatchAllDomain] = []
+
+    /// Identities no list names, offered in this composer only: a typed
+    /// catch-all address, or the one a mail came in for.
+    private var unlisted: [SendingIdentity] = []
+
+    /// Sends as `local` at a catch-all domain. The rest of the identity is the
+    /// account's first: the address belongs to it and has no name of its own.
+    ///
+    /// - Returns: false when nothing usable was typed.
+    @discardableResult
+    public func selectTypedAddress(_ local: String, at domain: CatchAllDomain) -> Bool {
+        let part = Self.localPart(of: local)
+
+        guard part.isEmpty == false,
+            let base = identities.first(where: { $0.accountKey == domain.accountKey })
+        else { return false }
+
+        let address = "\(part)@\(domain.domain)"
+        var typed = base
+        typed.identity = IdentitySnapshot(
+            id: Self.identityID(forAddress: address), name: base.identity.name, email: address,
+            textSignature: base.identity.textSignature, htmlSignature: base.identity.htmlSignature,
+            replyTextSignature: base.identity.replyTextSignature,
+            replyHtmlSignature: base.identity.replyHtmlSignature)
+        // The account's own lists, which any address still following them has:
+        // an exception made for the first address is not one for this.
+        let own = identities.filter { $0.accountKey == domain.accountKey }.map(\.identity)
+        typed.identity.bcc = own.first { $0.bccInherited == true }?.bcc ?? []
+        typed.identity.bccInherited = base.identity.bccInherited.map { _ in true }
+        typed.identity.replyTo = own.first { $0.replyToInherited == true }?.replyTo ?? []
+        typed.identity.replyToInherited = base.identity.replyToInherited.map { _ in true }
+
+        offer(typed)
+        selectIdentity(typed)
+
+        return true
+    }
+
+    /// What was typed before the `@`: a whole address pasted in counts too.
+    static func localPart(of typed: String) -> String {
+        let trimmed = typed.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        let part = trimmed.prefix { $0 != "@" }
+
+        return part.contains(where: \.isWhitespace) ? "" : String(part)
+    }
+
+    /// The server's id for an address no identity lists: `addr-` and its
+    /// unpadded base64url.
+    static func identityID(forAddress address: String) -> IdentityID {
+        let encoded = Data(address.lowercased().utf8).base64EncodedString()
+            .replacingOccurrences(of: "+", with: "-")
+            .replacingOccurrences(of: "/", with: "_")
+            .replacingOccurrences(of: "=", with: "")
+
+        return IdentityID(rawValue: "addr-\(encoded)")
+    }
+
+    /// Puts an unlisted identity into the picker, after its account's own:
+    /// the first of an account is what the composer falls back to, and an
+    /// address that exists for one message must not become that.
+    private func offer(_ identity: SendingIdentity) {
+        if unlisted.contains(where: { $0.id == identity.id }) == false {
+            unlisted.append(identity)
+        }
+        identities = including(unlisted, in: identities)
+    }
+
+    private func including(
+        _ extras: [SendingIdentity], in listed: [SendingIdentity]
+    ) -> [SendingIdentity] {
+        var list = listed
+
+        for extra in extras where list.contains(where: { $0.id == extra.id }) == false {
+            let last = list.lastIndex { $0.accountKey == extra.accountKey }
+            list.insert(extra, at: last.map { $0 + 1 } ?? list.endIndex)
+        }
+
+        return list
     }
 
     private let kind: Kind
@@ -271,6 +466,10 @@ public final class ComposeModel {
     /// The account the message is written in: its Drafts hold the draft and
     /// its blobs the files. Follows From across accounts (#178).
     private var accountKey: String
+    /// The account the composer was opened in, whose conversation is being
+    /// answered whatever From says by now.
+    public let openedIn: String
+    let openedInID: AccountID
     private var accountID: AccountID
     /// Set while a From change moves the message to another account.
     public private(set) var isMovingAccount = false
@@ -291,8 +490,12 @@ public final class ComposeModel {
     let encryption: EncryptionService?
     /// What plMail knows about each recipient's key and stored rule.
     public internal(set) var recipientKeys: [String: ContactKeyLookup.Recipient] = [:]
+    /// What the From address signs with, as of the last lookup.
+    var senderKeys: ContactKeyLookup.Sender?
     /// The lock: automatic, or switched on or off for this message.
     public var encryptionMode: EncryptionMode = .auto
+    /// The same choice for signing mail that is not encrypted.
+    public var signingMode: EncryptionMode = .auto
     var keyLookupTask: Task<Void, Never>?
     private let logger = Logger(subsystem: "de.plmail", category: "compose")
     private var sendTask: Task<Void, Never>?
@@ -317,9 +520,14 @@ public final class ComposeModel {
     var isSignaturePinned = false
     /// Open recipient markers from inserted templates, waiting for To.
     var openMarkers: [TemplateInsertion.OpenMarker] = []
-    var accountIDOfComposer: AccountID { accountID }
+    public var accountIDOfComposer: AccountID { accountID }
     /// Set once the Session is read; nil while the server offers no templates.
     var templatesCapability: TemplatesCapability?
+    /// Help with writing, where the server's assistant offers it (#25).
+    public internal(set) var writingHelp: WritingHelp?
+    /// The connected services files can be attached from (#38).
+    public let connections: Connections
+    var rewrite: Rewrite?
     var accountIDValue: String { accountID.rawValue }
 
     /// How long the server holds a send before releasing it, so it can still be
@@ -334,9 +542,10 @@ public final class ComposeModel {
     /// is `undoStatus: "canceled"`, which the server documents as reliable for
     /// exactly the held case.
     ///
-    /// Five seconds is long enough to catch the "wait, wrong person" moment and
-    /// short enough that nobody wonders whether it went.
-    public static let undoGrace = 5
+    /// The person's own choice, kept by the server and the same on the web
+    /// (#26); nil when they switched undo off, and then nothing is held.
+    var undoHold: Int? { ServerPreferences.undoSendHold(defaults: defaults) }
+    let defaults: UserDefaults
 
     // MARK: - Autosave state
 
@@ -409,14 +618,19 @@ public final class ComposeModel {
         preference: ServerSuggestionPreference = ServerSuggestionPreference(),
         order: AccountOrder = .shared,
         encryption: EncryptionService? = nil,
+        defaults: UserDefaults = .standard,
         onQueued: @escaping @MainActor () -> Void = {}
     ) {
         self.encryption = encryption
+        self.defaults = defaults
         self.order = order
         self.kind = kind
         self.accountKey = accountKey
+        openedIn = accountKey
+        openedInID = accountID
         self.accountID = accountID
         self.client = client
+        connections = Connections(client: client)
         self.store = store
         self.outbox = outbox
         self.preference = preference
@@ -518,7 +732,7 @@ public final class ComposeModel {
     /// addresses, which is the entire purpose of Bcc — could not be sent at
     /// all, with a disabled button and no explanation.
     public var canSend: Bool {
-        allRecipients.isEmpty == false && status == .editing && encryptionPlan.blocked == nil
+        hasChosenRecipients && status == .editing && encryptionPlan.blocked == nil
             && isMovingAccount == false
     }
 
@@ -581,6 +795,7 @@ public final class ComposeModel {
             savedAttachmentBlobs = []
             selectedIdentity = identity
             applySignature(of: identity)
+            applyDefaults(of: identity, replacing: previous)
             scheduleKeyLookup(after: .zero)
             hasUnsavedChanges = true
             scheduleAutosave()
@@ -671,6 +886,60 @@ public final class ComposeModel {
         attachment.blobID = nil
     }
 
+    /// Adds files the server took from a connection (#38). They are uploads of
+    /// this account already, so nothing passes through the phone.
+    ///
+    /// - Parameter files: What ``Connections/fetch(_:from:into:progress:)``
+    ///   brought.
+    /// - Returns: Why some were left out, a sentence for each.
+    public func attach(fetched files: [IntegrationFetch.File]) -> [String] {
+        var refusals: [String] = []
+        for file in files {
+            if let refusal = limits.refusal(
+                forFileNamed: file.name, size: file.size, currentTotal: attachmentsSize)
+            {
+                refusals.append(refusal.message)
+                continue
+            }
+            attachments.append(
+                PendingAttachment(
+                    name: file.name, type: file.type, size: file.size, blobID: file.blobId))
+            noteEdited()
+        }
+        return refusals
+    }
+
+    /// Adds what another app shared (#41), with the limit asked before the
+    /// file is read: it may be a film.
+    ///
+    /// - Parameter share: Files in the app group, read here and not kept.
+    /// - Returns: Why some were left out, a sentence for each.
+    public func attach(shared share: MailtoRequest.Share) -> [String] {
+        var refusals = share.unreadable.map(Self.unreadable)
+        for file in share.files {
+            let size = (try? file.url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0
+            if let refusal = limits.refusal(
+                forFileNamed: file.name, size: size, currentTotal: attachmentsSize)
+            {
+                refusals.append(refusal.message)
+            } else if let data = try? Data(contentsOf: file.url) {
+                if attach(name: file.name, type: file.type, data: data) == false,
+                    let attachmentRefusal
+                {
+                    refusals.append(attachmentRefusal)
+                    clearAttachmentRefusal()
+                }
+            } else {
+                refusals.append(Self.unreadable(file.name))
+            }
+        }
+        return refusals
+    }
+
+    private static func unreadable(_ name: String) -> String {
+        String(localized: "\(name) couldn't be read.", bundle: .module)
+    }
+
     public func removeAttachment(_ id: PendingAttachment.ID) {
         attachments.removeAll { $0.id == id }
         noteEdited()
@@ -697,18 +966,22 @@ public final class ComposeModel {
         await loadDraftIfNeeded()
 
         identities = await loadIdentities()
-        selectIdentity(selectedIdentity ?? preferredIdentity)
+        await offerAnsweringIdentity()
+        selectIdentity(selectedIdentity ?? answering ?? preferredIdentity)
         suggestions = (try? await store.knownAddresses(accountKey: accountKey)) ?? []
         applyOwnAddressExclusions()
 
         if let session = try? await client.session() {
             limits = AttachmentLimits(session: session, accountID: accountID)
             templatesCapability = session.capabilities.templates
+            readWritingHelp(session.capabilities.ai?.writing)
+            readSendingCapabilities(of: session)
         }
 
-        // A composer that opened is not a composer that was written in.
+        // A composer that opened is not a composer that was written in. One
+        // holding a message called back is: nothing else has its text.
         isLoaded = true
-        hasUnsavedChanges = false
+        if case .recalled = kind { hasUnsavedChanges = true } else { hasUnsavedChanges = false }
 
         // Fetching is cheap and the list is small, but a stale identity list
         // means sending from an alias that no longer exists.
@@ -756,7 +1029,71 @@ public final class ComposeModel {
             }
         }
 
-        return found
+        return including(unlisted, in: found)
+    }
+
+    /// Who this message is written from by the server's word: the address the
+    /// mail being answered came in for, or the one a draft is already on.
+    private var namedSender: Identity?
+    /// The name and address a draft carries, for a server that names no
+    /// identity for it.
+    private var draftSender: EmailAddress?
+
+    /// ``namedSender`` as a row of the picker, added to it when no list has it.
+    private var answering: SendingIdentity? {
+        let own = identities.filter { $0.accountKey == accountKey }
+
+        if let namedSender {
+            return own.first { $0.identity.id == namedSender.id }
+        }
+
+        guard let draftSender else { return nil }
+
+        let sameAddress = own.filter {
+            $0.identity.email.caseInsensitiveCompare(draftSender.email) == .orderedSame
+        }
+
+        return sameAddress.first { $0.identity.name == draftSender.name } ?? sameAddress.first
+    }
+
+    private func offerAnsweringIdentity() async {
+        guard let namedSender, let snapshot = IdentitySnapshot(namedSender),
+            answering == nil,
+            let account = try? await store.accounts().first(where: { $0.accountKey == accountKey }),
+            account.maySend
+        else { return }
+
+        offer(
+            SendingIdentity(
+                identity: snapshot, accountKey: accountKey, accountID: accountID,
+                accountName: account.name, sharedSendMode: account.sharedSendMode))
+    }
+
+    /// Which accounts take a typed address, and which a draft's identity.
+    private func readSendingCapabilities(of session: Session) {
+        var domains: [CatchAllDomain] = []
+
+        for identity in identities {
+            let listed =
+                session.accounts[identity.accountID]?.accountCapabilities.mail?.catchAllDomains
+                ?? []
+
+            for domain in listed {
+                let entry = CatchAllDomain(accountKey: identity.accountKey, domain: domain)
+                if domains.contains(entry) == false { domains.append(entry) }
+            }
+        }
+
+        catchAllDomains = domains
+    }
+
+    /// The identity to write into the draft, where the server takes one.
+    private func draftIdentityID(in session: Session) -> IdentityID? {
+        guard let selectedIdentity, selectedIdentity.accountKey == accountKey,
+            session.accounts[accountID]?.accountCapabilities.mail?.draftIdentity == true
+        else { return nil }
+
+        return selectedIdentity.identity.id
     }
 
     /// What to send as when nothing has been chosen: the composer's own
@@ -794,8 +1131,11 @@ public final class ComposeModel {
             guard refreshed.isEmpty == false else { return }
 
             identities = refreshed
+            // The app following the server, not the user choosing.
+            let wasUnsaved = hasUnsavedChanges
             selectIdentity(
                 identities.first { $0.id == selectedIdentity?.id } ?? preferredIdentity)
+            hasUnsavedChanges = wasUnsaved
             applyOwnAddressExclusions()
         } catch {
             logger.error("Could not refresh identities: \(error, privacy: .public)")
@@ -807,26 +1147,29 @@ public final class ComposeModel {
         Set(identities.map { $0.identity.email.lowercased() })
     }
 
-    /// Re-runs reply-all now that the identity list is known.
+    /// Works out the recipients again now that the identity list is known.
     ///
     /// The identities are not loaded when ``prefill()`` runs, so the first pass
     /// cannot exclude them. Without this second pass, replying-all to a thread
     /// you are on Ccs you on your own reply — a copy of everything you write,
     /// in your own inbox, forever.
     private func applyOwnAddressExclusions() {
-        guard case .reply(let message, let all) = kind, all, hasEditedRecipients == false else {
+        guard case .reply(let message, let all) = kind, hasEditedRecipients == false else {
             return
         }
 
-        let recipients = ReplyDrafting.replyRecipients(
-            answering: RecipientParsing.addresses(in: to),
-            originalTo: message.to,
-            originalCc: message.cc,
-            all: true,
-            own: ownAddresses
-        )
+        let recipients = ReplyDrafting.recipients(answering: message, all: all, own: ownAddresses)
 
-        setRecipients(cc: recipients.cc)
+        setRecipients(to: recipients.to, cc: recipients.cc)
+    }
+
+    /// Whether the text was written before this composer opened, and so
+    /// carries whatever it was signed with.
+    private var isContinuing: Bool {
+        switch kind {
+        case .editDraft, .recalled: true
+        default: false
+        }
     }
 
     /// The draft being continued, if this composer opened on one.
@@ -938,9 +1281,11 @@ public final class ComposeModel {
     /// Idempotent, so the several places that settle the identity — the first
     /// load, the refresh, a From swap — can all call it without counting.
     private func applySignature(of identity: SendingIdentity?) {
-        guard editingEmailID == nil, isSignaturePinned == false else { return }
+        // A forward goes unsigned, as on the web: it carries somebody else's
+        // words, not the user's.
+        guard isContinuing == false, isForward == false, isSignaturePinned == false else { return }
 
-        let block = Self.signatureBlock(identity?.textSignature)
+        let block = Self.signatureBlock(signature(of: identity))
 
         guard block != appendedSignature else { return }
 
@@ -954,6 +1299,16 @@ public final class ComposeModel {
         // cleared, so a signature arriving late cannot swallow a sentence
         // somebody typed while the identity list was loading.
         hasUnsavedChanges = wasUnsaved
+    }
+
+    /// What this message is signed with: a reply with the identity's reply
+    /// signature, which may be a shorter one or deliberately none (#22).
+    private func signature(of identity: SendingIdentity?) -> String? {
+        guard let identity = identity?.identity else { return nil }
+
+        if case .reply = kind, let own = identity.replyTextSignature { return own }
+
+        return identity.textSignature
     }
 
     /// The block a signature is written as, or nil when there is nothing to
@@ -992,9 +1347,12 @@ public final class ComposeModel {
     /// Everything a full `Email/get` gives back.
     private func apply(_ email: Email) {
         setRecipients(
-            to: email.to ?? [], cc: email.cc ?? [], bcc: email.bcc ?? [])
+            to: email.to ?? [], cc: email.cc ?? [], bcc: email.bcc ?? [],
+            replyTo: email.replyTo ?? [])
 
         subject = email.subject ?? ""
+        namedSender = email.replyFrom
+        draftSender = email.from?.first
 
         if let inReplyTo = email.inReplyTo, inReplyTo.isEmpty == false {
             threading = (inReplyTo: inReplyTo, references: email.references ?? [])
@@ -1021,10 +1379,39 @@ public final class ComposeModel {
         hasUnsavedChanges = false
     }
 
+    /// The conversation being answered, for the others in a shared mailbox to
+    /// be told: a reply's, or that of a draft that answers something. Nil for
+    /// mail that starts a conversation or takes one elsewhere.
+    ///
+    /// Asked after ``load()``, which is what learns that a draft is an answer.
+    public func answeredThreadID() async -> String? {
+        let emailID: String
+        switch kind {
+        case .reply(let message, _): emailID = message.emailID
+        case .editDraft(let id) where threading != nil: emailID = id
+        default: return nil
+        }
+        return try? await store.threadID(emailID: emailID, accountKey: openedIn)
+    }
+
+    /// The message being answered: a reply's own, and for a draft gone back to
+    /// the last one in its conversation that was sent.
+    func answeredEmailID() async -> String? {
+        if case .reply(let message, _) = kind { return message.emailID }
+        guard let threadID = await answeredThreadID(),
+            let messages = try? await store.messages(threadID: threadID, accountKey: openedIn)
+        else { return nil }
+        let sent = messages.filter { $0.isDraft == false && $0.receivedAt != nil }
+        return sent.max { ($0.receivedAt ?? .distantPast) < ($1.receivedAt ?? .distantPast) }?
+            .emailID
+    }
+
     /// The cached snapshot: everything except the blind copies and the files.
     private func applyPartial(_ draft: MessageSnapshot) {
-        setRecipients(to: draft.to, cc: draft.cc)
+        setRecipients(to: draft.to, cc: draft.cc, replyTo: draft.replyTo)
         subject = draft.subject ?? ""
+        namedSender = draft.replyFrom
+        draftSender = draft.fromAddress.map { EmailAddress(name: draft.fromName, email: $0) }
         applyBody(html: draft.htmlBody, text: draft.textBody ?? draft.preview)
 
         // Deliberately left unknown. See ``savedAttachmentBlobs``.
@@ -1055,7 +1442,8 @@ public final class ComposeModel {
     private func setRecipients(
         to newTo: [EmailAddress]? = nil,
         cc newCc: [EmailAddress]? = nil,
-        bcc newBcc: [EmailAddress]? = nil
+        bcc newBcc: [EmailAddress]? = nil,
+        replyTo newReplyTo: [EmailAddress]? = nil
     ) {
         let wasEdited = hasEditedRecipients
         let wasUnsaved = hasUnsavedChanges
@@ -1063,6 +1451,7 @@ public final class ComposeModel {
         if let newTo { to = RecipientParsing.field(from: newTo) }
         if let newCc { cc = RecipientParsing.field(from: newCc) }
         if let newBcc { bcc = RecipientParsing.field(from: newBcc) }
+        if let newReplyTo { replyTo = RecipientParsing.field(from: newReplyTo) }
 
         hasEditedRecipients = wasEdited
         hasUnsavedChanges = wasUnsaved
@@ -1090,11 +1479,17 @@ public final class ComposeModel {
         let wasEdited = hasEditedRecipients
         let wasUnsaved = hasUnsavedChanges
 
-        wasFilledFromLink = true
+        // Shared on purpose, unlike a link that may have been a slip.
+        wasFilledFromLink = mailto.share == nil
 
         if mailto.to.isEmpty == false { to = MailtoRequest.field(from: mailto.to) }
         if mailto.cc.isEmpty == false { cc = MailtoRequest.field(from: mailto.cc) }
-        if mailto.bcc.isEmpty == false { bcc = MailtoRequest.field(from: mailto.bcc) }
+        if mailto.bcc.isEmpty == false {
+            // Beside the address's own default Bcc, not instead of it.
+            bcc = Self.swapping(
+                [], for: selectedIdentity?.identity.bcc ?? [],
+                in: MailtoRequest.field(from: mailto.bcc))
+        }
         if mailto.subject.isEmpty == false { subject = mailto.subject }
         if mailto.body.isEmpty == false { body = AttributedString(mailto.body) + body }
 
@@ -1117,18 +1512,11 @@ public final class ComposeModel {
             break
 
         case .reply(let message, let all):
-            let answering = message.fromAddress.map {
-                [EmailAddress(name: message.fromName, email: $0)]
-            }
-            let recipients = ReplyDrafting.replyRecipients(
-                answering: answering ?? [],
-                originalTo: message.to,
-                originalCc: message.cc,
-                all: all,
-                // Empty here on purpose: identities are not loaded yet. See
-                // ``applyOwnAddressExclusions()``.
-                own: []
-            )
+            namedSender = message.replyFrom
+
+            // No own addresses on purpose: identities are not loaded yet. See
+            // ``applyOwnAddressExclusions()``.
+            let recipients = ReplyDrafting.recipients(answering: message, all: all, own: [])
 
             setRecipients(to: recipients.to, cc: recipients.cc)
 
@@ -1144,6 +1532,7 @@ public final class ComposeModel {
             }
 
         case .forward(let message):
+            namedSender = message.replyFrom
             subject = ReplyDrafting.forwardSubject(message.subject)
             quotedHTML = Self.forwardQuote(message)
 
@@ -1164,10 +1553,38 @@ public final class ComposeModel {
         case .editDraft:
             // Nothing to guess: `load()` reads the real thing.
             break
+
+        case .recalled(let message):
+            prefill(from: message)
         }
 
         hasEditedRecipients = false
         hasUnsavedChanges = false
+    }
+
+    private func prefill(from message: Outbox.PendingMessage) {
+        setRecipients(
+            to: message.to, cc: message.cc, bcc: message.bcc, replyTo: message.replyTo ?? [])
+        subject = message.subject
+        var sender = Identity(id: message.identityID)
+        sender.name = message.from?.name
+        sender.email = message.from?.email
+        namedSender = sender
+        applyBody(html: message.html, text: message.body)
+        // One that went signed only was deliberately not encrypted, so it
+        // must not turn into something else on the second try.
+        encryptionMode = message.encrypts ? .on : message.signs ? .off : .auto
+        signingMode = message.signs ? .on : .auto
+
+        if let inReplyTo = message.inReplyTo {
+            threading = (inReplyTo: inReplyTo, references: message.references ?? [])
+        }
+
+        attachments = message.attachments.map {
+            PendingAttachment(
+                name: $0.name, type: $0.type, size: $0.data.count,
+                data: $0.blobID == nil ? $0.data : nil, blobID: $0.blobID.map { BlobID($0) })
+        }
     }
 
     /// The quoted original, in the convention every mail client understands.
@@ -1215,7 +1632,7 @@ public final class ComposeModel {
     /// mailbox containing nothing but your own sign-off under somebody else's
     /// message — once per abandoned composer, on every device.
     public var isEmpty: Bool {
-        guard allRecipients.isEmpty, invalidRecipients.isEmpty else { return false }
+        guard hasChosenRecipients == false, invalidRecipients.isEmpty else { return false }
         guard subject.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return false }
         guard attachments.isEmpty else { return false }
 
@@ -1331,19 +1748,22 @@ public final class ComposeModel {
     private func write(isRetry: Bool = false) async throws {
         try await uploadNewAttachments()
 
+        let session = try await client.session()
         let content = DraftContent(
             to: RecipientParsing.addresses(in: to),
             cc: RecipientParsing.addresses(in: cc),
             bcc: RecipientParsing.addresses(in: bcc),
+            replyTo: writtenReplyTo,
             subject: subject,
             text: MailHTML.plainText(from: body),
             html: outgoingHTML,
             inReplyTo: threading?.inReplyTo,
             references: threading?.references,
-            attachments: attachmentWrite()
+            attachments: attachmentWrite(),
+            identityID: draftIdentityID(in: session)
         )
 
-        var builder = RequestBuilder(session: try await client.session())
+        var builder = RequestBuilder(session: session)
 
         guard let draftID else {
             guard let drafts = try await store.mailbox(role: .drafts, accountKey: accountKey)
@@ -1645,9 +2065,9 @@ public final class ComposeModel {
 
     /// Sends the message, with a few seconds' grace to change your mind.
     ///
-    /// Closes at once. The recall window is a ``undoGrace``-second `HOLDFOR` on
-    /// the submission itself, offered from the Outbox rather than from a
-    /// composer kept open to run a countdown — so the mail leaves on time if
+    /// Closes at once. The recall window is an ``undoHold``-second `HOLDFOR` on
+    /// the submission itself, offered over the mail list and in the Outbox rather than
+    /// from a composer kept open to run a countdown — so the mail leaves on time if
     /// the app is killed, and the undo cancels something that actually exists.
     public func send() {
         guard canSend, let identity = selectedIdentity else { return }
@@ -1657,7 +2077,7 @@ public final class ComposeModel {
         autosaveTask?.cancel()
 
         status = .queuing
-        sendTask = Task { await deliver(identity: identity, undoGrace: Self.undoGrace) }
+        sendTask = Task { await deliver(identity: identity, undoGrace: undoHold) }
     }
 
     /// Queues the message to go out no earlier than `date`.
@@ -1697,6 +2117,13 @@ public final class ComposeModel {
     private func deliver(
         identity: SendingIdentity, sendAfter: Date? = nil, undoGrace: Int? = nil
     ) async {
+        await settleKeys()
+        // What just became known may forbid it: the note says why.
+        guard encryptionPlan.blocked == nil else {
+            status = .editing
+            return
+        }
+
         var queued = Outbox.PendingMessage(
             accountKey: identity.accountKey,
             accountID: identity.accountID,
@@ -1726,9 +2153,12 @@ public final class ComposeModel {
             }
         )
 
+        queued.replyTo = writtenReplyTo
         queued.sendAfter = sendAfter
         queued.undoGraceSeconds = undoGrace
-        queued.encrypts = encryptionPlan.encrypt
+        let plan = encryptionPlan
+        queued.encrypts = plan.encrypt
+        queued.signs = plan.sign && plan.encrypt == false
 
         do {
             try await outbox.enqueue(queued)
@@ -1829,6 +2259,7 @@ extension ComposeModel.Kind: Identifiable {
         case .reply(let message, let all): "reply-\(all)-\(message.id)"
         case .forward(let message): "forward-\(message.id)"
         case .editDraft(let emailID): "draft-\(emailID)"
+        case .recalled(let message): "recalled-\(message.id)"
         }
     }
 }

@@ -28,13 +28,19 @@ public struct ListRow {
     public var snippet: String { email?.preview ?? thread.snippet }
     /// End-to-end encrypted: subject and preview are not the server's to show.
     public var isEncrypted: Bool {
-        (email.map(\.cryptoType) ?? thread.cryptoType) == "pgp_encrypted"
+        MessageSnapshot.isEncrypted(email.map(\.cryptoType) ?? thread.cryptoType)
     }
     /// The sender's picture path, when the server has one.
     public var senderPicture: String? { email.map(\.senderPicture) ?? thread.senderPicture }
     public var participantsSummary: String {
         guard let email else { return thread.participantsSummary }
         return email.fromName ?? email.fromAddress ?? ""
+    }
+    /// Whose avatar the row draws, so its initials and its colour are one
+    /// person's.
+    public var latestSender: String {
+        guard email == nil else { return participantsSummary }
+        return thread.latestSender ?? thread.participantsSummary
     }
     public var participantsAddress: String? {
         email.map(\.fromAddress) ?? thread.participantsAddress
@@ -47,11 +53,32 @@ public struct ListRow {
     public var isFlagged: Bool { email?.isFlagged ?? thread.isFlagged }
     public var isPinned: Bool { email?.isPinned ?? thread.isPinned }
     public var isDraft: Bool { email?.isDraft ?? thread.isDraft }
+    /// Whether an unsent draft is waiting anywhere in what the row stands for.
+    public var hasDraft: Bool { email?.isDraft ?? thread.hasDraft }
+
+    /// Whether opening the row means writing on rather than reading.
+    ///
+    /// A draft on its own is unfinished writing, and so is a reply looked up
+    /// in Drafts. Anywhere else a conversation ending in a draft opens as a
+    /// conversation: the mail being answered was out of reach otherwise, and
+    /// the draft's card has Edit on it.
+    public func opensComposer(inDrafts: Bool) -> Bool {
+        isDraft && (inDrafts || messageCount == 1)
+    }
+
     public var hasAttachment: Bool { email?.hasAttachment ?? thread.hasAttachment }
+
+    public var isReplied: Bool { email?.isAnswered ?? thread.isReplied }
+    /// The files by name, as far as this device knows them.
+    public var attachmentNames: [String] {
+        (email?.attachmentNames ?? thread.attachmentNames)
+            .split(separator: "\n").map(String.init)
+    }
 
     /// Conversation state, whichever row stands for it.
     public var snoozedUntil: Date? { thread.snoozedUntil }
     public var isNew: Bool { thread.isNew }
+    public var assigneeID: String? { thread.assigneeID }
     public var category: String? { thread.category }
 }
 

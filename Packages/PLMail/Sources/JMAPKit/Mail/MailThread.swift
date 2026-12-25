@@ -49,18 +49,32 @@ public struct MailThread: Hashable, Sendable, Codable {
     /// drawn its row. Retire it with ``ThreadSet/Patch/shown``.
     public var isNew: Bool
 
+    /// Whom a shared mailbox's conversation was given to, as a user id from
+    /// the account's ``SharedMailboxRights/people`` — a **plMail extension**.
+    public var assigneeID: String?
+
+    /// Who else has it open right now, never the user — a **plMail extension**.
+    ///
+    /// Not part of the Thread state: it lasts seconds, so it is read again at
+    /// every beat and never stored.
+    public var presence: [ThreadPresence]
+
     public init(
         id: ThreadID,
         emailIDs: [EmailID] = [],
         snoozedUntil: UTCDate? = nil,
         category: MessageCategory? = nil,
-        isNew: Bool = false
+        isNew: Bool = false,
+        assigneeID: String? = nil,
+        presence: [ThreadPresence] = []
     ) {
         self.id = id
         self.emailIDs = emailIDs
         self.snoozedUntil = snoozedUntil
         self.category = category
         self.isNew = isNew
+        self.assigneeID = assigneeID
+        self.presence = presence
     }
 
     /// Hand-written for the two extensions, which a standard server does not
@@ -88,6 +102,8 @@ public struct MailThread: Hashable, Sendable, Codable {
             : MessageCategory(
                 wire: try container.decodeIfPresent(String.self, forKey: .category))
         isNew = try container.decodeIfPresent(Bool.self, forKey: .isNew) ?? false
+        assigneeID = try container.decodeIfPresent(String.self, forKey: .assigneeID)
+        presence = (try? container.decodeIfPresent([ThreadPresence].self, forKey: .presence)) ?? []
     }
 
     /// Read only: encoding writes the tab back as `category`.
@@ -101,5 +117,32 @@ public struct MailThread: Hashable, Sendable, Codable {
         case snoozedUntil
         case category
         case isNew
+        case assigneeID = "assigneeId"
+        case presence
+    }
+}
+
+/// Somebody else in an open conversation of a shared mailbox.
+public struct ThreadPresence: Hashable, Sendable, Codable, Identifiable {
+    /// What a person is doing in it. The raw values are the wire's.
+    public enum State: String, Sendable, Codable {
+        case reading, replying
+    }
+
+    public var userID: String
+    public var name: String
+    public var state: State
+
+    public var id: String { userID }
+
+    public init(userID: String, name: String, state: State) {
+        self.userID = userID
+        self.name = name
+        self.state = state
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case userID = "userId"
+        case name, state
     }
 }

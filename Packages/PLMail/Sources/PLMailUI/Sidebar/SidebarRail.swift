@@ -44,8 +44,28 @@ struct SidebarRail: View {
             .accessibilityLabel(Text(.ui("New message")))
             .padding(.bottom, 6)
 
-            ForEach(MailboxSidebarView.unifiedRoles(in: sync.mailboxes), id: \.self) { role in
+            let roles = MailboxSidebarView.unifiedRoles(
+                in: sync.mailboxes, behindMore: sync.preferences.foldersBehindMore)
+
+            ForEach(roles.shown, id: \.self) { role in
                 railButton(role)
+            }
+
+            // A menu, because the rail has no room to unfold into.
+            if roles.more.isEmpty == false {
+                Menu {
+                    ForEach(roles.more, id: \.self) { role in
+                        Button(role.displayName, systemImage: role.symbolName) {
+                            selection = .unified(role)
+                        }
+                    }
+                } label: {
+                    railIcon(
+                        "ellipsis",
+                        isChosen: roles.more.contains { selection == .unified($0) })
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text(.ui("More")))
             }
 
             Spacer(minLength: 0)

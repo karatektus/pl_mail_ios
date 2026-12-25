@@ -52,7 +52,7 @@ final class InboxesSmokeTests: XCTestCase {
         let tabName = app.alerts.textFields.firstMatch
         XCTAssertTrue(tabName.waitForExistence(timeout: 5), "No name asked for.")
         tabName.typeText("UITest tab")
-        app.alerts.buttons["Add"].tap()
+        app.alerts.buttons["Add"].tapWhenStill()
         XCTAssertTrue(
             waitFor { self.tabs().contains { $0["name"] as? String == "UITest tab" } },
             "The tab never reached the server.")

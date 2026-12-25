@@ -86,6 +86,10 @@ public actor DeltaSync {
         var since = account.emailState ?? .initial
         var touched = false
         var loops = 0
+        var threadChanges: ThreadChanges.Result?
+        // From the store: a page may have started it since the caller read
+        // its accounts, and starting it again would skip what came between.
+        let threadCursor = try await store.threadState(accountKey: account.accountKey)
 
         while loops < Self.maxLoops {
             loops += 1
@@ -96,9 +100,32 @@ public actor DeltaSync {
             let changes = builder.add(
                 EmailChanges(accountID: account.accountID, sinceState: since, maxChanges: 256))
 
+            // In the first request only, so an ordinary pass that finds
+            // nothing still costs one round trip.
+            let threads =
+                loops == 1
+                ? threadCursor.map {
+                    builder.add(
+                        ThreadChanges(
+                            accountID: account.accountID, sinceState: $0, maxChanges: 256))
+                } : nil
+            // Never followed so far: what the lists hold was read a moment
+            // ago, so that cursor starts here rather than at the beginning.
+            let threadStart =
+                loops == 1 && threads == nil
+                ? builder.add(ThreadGet(accountID: account.accountID, ids: .value([]))) : nil
+
             let results = try await client.send(builder)
 
             if let failure = results.failure(of: changes) { throw failure }
+
+            if let threads {
+                if let failure = results.failure(of: threads) { throw failure }
+                threadChanges = try results.result(of: threads)
+            }
+            if let threadStart, let start = try? results.result(of: threadStart).state {
+                try await store.setThreadState(start, accountKey: account.accountKey)
+            }
 
             let result = try results.result(of: changes)
 
@@ -128,6 +155,62 @@ public actor DeltaSync {
             try? await store.clearCursors(accountKey: account.accountKey)
         }
 
+        // The list pages afresh from here; the threads' own cursor with it.
+        guard loops < Self.maxLoops else { return touched }
+
+        if let threadChanges {
+            touched = try await follow(threadChanges, account: account) || touched
+        }
+
+        return touched
+    }
+
+    /// Conversations that changed without any of their mail changing: given to
+    /// somebody else, snoozed or moved between tabs in the browser.
+    ///
+    /// Only what this device holds is fetched. `Thread/changes` names every
+    /// conversation of the account, and one never listed here will be read
+    /// with its page when it is.
+    ///
+    /// Starts from `first`, the answer that travelled with `Email/changes`, and
+    /// says whether any conversation held here changed.
+    private func follow(
+        _ first: ThreadChanges.Result, account: AccountSnapshot
+    ) async throws -> Bool {
+        var result = first
+        var touched = false
+
+        for _ in 0..<Self.maxLoops {
+            let held = try await store.heldThreads(
+                (result.created + result.updated).map(\.rawValue), accountKey: account.accountKey)
+
+            if held.isEmpty == false {
+                var fetch = RequestBuilder(session: try await client.session())
+                let get = fetch.add(
+                    ThreadGet(
+                        accountID: account.accountID, ids: .value(held.map { ThreadID($0) })))
+                let threads = try await client.send(fetch).result(of: get).list
+
+                try await store.applyThreads(threads, accountKey: account.accountKey)
+                await project(threadIDs: threads.map(\.id.rawValue), account: account)
+                touched = true
+            }
+
+            try await store.setThreadState(result.newState, accountKey: account.accountKey)
+
+            guard result.hasMoreChanges else { break }
+
+            var builder = RequestBuilder(session: try await client.session())
+            let next = builder.add(
+                ThreadChanges(
+                    accountID: account.accountID, sinceState: result.newState, maxChanges: 256))
+            let results = try await client.send(builder)
+
+            if let failure = results.failure(of: next) { throw failure }
+
+            result = try results.result(of: next)
+        }
+
         return touched
     }
 
@@ -152,12 +235,23 @@ public actor DeltaSync {
                 )
             )
 
+            // Every message of those conversations, reduced to what a row says
+            // about all of them. Same round trip, one more back-reference.
+            let members = builder.add(
+                EmailGet(
+                    accountID: account.accountID,
+                    ids: .reference(threads.reference(path: "/list/*/emailIds")),
+                    properties: EmailGet.memberProperties
+                )
+            )
+
             let results = try await client.send(builder)
             let threadList = try results.result(of: threads).list
 
             try await store.upsert(
                 emails: try results.result(of: get).list,
                 threads: threadList,
+                members: (try? results.result(of: members).list) ?? [],
                 accountKey: account.accountKey,
                 emailState: nil
             )
@@ -208,7 +302,8 @@ public actor DeltaSync {
                     feeds: feeds,
                     mailboxes: mailboxes,
                     pendingTargets: pendingTargets,
-                    category: projection.category
+                    category: projection.category,
+                    isStarred: projection.isStarred
                 )
             }
 
