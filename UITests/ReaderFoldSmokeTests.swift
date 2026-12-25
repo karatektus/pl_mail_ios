@@ -40,7 +40,7 @@ final class ReaderFoldSmokeTests: XCTestCase {
             env["PLMAIL_TEST_SERVER"] == nil || env["PLMAIL_TEST_TOKEN"] == nil,
             "Set PLMAIL_TEST_SERVER and PLMAIL_TEST_TOKEN to run the reader test.")
         if env["PLMAIL_TEST_LONG_SUBJECT"] == nil {
-            try TestServer().deliverConversation("E2E Conversation", messages: 6)
+            try TestServer().deliverConversation("Six messages long", messages: 6)
         }
         let app = XCUIApplication()
         app.launchArguments += ["-plmail.resetForUITests", "YES"]
@@ -52,7 +52,7 @@ final class ReaderFoldSmokeTests: XCTestCase {
     }
 
     private func openLongConversation(_ app: XCUIApplication) throws {
-        let subject = env["PLMAIL_TEST_LONG_SUBJECT"] ?? "E2E Conversation"
+        let subject = env["PLMAIL_TEST_LONG_SUBJECT"] ?? "Six messages long"
         let row = app.collectionViews.firstMatch.buttons.matching(
             NSPredicate(format: "label CONTAINS %@", subject)
         ).firstMatch

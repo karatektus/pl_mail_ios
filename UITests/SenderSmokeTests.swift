@@ -30,7 +30,7 @@ final class SenderSmokeTests: ServerTestCase {
         XCTAssertTrue(field.waitForExistence(timeout: timeout), "No field to type the address in.")
         field.tap()
         field.typeText("orders")
-        app.alerts.buttons["Use"].tap()
+        app.alerts.buttons["Use"].tapWhenStill()
 
         let chosen = expectation(
             for: NSPredicate(format: "value CONTAINS %@", "orders@\(domain)"),

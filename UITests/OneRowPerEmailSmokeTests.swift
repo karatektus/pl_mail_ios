@@ -7,14 +7,14 @@ import XCTest
 /// Switches conversation view off for the run and back on afterwards.
 final class OneRowPerEmailSmokeTests: ServerTestCase {
     override func prepareServer(_ api: TestServer) throws {
-        try api.deliverConversation("E2E Conversation", messages: 3)
+        try api.deliverConversation("One row per email", messages: 3)
         try api.preferences(["conversationView": false])
     }
 
     func testEachEmailIsARow() throws {
         try signIn()
 
-        let rows = app.buttons.matching(NSPredicate(format: "label CONTAINS 'E2E Conversation'"))
+        let rows = app.buttons.matching(NSPredicate(format: "label CONTAINS 'One row per email'"))
         XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: timeout), "No conversation rows.")
         XCTAssertGreaterThan(rows.count, 1, "The conversation is still one row.")
         XCTAssertFalse(

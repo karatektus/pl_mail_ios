@@ -111,12 +111,12 @@ final class TemplatesSmokeTests: XCTestCase {
         let editor = app.textViews["template-body"]
         editor.tap()
         editor.typeText("Thank you, ")
-        app.buttons["template-variables-keyboard"].firstMatch.tap()
+        app.buttons["template-variables-keyboard"].firstMatch.tapWhenStill()
         let variable = app.buttons["Recipient's first name"].firstMatch
         if variable.waitForExistence(timeout: 5) == false { attach("menu") }
         XCTAssertTrue(
             variable.exists, "The variables are not offered. Tree:\n\(app.debugDescription)")
-        variable.tap()
+        variable.tapWhenStill()
         XCTAssertTrue(
             waitUntil { (editor.value as? String)?.contains("{{recipient.first_name}}") == true },
             "The variable did not go in at the caret: \(String(describing: editor.value))")

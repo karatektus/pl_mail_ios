@@ -81,7 +81,7 @@ final class LabelsByAccountSmokeTests: XCTestCase {
         XCTAssertTrue(field.waitForExistence(timeout: 5), "No rename field.")
         field.tap()
         field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 30) + name)
-        app.alerts.buttons["Rename"].tap()
+        app.alerts.buttons["Rename"].tapWhenStill()
     }
 
     override func tearDownWithError() throws {

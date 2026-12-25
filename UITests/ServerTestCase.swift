@@ -122,3 +122,26 @@ extension XCTestCase {
         if share.waitForExistence(timeout: 2) { share.tap() }
     }
 }
+
+extension XCUIElement {
+    /// Taps once the element has stopped moving. Typing makes the simulator
+    /// drop the keyboard for about a second, and an alert or a bar above it
+    /// slides down and up again: a tap in between lands where it no longer is,
+    /// and nothing says so.
+    func tapWhenStill(timeout: TimeInterval = 10) {
+        let deadline = Date.now.addingTimeInterval(timeout)
+        var last = CGRect.null
+        var stillSince = Date.now
+        while Date.now < deadline {
+            let now = exists ? frame : .null
+            if now != last {
+                last = now
+                stillSince = .now
+            } else if now.isNull == false, Date.now.timeIntervalSince(stillSince) > 1.5 {
+                break
+            }
+            Thread.sleep(forTimeInterval: 0.2)
+        }
+        tap()
+    }
+}
