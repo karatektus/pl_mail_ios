@@ -28,6 +28,8 @@
 "That isn't a plMail pairing code." = "Dat is geen koppelcode van plMail.";
 "That code points at an address this app can't reach." = "Die code verwijst naar een adres dat deze app niet kan bereiken.";
 "That code didn't work. They last two minutes and work once — show a new one." = "Die code werkte niet. Een code is twee minuten geldig en werkt één keer: toon een nieuwe.";
+"This server can't sign in through the browser yet; it needs plMail 0.5.1 or later. Scan a pairing code or enter an app password instead." = "Deze server kan nog niet via de browser inloggen; daarvoor is plMail 0.5.1 of nieuwer nodig. Scan in plaats daarvan een koppelcode of voer een app-wachtwoord in.";
+"The server didn't accept that sign-in. Start it again." = "De server heeft die aanmelding niet geaccepteerd. Begin opnieuw.";
 "Can't reach %@. Check you're on the same network as the server." = "%@ is niet bereikbaar. Controleer of je op hetzelfde netwerk zit als de server.";
 "The server wouldn't change that snooze." = "De server wilde die snooze niet wijzigen.";
 "Couldn't reach the server. Nothing was changed." = "De server kon niet worden bereikt. Er is niets gewijzigd.";
@@ -39,9 +41,7 @@
 "Something went wrong talking to %@." = "Er ging iets mis in het contact met %@.";
 "Sign-in is no longer valid." = "De aanmelding is niet meer geldig.";
 "This account didn't sync." = "Dit account is niet gesynchroniseerd.";
-"That pairing code couldn't be read." = "Die koppelcode kon niet worden gelezen.";
 "Couldn't save to the keychain: %@" = "Opslaan in de sleutelhanger is mislukt: %@";
-"That pairing code didn't work." = "Die koppelcode werkte niet.";
 "Something went wrong: %@" = "Er ging iets mis: %@";
 "Enter your server's address." = "Voer het adres van je server in.";
 "That address is missing a hostname." = "In dat adres ontbreekt een hostnaam.";
@@ -49,7 +49,7 @@
 
 /* Sending addresses */
 "Couldn't reach the server. Showing the addresses last synced." = "De server kon niet worden bereikt. Je ziet de adressen van de laatste synchronisatie.";
-"The server wouldn't save that name." = "De server wilde die naam niet opslaan.";
+"The server wouldn't save that." = "De server wilde dat niet opslaan.";
 "Couldn't reach the server. The name wasn't saved." = "De server kon niet worden bereikt. De naam is niet opgeslagen.";
 "This address isn't set up as an alias on the server, so its name comes from the account and can't be changed here." = "Dit adres is op de server niet ingesteld als alias, dus de naam komt van het account en kan hier niet worden gewijzigd.";
 "This account is read-only." = "Dit account is alleen-lezen.";
@@ -184,8 +184,6 @@
 "unread messages" = "ongelezen berichten";
 "No unread mail" = "Geen ongelezen mail";
 "%lld unread" = "%lld ongelezen";
-"Unread mail" = "Ongelezen mail";
-"How much unread mail is waiting." = "Hoeveel ongelezen mail er wacht.";
 "Today's events" = "Afspraken van vandaag";
 "What is left on your calendar today." = "Wat er vandaag nog in je agenda staat.";
 "Nothing left today" = "Vandaag niets meer";
@@ -208,10 +206,10 @@
 
 /* Sending end-to-end encrypted mail (pl_mail#28) */
 "There is no key for %@. Remove them, or switch encryption off for this message." = "Er is geen sleutel voor %@. Verwijder deze ontvangers of schakel versleuteling uit voor dit bericht.";
-"Your keys are locked on this device. Unlock them in Settings, or switch encryption off." = "Je sleutels zijn op dit apparaat vergrendeld. Ontgrendel ze in Instellingen of schakel versleuteling uit.";
-"You have no key for this From address, so nothing can be encrypted from it." = "Je hebt geen sleutel voor dit Van-adres, dus vanaf dit adres kan niets worden versleuteld.";
+"Your keys are locked on this device. Unlock them in Settings, or switch encryption and signing off." = "Je sleutels zijn op dit apparaat vergrendeld. Ontgrendel ze in Instellingen of schakel versleuteling en ondertekening uit.";
+"You have no key for this From address, so nothing can be signed or encrypted from it." = "Je hebt geen sleutel voor dit afzenderadres, dus er kan niets mee worden ondertekend of versleuteld.";
 "A recipient's key changed while you were writing. Nothing was sent; it will try again." = "De sleutel van een ontvanger is gewijzigd terwijl je schreef. Er is niets verzonden; het wordt opnieuw geprobeerd.";
-"The message couldn't be encrypted. Nothing was sent." = "Het bericht kon niet worden versleuteld. Er is niets verzonden.";
+"The message couldn't be encrypted or signed. Nothing was sent." = "Het bericht kon niet worden versleuteld of ondertekend. Er is niets verzonden.";
 
 /* Templates */
 "Templates could not be loaded." = "Sjablonen konden niet worden geladen.";
@@ -232,3 +230,34 @@
 "Reaction sent" = "Reactie verzonden";
 "Too late: the reaction has been sent." = "Te laat: de reactie is al verzonden.";
 "The reaction could not be taken back." = "De reactie kon niet worden teruggenomen.";
+"Sending…" = "Verzenden…";
+
+/* The mail widget (#29) */
+"Inbox tabs" = "Tabbladen in Postvak IN";
+"Whole inboxes" = "Hele postvakken";
+"Folders and labels" = "Mappen en labels";
+"Other" = "Overig";
+"New message" = "Nieuw bericht";
+"Open plMail once to load this list" = "Open plMail één keer om deze lijst te laden";
+"Nothing here" = "Hier is niets";
+"Mail" = "Mail";
+"An inbox, a folder or a label of your choice." = "Een postvak, map of label naar keuze.";
+
+/* Connected services (#38) */
+"The service did not take the file." = "De dienst heeft het bestand niet aangenomen.";
+"%@ is too large to attach." = "%@ is te groot om bij te voegen.";
+"%@ could not be fetched." = "%@ kon niet worden opgehaald.";
+"Couldn't reach the server." = "De server kon niet worden bereikt.";
+
+/* The share sheet (#41) */
+"%@ couldn't be read." = "%@ kon niet worden gelezen.";
+"Taking over what you share…" = "Overnemen wat je deelt…";
+"Kept in plMail" = "Bewaard in plMail";
+"Open plMail to write the message." = "Open plMail om het bericht te schrijven.";
+"Couldn't share that" = "Delen is mislukt";
+"plMail couldn't read anything in it." = "plMail kon er niets in lezen.";
+"Files need a build of plMail signed with a paid Apple developer account. Text and links work." = "Voor bestanden moet plMail zijn ondertekend met een betaald Apple-ontwikkelaarsaccount. Tekst en links werken wel.";
+"Done" = "Klaar";
+
+/* Shared mailboxes with a key of their own (#45) */
+"Nobody has handed you this shared mailbox's key yet, so nothing can be signed or encrypted from it." = "Je hebt de sleutel van deze gedeelde mailbox nog van niemand gekregen, dus er kan niets mee worden ondertekend of versleuteld.";
