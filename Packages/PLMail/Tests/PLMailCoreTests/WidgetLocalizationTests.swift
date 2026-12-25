@@ -96,7 +96,7 @@ struct WidgetLocalizationTests {
         arguments: ["Widget", "Share", "Packages/PLMail/Sources/PLMailCore"])
     func literalsAreDefined(directory: String) throws {
         let english = try Self.catalogue(language: "en")
-        let translations = try ["de", "fr", "ko"].map {
+        let translations = try ["de", "fr", "ko", "nl"].map {
             ($0, try Self.catalogue(language: $0))
         }
 

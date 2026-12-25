@@ -204,6 +204,17 @@ struct LocalizationTests {
         #expect(ko["Reply all"] == "전체 답장")
     }
 
+    /// Dutch follows the Android client's terms (pl_mail_android#260), so the
+    /// two apps on one person's phones name a mailbox the same way.
+    @Test("UI strings are actually in Dutch")
+    func uiStringsAreDutch() throws {
+        let nl = try uiTable(language: "nl")
+
+        #expect(nl["Subject"] == "Onderwerp")
+        #expect(nl["Outbox"] == "Postvak UIT")
+        #expect(nl["Reply all"] == "Allen beantwoorden")
+    }
+
     private var uiResources: URL {
         URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent()

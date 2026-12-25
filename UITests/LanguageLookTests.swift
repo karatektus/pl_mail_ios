@@ -1,6 +1,6 @@
 import XCTest
 
-/// The main screens in French and Korean (#30), against a real server: a
+/// The main screens in French, Korean (#30) and Dutch (#27), against a real server: a
 /// picture of each to look at, and a check that nothing fell back to English.
 final class LanguageLookTests: ServerTestCase {
     func testFrench() throws {
@@ -14,6 +14,13 @@ final class LanguageLookTests: ServerTestCase {
         try look(
             "ko", locale: "ko_KR", connect: "연결", use: "이 서버 사용", compose: "새 메일", settings: "설정",
             cancel: "취소", calendar: "캘린더")
+    }
+
+    func testDutch() throws {
+        try look(
+            "nl", locale: "nl_NL", connect: "Verbinden", use: "Deze server gebruiken",
+            compose: "Nieuw bericht", settings: "Instellingen", cancel: "Annuleren",
+            calendar: "Agenda")
     }
 
     private func look(

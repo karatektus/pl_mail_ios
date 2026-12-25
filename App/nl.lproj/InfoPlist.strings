@@ -1,0 +1,5 @@
+/* What iOS shows when it asks for permission. English is in Info.plist. */
+"NSContactsUsageDescription" = "Stelt personen voor terwijl je een ontvanger typt. Je contacten worden alleen op het apparaat gelezen en verlaten het nooit.";
+"NSPhotoLibraryUsageDescription" = "Voegt foto’s en video’s toe aan de berichten die je schrijft.";
+"NSCameraUsageDescription" = "plMail gebruikt de camera om de koppelcode van je server te scannen, zodat je geen app-wachtwoord van 71 tekens hoeft over te typen.";
+"NSLocalNetworkUsageDescription" = "plMail moet je mailserver kunnen bereiken, en die staat misschien in je lokale netwerk.";

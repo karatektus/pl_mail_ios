@@ -34,7 +34,7 @@ It talks to plMail directly over **JMAP** — no scraping, no bridge, no account
 
 **The theme is yours, and it is the server's.** Light, dark, Nord, Dusk, Solar and the rest are chosen once in plMail and served to every client over `Appearance/get` — so the app you read on your phone matches the one in your browser, down to the accent, the density and the corner radius. Nothing here hardcodes a palette. The one place the theme stops is the message itself, which stays on white because mail is written for a light background.
 
-**iPad and other languages** are not afterthoughts: sidebar, list and reader side by side on a tablet — collapsing to an icon rail when the width runs out — a real back stack on a phone, and the whole interface in English, German, French or Korean.
+**iPad and other languages** are not afterthoughts: sidebar, list and reader side by side on a tablet — collapsing to an icon rail when the width runs out — a real back stack on a phone, and the whole interface in English, German, French, Korean or Dutch.
 
 **It works at large text sizes.** At the accessibility sizes the rows restack rather than truncating — a name you can read on two lines beats one you can't on one — and the reply bar drops to icons rather than hyphenating "Re-ply" inside a pill.
 

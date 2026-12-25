@@ -13,7 +13,7 @@ import Testing
 @Suite("Localisation catalogues")
 struct LocalizationTests {
     private static let modules = ["PLMailCore", "PLMailUI"]
-    private static let translations = ["de", "fr", "ko"]
+    private static let translations = ["de", "fr", "ko", "nl"]
     private static let languages = ["en"] + translations
 
     private static func url(module: String, language: String) -> URL {

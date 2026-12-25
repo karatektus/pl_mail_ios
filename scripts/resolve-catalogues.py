@@ -30,7 +30,7 @@ for rel in subprocess.run(["git", "diff", "--name-only", "--diff-filter=U"],
 ok = True
 for mod in ["PLMailCore", "PLMailUI"]:
     tables = {}
-    for lang in ["en", "de", "fr", "ko"]:
+    for lang in ["en", "de", "fr", "ko", "nl"]:
         f = f"Packages/PLMail/Sources/{mod}/Resources/{lang}.lproj/Localizable.strings"
         r = subprocess.run(["plutil", "-convert", "json", "-o", "-", f],
                            capture_output=True, text=True)
