@@ -215,6 +215,19 @@ struct LocalizationTests {
         #expect(nl["Reply all"] == "Allen beantwoorden")
     }
 
+    /// Russian follows the web's terms (pl_mail#1322) and the Android client's
+    /// (pl_mail_android#287). Counts are written as "Писем: 5", which reads right for
+    /// every number without plural forms the English catalogue does not have.
+    @Test("UI strings are actually in Russian")
+    func uiStringsAreRussian() throws {
+        let ru = try uiTable(language: "ru")
+
+        #expect(ru["Subject"] == "Тема")
+        #expect(ru["Outbox"] == "Исходящие")
+        #expect(ru["Reply all"] == "Ответить всем")
+        #expect(ru["%lld messages"] == "Писем: %lld")
+    }
+
     private var uiResources: URL {
         URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent()

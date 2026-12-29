@@ -1,0 +1,1251 @@
+/* The development language, kept as a real file rather than relying on the
+   key falling through: it is the list a translator works from, and it is what
+   makes a missing German string obvious in a diff rather than at runtime. */
+
+"Accounts" = "Учётные записи";
+"Actions for this attachment" = "Действия с этим вложением";
+"Address" = "Адрес";
+"App password" = "Пароль приложения";
+"Apply" = "Применить";
+"Archive" = "В архив";
+"Attach" = "Прикрепить";
+"Attachments" = "Вложения";
+"Can't reach your server" = "Не удаётся связаться с сервером";
+"Cancel" = "Отмена";
+"Cc / Bcc" = "Копия / Скрытая";
+"Certificate pinned" = "Сертификат закреплён";
+"Check this is the right mailbox before continuing." = "Прежде чем продолжить, проверьте, что это нужный ящик.";
+"Choose a list from the sidebar." = "Выберите список на боковой панели.";
+"Collapses this message" = "Сворачивает это письмо";
+"Compare it against the server before trusting it. This app will refuse to connect if it ever changes." = "Прежде чем доверять, сверьте его с сервером. Если он когда-нибудь изменится, приложение откажется подключаться.";
+"Connect" = "Подключиться";
+"Connect to plMail" = "Подключение к plMail";
+"Connected" = "Подключено";
+"Couldn't attach that" = "Не удалось прикрепить";
+"Couldn't connect" = "Не удалось подключиться";
+"Couldn't load the source" = "Не удалось загрузить исходный текст";
+"Couldn't save this attachment." = "Не удалось сохранить это вложение.";
+"Done" = "Готово";
+"Downloads and opens this attachment" = "Загружает и открывает это вложение";
+"Draft" = "Черновик";
+"Enter an address first" = "Сначала введите адрес";
+"Expands this message" = "Разворачивает это письмо";
+"Filter labels" = "Фильтр меток";
+"Forward" = "Переслать";
+"From" = "От";
+"Key fingerprint" = "Отпечаток ключа";
+"Label %lld selected" = "Выбрано меток: %lld";
+"Labels" = "Метки";
+"Labels you create in plMail's web UI appear here." = "Здесь появляются метки, созданные в веб-версии plMail.";
+"Load" = "Загрузить";
+"Mark as unread" = "Отметить непрочитанным";
+"Message source" = "Исходный текст письма";
+"More" = "Ещё";
+"Less" = "Меньше";
+"Replied" = "Есть ответ";
+"Move to Trash" = "В корзину";
+"New message" = "Новое письмо";
+"No conversation selected" = "Цепочка не выбрана";
+"No labels yet" = "Меток пока нет";
+"No mail here" = "Здесь нет почты";
+"OK" = "ОК";
+"Only the first part is shown. Share to get the whole message." = "Показана только первая часть. Поделитесь, чтобы получить письмо целиком.";
+"Open" = "Открыть";
+"Open plMail in a browser" = "Откройте plMail в браузере";
+"Pick a date and time…" = "Выбрать дату и время…";
+"Pick a mailbox" = "Выберите ящик";
+"Pick a message to read it here." = "Выберите письмо, чтобы прочитать его здесь.";
+"Remote images blocked" = "Внешние изображения заблокированы";
+"Remove" = "Убрать";
+"Removes the app password from this device and deletes cached mail." = "Удаляет пароль приложения с этого устройства и стирает кэшированную почту.";
+"Reply" = "Ответить";
+"Reply all" = "Ответить всем";
+"Search mail" = "Поиск в почте";
+"Search your mail" = "Поиск по вашей почте";
+"Send" = "Отправить";
+"Sending in %lld…" = "Отправка через %lld…";
+"Server" = "Сервер";
+"Share" = "Поделиться";
+"Sign in again" = "Войти снова";
+"Sign out" = "Выйти";
+"Signed in as" = "Вы вошли как";
+"Snooze" = "Отложить";
+"Snooze until" = "Отложить до";
+"Some accounts didn't sync" = "Некоторые учётные записи не синхронизировались";
+"The address you use to open plMail in a browser. https is assumed unless you type otherwise." = "Адрес, по которому вы открываете plMail в браузере. Если не указано иное, подразумевается https.";
+"The server didn't return this message." = "Сервер не вернул это письмо.";
+"This list covers mail plMail has synced. Older mail arrives as the sync window widens." = "Этот список охватывает почту, которую plMail синхронизировал. Более старая почта появится, когда окно синхронизации расширится.";
+"This mailbox is no longer connected" = "Этот ящик больше не подключён";
+"This message has no content." = "В этом письме нет содержимого.";
+"This message has no stored source." = "У этого письма нет сохранённого исходного текста.";
+"Trash" = "Корзина";
+"Trust this certificate" = "Доверять этому сертификату";
+"Try again" = "Повторить";
+"Type your server's address above, then try again." = "Введите адрес сервера выше и попробуйте снова.";
+"Undo" = "Отменить";
+"Unencrypted connection" = "Незашифрованное соединение";
+"Unrecognised certificate" = "Неизвестный сертификат";
+"Use this server" = "Использовать этот сервер";
+"View source" = "Показать исходный текст";
+"Wake now" = "Вернуть сейчас";
+"Wake up" = "Вернуть";
+"Where do I get one?" = "Где его взять?";
+"%@ · %@" = "%@ · %@";
+"%@ total" = "Всего %@";
+"%@. Double tap Undo to reverse." = "%@. Дважды коснитесь «Отменить», чтобы вернуть.";
+"Report spam" = "Сообщить о спаме";
+"Not spam" = "Не спам";
+"Scan a pairing code" = "Сканировать код сопряжения";
+"In plMail: Settings → App passwords → Pair a device" = "В plMail: Настройки → Пароли приложений → Сопряжение устройства";
+"Or enter the address, and sign in with your browser or an app password." = "Или введите адрес и войдите через браузер или с паролем приложения.";
+"Sign in with your browser" = "Войти через браузер";
+"Password, two-factor or single sign-on" = "Пароль, двухфакторная проверка или единый вход";
+"Scan pairing code" = "Сканировать код сопряжения";
+"Camera unavailable" = "Камера недоступна";
+"In plMail, open Settings → App passwords and choose Pair a device." = "В plMail откройте Настройки → Пароли приложений и выберите «Сопряжение устройства».";
+"Outbox" = "Исходящие";
+"Nothing waiting" = "Ничего не ждёт";
+"Everything you've written has been sent." = "Всё, что вы написали, отправлено.";
+"Try now" = "Попробовать сейчас";
+"Sending…" = "Отправляем…";
+"Discard" = "Отбросить";
+"(no subject)" = "(без темы)";
+"Bold" = "Жирный";
+"Italic" = "Курсив";
+"Underline" = "Подчёркнутый";
+"Strikethrough" = "Зачёркнутый";
+"Add link" = "Добавить ссылку";
+"Add" = "Добавить";
+"The selected text will link here." = "Выделенный текст будет ссылкой сюда.";
+"Quoted message included" = "Цитируемое письмо включено";
+"Read" = "Прочитано";
+"Unread" = "Непрочитано";
+"Star" = "Пометить звездой";
+"Unstar" = "Снять звезду";
+"Select all" = "Выделить всё";
+"Deselect all" = "Снять выделение со всего";
+"Select" = "Выделить";
+"Deselect" = "Снять выделение";
+"Subject" = "Тема";
+"To" = "Кому";
+"Cc" = "Копия";
+"Bcc" = "Скрытая копия";
+"That file couldn't be opened." = "Этот файл не удалось открыть.";
+"%@ couldn't be read." = "%@ не удалось прочитать.";
+"%@ of %@" = "%@ из %@";
+"Couldn't download this attachment." = "Не удалось загрузить это вложение.";
+"Show previews" = "Показать предпросмотр";
+"Show quoted history" = "Показать цитируемую историю";
+"Hide quoted history" = "Скрыть цитируемую историю";
+"%lld earlier messages" = "Более ранних писем: %lld";
+"%lld messages" = "Писем: %lld";
+"Remove recipient" = "Убрать получателя";
+"Photo or video" = "Фото или видео";
+"File" = "Файл";
+"That photo couldn't be loaded." = "Это фото не удалось загрузить.";
+"Actions for this message" = "Действия с этим письмом";
+"Sending addresses" = "Адреса отправки";
+"No sending addresses" = "Нет адресов отправки";
+"The addresses you can send from appear here once your accounts have synced." = "Адреса, с которых вы можете отправлять, появятся здесь, когда учётные записи синхронизируются.";
+"Name" = "Имя";
+"The name recipients see beside your address." = "Имя, которое получатели видят рядом с вашим адресом.";
+"Signature" = "Подпись";
+"Save" = "Сохранить";
+"Not saved" = "Не сохранено";
+"Mark all as read" = "Отметить все прочитанными";
+"Show all labels" = "Показать все метки";
+"Hide extra labels" = "Скрыть лишние метки";
+"Send later" = "Отправить позже";
+"Send at" = "Отправить в";
+"Schedule" = "Запланировать";
+"Send now" = "Отправить сейчас";
+"Waiting until %@" = "Ждёт до %@";
+"Sent at the first check after this time. Your phone has to be awake for that, so it may be a little later." = "Отправляется при первой проверке после этого времени. Для этого телефон должен быть активен, поэтому может уйти чуть позже.";
+"Still catching up" = "Ещё догоняем";
+"Fetching mail from %@. Conversations appear as they arrive." = "Загружаем почту из %@. Цепочки появляются по мере поступления.";
+"Nothing synced yet" = "Пока ничего не синхронизировано";
+"This list shows what is already on this device, and your server hasn't been reached yet." = "Этот список показывает то, что уже есть на устройстве, а с сервером ещё не было связи.";
+"Check now" = "Проверить сейчас";
+"Swipe actions" = "Действия смахиванием";
+"Swipe left" = "Смахнуть влево";
+"Swipe right" = "Смахнуть вправо";
+"Read or unread" = "Прочитано или непрочитано";
+"Star or unstar" = "Звезда или без звезды";
+"Nothing" = "Ничего";
+"Everything a swipe does is also in the menu you get by holding a conversation, so an edge set to Nothing takes away the shortcut and not the action." = "Всё, что делает смахивание, есть и в меню, которое открывается долгим нажатием на цепочку, поэтому сторона со значением «Ничего» убирает только быстрый жест, а не действие.";
+
+/* Search. The help text was English-only until the suggestions landed; it is
+   the one place the operators are spelled out in full. The operators
+   themselves stay untranslated — they are syntax the server parses. */
+
+"Any time" = "В любое время";
+"Use from:, to:, cc:, subject:, label:, has:attachment, is:unread, is:starred, in:inbox and before:/after: with a date. Anything else is searched as text, and quoted words are searched as a phrase." = "Используйте from:, to:, cc:, subject:, label:, has:attachment, is:unread, is:starred, in:inbox и before:/after: с датой. Всё остальное ищется как текст, а слова в кавычках — как фраза.";
+"Settings" = "Настройки";
+"Mail" = "Почта";
+"This device" = "Это устройство";
+"Diagnostics" = "Диагностика";
+"Last sync, sync cursors and your server's limits. Worth a look before filing a bug." = "Последняя синхронизация, курсоры синхронизации и лимиты сервера. Стоит заглянуть сюда, прежде чем сообщать об ошибке.";
+"Sign out of %@?" = "Выйти из %@?";
+"Mail on this device is deleted. Nothing on your server changes, and you can pair again with a new app password." = "Почта на этом устройстве будет удалена. На сервере ничего не изменится, и вы сможете снова выполнить сопряжение с новым паролем приложения.";
+"Appearance" = "Оформление";
+"Match the system" = "Как в системе";
+"Light" = "Светлое";
+"Dark" = "Тёмное";
+"Messages are always shown on white, whichever you pick. Mail is written for a light background, and forcing it dark gives you black text on black." = "Письма всегда показываются на белом, что бы вы ни выбрали. Почта пишется для светлого фона, а принудительно тёмный даёт чёрный текст на чёрном.";
+"Remote images" = "Внешние изображения";
+"Block" = "Блокировать";
+"Block all again" = "Снова блокировать все";
+"Block remote images from every sender?" = "Блокировать внешние изображения от всех отправителей?";
+"No senders trusted" = "Нет доверенных отправителей";
+"Images in mail from these addresses load without asking. Everything else stays blocked until you tap Load." = "Изображения в письмах с этих адресов загружаются без вопросов. Всё остальное заблокировано, пока вы не нажмёте «Загрузить».";
+"Remote images are blocked everywhere. Tap Load on a message to let one sender through, and it appears here." = "Внешние изображения заблокированы везде. Нажмите «Загрузить» в письме, чтобы пропустить одного отправителя, и он появится здесь.";
+"Mailboxes on this server" = "Ящики на этом сервере";
+"One app password covers every mailbox above, so signing out signs out of all of them. To use a different server, sign out and pair again — this app holds one at a time." = "Один пароль приложения действует для всех ящиков выше, поэтому выход выходит из всех. Чтобы использовать другой сервер, выйдите и выполните сопряжение заново — приложение держит один сервер за раз.";
+"Read-only" = "Только чтение";
+"Synced %@" = "Синхронизировано %@";
+"Not synced yet" = "Ещё не синхронизировано";
+"Connection" = "Подключение";
+"Status" = "Статус";
+"Checking…" = "Проверяем…";
+"App password rejected" = "Пароль приложения отклонён";
+"Last checked" = "Последняя проверка";
+"Last sync" = "Последняя синхронизация";
+"Never" = "Никогда";
+"Account id" = "Идентификатор учётной записи";
+"Messages" = "Письма";
+"Conversations" = "Цепочки";
+"Server limits" = "Лимиты сервера";
+"Largest attachment" = "Самое большое вложение";
+"Largest request" = "Самый большой запрос";
+"Objects per read" = "Объектов на чтение";
+"Objects per write" = "Объектов на запись";
+"Calls per request" = "Вызовов на запрос";
+"Requests at once" = "Запросов одновременно";
+"Your server's own numbers, not the app's. A message with a bigger attachment than this is refused before it is sent, and bulk actions are split to fit." = "Это числа вашего сервера, а не приложения. Письмо с вложением больше этого отклоняется до отправки, а массовые действия разбиваются, чтобы уложиться.";
+"Notifications" = "Уведомления";
+"This server can send push notifications" = "Этот сервер может отправлять push-уведомления";
+"Environment" = "Среда";
+"Topic" = "Тема (topic)";
+"No push from this server" = "Этот сервер не отправляет push";
+"Sending push notifications to an iPhone needs an Apple developer key on the server. Without one, mail arrives when the app checks — on opening it, and in the background when iOS allows." = "Для push-уведомлений на iPhone серверу нужен ключ разработчика Apple. Без него почта приходит, когда приложение проверяет её, — при открытии и в фоне, когда позволяет iOS.";
+"Copy diagnostics" = "Скопировать диагностику";
+"Copied" = "Скопировано";
+"Everything on this screen as plain text, for pasting into a bug report. It contains your server's address and your mailbox names, and never your app password." = "Всё на этом экране обычным текстом, чтобы вставить в отчёт об ошибке. Там есть адрес сервера и названия ваших ящиков, но никогда — пароль приложения.";
+
+/* Managing labels: the screen behind the sidebar's Edit labels row, and the
+   inline create both pickers now offer. */
+
+"Create a label" = "Создать метку";
+"Edit labels" = "Изменить метки";
+"New label" = "Новая метка";
+"Rename label" = "Переименовать метку";
+"Rename" = "Переименовать";
+"Label name" = "Название метки";
+"Create" = "Создать";
+"Built in" = "Встроенная";
+"Dismiss" = "Закрыть";
+"Delete this label?" = "Удалить эту метку?";
+"“%@” will be removed from this account. No mail is deleted — the messages keep every other label they carry." = "«%@» будет удалена из этой учётной записи. Почта не удаляется — письма сохраняют все остальные свои метки.";
+"There's already a label with that name here." = "Здесь уже есть метка с таким названием.";
+"Filter or add a label" = "Отфильтровать или добавить метку";
+"Create “%@” and apply it" = "Создать «%@» и назначить";
+"Type a name above to make your first one." = "Введите название выше, чтобы создать первую.";
+
+/* A label across a multi-selection is on all, some or none of it. "Some" is
+   the state the old Apply/Remove buttons could not express. */
+
+"%lld of %lld" = "%lld из %lld";
+"On all selected" = "У всех выбранных";
+"On some selected" = "У некоторых выбранных";
+"On none selected" = "Ни у одного выбранного";
+
+/* Keys the code was already asking for and neither catalogue defined, so a
+   German reader saw English and nothing reported it. Found by the coverage
+   test rather than by anyone noticing. */
+
+"Delete" = "Удалить";
+"Mark as read" = "Отметить прочитанным";
+"Remove star" = "Снять звезду";
+"An app password starts with plmail_ and is 64 characters after that." = "Пароль приложения начинается с plmail_ и содержит после этого 64 символа.";
+
+/* Multi-select. "Select all" beside a paged list reads as the whole mailbox
+   and is not, and one write carries a limited number of objects — so a
+   mailbox with more unread than that takes two presses, and says so. */
+
+"Select all loaded" = "Выделить все загруженные";
+"Not everything fitted" = "Не всё поместилось";
+"Your server accepts a limited number of changes per request, so %lld messages are still unread. Press Mark all as read again to continue." = "Сервер принимает ограниченное число изменений за запрос, поэтому непрочитанными остаются ещё писем: %lld. Нажмите «Отметить все прочитанными» снова, чтобы продолжить.";
+
+/* Find within an open conversation, and the header detail you open when you
+   suspect a message is not from who it says. "To:" carries its colon because
+   the names beside it are drawn separately, so that a search for "to" cannot
+   match the label and put every later hit one out. */
+
+"Find in conversation" = "Найти в цепочке";
+"Next match" = "Следующее совпадение";
+"Previous match" = "Предыдущее совпадение";
+"To:" = "Кому:";
+"Show details" = "Показать подробности";
+"Hide details" = "Скрыть подробности";
+"Date" = "Дата";
+"Nothing can be both read and unread, so this finds nothing." = "Ничто не может быть одновременно прочитанным и непрочитанным, поэтому здесь ничего не найдётся.";
+"Show unread only" = "Только непрочитанные";
+"Not searched, having no matching mailbox: " = "Не искали — нет подходящей папки: ";
+
+/* Onboarding: shown under the address field as soon as it parses to http,
+   before the app password can be sent. */
+"This address is unencrypted. Your app password and your mail will travel in the clear, so only use it on a network you trust." = "Этот адрес не зашифрован. Пароль приложения и почта будут передаваться открытым текстом, поэтому используйте его только в сети, которой доверяете.";
+
+"Show or hide the sidebar" = "Показать или скрыть боковую панель";
+"Go to mailbox %lld" = "Перейти к ящику %lld";
+"Next conversation" = "Следующая цепочка";
+"Previous conversation" = "Предыдущая цепочка";
+"Open conversation" = "Открыть цепочку";
+"Clear selection" = "Снять выделение";
+"Select conversation" = "Выделить цепочку";
+/* Labels: the nine colours plMail stores as Tailwind tokens, plus the absence
+   of one. The names are here because a swatch with no name is a control that
+   cannot be used by anyone who cannot separate two greens — and because a
+   row of "button" nine times over is not a choice. "No colour" is a third state and
+   deliberately not "Grey", which is a colour the user can actually pick. */
+"Grey" = "Серый";
+"Red" = "Красный";
+"Orange" = "Оранжевый";
+"Amber" = "Янтарный";
+"Green" = "Зелёный";
+"Teal" = "Сине-зелёный";
+"Blue" = "Синий";
+"Violet" = "Фиолетовый";
+"Pink" = "Розовый";
+"No colour" = "Без цвета";
+"Colour" = "Цвет";
+"Without a colour, plMail picks one from the name." = "Без цвета plMail подберёт его по названию.";
+
+/* Labels: nesting. The path is drawn with a spaced slash, but spoken as a
+   phrase — VoiceOver reads "Work / Q1" as "Work slash Q1", which is
+   unparseable by ear once a name contains a slash of its own. */
+"%@, in %@" = "%@, в %@";
+"%lld events" = "Событий: %lld";
+"Nested under" = "Вложена в";
+"None" = "Нет";
+"A label can be nested under another on the same account. Its own name never contains a slash." = "Метку можно вложить в другую метку той же учётной записи. В её собственном названии никогда нет косой черты.";
+"Edit" = "Изменить";
+"Edit label" = "Изменить метку";
+
+/* Labels: the chips on a conversation row. The count stands for chips the row
+   had no width for, and is spelt out when read aloud because "+2" is not. */
+"Label: %@" = "Метка: %@";
+"+%lld" = "+%lld";
+"%lld more labels" = "Ещё меток: %lld";
+"+%lld more" = "Ещё +%lld";
+"Accent" = "Акцент";
+"Agenda" = "Повестка";
+"All day" = "Весь день";
+"Calendar" = "Календарь";
+"Calendars are set up in plMail on the web." = "Календари настраиваются в веб-версии plMail.";
+"Can't reach %@" = "Не удаётся связаться с %@";
+"Cancelled" = "Отменено";
+"Chosen on your server, so every device you read plMail on matches." = "Выбрано на сервере, поэтому совпадает на всех устройствах, где вы читаете plMail.";
+"Couldn't reach your server, so this is saved on this device only." = "Не удалось связаться с сервером, поэтому это сохранено только на этом устройстве.";
+"Day" = "День";
+"Delete Draft" = "Удалить черновик";
+"Dusk" = "Сумерки";
+"Event" = "Событие";
+"Floating time" = "Плавающее время";
+"In %lld calendars" = "В календарях: %lld";
+"in %lld calendars" = "в календарях: %lld";
+"List" = "Список";
+"Location" = "Место";
+"Month" = "Месяц";
+"Next" = "Вперёд";
+"Nord" = "Nord";
+"Not an address: %@" = "Не адрес: %@";
+"Notes" = "Заметки";
+"Nothing in this period" = "В этом периоде ничего нет";
+"Nothing on this day" = "В этот день ничего нет";
+"Preview lines" = "Строки предпросмотра";
+"Previous" = "Назад";
+"Repeats" = "Повторяется";
+"Save Draft" = "Сохранить черновик";
+"Saved to Drafts" = "Сохранено в черновиках";
+"Saving…" = "Сохраняем…";
+"Sender avatars" = "Аватары отправителей";
+"Set on your server" = "Задано на сервере";
+"Solar" = "Солнце";
+"The server refused this request" = "Сервер отклонил этот запрос";
+"Theme" = "Тема оформления";
+"There may be more beyond this range" = "За пределами этого диапазона может быть ещё";
+"This app can't draw that theme yet, so it uses the system appearance. Your choice is left alone — it won't be overwritten." = "Приложение пока не умеет рисовать эту тему, поэтому использует системное оформление. Ваш выбор остаётся — он не будет перезаписан.";
+"This meeting reached plMail more than once." = "Эта встреча пришла в plMail не один раз.";
+"This message hasn't been sent" = "Это письмо не отправлено";
+"This range is outside what the server keeps" = "Этот диапазон вне того, что хранит сервер";
+"This server does not have a calendar" = "На этом сервере нет календаря";
+"Time zone" = "Часовой пояс";
+"Today" = "Сегодня";
+"Unknown calendar" = "Неизвестный календарь";
+"Untitled" = "Без названия";
+"Use from:, to:, subject:, has:attachment, is:unread, is:starred, in:inbox and before:/after: with a date. Anything else is searched as text, and quoted words are searched as a phrase." = "Используйте from:, to:, subject:, has:attachment, is:unread, is:starred, in:inbox и before:/after: с датой. Всё остальное ищется как текст, а слова в кавычках — как фраза.";
+"View" = "Вид";
+"Week" = "Неделя";
+"When" = "Когда";
+"Your appearance changed somewhere else. These are the new settings." = "Ваше оформление изменилось в другом месте. Это новые настройки.";
+"Your server doesn't offer themes, so this is a choice for this device." = "Ваш сервер не предлагает темы, поэтому это выбор для этого устройства.";
+"Your server wouldn't accept that." = "Сервер это не принял.";
+
+/* The offline banner. Three different sentences, because each sends the reader
+   somewhere different — the device, the server, or one account. The count is
+   the changes this device is still holding, said plainly because a row that
+   has already moved looks identical whether it was sent or is still waiting. */
+"Retry" = "Повторить";
+"%lld changes waiting to send" = "Изменений ждут отправки: %lld";
+"Ask my server" = "Спрашивать мой сервер";
+"Cancel send" = "Отменить отправку";
+"Couldn't call that back" = "Не удалось отозвать";
+"Couldn't change the sending address" = "Не удалось сменить адрес отправки";
+"Keep it on this device" = "Хранить на этом устройстве";
+
+/* The ⌘ menu bar (doc 05, P2) and P6's second window. Menu titles are exactly
+   the strings that ship untranslated — Android shipped that bug — so they go
+   through the package catalogue like everything else. */
+"Message" = "Письмо";
+"New window" = "Новое окно";
+"Open in new window" = "Открыть в новом окне";
+"That had already gone out. It couldn't be called back." = "Оно уже ушло. Отозвать его не удалось.";
+"This phone sends this at %@" = "Этот телефон отправит это в %@";
+"Your server can rank suggestions by who you actually write to. That means sending what you type here to your server as you type it — it already holds these addresses, harvested from your own mail, but not what you type or when." = "Сервер может ранжировать подсказки по тому, кому вы на самом деле пишете. Для этого то, что вы вводите здесь, отправляется на сервер по мере ввода — эти адреса у него уже есть, собранные из вашей же почты, но не то, что вы вводите и когда.";
+"Your server has no record of that send. It's back on this phone." = "На сервере нет записи об этой отправке. Письмо снова на этом телефоне.";
+"Your server holds this and sends it on time. If it won't — too far ahead, or you're offline — this phone sends it at the first check after." = "Сервер хранит это и отправит вовремя. Если не сможет — слишком далеко вперёд или вы не в сети, — отправит этот телефон при первой проверке после этого.";
+"Your server sends this at %@" = "Сервер отправит это в %@";
+
+/* Wave 4C: `mailto:` links from outside the app. The dialog exists because a
+   link must never silently replace a message somebody is part way through
+   writing — see ComposeView. */
+"Keep Writing" = "Продолжить писать";
+"Open this link in a new message?" = "Открыть эту ссылку в новом письме?";
+"Start a new message with what you shared?" = "Начать новое письмо с тем, чем вы поделились?";
+"Otherwise it waits until you are done with this one." = "Иначе оно подождёт, пока вы не закончите с этим.";
+"Connect to your server first. What you shared then opens in a new message." = "Сначала подключитесь к серверу. То, чем вы поделились, потом откроется в новом письме.";
+"Save Draft and Continue" = "Сохранить черновик и продолжить";
+"Some of that link was too long to use" = "Часть этой ссылки была слишком длинной";
+"That link writes to %@." = "Эта ссылка пишет на %@.";
+"The composer has as much of it as it could take." = "В окне письма столько, сколько поместилось.";
+
+/* The event editor (doc 03 §2.5, §2.6). The two ordering sentences are
+   deliberately different: "after" means something different on each side of the
+   all-day toggle, and telling somebody an all-day event must end after it
+   starts describes a rule that does not exist. The delete wording says there is
+   no bin, because a calendar has none — a destroy here is a real delete, unlike
+   mail where it means Trash. Each disabled control folds its reason into the
+   accessibility label, which is why the "%@" variants exist. */
+"New event" = "Новое событие";
+"Edit event" = "Изменить событие";
+"Title" = "Название";
+"Left blank, this is saved as Untitled" = "Если оставить пустым, сохранится как «Без названия»";
+"All-day" = "Весь день";
+"Starts" = "Начало";
+"Ends" = "Конец";
+"Repeat" = "Повтор";
+"Every day" = "Каждый день";
+"Every week" = "Каждую неделю";
+"Every month" = "Каждый месяц";
+"Every year" = "Каждый год";
+"How often this repeats is left exactly as it is when you save." = "Частота повторения при сохранении останется точно такой же.";
+"Edit, %@" = "Изменить, %@";
+"Delete event" = "Удалить событие";
+"Delete event, %@" = "Удалить событие, %@";
+"New event, %@" = "Новое событие, %@";
+"Save, %@" = "Сохранить, %@";
+"Deleting an event removes it for everyone it is shared with." = "Удаление события удаляет его у всех, с кем оно общее.";
+"This deletes this event on the server. There is no bin to get it back from." = "Событие будет удалено на сервере. Корзины, из которой его можно вернуть, нет.";
+"This deletes every occurrence of this repeating event. There is no bin to get it back from." = "Будут удалены все повторения этого события. Корзины, из которой их можно вернуть, нет.";
+"An event must end after it starts." = "Событие должно заканчиваться после начала.";
+"The end date can't be before the start date." = "Дата окончания не может быть раньше даты начала.";
+"Choose a calendar you can add events to." = "Выберите календарь, в который можно добавлять события.";
+"You can't add events to any calendar here" = "Здесь нет календаря, в который можно добавлять события";
+"You can't change events in this calendar" = "В этом календаре нельзя изменять события";
+"You can't delete events in this calendar" = "В этом календаре нельзя удалять события";
+"This calendar doesn't accept changes" = "Этот календарь не принимает изменений";
+"This wasn't saved" = "Это не сохранено";
+"This wasn't deleted" = "Это не удалено";
+
+// Settings: signatures, notifications, accounts, diagnostics and the push log.
+"A mailbox added on your server later is announced without being switched on here." = "О ящике, добавленном на сервере позже, приложение сообщает, не включая его здесь.";
+"Added below what you write, in this app and in the web interface. Leaving it empty means this address signs with nothing, even when the account itself has a signature." = "Добавляется под тем, что вы пишете, в этом приложении и в веб-версии. Если оставить пустым, этот адрес подписывается ничем, даже когда у самой учётной записи есть подпись.";
+"Announce mail from" = "Сообщать о почте из";
+"Answered" = "Отвечено";
+"Check" = "Проверить";
+"Checked at" = "Проверено в";
+"Clear" = "Очистить";
+"Default" = "По умолчанию";
+"Furthest ahead a send can be scheduled" = "Насколько далеко вперёд можно запланировать отправку";
+"Issue a new app password in the web interface, then sign out and pair again. Signing out is the only thing that deletes the mail already downloaded." = "Создайте новый пароль приложения в веб-версии, затем выйдите и выполните сопряжение заново. Только выход удаляет уже загруженную почту.";
+"Labels appear here once your mail has synced." = "Метки появятся здесь, когда почта синхронизируется.";
+"Listed by their full path, so two labels with the same name are told apart. A label made later starts off, except your inbox." = "Указаны полным путём, чтобы различать две метки с одинаковым названием. Метка, созданная позже, начинает выключенной, кроме входящих.";
+"Live updates" = "Обновления в реальном времени";
+"Needs attention" = "Требует внимания";
+"No answer" = "Нет ответа";
+"No push subscription" = "Нет push-подписки";
+"Nothing has arrived yet." = "Пока ничего не пришло.";
+"Notifications are turned off for plMail" = "Уведомления для plMail выключены";
+"Notifications off" = "Уведомления выключены";
+"Off" = "Выкл.";
+"Off, by default" = "Выкл., по умолчанию";
+"On" = "Вкл.";
+"On, by default" = "Вкл., по умолчанию";
+"Only which mailboxes changed, never what was in them. The newest is at the top and the oldest are dropped." = "Только какие ящики изменились, а не что в них было. Новейшие вверху, самые старые отбрасываются.";
+"Open iOS notification settings" = "Открыть настройки уведомлений iOS";
+"Push log" = "Журнал push";
+"Received" = "Получено";
+"Registration" = "Регистрация";
+"Remove signature" = "Убрать подпись";
+"Replace" = "Заменить";
+"Replace this signature?" = "Заменить эту подпись?";
+"Replace with plain text" = "Заменить обычным текстом";
+"Result" = "Результат";
+"Round trip" = "Время ответа";
+"Sends the smallest request there is and times the reply. It reads no mail and changes nothing, and nothing on this screen contacts your server until you press it." = "Отправляет самый маленький возможный запрос и замеряет ответ. Почта не читается и ничего не меняется, и ничто на этом экране не обращается к серверу, пока вы не нажмёте.";
+"Signed out" = "Выполнен выход";
+"Sounds, banners and the lock screen are iOS's settings, not this app's. Everything below decides only which mail is worth telling you about." = "Звуки, баннеры и экран блокировки — это настройки iOS, а не приложения. Всё ниже решает только, о какой почте стоит вам сообщать.";
+"Still synced, never announced" = "Синхронизируется, но без уведомлений";
+"The formatting, links and images in it are removed. What you write here replaces it everywhere, including in the web interface." = "Форматирование, ссылки и изображения в ней удаляются. То, что вы напишете здесь, заменит её везде, в том числе в веб-версии.";
+"These are the mailboxes plMail collects for you. Connecting or disconnecting one is done on the server, not here. The first one is where a new message and a new label start." = "Это ящики, которые plMail собирает для вас. Подключение и отключение делается на сервере, а не здесь. С первого начинаются новые письма и новые метки.";
+"This signature was written with formatting, so it can't be edited here without losing it. Change it in the web interface, or replace it with plain text." = "Эта подпись написана с форматированием, поэтому её нельзя изменить здесь, не потеряв его. Измените её в веб-версии или замените обычным текстом.";
+"Use the default" = "Использовать значение по умолчанию";
+"While app is open" = "Пока приложение открыто";
+"Your app password was rejected. Mail on this device is untouched." = "Ваш пароль приложения отклонён. Почта на этом устройстве не тронута.";
+"Your server keeps its own record of what it sent. Comparing it with this list line by line is what tells you which half went missing." = "Сервер ведёт собственный учёт того, что отправил. Построчное сравнение с этим списком покажет, какая половина потерялась.";
+"%lld messages on this device" = "Писем на этом устройстве: %lld";
+"%lld messages on this device, back to %@" = "Писем на этом устройстве: %lld, до %@";
+"%@ at %@" = "%@ в %@";
+
+/* Inbox categories and the New marker. The category names themselves live in
+   PLMailCore beside the mailbox roles — they are list titles as well as
+   captions, and one word translated in two catalogues drifts. */
+
+"Categories" = "Категории";
+"All mail" = "Вся почта";
+"New" = "Новые";
+
+// Calendar on iPad: the rail, the standing inspector, the year view and search.
+"Calendars" = "Календари";
+"Choose an event to see it here." = "Выберите событие, чтобы увидеть его здесь.";
+"Copy title" = "Скопировать название";
+"Hidden" = "Скрыт";
+"Hiding a calendar here changes nothing on the server." = "Скрытие календаря здесь ничего не меняет на сервере.";
+"Next event" = "Следующее событие";
+"No event selected" = "Событие не выбрано";
+"Nothing found in these dates" = "В эти даты ничего не найдено";
+"Previous event" = "Предыдущее событие";
+"Search only covers the dates you have loaded." = "Поиск охватывает только загруженные даты.";
+"Search these dates" = "Искать в этих датах";
+"Shown" = "Показан";
+"Year" = "Год";
+
+/* Arriving at the calendar from outside the app: a Spotlight result, a
+   Shortcut, a restored window. The index is written at one moment and tapped at
+   another, so a result can name a meeting that has since been cancelled — and
+   an indexed event that lands nowhere is worse than one that was never
+   indexed. */
+
+"That event isn't here any more" = "Этого события здесь больше нет";
+"It may have been deleted since it was last synced." = "Возможно, его удалили после последней синхронизации.";
+
+// Recolouring a built-in label, and the draft-conflict question.
+"Built-in labels can't be renamed or moved, but their colour is yours to choose." = "Встроенные метки нельзя переименовать или переместить, но цвет выбираете вы.";
+"This draft changed somewhere else" = "Этот черновик изменён в другом месте";
+"Another device saved a newer version. Nothing you have typed has been touched — keep it and it replaces theirs, or close the composer to leave theirs alone." = "Другое устройство сохранило более новую версию. То, что вы набрали, не тронуто — оставьте, и оно заменит ту версию, или закройте окно письма, чтобы её не трогать.";
+"Keep what I've written" = "Оставить моё";
+"Close without saving" = "Закрыть без сохранения";
+
+"Loading…" = "Загрузка…";
+
+"Downloading %lld messages for offline" = "Загружаем писем для офлайна: %lld";
+
+/* The header row inside the list card: how many conversations the feed holds. */
+"%lld conversations" = "Цепочек: %lld";
+
+/* Spoken for the sidebar's unread capsule, which is drawn as a bare number. */
+"%lld unread" = "Непрочитано: %lld";
+
+/* Spoken for the sidebar's outlined tally — Drafts, Outbox — where the count is
+   of items rather than of new mail. */
+"%lld in total" = "Всего: %lld";
+
+"Clear search" = "Очистить поиск";
+
+"Dock the calendar" = "Закрепить календарь сбоку";
+
+/* The calendar docked beside the mail. "Happening soon" heads the band above
+   the day, and it names events the app extracted from a message rather than
+   ones somebody typed in — so the word is about a thing arriving, not about a
+   meeting. "Open the full calendar" is the expand mark: the column shows one
+   day and cannot change range or mode, and this is the way to the screen that
+   can. */
+"Happening soon" = "Скоро";
+"Open the full calendar" = "Открыть весь календарь";
+"Back to mail" = "Назад к почте";
+"Close the calendar" = "Закрыть календарь";
+
+/* The header. The dot is what the web UI's header dot is: whether the change
+   stream is open, so an edit made in a browser lands here without anybody
+   pressing anything. "Not live" is not a warning — the app still syncs when it
+   checks — so the sentence says what still happens rather than what does not.
+   The sidebar button collapses the named column to its icon rail and back; it
+   never hides it, so both labels name a width rather than an on/off. */
+"Live — changes arrive as they happen" = "В реальном времени — изменения приходят сразу";
+"Not live — mail arrives when the app checks" = "Не в реальном времени — почта приходит при проверке";
+"Collapse the sidebar to icons" = "Свернуть боковую панель до значков";
+"Show mailbox names" = "Показывать названия ящиков";
+
+/* Pins: a conversation held at the top of its lists (#654). */
+"Pin" = "Закрепить";
+"Unpin" = "Открепить";
+"Pinned" = "Закреплено";
+"Pin anyway?" = "Всё равно закрепить?";
+"You already have %lld pinned. Pins keep a conversation at the top of every list it is in." = "Закреплённых у вас уже: %lld. Закрепление держит цепочку вверху каждого списка, в котором она есть.";
+
+/* Reader: folded middle of a long conversation (#11) and conversation order (#976). */
+"Shows the folded messages" = "Показывает свёрнутые письма";
+"Oldest first" = "Сначала старые";
+"Newest first" = "Сначала новые";
+"Conversation order" = "Порядок в цепочке";
+
+/* Composer: the size images are sent at (#3). */
+"Image size" = "Размер изображения";
+"Original" = "Исходный";
+"Large (2048 px)" = "Большой (2048 пкс)";
+"Medium (1280 px)" = "Средний (1280 пкс)";
+"Small (800 px)" = "Маленький (800 пкс)";
+
+/* Sidebar: the automatic unified inbox holding the accounts in no other inbox (pl_mail#265). */
+"Other" = "Другое";
+
+/* Sidebar, labels by account (#6). */
+"Shared with other accounts" = "Общая с другими учётными записями";
+"Rename for this account…" = "Переименовать для этой учётной записи…";
+"Rename for this account" = "Переименовать для этой учётной записи";
+"Only this account's label changes. A name another label already has joins that label." = "Меняется только метка этой учётной записи. Название, которое уже есть у другой метки, объединяет их.";
+
+/* Tasks (#10). */
+"Tasks" = "Задачи";
+"My Day" = "Мой день";
+"Couldn't save the task" = "Не удалось сохранить задачу";
+"Mark as not done" = "Отметить невыполненной";
+"Mark as done" = "Отметить выполненной";
+"Reminder" = "Напоминание";
+"Nothing due today." = "На сегодня ничего нет.";
+"No tasks in this list." = "В этом списке нет задач.";
+"Add a task for today" = "Добавить задачу на сегодня";
+"Add a task" = "Добавить задачу";
+"Overdue" = "Просрочено";
+"Due date" = "Срок";
+"Due" = "Срок";
+"Add a step" = "Добавить шаг";
+"Steps" = "Шаги";
+"Delete task" = "Удалить задачу";
+"Task" = "Задача";
+
+/* Tasks: the section of finished tasks (#10). */
+"Completed" = "Выполнено";
+
+/* Calendar: the online meeting card in event details (#15). */
+"Meeting ID" = "Идентификатор встречи";
+"Passcode" = "Код доступа";
+"Conference ID" = "Идентификатор конференции";
+"Online meeting" = "Онлайн-встреча";
+"Full invitation text" = "Полный текст приглашения";
+"Join with %@" = "Войти через %@";
+"Join meeting" = "Войти во встречу";
+"Dial in, %@" = "Позвонить, %@";
+"Copy %@" = "Скопировать %@";
+
+/* Sidebar: mailboxes shared with the user (pl_mail#598). */
+"Shared mailboxes" = "Общие ящики";
+"Shared by %@" = "Предоставил(а) %@";
+"Read only" = "Только чтение";
+
+/* From picker: an address of a shared mailbox and how mail from it goes out (pl_mail#598). %@ is the address as shown. */
+"%@ · on behalf" = "%@ · по поручению";
+"%@ · send as" = "%@ · от имени";
+
+/* Identity settings: the signature comes from the organisation's policy (pl_mail#598). */
+"Your organisation sets this signature." = "Эту подпись задаёт ваша организация.";
+
+/* A shared mailbox was taken away from the user (pl_mail#598). %@ is the mailbox name(s). */
+"No longer shared with you" = "Больше не предоставлен вам";
+"%@ was removed from your mailboxes. Drafts you wrote there stay in the mailbox." = "%@ убран из ваших ящиков. Черновики, которые вы там написали, остаются в ящике.";
+
+/* Reader opened from a one-email row (conversation view off, pl_mail#615): shows the rest. %lld is how many emails the conversation has. */
+"Show the whole conversation (%lld)" = "Показать всю цепочку (%lld)";
+
+/* The header row inside the list card when the lists show single emails (pl_mail#615): how many emails the feed holds. */
+"%lld emails" = "Писем: %lld";
+
+/* End-to-end encryption, reader and settings (pl_mail#28) */
+"Unlock" = "Разблокировать";
+"Decrypting…" = "Расшифровываем…";
+"End-to-end encrypted · Signature verified" = "Сквозное шифрование · Подпись проверена";
+"End-to-end encrypted · Signed with an unknown key" = "Сквозное шифрование · Подписано неизвестным ключом";
+"End-to-end encrypted · Signature doesn't match" = "Сквозное шифрование · Подпись не совпадает";
+"End-to-end encrypted" = "Сквозное шифрование";
+"Encrypted to a key you don't have" = "Зашифровано для ключа, которого у вас нет";
+"This message couldn't be decrypted" = "Это письмо не удалось расшифровать";
+"plMail has no key for this sender yet, so it can't tell who signed it." = "У plMail пока нет ключа этого отправителя, поэтому нельзя сказать, кто его подписал.";
+"The message may have been changed after it was signed." = "Письмо могло быть изменено после подписания.";
+"Unlock your keys on this device to read it." = "Разблокируйте ключи на этом устройстве, чтобы прочитать его.";
+"Set up end-to-end encryption in plMail on the web to read it." = "Настройте сквозное шифрование в веб-версии plMail, чтобы прочитать его.";
+"None of your keys opens this message." = "Ни один из ваших ключей не открывает это письмо.";
+"It may have been changed on the way." = "Возможно, его изменили по дороге.";
+"That doesn't open your keys. Try again." = "Это не открывает ваши ключи. Попробуйте ещё раз.";
+"Unlock your keys" = "Разблокируйте ключи";
+"Encryption passphrase" = "Парольная фраза шифрования";
+"plMail password" = "Пароль plMail";
+"The passphrase you chose when you set up encryption. Your keys stay on this device; the passphrase is not kept." = "Парольная фраза, которую вы выбрали при настройке шифрования. Ключи остаются на этом устройстве; парольная фраза не сохраняется.";
+"The password you sign in to plMail with on the web. Your keys stay on this device; the password is not kept." = "Пароль, с которым вы входите в plMail в веб-версии. Ключи остаются на этом устройстве; пароль не сохраняется.";
+"Unlock keys…" = "Разблокировать ключи…";
+"Remove keys from this device" = "Удалить ключи с этого устройства";
+"Retired: opens older mail" = "Выведен из употребления: открывает старую почту";
+"Keys" = "Ключи";
+"End-to-end encryption" = "Сквозное шифрование";
+"Remove keys from this device?" = "Удалить ключи с этого устройства?";
+"Remove keys" = "Удалить ключи";
+"Encrypted mail can't be read here until you unlock again. Your keys stay safe on the server." = "Зашифрованную почту здесь нельзя будет прочитать, пока вы снова не разблокируете ключи. На сервере они в безопасности.";
+"Not offered by this server" = "Этот сервер не предлагает";
+"Not set up" = "Не настроено";
+"Locked" = "Заблокировано";
+"Unlocked" = "Разблокировано";
+"Sign in to plMail on the web once: it makes your keys. Then unlock them here." = "Один раз войдите в plMail в веб-версии: там создаются ваши ключи. Потом разблокируйте их здесь.";
+"Your keys are on the server, sealed with your password. Unlock them once to read and send encrypted mail on this device." = "Ваши ключи на сервере, запечатаны вашим паролем. Разблокируйте их один раз, чтобы читать и отправлять зашифрованную почту на этом устройстве.";
+"Encrypted mail opens on this device. The keys are kept in its Keychain and never leave it." = "Зашифрованная почта открывается на этом устройстве. Ключи хранятся в его связке ключей и никогда её не покидают.";
+"Mail only you and the people you write to can read." = "Почта, которую можете прочитать только вы и те, кому вы пишете.";
+"Encrypted message" = "Зашифрованное письмо";
+
+/* Composer encryption lock and panel (#7, pl_mail#703) */
+"Encrypted" = "Зашифровано";
+"Not encrypted" = "Не зашифровано";
+"This message" = "Это письмо";
+"Auto" = "Авто";
+"Encryption for these addresses" = "Шифрование для этих адресов";
+"Kept for future mail too. Auto encrypts whenever plMail has a key." = "Сохраняется и для будущих писем. «Авто» шифрует, когда у plMail есть ключ.";
+"Encryption" = "Шифрование";
+"Couldn't save that" = "Не удалось сохранить";
+"Encryption for %@" = "Шифрование для %@";
+"Looking for a key…" = "Ищем ключ…";
+"No key for this address, so it can't be encrypted." = "Для этого адреса нет ключа, поэтому письмо нельзя зашифровать.";
+"The server didn't keep that choice. Try again." = "Сервер не сохранил этот выбор. Попробуйте ещё раз.";
+"No key for %@. Remove them, or switch encryption off." = "Для %@ нет ключа. Уберите этого получателя или выключите шифрование.";
+"Can't send this unencrypted, and there's no key for %@." = "Это нельзя отправить без шифрования, а для %@ нет ключа.";
+"End-to-end encrypted and signed." = "Сквозное шифрование и подпись.";
+"End-to-end encrypted and signed, with S/MIME." = "Сквозное шифрование и подпись, S/MIME.";
+"Your From address has no key to sign with. Choose another, or switch encryption off." = "У вашего адреса отправителя нет ключа для подписи. Выберите другой или выключите шифрование.";
+"S/MIME certificates" = "Сертификаты S/MIME";
+"Issued by %@" = "Выдан: %@";
+"Valid until %@" = "Действителен до %@";
+"Expired: opens older mail" = "Истёк: открывает старую почту";
+"None yet. Import one in plMail on the web, in Settings → Encryption." = "Пока нет. Импортируйте сертификат в веб-версии plMail в разделе Настройки → Шифрование.";
+"Import, export and remove them in plMail on the web." = "Импорт, экспорт и удаление — в веб-версии plMail.";
+"End-to-end encrypted with S/MIME" = "Сквозное шифрование S/MIME";
+"End-to-end encrypted · Signer not confirmed" = "Сквозное шифрование · Подписант не подтверждён";
+"End-to-end encrypted · Signed with a different certificate" = "Сквозное шифрование · Подписано другим сертификатом";
+"End-to-end encrypted · Signature not checked yet" = "Сквозное шифрование · Подпись ещё не проверена";
+"Encrypted with S/MIME" = "Зашифровано S/MIME";
+"Encrypted with a cipher plMail can't open" = "Зашифровано шифром, который plMail не умеет открывать";
+"The message is unchanged, but nothing confirms who signed it." = "Письмо не изменено, но ничто не подтверждает, кто его подписал.";
+"It isn't the certificate plMail knows for this sender." = "Это не тот сертификат, который plMail знает для этого отправителя.";
+"Your server couldn't be asked who signed it. Open the message again later." = "Не удалось спросить у сервера, кто подписал письмо. Откройте его позже ещё раз.";
+"None of your certificates opens this message." = "Ни один из ваших сертификатов не открывает это письмо.";
+"You have no certificate that opens it. Import one in plMail on the web, in Settings → Encryption." = "У вас нет сертификата, который его открывает. Импортируйте его в веб-версии plMail в разделе Настройки → Шифрование.";
+"Ask the sender to use AES, which every current mail program can." = "Попросите отправителя использовать AES — его умеют все современные почтовые программы.";
+"Goes unencrypted: no key for %@." = "Уйдёт без шифрования: нет ключа для %@.";
+
+/* Files inside an encrypted message */
+"Opens the decrypted file" = "Открывает расшифрованный файл";
+
+/* Templates */
+"Every account" = "Все учётные записи";
+"File under" = "Где лежит";
+"From your organisation" = "От вашей организации";
+"Insert a variable" = "Вставить переменную";
+"Insert one from Attach in the composer. Variables are filled in for each message." = "Вставьте шаблон через «Прикрепить» в окне письма. Переменные заполняются для каждого письма.";
+"New template" = "Новый шаблон";
+"No templates yet. Write one here and keep it with Save as template." = "Шаблонов пока нет. Напишите письмо здесь и сохраните его через «Сохранить как шаблон».";
+"Recipient's address" = "Адрес получателя";
+"Recipient's first name" = "Имя получателя";
+"Recipient's name" = "Полное имя получателя";
+"Save as template" = "Сохранить как шаблон";
+"Send anyway" = "Всё равно отправить";
+"Send with fields not filled in?" = "Отправить с незаполненными полями?";
+"Template" = "Шаблон";
+"Templates could not be loaded." = "Шаблоны не удалось загрузить.";
+"Templates" = "Шаблоны";
+"That template could not be inserted." = "Этот шаблон не удалось вставить.";
+"The name is for you; it is never sent. The subject fills an empty subject line." = "Название — для вас, оно никогда не отправляется. Тема подставляется в пустую строку темы.";
+"Today's date" = "Сегодняшняя дата";
+"Written by an administrator. You can insert them, not change them." = "Написаны администратором. Их можно вставлять, но не менять.";
+"Your address" = "Ваш адрес";
+"Your name" = "Ваше имя";
+"Yours" = "Ваши";
+"For %@" = "Для %@";
+"Kept as “%@”." = "Сохранено как «%@».";
+"These still read as placeholders: %@." = "Это всё ещё выглядит как заполнители: %@.";
+
+/* Settings on the web */
+"Assistant" = "Ассистент";
+"Calendars and contacts" = "Календари и контакты";
+"Filters" = "Фильтры";
+"Inboxes and tabs" = "Входящие и вкладки";
+"Integrations" = "Интеграции";
+"Language and region" = "Язык и регион";
+"Mail accounts" = "Почтовые учётные записи";
+"On the web" = "В веб-версии";
+"Opens plMail on the web" = "Открывает plMail в веб-версии";
+"Profile and security" = "Профиль и безопасность";
+"Reading and writing" = "Чтение и написание";
+"Search" = "Поиск";
+"These settings open in plMail on the web; they apply here too." = "Эти настройки открываются в веб-версии plMail; здесь они тоже действуют.";
+
+/* Notification settings kept by the server */
+"Inbox tabs" = "Вкладки входящих";
+"Kept by your server, so the web and your other devices notify for the same mail." = "Хранится на сервере, поэтому веб-версия и другие устройства уведомляют об одной и той же почте.";
+
+/* Contacts */
+"Add address" = "Добавить адрес";
+"Add email" = "Добавить почту";
+"Add phone" = "Добавить телефон";
+"Address book" = "Адресная книга";
+"Birthday" = "День рождения";
+"City" = "Город";
+"Company" = "Компания";
+"Contacts you add here or on the web appear on every device." = "Контакты, добавленные здесь или в веб-версии, появляются на всех устройствах.";
+"Contacts" = "Контакты";
+"Country" = "Страна";
+"Delete contact" = "Удалить контакт";
+"Delete this contact?" = "Удалить этот контакт?";
+"Duplicates" = "Дубликаты";
+"Edit contact" = "Изменить контакт";
+"Email" = "Почта";
+"First name" = "Имя";
+"Home" = "Домашний";
+"It goes from every device and from the web." = "Он исчезнет со всех устройств и из веб-версии.";
+"Job title" = "Должность";
+"Label" = "Название";
+"Last name" = "Фамилия";
+"Merge" = "Объединить";
+"Mobile" = "Мобильный";
+"New contact" = "Новый контакт";
+"Nickname" = "Псевдоним";
+"No contacts" = "Нет контактов";
+"No duplicates" = "Нет дубликатов";
+"No name" = "Без имени";
+"Phone" = "Телефон";
+"Postcode" = "Индекс";
+"Street" = "Улица";
+"Work" = "Рабочий";
+"Writes to this address" = "Пишет на этот адрес";
+"%lld possible duplicates" = "Возможных дубликатов: %lld";
+"Merged into %@" = "Объединено в %@";
+
+/* Calendar reminders */
+"Event reminders" = "Напоминания о событиях";
+"The reminders set on your events, at the times they ask for." = "Напоминания, заданные у ваших событий, в нужное им время.";
+"Today, all day" = "Сегодня, весь день";
+"Today at %@" = "Сегодня в %@";
+"Tomorrow at %@" = "Завтра в %@";
+
+/* Settings kept on the server */
+"A long list of pins stops standing out; the reminder suggests tidying up." = "Длинный список закреплений перестаёт выделяться; напоминание предлагает навести порядок.";
+"Announce my key in every mail (Autocrypt)" = "Объявлять мой ключ в каждом письме (Autocrypt)";
+"Attach my public key" = "Прикреплять мой открытый ключ";
+"Best match first" = "Сначала лучшие совпадения";
+"Encrypted mail" = "Зашифрованная почта";
+"Encryption when sending" = "Шифрование при отправке";
+"Everywhere" = "Везде";
+"Group mail into conversations" = "Группировать почту в цепочки";
+"Hide the subject of encrypted mail" = "Скрывать тему зашифрованных писем";
+"Inbox tabs for each account" = "Вкладки входящих для каждой учётной записи";
+"Keep pinned" = "Держать закреплённым";
+"Kept on your server: a change here shows on the web and in your other apps." = "Хранится на сервере: изменение здесь видно в веб-версии и в других приложениях.";
+"Labels under their account" = "Метки под своей учётной записью";
+"Language on the web" = "Язык веб-версии";
+"Lists" = "Списки";
+"Look up recipients' keys on key servers" = "Искать ключи получателей на серверах ключей";
+"Offer Delete now beside Trash" = "Предлагать «Удалить сейчас» рядом с корзиной";
+"Other mail apps can then show your profile picture next to your mail." = "Тогда другие почтовые приложения смогут показывать вашу фотографию рядом с вашими письмами.";
+"Password and sign-in" = "Пароль и вход";
+"Pin or unpin" = "Закрепить или открепить";
+"Pinned conversations" = "Закреплённые цепочки";
+"Profile" = "Профиль";
+"Publish my picture via Libravatar" = "Публиковать мою фотографию через Libravatar";
+"Reading and lists" = "Чтение и списки";
+"Reading" = "Чтение";
+"Refuse to send when not every recipient can decrypt" = "Не отправлять, если не все получатели могут расшифровать";
+"Remind me at this many pins" = "Напоминать при таком числе закреплений";
+"Search results" = "Результаты поиска";
+"Server default" = "Как на сервере";
+"Show folders among labels" = "Показывать папки среди меток";
+"Sidebar" = "Боковая панель";
+"Sign mail that is not encrypted" = "Подписывать незашифрованную почту";
+"Stay pinned when moved" = "Оставаться закреплённым при перемещении";
+"Swipe actions are chosen from the list itself and are kept here too." = "Действия смахиванием выбираются в самом списке и хранятся также здесь.";
+"The time zone dates are shown in on the web and in reminders sent by mail. This app follows your device's language." = "Часовой пояс, в котором показываются даты в веб-версии и в напоминаниях по почте. Это приложение следует языку устройства.";
+"Until unpinned" = "Пока не откреплено";
+"Used when mail is sent from the web; this app follows them where it offers the same." = "Используется при отправке почты из веб-версии; это приложение следует этому там, где предлагает то же самое.";
+"What your organisation's signatures fill in for you." = "Что подставляют подписи вашей организации.";
+"When opened" = "При открытии";
+"%lld days" = "Дней: %lld";
+"After %lld seconds" = "Через секунд: %lld";
+"This device's (%@)" = "Как на устройстве (%@)";
+
+/* Filters in Settings */
+"A label" = "Метка";
+"A tab of your own" = "Своя вкладка";
+"Action" = "Действие";
+"Add action" = "Добавить действие";
+"Add condition" = "Добавить условие";
+"All of these" = "Все условия";
+"Any of these" = "Любое из условий";
+"Anywhere contains" = "Где угодно содержит";
+"Apply label" = "Назначить метку";
+"Apply to existing mail" = "Применить к существующей почте";
+"Applying to existing mail stopped with an error." = "Применение к существующей почте остановилось с ошибкой.";
+"Attachment name contains" = "Имя вложения содержит";
+"Body contains" = "Текст содержит";
+"Cc contains" = "Копия содержит";
+"Choose" = "Выбрать";
+"contains" = "содержит";
+"Delete filter" = "Удалить фильтр";
+"Delete this filter?" = "Удалить этот фильтр?";
+"Does not have label" = "Нет метки";
+"Filters are not available" = "Фильтры недоступны";
+"Filters further down are not tried for mail this one caught." = "Для почты, которую поймал этот фильтр, фильтры ниже не проверяются.";
+"Forums" = "Форумы";
+"From address is" = "Адрес отправителя —";
+"From contains" = "Отправитель содержит";
+"From domain is" = "Домен отправителя —";
+"Has an attachment" = "Есть вложение";
+"Has label" = "Есть метка";
+"Mail it already acted on stays as it is." = "Почта, к которой фильтр уже применён, остаётся как есть.";
+"Mailing list is" = "Список рассылки —";
+"Mark as spam" = "Пометить как спам";
+"Match" = "Совпадение";
+"Move to" = "Переместить в";
+"New filter" = "Новый фильтр";
+"No conditions: every message." = "Без условий: каждое письмо.";
+"Not applied to existing mail yet." = "К существующей почте ещё не применён.";
+"Primary" = "Основное";
+"Promotions" = "Промоакции";
+"Remove label" = "Снять метку";
+"Runs on" = "Действует для";
+"Save attachments to a connection" = "Сохранять вложения в подключение";
+"Show in tab" = "Показать во вкладке";
+"Social" = "Соцсети";
+"Stop here when it matches" = "Остановиться здесь при совпадении";
+"Subject contains" = "Тема содержит";
+"Tab" = "Вкладка";
+"Then" = "Затем";
+"This server does not offer filters to apps yet." = "Этот сервер пока не предлагает фильтры приложениям.";
+"To contains" = "Кому содержит";
+"Unknown action" = "Неизвестное действие";
+"Updates" = "Оповещения";
+"Waiting to apply to existing mail." = "Ждёт применения к существующей почте.";
+"When mail" = "Когда письмо";
+"Applied to existing mail: %lld messages." = "Применено к существующей почте, писем: %lld.";
+"Applying to existing mail: %lld" = "Применяется к существующей почте: %lld";
+"These conditions were written on the web and are kept as they are. Change them there." = "Эти условия написаны в веб-версии и сохраняются как есть. Меняйте их там.";
+"New mail is checked against each filter from the top. Drag to change the order." = "Новая почта проверяется по каждому фильтру сверху вниз. Перетащите, чтобы изменить порядок.";
+
+/* Filters in Settings */
+"Condition" = "Условие";
+"name@example.com" = "name@example.com";
+"example.com" = "example.com";
+"list.example.com" = "list.example.com";
+"Text" = "Текст";
+
+/* Filters in Settings */
+"*.example.com" = "*.example.com";
+"A connection you cannot use here" = "Подключение, которое здесь недоступно";
+"A tab that no longer exists" = "Вкладка, которой больше нет";
+"Add group" = "Добавить группу";
+"Bcc contains" = "Скрытая копия содержит";
+"Flag" = "Флаг";
+"Folder (optional)" = "Папка (необязательно)";
+"Group" = "Группа";
+"Has header" = "Есть заголовок";
+"Header matches" = "Заголовок совпадает";
+"Header name, e.g. X-Priority" = "Название заголовка, например X-Priority";
+"invoice-*@example.com" = "invoice-*@example.com";
+"Is not" = "Не равно";
+"Is" = "Равно";
+"Kilobytes" = "Килобайты";
+"Larger than" = "Больше чем";
+"Mail matches" = "Письмо совпадает";
+"None of these" = "Ни одно из условий";
+"Order * shipped" = "Заказ * отправлен";
+"Received after" = "Получено после";
+"Received before" = "Получено до";
+"Run on this mailbox's mail, for everyone who reads it." = "Применять к почте этого ящика для всех, кто его читает.";
+"Smaller than" = "Меньше чем";
+"Starred" = "Помечено звездой";
+"Subject matches" = "Тема совпадает";
+"Value, * for any text" = "Значение, * — любой текст";
+"Yes" = "Да";
+"All of %lld conditions" = "Все условия (%lld)";
+"Any of %lld conditions" = "Любое из условий (%lld)";
+"None of %lld conditions" = "Ни одно из условий (%lld)";
+"Condition %@" = "Условие %@";
+"Flag %@" = "Флаг %@";
+"Would catch %lld messages." = "Поймает писем: %lld.";
+"Would catch more than %lld messages." = "Поймает больше писем, чем %lld.";
+"From address matches" = "Адрес отправителя совпадает";
+"From domain matches" = "Домен отправителя совпадает";
+
+/* Filters in Settings */
+"Contains (optional)" = "Содержит (необязательно)";
+
+/* Filters in Settings */
+"All of: %@" = "Все из: %@";
+"Any of: %@" = "Любое из: %@";
+"None of: %@" = "Ни одно из: %@";
+
+/* Settings → Inboxes and tabs */
+"Inboxes" = "Входящие";
+"New inbox" = "Новые входящие";
+"Each inbox shows the mail of the accounts you put in it. Accounts in none of yours are in Other." = "Каждые входящие показывают почту учётных записей, которые вы в них поместили. Учётные записи, не попавшие ни в одни, — в «Другое».";
+"No accounts" = "Нет учётных записей";
+"Show tabs" = "Показывать вкладки";
+"Tabs" = "Вкладки";
+"New tab" = "Новая вкладка";
+"A tab you switch off sends its mail to Primary. Mail is sorted again in the background." = "Почта выключенной вкладки попадает в Основное. Почта заново раскладывается в фоне.";
+"Sorted by" = "Раскладывает";
+"Before your mail provider's own sorting" = "До собственной сортировки почтового провайдера";
+"Sorting" = "Сортировка";
+"The assistant is not available to you, so mail is sorted by rules." = "Ассистент вам недоступен, поэтому почта раскладывается по правилам.";
+"Rules" = "Правила";
+"The assistant" = "Ассистент";
+"Inbox" = "Входящие";
+"Icon" = "Значок";
+"Other holds the accounts that are in none of your inboxes." = "В «Другом» — учётные записи, которые не входят ни в одни ваши входящие.";
+"An account taken out of its last inbox goes to Other." = "Учётная запись, убранная из своих последних входящих, попадает в «Другое».";
+"Delete inbox" = "Удалить входящие";
+
+/* Settings → Assistant */
+"Search by meaning" = "Поиск по смыслу";
+"Sorting into tabs" = "Раскладка по вкладкам";
+"Writing help" = "Помощь в написании";
+"Conversation summaries" = "Сводки цепочек";
+"Help with contacts" = "Помощь с контактами";
+"Translation" = "Перевод";
+"Switched off by your administrator" = "Выключено администратором";
+"Features" = "Функции";
+"Writing help reads" = "Помощь в написании читает";
+"My language" = "Мой язык";
+"Translate into" = "Переводить на";
+"About you" = "О вас";
+"What the assistant should know about you when it helps you write." = "Что ассистенту стоит знать о вас, когда он помогает писать.";
+"Your instructions" = "Ваши инструкции";
+"How the assistant should write for you." = "Как ассистенту писать за вас.";
+"%lld of %lld characters. %@" = "%lld из %lld символов. %@";
+"Nothing but what I write" = "Только то, что я пишу";
+"The message I answer" = "Письмо, на которое я отвечаю";
+"The whole conversation" = "Всю цепочку";
+
+/* Settings → Message list and writing */
+"How rows look" = "Как выглядят строки";
+"Fold the original in a forward" = "Сворачивать оригинал при пересылке";
+"After Send" = "После отправки";
+"Wait until it is sent" = "Ждать, пока отправится";
+"Close at once" = "Закрыть сразу";
+"Writing" = "Написание";
+"This app's rows have no room for these; they apply in the browser." = "В строках этого приложения для них нет места; они действуют в браузере.";
+"Preview" = "Предпросмотр";
+"Unread mail" = "Непрочитанная почта";
+"Number of messages" = "Число писем";
+"Unread counts on tabs" = "Счётчики непрочитанного на вкладках";
+"Sender" = "Отправитель";
+"Mark conversations you answered" = "Отмечать цепочки, на которые вы ответили";
+"Account colour" = "Цвет учётной записи";
+"Layout" = "Макет";
+"After the subject" = "После темы";
+"One line" = "Одна строка";
+"Two lines" = "Две строки";
+"File names" = "Имена файлов";
+"Beside the preview" = "Рядом с предпросмотром";
+"On their own line" = "Отдельной строкой";
+"As dots" = "Точками";
+"Short" = "Коротко";
+"Full" = "Полностью";
+"Only when set" = "Только если задано";
+"Always" = "Всегда";
+"Subtle" = "Слабо";
+"Standard" = "Обычно";
+"Strong" = "Сильно";
+"Everyone in the conversation" = "Все в цепочке";
+"Who wrote last" = "Кто писал последним";
+"Wide" = "Широко";
+"Fit" = "По размеру";
+"Stacked" = "Стопкой";
+"Fold" = "Сворачивать";
+"Show" = "Показывать";
+
+/* Settings catalogue (pl_mail#1030) */
+"Server %@" = "Сервер %@";
+
+/* Settings search prompt (pl_mail#1030) */
+"Search settings" = "Поиск по настройкам";
+
+/* Reactions (pl_mail#1151) */
+"React with any emoji" = "Реакция любым эмодзи";
+"Pick one from the keyboard" = "Выберите эмодзи на клавиатуре";
+"React" = "Отреагировать";
+"You" = "Вы";
+"More…" = "Ещё…";
+"Add a reaction" = "Добавить реакцию";
+"Holds a draft" = "Есть черновик";
+"The draft couldn't be deleted" = "Черновик не удалось удалить";
+"Another address at %@" = "Другой адрес на %@";
+"Another address" = "Другой адрес";
+"Name before the @" = "Имя до @";
+"Use" = "Использовать";
+"Mail to any address at %@ reaches this account." = "Почта на любой адрес на %@ приходит в эту учётную запись.";
+"Your organisation doesn't let you make labels of your own." = "Ваша организация не разрешает создавать свои метки.";
+"Buttons" = "Кнопки";
+"Answer from the notification without opening the app. Applies to this device only." = "Ответ прямо из уведомления, не открывая приложение. Только на этом устройстве.";
+"Reply-To" = "Адрес для ответа";
+"Set where replies go" = "Указать, куда приходят ответы";
+"Always Bcc" = "Всегда скрытая копия";
+"Every message also goes to these addresses, unseen. They are filled into Bcc when you start writing, and you can take one off for a single message." = "Каждое письмо незаметно уходит и на эти адреса. Они подставляются в скрытую копию, когда вы начинаете писать, и для отдельного письма их можно убрать.";
+"Nobody" = "Никому";
+"Replies go to these addresses instead of the sender. Filled in when you start writing; you can change it for a single message." = "Ответы приходят на эти адреса вместо отправителя. Подставляется, когда вы начинаете писать; для отдельного письма можно изменить.";
+"None, replies go to this address" = "Нет, ответы приходят на этот адрес";
+"Same as the account" = "Как у учётной записи";
+"Its own list" = "Свой список";
+"Add an address…" = "Добавить адрес…";
+"%@ is not an address." = "%@ — не адрес.";
+"Choose a calendar" = "Выберите календарь";
+"Show hidden calendars" = "Показать скрытые календари";
+"New contacts are only saved to synced address books, and none of yours takes them. Connect one on the web, or change this under Settings → Contacts." = "Новые контакты сохраняются только в синхронизируемые адресные книги, а ни одна из ваших их не принимает. Подключите такую в веб-версии или измените это в разделе Настройки → Контакты.";
+
+/* A shared mailbox: whose a conversation is, and who else is in it (#16) */
+"Assign" = "Назначить";
+"Assign this conversation" = "Назначить эту цепочку";
+"Assign to nobody" = "Никому не назначать";
+"Assigned to %@" = "Назначено: %@";
+"no access" = "нет доступа";
+"The conversation could not be assigned." = "Цепочку не удалось назначить.";
+"%@ is reading this conversation." = "%@ читает эту цепочку.";
+"%@ is writing a reply right now. Check before you answer too." = "%@ сейчас пишет ответ. Проверьте, прежде чем отвечать тоже.";
+"Started by %@" = "Начат: %@";
+"last edited by %@" = "последнее изменение: %@";
+"Answered by %@, on behalf of the mailbox · only members see this" = "Ответил(а) %@ по поручению ящика · видят только участники";
+"Answered by %@, as the mailbox · only members see this" = "Ответил(а) %@ от имени ящика · видят только участники";
+
+/* The assistant (#25) */
+"Summarise this conversation" = "Кратко изложить цепочку";
+"Summary" = "Сводка";
+"AI summary" = "Сводка ИИ";
+"AI translation" = "Перевод ИИ";
+"AI draft" = "Черновик ИИ";
+"Written by a model from the messages below. Read them if it matters." = "Написано моделью по письмам ниже. Если это важно, прочитайте их.";
+"Summarise again" = "Изложить снова";
+"Summarise the whole conversation instead — slower, and it asks more of the model host." = "Изложить всю цепочку — медленнее и требует больше от хоста модели.";
+"This conversation was too long to send in full, so the summary was written from part of it." = "Цепочка была слишком длинной, чтобы отправить её целиком, поэтому сводка написана по её части.";
+"The conversation has changed since this was written." = "С тех пор как это было написано, цепочка изменилась.";
+"The first request after a while takes about a minute while the model loads and reads the conversation." = "Первый запрос после перерыва занимает около минуты, пока модель загружается и читает цепочку.";
+"Reading the whole conversation. This can take several minutes on a long thread, and nothing appears until it has finished reading." = "Читаем всю цепочку. Для длинной это может занять несколько минут, и ничего не появится, пока чтение не закончится.";
+"Summarising…" = "Излагаем…";
+"Stop" = "Стоп";
+"The summary could not be written." = "Сводку не удалось написать.";
+"One message. There is nothing to summarise." = "Одно письмо. Излагать нечего.";
+"Original · %@" = "Оригинал · %@";
+"%@ · AI" = "%@ · ИИ";
+"Translating into %@…" = "Переводим на %@…";
+"The first request after a while waits for the model to load." = "Первый запрос после перерыва ждёт, пока загрузится модель.";
+"This message is already in %@. There is nothing to translate." = "Это письмо уже на языке «%@». Переводить нечего.";
+"This message is long, so only its beginning was translated." = "Письмо длинное, поэтому переведено только его начало.";
+"The quoted earlier messages were left out; they can be translated on their own." = "Процитированные ранее письма пропущены; их можно перевести отдельно.";
+"The message has changed since this was translated." = "С тех пор как это было переведено, письмо изменилось.";
+"Translated from %@ by AI. This is not the original text." = "Переведено ИИ с языка «%@». Это не оригинальный текст.";
+"Translated by AI. This is not the original text." = "Переведено ИИ. Это не оригинальный текст.";
+"Translate again" = "Перевести снова";
+"The message could not be translated." = "Письмо не удалось перевести.";
+"There is no text in this message to translate." = "В этом письме нет текста для перевода.";
+"This message was encrypted, and its account keeps the decrypted text from the assistant." = "Это письмо было зашифровано, и его учётная запись не даёт ассистенту расшифрованный текст.";
+"The model host took too long to answer." = "Хост модели слишком долго не отвечал.";
+"The model host could not be reached." = "Не удалось связаться с хостом модели.";
+"Your server could not be reached." = "Не удалось связаться с сервером.";
+"The model host does not have the writing model. An administrator has to pull it first." = "На хосте модели нет модели для письма. Сначала её должен загрузить администратор.";
+"The model host refused the request." = "Хост модели отклонил запрос.";
+"The model gave no answer." = "Модель не дала ответа.";
+"This is switched off." = "Это выключено.";
+"Help me write" = "Помочь написать";
+"Draft a reply" = "Набросать ответ";
+"Make it shorter" = "Сделать короче";
+"Make it more formal" = "Сделать официальнее";
+"Fix spelling and grammar" = "Исправить орфографию и грамматику";
+"Instructions" = "Инструкции";
+"How you want to be written for" = "Как вам писать";
+"e.g. Keep it to three sentences and never open with “I hope this finds you well”." = "например: не больше трёх предложений и никогда не начинать с «Надеюсь, у вас всё хорошо».";
+"For this message only. A lasting one is kept in Settings, Assistant." = "Только для этого письма. Постоянные инструкции хранятся в Настройках, раздел «Ассистент».";
+"Suggested text, not yet in your message" = "Предложенный текст, ещё не в вашем письме";
+"The first request after a while takes about fifteen seconds while the model loads." = "Первый запрос после перерыва занимает около пятнадцати секунд, пока загружается модель.";
+"Writing…" = "Пишем…";
+"Insert" = "Вставить";
+"Replace my text" = "Заменить мой текст";
+"The request could not be sent." = "Запрос не удалось отправить.";
+"Write something first, or reply to a message, so there is something to work from." = "Сначала напишите что-нибудь или ответьте на письмо, чтобы было от чего отталкиваться.";
+"Your text was replaced." = "Ваш текст заменён.";
+"Close" = "Закрыть";
+"Written by a model. Read it before you send it." = "Написано моделью. Прочитайте перед отправкой.";
+
+/* Attachments from the list (#43) */
+"Show attachments" = "Показать вложения";
+"The attachments could not be loaded." = "Вложения не удалось загрузить.";
+
+/* Connected services (#38) */
+"“%@”" = "«%@»";
+"Clear the search" = "Очистить поиск";
+"Search people" = "Поиск людей";
+"Search your photos" = "Поиск по фото";
+"Search %@" = "Поиск в %@";
+"All photos" = "Все фото";
+"Albums" = "Альбомы";
+"People" = "Люди";
+"Nothing found for “%@”." = "По запросу «%@» ничего не найдено.";
+"There is nothing here." = "Здесь ничего нет.";
+"Attach %lld" = "Прикрепить: %lld";
+"%lld of %lld attached" = "Прикреплено %lld из %lld";
+"Video" = "Видео";
+"Go to a month" = "Перейти к месяцу";
+"Save to %@" = "Сохранить в %@";
+"Save to %@…" = "Сохранить в %@…";
+"Saved to %@." = "Сохранено в %@.";
+"Used last" = "Использовалось последним";
+"No tag" = "Без тега";
+"No album" = "Без альбома";
+"Save to the default place" = "Сохранить в место по умолчанию";
+"Save here" = "Сохранить сюда";
+"There are no folders in here." = "Здесь нет папок.";
+"From %@" = "Из %@";
+"Back" = "Назад";
+
+/* Signed mail (#44) */
+"Signed, and the signature checks out" = "Подписано, подпись верна";
+"Signed. The message is intact, but nothing confirms who signed it." = "Подписано. Письмо не изменено, но ничто не подтверждает, кто его подписал.";
+"The signature doesn't match. The message was changed or isn't from the sender." = "Подпись не совпадает. Письмо было изменено или оно не от этого отправителя.";
+"Signed with a key plMail doesn't know yet" = "Подписано ключом, который plMail пока не знает";
+"Signed with a different key than the one plMail knows" = "Подписано другим ключом, а не тем, который знает plMail";
+"Signed. The signature hasn't been checked yet." = "Подписано. Подпись ещё не проверена.";
+"Signed by %@" = "Подписал(а) %@";
+"This message couldn't be read." = "Это письмо не удалось прочитать.";
+"Encrypted on arrival · stored readable on this server" = "Зашифровано при получении · хранится на этом сервере в читаемом виде";
+"End-to-end encrypted · Signed with a different key" = "Сквозное шифрование · Подписано другим ключом";
+"It isn't the key plMail knows for this sender." = "Это не тот ключ, который plMail знает для этого отправителя.";
+"Sign" = "Подписать";
+"Shows that the message is from you and unchanged." = "Показывает, что письмо от вас и не изменено.";
+"Signed with S/MIME, not encrypted." = "Подписано S/MIME, не зашифровано.";
+"Signed, not encrypted." = "Подписано, не зашифровано.";
+
+/* Shared mailboxes with a key of their own (#45) */
+"Waiting for this mailbox's key" = "Ждём ключ этого ящика";
+"Nobody has handed you this shared mailbox's key yet. An administrator or the mailbox's owner can, in plMail on the web." = "Ключ этого общего ящика вам ещё никто не передал. Это может сделать администратор или владелец ящика в веб-версии plMail.";
+"Nobody has handed you this shared mailbox's key yet. Switch encryption off, or ask an administrator or the mailbox's owner." = "Ключ этого общего ящика вам ещё никто не передал. Выключите шифрование или попросите администратора или владельца ящика.";

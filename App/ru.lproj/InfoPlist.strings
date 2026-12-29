@@ -1,0 +1,5 @@
+/* What iOS shows when it asks for permission. English is in Info.plist. */
+"NSContactsUsageDescription" = "Предлагает людей, пока вы вводите получателя. Контакты читаются только на устройстве и никогда его не покидают.";
+"NSPhotoLibraryUsageDescription" = "Прикрепляет фото и видео к письмам, которые вы пишете.";
+"NSCameraUsageDescription" = "plMail использует камеру, чтобы сканировать код сопряжения с вашего сервера, — так не нужно вводить пароль приложения из 71 символа.";
+"NSLocalNetworkUsageDescription" = "plMail нужно связываться с вашим почтовым сервером, а он может быть в локальной сети.";

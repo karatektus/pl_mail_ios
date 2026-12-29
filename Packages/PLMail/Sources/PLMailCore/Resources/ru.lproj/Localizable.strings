@@ -1,0 +1,263 @@
+/* Mailbox role names. The most-read words in the app: every sidebar row and
+   every list title. */
+
+"Inbox" = "Входящие";
+"Sent" = "Отправленные";
+"Drafts" = "Черновики";
+"Spam" = "Спам";
+"Trash" = "Корзина";
+"Archive" = "Архив";
+"Snoozed" = "Отложенные";
+"Starred" = "Помеченные";
+"Important" = "Важное";
+"All mail" = "Вся почта";
+
+/* Failures. These are the strings that show up on the worst day someone has
+   with this app, so they say what happened and, where it is knowable, what to
+   do about it. */
+
+"This account has no Drafts mailbox to send from." = "У этой учётной записи нет папки «Черновики», из которой можно отправить.";
+"The server wouldn't accept this message." = "Сервер не принял это письмо.";
+"Sign in again to send this." = "Войдите снова, чтобы отправить это.";
+"Waiting for the server." = "Ждём сервер.";
+"Couldn't open this draft." = "Не удалось открыть этот черновик.";
+"Couldn't save this message. Don't close the composer yet." = "Не удалось сохранить письмо. Пока не закрывайте окно письма.";
+"This message has no recipients." = "У этого письма нет получателей.";
+"This account isn't allowed to send." = "Этой учётной записи не разрешено отправлять.";
+"The server wouldn't send this message." = "Сервер не отправил это письмо.";
+"That isn't a plMail pairing code." = "Это не код сопряжения plMail.";
+"That code points at an address this app can't reach." = "Этот код указывает на адрес, до которого приложение не может достучаться.";
+"That code didn't work. They last two minutes and work once — show a new one." = "Этот код не сработал. Коды действуют две минуты и только один раз — покажите новый.";
+"This server can't sign in through the browser yet; it needs plMail 0.5.1 or later. Scan a pairing code or enter an app password instead." = "Этот сервер пока не умеет входить через браузер: нужен plMail 0.5.1 или новее. Отсканируйте код сопряжения или введите пароль приложения.";
+"The server didn't accept that sign-in. Start it again." = "Сервер не принял этот вход. Начните заново.";
+"Can't reach %@. Check you're on the same network as the server." = "Не удаётся связаться с %@. Проверьте, что вы в одной сети с сервером.";
+"The server wouldn't change that snooze." = "Сервер не изменил это откладывание.";
+"Couldn't reach the server. Nothing was changed." = "Не удалось связаться с сервером. Ничего не изменено.";
+"This account has no Spam mailbox." = "У этой учётной записи нет папки «Спам».";
+"A message has to stay in at least one label, and that was the last one." = "Письмо должно оставаться хотя бы с одной меткой, а эта была последней.";
+"Your app password was revoked or is no longer valid." = "Ваш пароль приложения отозван или больше недействителен.";
+"Can't reach %@." = "Не удаётся связаться с %@.";
+"The server couldn't complete that request." = "Сервер не смог выполнить этот запрос.";
+"Something went wrong talking to %@." = "Что-то пошло не так при обмене данными с %@.";
+"Sign-in is no longer valid." = "Вход больше недействителен.";
+"This account didn't sync." = "Эта учётная запись не синхронизировалась.";
+"Couldn't save to the keychain: %@" = "Не удалось сохранить в связку ключей: %@";
+"Something went wrong: %@" = "Что-то пошло не так: %@";
+"Enter your server's address." = "Введите адрес сервера.";
+"That address is missing a hostname." = "В этом адресе нет имени хоста.";
+"That address couldn't be read." = "Этот адрес не удалось прочитать.";
+
+/* Sending addresses */
+"Couldn't reach the server. Showing the addresses last synced." = "Не удалось связаться с сервером. Показаны адреса из последней синхронизации.";
+"The server wouldn't save that." = "Сервер это не сохранил.";
+"Couldn't reach the server. The name wasn't saved." = "Не удалось связаться с сервером. Имя не сохранено.";
+"This address isn't set up as an alias on the server, so its name comes from the account and can't be changed here." = "Этот адрес не настроен на сервере как псевдоним, поэтому его имя берётся из учётной записи и здесь не меняется.";
+"This account is read-only." = "Эта учётная запись только для чтения.";
+/* The preset times, shared by snooze and send-later. */
+
+"Later today" = "Сегодня позже";
+"Tomorrow" = "Завтра";
+"Tomorrow evening" = "Завтра вечером";
+"This weekend" = "В эти выходные";
+"Next week" = "На следующей неделе";
+
+/* Search operators, explained one line at a time in the suggestion list. These
+   are the whole reason the suggestions exist: nobody guesses "has:attachment". */
+
+"Mail from a person" = "Письма от человека";
+"Mail sent to a person" = "Письма, отправленные человеку";
+"Words in the subject line" = "Слова в теме";
+"Only mail with a file attached" = "Только письма с вложенным файлом";
+"Only mail you haven't read" = "Только непрочитанные письма";
+"Only mail you starred" = "Только помеченные вами письма";
+"One mailbox, such as in:inbox" = "Одна папка, например in:inbox";
+"Mail since a date, like 2024-01-31" = "Письма начиная с даты, например 2024-01-31";
+"Mail up to a date, like 2024-01-31" = "Письма до даты, например 2024-01-31";
+
+/* The filter chips over search results. Each one writes its operator into the
+   query, so these words name the same thing the tokens below them do. */
+
+"Unread" = "Непрочитанные";
+"Has attachment" = "С вложением";
+"Past week" = "За неделю";
+"Past month" = "За месяц";
+"Past year" = "За год";
+
+/* Creating, renaming and deleting a label. Each refusal names the rule the
+   server applied rather than saying the change failed: "there's already one
+   called that" tells you what to type next, "the server didn't accept that"
+   does not. */
+
+"A label needs a name." = "У метки должно быть название.";
+"A label name can't contain a slash. Use a parent label to nest it." = "В названии метки не может быть косой черты. Для вложенности выберите родительскую метку.";
+"There's already a label with that name here." = "Здесь уже есть метка с таким названием.";
+"Delete the labels nested inside this one first." = "Сначала удалите вложенные в неё метки.";
+"Built-in labels like Inbox and Sent can't be changed." = "Встроенные метки вроде «Входящие» и «Отправленные» изменить нельзя.";
+"That label no longer exists." = "Этой метки больше нет.";
+"Your labels changed elsewhere. Try again." = "Ваши метки изменились в другом месте. Попробуйте ещё раз.";
+"The server didn't make that change." = "Сервер не внёс это изменение.";
+"The server didn't accept that change." = "Сервер не принял это изменение.";
+/* Find within an open conversation. The count is the whole point of the bar,
+   so it is a sentence about position rather than a bare fraction. */
+
+"No matches" = "Совпадений нет";
+"%lld of %lld" = "%lld из %lld";
+"Mail copied to a person" = "Письма, где человек в копии";
+"One label, by its exact name" = "Одна метка, по точному названию";
+
+/* Onboarding: the typed address carried user:password@, which would be baked
+   into every request and into the Keychain metadata. */
+"Leave the username and password out of the address — the app password goes in the field below." = "Не пишите имя пользователя и пароль в адрес — пароль приложения вводится в поле ниже.";
+
+/* Labels: refused locally rather than by the server, because the round trip
+   would come back as a bare invalidProperties with nothing naming the rule. */
+"A label can't be nested inside itself." = "Метку нельзя вложить саму в себя.";
+
+/* Notifications. These are read aloud by Announce Notifications and shown on a
+   lock screen, which is the one place in the app the user cannot correct a
+   wrong language by looking somewhere else — the Android client shipped a
+   German device reading a German inbox out in English. */
+"Unknown sender" = "Неизвестный отправитель";
+"(no subject)" = "(без темы)";
+"Mark as read" = "Отметить прочитанным";
+"Reply" = "Ответить";
+"Send" = "Отправить";
+"Reply to this message" = "Ответить на это письмо";
+"Your reply hasn't been sent" = "Ваш ответ не отправлен";
+"It's queued and will go out when the server answers." = "Он в очереди и уйдёт, когда сервер ответит.";
+"Try again" = "Повторить";
+"%lld new messages" = "Новых писем: %lld";
+
+/* Drafts. A composer that silently saves and one that silently does not look
+   identical, so every one of these names where the text actually is. */
+"Couldn't reach the server. Showing the draft last synced." = "Не удалось связаться с сервером. Показан черновик из последней синхронизации.";
+"The server wouldn't save this draft." = "Сервер не сохранил этот черновик.";
+"This draft changed somewhere else. Reopen it to see the newest copy." = "Этот черновик изменён в другом месте. Откройте его снова, чтобы увидеть новейшую версию.";
+"Sign in again to save this." = "Войдите снова, чтобы сохранить это.";
+"Couldn't reach the server. This is still on your phone." = "Не удалось связаться с сервером. Это по-прежнему на вашем телефоне.";
+
+/* Attachments refused at pick time, by name. A message that goes out with the
+   first 25 MB of a video looks to the sender like it worked. */
+"%@ is %@. This server accepts attachments up to %@." = "%1$@ — %2$@. Этот сервер принимает вложения до %3$@.";
+"%@ is stored on %@ and can't move to another account. Remove it, or send from %@." = "%@ хранится в %@ и не может перейти в другую учётную запись. Уберите его или отправьте с %@.";
+"Adding %@ would take this message to %@. The limit is %@." = "С %1$@ это письмо станет размером %2$@. Предел — %3$@.";
+
+/* The quoted original and the forward header block. Hardcoded English above a
+   German thread is the failure these replace. */
+"On %@, %@ wrote:" = "%1$@ %2$@ пишет:";
+"---------- Forwarded message ----------" = "---------- Пересланное письмо ----------";
+"From:" = "От:";
+"Date:" = "Дата:";
+"Subject:" = "Тема:";
+"To:" = "Кому:";
+"Cc:" = "Копия:";
+
+/* The offline action queue. Three sentences, deliberately distinct: the server
+   knows, the server has not been told yet, or the server said no. Collapsing
+   the middle one tells someone on a train that their mail has moved when it
+   has not. */
+"waiting for the server" = "ждём сервер";
+"Put back" = "Вернуть";
+"That server's certificate no longer matches." = "Сертификат этого сервера больше не совпадает.";
+"You're offline." = "Нет сети.";
+"Nothing on %@ answered." = "На %@ ничего не ответило.";
+"Your server won't hold mail this far ahead. This phone will send it." = "Ваш сервер не держит почту так далеко вперёд. Отправит этот телефон.";
+
+/* Inbox categories — the Gmail tabs. The exact words the web UI's own tab bar
+   uses (translations/messages.en.yaml, `tabs:`), so the two clients cannot
+   disagree about what a slice of the inbox is called. */
+
+"Primary" = "Основное";
+"Social" = "Соцсети";
+"Promotions" = "Промоакции";
+"Updates" = "Оповещения";
+"Forums" = "Форумы";
+
+/* The home-screen and Lock Screen widgets. In this catalogue rather than
+   PLMailUI's because the widget extension links PLMailCore only — PLMailUI
+   reaches for UIApplication.shared, which an app extension may not — and a
+   string it cannot reach is a string that ships in English. */
+
+"Needs a paid developer account" = "Нужен платный аккаунт разработчика";
+"Open plMail to sign in" = "Откройте plMail, чтобы войти";
+"unread message" = "непрочитанное письмо";
+"unread messages" = "непрочитанных писем";
+"No unread mail" = "Непрочитанной почты нет";
+"%lld unread" = "Непрочитано: %lld";
+"Today's events" = "События сегодня";
+"What is left on your calendar today." = "Что ещё осталось в календаре на сегодня.";
+"Nothing left today" = "На сегодня больше ничего";
+"No calendar loaded" = "Календарь не загружен";
+"This server has no calendar" = "На этом сервере нет календаря";
+
+/* Draft conflicts. `ifInState` is checked against the account's Email state,
+   so this is only ever shown once the change log has confirmed that this
+   draft itself moved — not merely that mail arrived. */
+
+"This draft changed on another device. Nothing here has been lost." = "Этот черновик изменён на другом устройстве. Здесь ничего не потеряно.";
+
+/* Undo bar after pinning (#654). */
+"Pinned" = "Закреплено";
+"Unpinned" = "Откреплено";
+
+/* Shared mailboxes: an action the user's rights do not allow (pl_mail#598). */
+"You can't move or label mail in this shared mailbox." = "В этом общем ящике нельзя перемещать почту и назначать метки.";
+"You can only read this shared mailbox." = "Этот общий ящик можно только читать.";
+
+/* Sending end-to-end encrypted mail (pl_mail#28) */
+"There is no key for %@. Remove them, or switch encryption off for this message." = "Для %@ нет ключа. Уберите этого получателя или выключите шифрование для этого письма.";
+"Your keys are locked on this device. Unlock them in Settings, or switch encryption and signing off." = "Ваши ключи на этом устройстве заблокированы. Разблокируйте их в настройках или выключите шифрование и подпись.";
+"You have no key for this From address, so nothing can be signed or encrypted from it." = "Для этого адреса отправителя у вас нет ключа, поэтому с него ничего нельзя подписать или зашифровать.";
+"A recipient's key changed while you were writing. Nothing was sent; it will try again." = "Пока вы писали, ключ получателя изменился. Ничего не отправлено; будет новая попытка.";
+"The message couldn't be encrypted or signed. Nothing was sent." = "Письмо не удалось зашифровать или подписать. Ничего не отправлено.";
+
+/* Templates */
+"Templates could not be loaded." = "Шаблоны не удалось загрузить.";
+
+/* Contacts */
+"Your contacts could not be loaded." = "Контакты не удалось загрузить.";
+"There is no address book to save into." = "Нет адресной книги, в которую можно сохранить.";
+
+/* A tab of the user's own whose name is not known yet */
+"Tab" = "Вкладка";
+
+/* Settings catalogue write failure */
+"Couldn't reach your server." = "Не удалось связаться с сервером.";
+
+/* Reactions (pl_mail#1151) */
+"The reaction was not sent." = "Реакция не отправлена.";
+"That is not a single emoji." = "Это не один эмодзи.";
+"Reaction sent" = "Реакция отправлена";
+"Too late: the reaction has been sent." = "Слишком поздно: реакция уже отправлена.";
+"The reaction could not be taken back." = "Реакцию не удалось отозвать.";
+"Sending…" = "Отправляем…";
+
+/* The mail widget (#29) */
+"Inbox tabs" = "Вкладки входящих";
+"Whole inboxes" = "Входящие целиком";
+"Folders and labels" = "Папки и метки";
+"Other" = "Другое";
+"New message" = "Новое письмо";
+"Open plMail once to load this list" = "Откройте plMail один раз, чтобы загрузить этот список";
+"Nothing here" = "Здесь ничего нет";
+"Mail" = "Почта";
+"An inbox, a folder or a label of your choice." = "Входящие, папка или метка на ваш выбор.";
+
+/* Connected services (#38) */
+"The service did not take the file." = "Сервис не принял файл.";
+"%@ is too large to attach." = "%@ слишком большой для вложения.";
+"%@ could not be fetched." = "%@ не удалось получить.";
+"Couldn't reach the server." = "Не удалось связаться с сервером.";
+
+/* The share sheet (#41) */
+"%@ couldn't be read." = "%@ не удалось прочитать.";
+"Taking over what you share…" = "Принимаем то, чем вы делитесь…";
+"Kept in plMail" = "Сохранено в plMail";
+"Open plMail to write the message." = "Откройте plMail, чтобы написать письмо.";
+"Couldn't share that" = "Не удалось поделиться";
+"plMail couldn't read anything in it." = "plMail ничего не смог в этом прочитать.";
+"Files need a build of plMail signed with a paid Apple developer account. Text and links work." = "Для файлов нужна сборка plMail, подписанная платным аккаунтом разработчика Apple. Текст и ссылки работают.";
+"Done" = "Готово";
+
+/* Shared mailboxes with a key of their own (#45) */
+"Nobody has handed you this shared mailbox's key yet, so nothing can be signed or encrypted from it." = "Ключ этого общего ящика вам ещё никто не передал, поэтому из него ничего нельзя подписать или зашифровать.";
