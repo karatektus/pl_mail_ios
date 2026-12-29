@@ -155,6 +155,17 @@ final class SmokeTests: XCTestCase {
             use.waitForExistence(timeout: timeout),
             "The server was never verified — check PLMAIL_TEST_TOKEN.")
 
+        // The confirmation is a section at the bottom of the form. With the
+        // keyboard still up from typing the app password it sits underneath
+        // it on a phone: the person cannot see the account they reached, and
+        // a tap at the button lands on the keyboard instead. Asserted as "the
+        // keyboard is gone" rather than "the button is hittable" for the same
+        // reason as the compose check below — the button's frame is on screen
+        // either way.
+        let keyboardGone = expectation(
+            for: NSPredicate(format: "exists == false"), evaluatedWith: app.keyboards.element)
+        wait(for: [keyboardGone], timeout: 5)
+
         use.tap()
     }
 
