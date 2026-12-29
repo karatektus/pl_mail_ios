@@ -36,9 +36,18 @@ public actor JMAPClient {
         }
         sessionTask = task
 
-        defer { sessionTask = nil }
+        // Only this fetch's own slot. `invalidateSession()` may have emptied it
+        // while the fetch was out and a newer fetch taken its place; clearing
+        // that one would send the next caller off on a third.
+        defer { if sessionTask == task { sessionTask = nil } }
 
         let session = try await task.value
+
+        // Invalidated meanwhile: this session is from before, and caching it
+        // would undo the invalidation. Its callers still get it; the next one
+        // gets the current one.
+        guard sessionTask == task else { return session }
+
         cachedSession = session
         gate = RequestGate(session: session)
 

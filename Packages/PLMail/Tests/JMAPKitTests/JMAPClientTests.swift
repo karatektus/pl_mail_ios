@@ -1,5 +1,6 @@
 import Foundation
 import JMAPTestSupport
+import Synchronization
 import Testing
 
 @testable import JMAPKit
@@ -58,6 +59,102 @@ struct JMAPClientTests {
 
         _ = try? await client.session()
         _ = try? await client.session()
+
+        #expect(transport.requestCount == 2)
+    }
+
+    /// The first discovery waits until `release` is called and answers as
+    /// `stale@example.com`; every later one answers at once as the fixture.
+    private func firstDiscoveryHeld() throws -> (MockTransport, release: @Sendable () -> Void) {
+        let fresh = try Fixture.data("session")
+        let stale = Data(
+            String(decoding: fresh, as: UTF8.self)
+                .replacingOccurrences(of: "me@example.com", with: "stale@example.com").utf8)
+        let (released, continuation) = AsyncStream<Void>.makeStream()
+        let discoveries = Mutex(0)
+
+        let transport = MockTransport { request in
+            let number = discoveries.withLock {
+                $0 += 1
+                return $0
+            }
+
+            if number == 1 {
+                for await _ in released { break }
+                return (stale, MockTransport.response(for: request))
+            }
+
+            return (fresh, MockTransport.response(for: request))
+        }
+
+        return (transport, { continuation.finish() })
+    }
+
+    /// Answering after an invalidation, a fetch must neither cache the session
+    /// from before it nor end the fetch that replaced it.
+    @Test("a fetch that outlives an invalidation does not cache its stale session")
+    func invalidatedFetchIsNotCached() async throws {
+        let (transport, release) = try firstDiscoveryHeld()
+        let client = JMAPClient(
+            discoveryURL: discoveryURL, credential: credential, transport: transport)
+
+        let before = Task { try await client.session() }
+        while transport.requestCount < 1 { await Task.yield() }
+
+        await client.invalidateSession()
+        #expect(try await client.session().username == "me@example.com")
+
+        release()
+        // Its own caller still gets what it fetched.
+        #expect(try await before.value.username == "stale@example.com")
+
+        #expect(try await client.session().username == "me@example.com")
+        #expect(transport.requestCount == 2)
+    }
+
+    @Test("a fetch that outlives an invalidation leaves the newer fetch shared")
+    func invalidatedFetchLeavesNewerOne() async throws {
+        let fresh = try Fixture.data("session")
+        let (heldNewer, continuation) = AsyncStream<Void>.makeStream()
+        let discoveries = Mutex(0)
+
+        // The first answers at once when released; the second is held until
+        // the end, so it is still out when the first one finishes.
+        let (releasedFirst, firstContinuation) = AsyncStream<Void>.makeStream()
+        let transport = MockTransport { request in
+            let number = discoveries.withLock {
+                $0 += 1
+                return $0
+            }
+
+            if number == 1 {
+                for await _ in releasedFirst { break }
+            } else if number == 2 {
+                for await _ in heldNewer { break }
+            }
+
+            return (fresh, MockTransport.response(for: request))
+        }
+        let client = JMAPClient(
+            discoveryURL: discoveryURL, credential: credential, transport: transport)
+
+        let older = Task { try await client.session() }
+        while transport.requestCount < 1 { await Task.yield() }
+
+        await client.invalidateSession()
+        let newer = Task { try await client.session() }
+        while transport.requestCount < 2 { await Task.yield() }
+
+        firstContinuation.finish()
+        _ = try await older.value
+
+        // The newer fetch is still out; a caller now must share it.
+        let joining = Task { try await client.session() }
+        for _ in 0..<50 { await Task.yield() }
+
+        continuation.finish()
+        _ = try await newer.value
+        _ = try await joining.value
 
         #expect(transport.requestCount == 2)
     }
